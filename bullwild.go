@@ -1,0 +1,521 @@
+package main
+
+import (
+	"flag"
+	"math"
+	"math/rand"
+)
+
+// ---------------------------------------------------------------------------
+// PLAZA DE TOROS: THE WILD BULL (v1.5.0, asked by the user). Only in the campaign party of the bullring (icon "bull",
+// not the random mode, the editor or the stealth mode) the bull of the level (gen2.go genBullring) becomes a WILD
+// bull: it comes out of the toriles (the west gate, red) and roams the whole plaza, charges the nearest guest it sees
+// ("MUUU!" 0,9 s, then a charge) and KILLS him (a body, blood, BAJAS counts it, but it is not the player's kill: no
+// stars, no points, nobody calls the police for it: the body is "reported" at once). The guests who see it (and a
+// few more, the rumour runs) RUN to the nearest of the 4 gates of the ruedo and LEAVE the party through it: gone, out
+// of the kill target (like a taxi, events_street.go taxiBoard), so the party can be WON with no kill at all. No guest
+// arrives while the bull is loose (cap.go arrivalsClosed). When no guest is left, the DJ leaves by the north gate,
+// the guards go home and a killer still hunting leaves too (they vanish): the party ends.
+//
+// The player: the bull charges him only when he is the nearest thing it sees and close (bwPlayerSee). The first hit
+// knocks him down (3 s, tossed aside, "¡Revolcón!"); the SECOND hit of the party kills him (game over, like any death).
+// After a hit the bull leaves that player alone for bwPlayerRest seconds.
+// Not done (documented): the capote / lure to steer it (the user said optional).
+//
+// The objective of the level (levelobjectives.go, block "ESPECIAL TORO"): win the party with NO kill of yours (hands,
+// poison and traps count as yours: runStats.killsOf).
+// ---------------------------------------------------------------------------
+
+const (
+	bwWalk       = 42.0  // wandering speed
+	bwCharge     = 150.0 // charging speed (a running guest makes ~55)
+	bwSee        = 210.0 // how far it sees a guest
+	bwRageSee    = 320.0 // ...when it has not charged for bwRageAfter seconds
+	bwRageAfter  = 30.0
+	bwPlayerSee  = 110.0 // it charges a player only this close (and only if he is the nearest)
+	bwPlayerRest = 12.0  // seconds it leaves a player alone after hitting him
+	bwRest       = 7.0   // pause after a charge
+	bwWarn       = 0.9   // "MUUU!" before the charge
+	bwChargeMax  = 3.0   // a charge gives up after this
+	bwWitness    = 140.0 // guests this close who see the kill run away
+	bwWitnessP   = 0.6   // ...each one with this chance (the rest freeze and stay)
+	bwScare      = 70.0  // guests this close to the "MUUU!" run away
+	bwFleeMax    = 40.0  // a guest who could not reach his gate in this time slips out anyway
+	bwRumour     = 1     // guests anywhere who hear of each kill and leave too
+	bwStartT     = 2.5   // the bull waits in the toriles a moment at the start
+)
+
+// objective counters of the bullring (g.objBump / g.objCount, levelobjectives.go)
+const (
+	objBullK    = "bullkills" // guests the wild bull killed
+	objBullFled = "bullfled"  // people who left through the gates
+)
+
+// bwGateR: the distance from the centre of the ruedo of the exit point of each gate (east, south, west, north):
+// in the passage of the gate, beyond the barrier and the callejón (the gates themselves are not touched).
+var bwGateDeg = [4]float64{0, 90, 180, 270}
+var bwGateR = [4]float64{228, 205, 228, 205}
+
+// bwToril: where the bull comes out (the west gate, the toriles), inside its passage.
+var bwToril = Vec{bullCX - 186, bullCY}
+
+type bullWild struct {
+	lvl      *Level
+	armT     float64
+	bull     *Animal
+	rng      *rand.Rand
+	flee     map[*Guest]*bwFlee
+	hits     map[*Player]int
+	restP    map[*Player]float64 // until when (g.time) it leaves that player alone
+	kills    int                 // guests the bull killed
+	fled     int                 // people who left through the gates
+	calmT    float64             // seconds since the last charge
+	lookT    float64
+	cool     float64 // seconds before it looks for another victim (after a charge)
+	exits    [4]Vec
+	end      bool // the guests are all out: the DJ and the guards leave
+	demo     bool // -bulldemo done
+	tgtGuest *Guest
+}
+
+type bwFlee struct {
+	gate int
+	t    float64
+	rep  float64
+}
+
+func init() {
+	for k, v := range map[string]string{
+		"¡El toro está suelto! Huyen por las puertas": "The bull is loose! They run for the gates",
+		"¡Revolcón! Otra cornada y no lo cuentas":     "Tossed! One more horn and you are done",
+		"Un toro te ha embestido":                     "A bull rammed you",
+		"Un toro":                                     "A bull",
+		"¡Que viene el toro!":                         "The bull is coming!",
+		"¡Me largo!":                                  "I'm out of here!",
+		"La plaza se vacía: los guardias se van":      "The ring empties: the guards go home",
+		"MUUU!": "MOOO!",
+	} {
+		if _, ok := langDataEN[k]; !ok {
+			langDataEN[k] = v
+		}
+	}
+}
+
+// bullWildOn: the wild bull runs in this party (the campaign bullring).
+func (g *Game) bullWildOn() bool {
+	return g.lvl != nil && g.lvl.Def != nil && g.lvl.Def.Icon == "bull" && isBullring(g.lvl.Def) &&
+		g.levelIdx >= 0 && g.levelIdx < campaignN && !g.fromEditor && !g.stealth && g.mode == ModePlay
+}
+
+// bwActive: the wild bull of THIS party is armed.
+func (g *Game) bwActive() bool {
+	return g.bw != nil && g.bw.lvl == g.lvl && g.bullWildOn()
+}
+
+// bullWildArm: the bull of the level becomes the wild one and goes to the toriles.
+func (g *Game) bullWildArm() {
+	w := &bullWild{lvl: g.lvl, armT: g.time, rng: rand.New(rand.NewSource(g.rng.Int63())),
+		flee: map[*Guest]*bwFlee{}, hits: map[*Player]int{}, restP: map[*Player]float64{}}
+	for i := range w.exits {
+		a := bwGateDeg[i] * math.Pi / 180
+		w.exits[i] = g.lvl.NearestFree(Vec{bullCX + math.Cos(a)*bwGateR[i], bullCY + math.Sin(a)*bwGateR[i]})
+	}
+	for _, a := range g.animals {
+		if a.kind == animBull && !a.dead {
+			w.bull = a
+			break
+		}
+	}
+	if w.bull == nil { // the level always has one, but never without it: a new one (the cap keeps 1 bull, 8 animals)
+		w.bull = &Animal{kind: animBull, face: 1, coat: 0}
+		if len(g.animals) >= animalMax {
+			g.animals = g.animals[:animalMax-1]
+		}
+		g.animals = append(g.animals, w.bull)
+	}
+	b := w.bull
+	b.pos = g.lvl.NearestFree(bwToril)
+	b.face, b.home, b.state, b.timer, b.path, b.victim = 1, false, aIdle, bwStartT, nil, nil
+	b.area = Rect{0, 0, g.lvl.Def.W, g.lvl.Def.H}
+	g.bw = w
+	g.say("¡El toro está suelto! Huyen por las puertas")
+}
+
+// bullWildTick: every frame of the party (updatePlay).
+func (g *Game) bullWildTick(dt float64) {
+	if !g.bullWildOn() {
+		return
+	}
+	if g.bw == nil || g.bw.lvl != g.lvl || g.time < g.bw.armT {
+		g.bullWildArm()
+	}
+	w := g.bw
+	w.calmT += dt
+	g.bwDemo()
+	if w.end {
+		g.bwKillersLeave()
+		return
+	}
+	left := 0
+	for _, gu := range g.guests {
+		if !gu.out() && gu.perf == "" && gu.py == nil {
+			left++
+		}
+	}
+	if left > 0 || g.time < 1 {
+		return
+	}
+	// nobody left but the staff: the DJ goes out by the north gate, the guards go home
+	w.end = true
+	for _, gu := range g.guests {
+		if !gu.out() && gu.perf != "" {
+			g.bwStartFlee(gu, 3)
+		}
+	}
+	for _, gd := range g.guards {
+		if !gd.dead && gd.vip == 0 {
+			pevPuff(g, gd.pos, 8, w.rng)
+			gd.dead, gd.icon = true, ""
+			g.total--
+			w.fled++
+		}
+	}
+	g.say("La plaza se vacía: los guardias se van")
+	g.bwKillersLeave()
+	g.checkDone()
+}
+
+// bwKillersLeave: with nobody left to hunt, a killer walking the plaza leaves too (one still on his way leaves as soon
+// as he steps out): the party can end without the player killing him.
+func (g *Game) bwKillersLeave() {
+	for _, s := range g.allSlashers() {
+		if s.state == slHunt {
+			pevPuff(g, s.pos, 8, g.bw.rng)
+			s.state = slGone
+			g.total--
+			g.bw.fled++
+			g.checkDone()
+		}
+	}
+}
+
+// bwOwns: the wild bull is this animal (updateBull hands it over).
+func (g *Game) bwOwns(a *Animal) bool { return g.bwActive() && g.bw.bull == a }
+
+// updateBullWild: the wild bull (called by updateBull for it).
+func (g *Game) updateBullWild(a *Animal, dt float64) {
+	w := g.bw
+	a.sprayT = math.Max(0, a.sprayT-dt)
+	switch a.state {
+	case aWarn:
+		a.timer -= dt
+		t := g.bwTargetPos(a.victim)
+		if t == (Vec{}) {
+			a.state, a.timer = aIdle, 0.5
+			return
+		}
+		a.face = 1
+		if t.X < a.pos.X {
+			a.face = -1
+		}
+		if a.timer <= 0 {
+			a.state, a.timer, a.hit = aCharge, bwChargeMax, false
+			a.path = nil
+			w.calmT = 0
+		}
+	case aCharge:
+		a.timer -= dt
+		t := g.bwTargetPos(a.victim)
+		if t == (Vec{}) {
+			a.state, a.timer = aIdle, 1
+			w.cool = bwRest * 0.5
+			return
+		}
+		a.moving = true
+		a.victimRepath(g, t, dt)
+		g.animalWalk(a, bwCharge, dt)
+		if int(a.anim*8) != int((a.anim-dt)*8) {
+			g.burst(Vec{a.pos.X - a.face*10, a.pos.Y - 1}, 2, 28, rgb(0xb8a888), 0.45, 2, -20)
+		}
+		if dist(a.pos, t) < 16 {
+			g.bwHit(a, a.victim)
+			// whoever stands right in its way falls too (one at most)
+			for _, gu := range g.guests {
+				if gu != a.victim && !gu.out() && gu.py == nil && dist(gu.pos, a.pos) < 13 {
+					g.bwHit(a, gu)
+					break
+				}
+			}
+			a.state, a.timer, a.path = aIdle, 1.2, nil
+			w.cool = bwRest
+		} else if a.timer <= 0 {
+			a.state, a.timer, a.path = aIdle, 1, nil
+			w.cool = bwRest * 0.5
+		}
+	default: // idle / walk: wander the whole plaza and look for someone
+		if g.time-w.armT < bwStartT {
+			a.state = aIdle
+			return
+		}
+		if a.state == aWalk {
+			if g.animalWalk(a, bwWalk, dt) {
+				a.state, a.timer = aIdle, 0.4+w.rng.Float64()
+			}
+		} else {
+			a.timer -= dt
+			if a.timer <= 0 {
+				a.path = g.lvl.Path(a.pos, g.lvl.RandomRoam(w.rng))
+				a.state = aWalk
+			}
+		}
+		w.cool -= dt
+		w.lookT -= dt
+		if w.lookT > 0 || w.cool > 0 {
+			return
+		}
+		w.lookT = 0.25
+		if v := g.bwPick(a); v != nil {
+			a.state, a.timer, a.victim, a.path = aWarn, bwWarn, v, nil
+			a.icon, a.iconT = "MUUU!", 1.2
+			g.snd.Play("alert")
+			for _, gu := range g.guests { // the ones right next to it run before the charge
+				if dist(gu.pos, a.pos) < bwScare && gu != v {
+					g.bwStartFlee(gu, -1)
+				}
+			}
+		}
+	}
+}
+
+// bwTargetPos: where the victim is now (zero when it is out of reach: dead, gone, hidden, fled).
+func (g *Game) bwTargetPos(v any) Vec {
+	switch t := v.(type) {
+	case *Player:
+		if t.dead || t.hidden {
+			return Vec{}
+		}
+		return t.pos
+	case *Guest:
+		if t.out() {
+			return Vec{}
+		}
+		return t.pos
+	}
+	return Vec{}
+}
+
+// bwPick: the nearest guest it sees (in range, in sight); a player only when he is the nearest and close.
+func (g *Game) bwPick(a *Animal) any {
+	w := g.bw
+	see := bwSee
+	if w.calmT > bwRageAfter {
+		see = bwRageSee
+	}
+	var best any
+	bd := see
+	for _, gu := range g.guests {
+		if gu.out() || gu.py != nil || gu.state == gKiller || gu.state == gLift || gu.inside != nil {
+			continue
+		}
+		if d := dist(gu.pos, a.pos); d < bd && g.lvl.LOS(a.pos, gu.pos) {
+			best, bd = gu, d
+		}
+	}
+	p := g.p
+	if p != nil && !p.dead && !p.hidden && g.time >= w.restP[p] {
+		if d := dist(p.pos, a.pos); d < bwPlayerSee && d < bd && g.lvl.LOS(a.pos, p.pos) {
+			best = p
+		}
+	}
+	return best
+}
+
+// bwHit: the horns reach someone.
+func (g *Game) bwHit(a *Animal, v any) {
+	w := g.bw
+	switch t := v.(type) {
+	case *Player:
+		if t.dead || t.hidden || t != g.p {
+			return
+		}
+		w.hits[t]++
+		w.restP[t] = g.time + bwPlayerRest
+		g.snd.Play("thud")
+		a.sprayT = 0.7
+		if w.hits[t] >= 2 {
+			g.die("Un toro te ha embestido")
+			return
+		}
+		t.knockT, t.danceT = 3, 0
+		push := Vec{t.pos.X + a.face*26, t.pos.Y}
+		if g.lvl.Free(push) {
+			t.pos = push
+		}
+		g.burst(Vec{t.pos.X, t.pos.Y - 20}, 8, 60, rgb(0xffe060), 0.4, 2, 100)
+		g.say("¡Revolcón! Otra cornada y no lo cuentas")
+	case *Guest:
+		if t.out() {
+			return
+		}
+		delete(w.flee, t)
+		pos := t.pos
+		if g.animalKill(t, "", "Un toro") {
+			if n := len(g.bodies); n > 0 {
+				g.bodies[n-1].reported = true // everybody saw the bull: nobody calls the police for it
+				g.bodies[n-1].label = guestLabel(t)
+			}
+			w.kills++
+			g.objBump(objBullK, 1)
+			a.sprayT = 0.7
+			g.burst(Vec{pos.X, pos.Y - 14}, 10, 80, rgb(0xd8d0c0), 0.4, 2, 100)
+			g.bwPanic(pos)
+		}
+	}
+}
+
+// bwPanic: a guest fell to the horns at pos: who sees it runs for a gate, and the rumour sends a few more.
+func (g *Game) bwPanic(pos Vec) {
+	w := g.bw
+	var rest []*Guest
+	for _, gu := range g.guests {
+		if gu.out() || gu.perf != "" || gu.py != nil {
+			continue
+		}
+		if _, ok := w.flee[gu]; ok {
+			continue
+		}
+		if dist(gu.pos, pos) < bwWitness && g.lvl.LOS(gu.pos, pos) && w.rng.Float64() < bwWitnessP {
+			g.bwStartFlee(gu, -1)
+		} else {
+			rest = append(rest, gu)
+		}
+	}
+	for k := 0; k < bwRumour && len(rest) > 0; k++ { // "¡que viene el toro!": the word runs
+		i := w.rng.Intn(len(rest))
+		g.bwStartFlee(rest[i], -1)
+		rest = append(rest[:i], rest[i+1:]...)
+	}
+}
+
+// bwStartFlee: the guest runs for a gate (gate -1: the nearest one away from the bull) and leaves the party there.
+func (g *Game) bwStartFlee(gu *Guest, gate int) {
+	w := g.bw
+	if w == nil || gu.out() || gu.py != nil {
+		return
+	}
+	if _, ok := w.flee[gu]; ok {
+		return
+	}
+	switch gu.state {
+	case gKiller, gZombie, gLift:
+		return
+	}
+	if gate < 0 {
+		best := math.MaxFloat64
+		for i, e := range w.exits {
+			s := dist(gu.pos, e)
+			if w.bull != nil && bwNearSeg(w.bull.pos, gu.pos, e, 50) {
+				s += 400 // the bull is in the way
+			}
+			if s < best {
+				best, gate = s, i
+			}
+		}
+	}
+	if gu.partner != nil && gu.partner.partner == gu {
+		gu.partner.partner = nil
+		if gu.partner.state == gChat || gu.partner.state == gKiss || gu.partner.state == gWaitP {
+			gu.partner.state, gu.partner.timer = gIdle, 1
+		}
+	}
+	gu.partner = nil
+	gu.inside, gu.queue, gu.wcInit = nil, nil, false
+	gu.state, gu.path = gFlee, g.lvl.PathG(gu.pos, w.exits[gate])
+	gu.icon, gu.iconT = "¡Que viene el toro!", 1.6
+	if w.rng.Intn(2) == 0 {
+		gu.icon = "¡Me largo!"
+	}
+	w.flee[gu] = &bwFlee{gate: gate}
+}
+
+// bwNearSeg: p is within r of the segment a-b.
+func bwNearSeg(p, a, b Vec, r float64) bool {
+	dx, dy := b.X-a.X, b.Y-a.Y
+	l2 := dx*dx + dy*dy
+	t := 0.0
+	if l2 > 0 {
+		t = clampF(((p.X-a.X)*dx+(p.Y-a.Y)*dy)/l2, 0, 1)
+	}
+	return dist(p, Vec{a.X + dx*t, a.Y + dy*t}) < r
+}
+
+// bullFleeGuest: the guest is running for a gate (updateGuest hands him over); true = handled this frame.
+func (g *Game) bullFleeGuest(gu *Guest, dt float64) bool {
+	if g.bw == nil || !g.bwActive() {
+		return false
+	}
+	w := g.bw
+	f, ok := w.flee[gu]
+	if !ok {
+		return false
+	}
+	f.t += dt
+	exit := w.exits[f.gate]
+	gu.state = gFlee
+	f.rep -= dt
+	if len(gu.path) == 0 && dist(gu.pos, exit) > 10 && f.rep <= 0 {
+		f.rep = 0.5
+		gu.path = g.lvl.PathG(gu.pos, exit)
+	}
+	gu.walk(guestRunSpeed, dt)
+	if dist(gu.pos, exit) <= 12 || f.t > bwFleeMax {
+		g.bwLeave(gu)
+	}
+	return true
+}
+
+// bwLeave: the guest goes out through the gate: gone (not dead), out of the kill target.
+func (g *Game) bwLeave(gu *Guest) {
+	w := g.bw
+	delete(w.flee, gu)
+	if gu.out() {
+		return
+	}
+	pevPuff(g, gu.pos, 6, w.rng)
+	gu.gone, gu.icon, gu.iconT, gu.path, gu.moving = true, "", 0, nil, false
+	g.total--
+	w.fled++
+	g.objBump(objBullFled, 1)
+	g.checkDone()
+}
+
+// -bulldemo (debug, progress frozen like every flag): 2 s into the bullring the bull charges a guest in the middle of
+// the ruedo and six guests run for the east gate, to look at both with -shot / -shotzoom.
+var bullDemoF = flag.Bool("bulldemo", false, "PLAZA DE TOROS (-level 5): the wild bull charges and guests run for the east gate at 2 s (debug)")
+
+func (g *Game) bwDemo() {
+	w := g.bw
+	if !*bullDemoF || g.time < 2 || w.demo {
+		return
+	}
+	w.demo = true
+	var pool []*Guest
+	for _, gu := range g.guests {
+		if !gu.out() && gu.perf == "" && gu.py == nil {
+			pool = append(pool, gu)
+		}
+	}
+	if len(pool) < 8 {
+		return
+	}
+	b := w.bull
+	b.pos = g.lvl.NearestFree(Vec{bullCX - 70, bullCY + 40})
+	v := pool[0]
+	v.pos, v.state, v.path = g.lvl.NearestFree(Vec{bullCX + 10, bullCY + 40}), gIdle, nil
+	b.state, b.timer, b.victim, b.path = aWarn, 0.3, v, nil
+	b.icon, b.iconT = "MUUU!", 1.2
+	for k, gu := range pool[1:7] {
+		gu.pos = g.lvl.NearestFree(Vec{bullCX + 60 + float64(k%3)*18, bullCY - 20 + float64(k/3)*30})
+		g.bwStartFlee(gu, 0)
+	}
+}

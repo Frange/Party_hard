@@ -16,9 +16,9 @@ import (
 //
 // BIRTHDAY PARTY: it already has a magician as a decoration (prop "entertainer", variant 1). Here the show happens AT
 // that prop (he stays where he is and does the tricks; nobody is duplicated). Everywhere else the magician walks in.
-// He can be stabbed like the pizza boy (not the decorative one). No real names.
+// He can be stabbed like the pizza boy; since v1.4.1 the decorative one too (pe_killperf.go). No real names.
 //
-// WHEN: house, club, neon, casino, cruise, festival, fair and birthday parties, 20 % of them, between 60 and 220 s, once.
+// WHEN: house, club, neon, casino, cruise, precinct (icon festival), fair and birthday parties, 20 % of them, between 60 and 220 s, once.
 // Group "street": never together with the mime, the juggler or the buskers.
 // ---------------------------------------------------------------------------
 
@@ -92,7 +92,10 @@ func magicStart(g *Game, a *partyAct) bool {
 	var prop *Prop
 	if g.lvl.Def.Icon == "cake" {
 		for _, p := range g.lvl.Props {
-			if p.Name == "entertainer" && p.Var == 1 && !p.gone {
+			if p.Name == "entertainer" && p.Var == 1 {
+				if p.gone { // he was stabbed before his show (pe_killperf.go): no magic this party
+					return false
+				}
 				prop = p
 			}
 		}
@@ -228,10 +231,13 @@ func (m *magicState) pevUse(g *Game, p *Player) bool {
 
 // pevStab: the walking magician can be stabbed (not the decoration).
 func (m *magicState) pevStab(g *Game, p *Player, maxD float64) bool {
-	if m.prop != nil || m.dead || m.show.phase == showEnter || dist(p.pos, m.show.pf.pos) > math.Min(maxD, tvReach) {
+	if m.dead || m.prop == nil && m.show.phase == showEnter || dist(p.pos, m.show.pf.pos) > math.Min(maxD, tvReach) {
 		return false
 	}
 	m.dead = true
+	if m.prop != nil { // the decorative magician of the birthday party: the prop goes, his body stays (pe_killperf.go)
+		m.prop.gone = true
+	}
 	g.pevKillPerf(m.show.pf, "Mago")
 	return true
 }

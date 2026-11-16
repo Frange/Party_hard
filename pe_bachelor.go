@@ -14,13 +14,13 @@ import (
 // their glasses with a "¡Chin chin!". With E on the honoree the player gets a silly dare in a speech bubble.
 // No points, nothing is gained or lost: it is only company.
 //
-// WHEN: only in parties that fit it (house, neon club, disco, 70s disco, club, beach, cruise, Paris, fair, festival,
+// WHEN: only in parties that fit it (house, neon club, disco, 70s disco, club, beach, cruise, Paris, fair, precinct (icon festival),
 // casino): 18 % of them, between 60 and 240 s, up to twice. Big (so it is never together with the conga or the
 // chairs). The honoree walks with the normal guest walking, so ice, props and doors behave as always.
 // ---------------------------------------------------------------------------
 
 var bachelorIcons = map[string]bool{"house": true, "neon": true, "disco": true, "disco70": true, "club": true, "beach": true,
-	"boat": true, "eiffel": true, "funfair": true, "festival": true, "casino": true}
+	"boat": true, "eiffel": true, "funfair": true, "casino": true}
 
 const (
 	baGatherMax = 10.0

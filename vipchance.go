@@ -105,6 +105,10 @@ func (g *Game) vipRoll(def *LevelDef) string {
 	if st, ok := vipDebugStyle(); ok {
 		vipStyleDecision = st
 	}
+	if g.objSP2Party(def, "casino") { // the CASINO medal party has its five VIPs instead (levelobjectives_sp2.go)
+		vipStyleDecision = vipStyle{}
+		return ""
+	}
 	id := ""
 	if g.dc != nil && !g.stealth && !vipOff && def != nil && def.Title != "" { // RETO DE HOY: a VIP for sure (daily.go)
 		if d, _ := vipPlace(def, g.dc.vip); d != nil {

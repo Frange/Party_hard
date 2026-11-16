@@ -10,15 +10,22 @@ func TestPirateStartSafeFromHazards(t *testing.T) {
 		levelDefs = builtinLevels() // what newGame builds too (TestPirateKillTargetCapped does the same)
 	}
 	ps, pm, pr := snakeSeed, snakeMisses, snakeRng
-	t.Cleanup(func() { snakeSeed, snakeMisses, snakeRng = ps, pm, pr })
+	gs, gr := guardSeed, guardRng
+	t.Cleanup(func() { snakeSeed, snakeMisses, snakeRng = ps, pm, pr; guardSeed, guardRng = gs, gr })
 	snakes := 0
 	for seed := int64(1); seed <= 16; seed++ {
 		snakeReseed(seed)
+		guardReseed(seed)            // the guard routes have dice of their own (guardroutes.go): same routes every run
 		snakeMisses = snakePityAfter // a snake in every one of these parties
 		g := playGame(t, pirateIdx, seed)
 		g.god, g.time = false, 0
 		start := g.lvl.Def.Start
 		g.p.pos = start
+		// a guest who picks up a weapon from the floor may go for the player (rampageTarget): that is the
+		// "rarely the player" rule of the murderers, not a hazard of the ship; with it the test hung on the dice.
+		for _, w := range g.weapons {
+			w.gone = true
+		}
 		for _, a := range g.animals {
 			if a.kind != animSnake && !aggressiveAnimal(a.kind) {
 				continue

@@ -25,16 +25,7 @@ func init() {
 		b.ellipse(12, 10, 3, 1.4, shade(liq, 1.3))
 		b.rect(2, 12, 26, 1, c(0xe8ecf4))
 	}}
-	pk["chair"] = &PropKind{W: 18, H: 26, FW: 14, FH: 6, UseKind: "lounge", Use: []Vec{{0, 12}}, Vars: 2, Draw: func(b *pixBuf, v int) {
-		wood := c([]uint32{0x8a5a30, 0x5a3a24}[v%2])
-		b.ellipse(9, 24, 7, 1.8, color.RGBA{0, 0, 0, 70})
-		b.rect(3, 2, 12, 11, shade(wood, 0.9)) // backrest
-		b.rect(3, 2, 12, 1, shade(wood, 1.3))
-		b.rect(2, 13, 14, 4, wood) // seat
-		b.rect(2, 13, 14, 1, shade(wood, 1.3))
-		b.rect(3, 17, 2, 7, shade(wood, 0.7))
-		b.rect(13, 17, 2, 7, shade(wood, 0.7))
-	}}
+	pk["chair"] = &PropKind{W: 18, H: 26, FW: 14, FH: 6, UseKind: "lounge", Use: []Vec{{0, 12}}, Vars: 2, Draw: drawChairArt}
 	pk["poisonbottle"] = &PropKind{W: 12, H: 22, FW: 8, FH: 4, NoSolid: true, Item: "poison", Draw: func(b *pixBuf, v int) {
 		b.ellipse(6, 20, 5, 1.5, color.RGBA{0, 0, 0, 70})
 		b.rect(2, 8, 8, 12, c(0x2aa840))
@@ -300,7 +291,9 @@ func (g *Game) usePromptXY(txt string, mx, my float64) (x, ty float64) {
 	ty = my - 16
 	x = clampUseTextX(mx, g.textW(txt, 1)+map2P(g.is2P()))
 	if g.is2P() {
-		ty = g.clearOfTags(x, ty, g.textW(txt, 1)+10)
+		ty = g.clearOfTags(x, ty, g.textW(txt, 1)+10) // the tags already stand over the stamina bars (sprintbar.go)
+	} else {
+		ty = g.clearOfSprintBar(x, ty, g.textW(txt, 1)+10)
 	}
 	return x, ty
 }
@@ -355,15 +348,16 @@ func (g *Game) clearOfTags(x, ty, w float64) float64 {
 			if sc <= 0 {
 				sc = 1
 			}
-			px, py := math.Round(g.wx(p.pos.X)), math.Round(g.wy(p.pos.Y))-40*sc-6
-			top := py - 30 // the tag is ~10 px tall and the arrow marker of the player floats above it; the cry sits over both
+			px, py0 := math.Round(g.wx(p.pos.X)), math.Round(g.wy(p.pos.Y))-40*sc-6
+			py := py0 - g.sprintLift(p) // the tag goes up over the stamina bar while it shows (sprintbar.go)
+			top := py - 30              // the tag is ~10 px tall and the arrow marker of the player floats above it; the cry sits over both
 			if p.msgT > 0 && p.msg != "" {
 				top -= 11
 			}
 			if g.playerAlert(p) {
 				top -= 28 // the badge and its pulse
 			}
-			if math.Abs(x-px) < w/2+14 && ty < py+10 && ty+11 > top {
+			if math.Abs(x-px) < w/2+14 && ty < py0+10 && ty+11 > top { // py0+10: the bottom of the tag or of the bar
 				ty = top - 12
 				moved = true
 			}

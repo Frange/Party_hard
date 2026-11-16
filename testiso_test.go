@@ -1,6 +1,7 @@
 package main
 
 import (
+	"math/rand"
 	"os"
 	"sync"
 	"testing"
@@ -83,6 +84,23 @@ func snapshotGlobals(t *testing.T) {
 	t.Helper()
 	pf, ds, dp, pg := progressFrozen, debugSnap, debugPrevFrozen, dbgPoliceGroups
 	t.Cleanup(func() { progressFrozen, debugSnap, debugPrevFrozen, dbgPoliceGroups = pf, ds, dp, pg })
+	// v1.5.0 (RETO, single medal, guard routes, level twists, layouts, kids on the street, time of day...): the
+	// switches and session state of the new systems a test may change; the game objects (g.god, g.obj...) are put
+	// back by the helper that hands out the shared game (partyGame, medalGame)
+	gs, gr, gv := guardSeed, guardRng, guardVaryOff
+	tf, tsd, tr, tc, il := twistForce, twistSeed, twistRng, twistCur, iceLevel
+	ks, tcv, tod := kidStreetShowAll, tcVisitChance, todInTests
+	sd, sf := secretDice, secretForce
+	ls, lr, ln := layoutSeed, layoutRng, layoutNow
+	vo, sm, tm, klc, pm := vipOff, snakeMisses, tankMisses, killerLastCame, phraseMem
+	t.Cleanup(func() {
+		guardSeed, guardRng, guardVaryOff = gs, gr, gv
+		twistForce, twistSeed, twistRng, twistCur, iceLevel = tf, tsd, tr, tc, il
+		kidStreetShowAll, tcVisitChance, todInTests = ks, tcv, tod
+		secretDice, secretForce = sd, sf
+		layoutSeed, layoutRng, layoutNow = ls, lr, ln
+		vipOff, snakeMisses, tankMisses, killerLastCame, phraseMem = vo, sm, tm, klc, pm
+	})
 }
 
 // snapshotLang puts the three language globals back when the test ends. Any test that sets uiLang,
@@ -92,4 +110,131 @@ func snapshotLang(t *testing.T) {
 	t.Helper()
 	ui, gl, el := uiLang, gameLang, editorLang
 	t.Cleanup(func() { uiLang, gameLang, editorLang = ui, gl, el })
+}
+
+// pinDice gives the package-level dice of the game (the own generators of each system, most of them seeded from the
+// clock) a fixed seed for this test and puts the old ones back when it ends. A party loaded after it plays the same
+// every run, whatever ran before: the "it fails one run in N" of the behaviour tests (pe_*_test.go) came from dice
+// nobody pinned (guard routes, twists, rivalries, secret guests, personalities, blackout...) and from the pity
+// counters an earlier test left (snakeMisses: a snake came or not). partyRng is left to the caller (peMidParty pins
+// it per party).
+//   - hard: no test sets them before loading a party: always pinned.
+//   - soft: some tests set them (or their xSeed) before loading: pinned only when the test left them alone (nil and,
+//     when there is one, a zero xSeed), so the test's own choice wins.
+//
+// kidStreetDiceOwn: the test set kidStreetDice itself (kidStreetSeed): pinDice leaves it.
+var kidStreetDiceOwn bool
+
+func pinDice(t *testing.T, seed int64) {
+	t.Helper()
+	hard := []**rand.Rand{&wildRng, &costumeRng, &excuseRng, &guardRng, &gyRng, &killerRng, &layoutRng,
+		&pstyleRng, &personaDice, &badDice, &retoDice, &reactDice, &rivalDice, &secretDice, &todRng, &tcDice,
+		&trainRng, &twistRng, &venueRng, &vaRng, &weatherRng, &blameRng}
+	type soft struct {
+		r  **rand.Rand
+		sd *int64
+	}
+	softs := []soft{{&cdRng, &cdSeed}, {&toroRng, &toroSeed}, {&mdRng, &mdSeed}, {&lifeRng, &lifeSeed},
+		{&snakeRng, &snakeSeed}, {&tankRng, &tankSeed}, {&crowdRng, &crowdSeed}, {&danceRng, &danceSeed},
+		{&gfRng, &gfSeed}, {&sackRng, &sackSeed}, {&handsRng, &handsSeed}, {&rwRng, &rwSeed}, {&sscnRng, &sscnSeed},
+		{&fursuitRng, &fursuitSeed}, {&petRng, &petSeed}, {&fetchRng, &fetchSeed}, {&iceSkRng, &iceSkSeed},
+		{&duelRng, &duelSeed}, {&heroRng, &heroSeed}, {&fgRng, nil}}
+	type rv struct {
+		p *(*rand.Rand)
+		v *rand.Rand
+	}
+	var undo []rv
+	k := int64(0)
+	pin := func(p **rand.Rand) { // k = the place of the dice in the lists, skipped or not: each one always gets its seed
+		undo = append(undo, rv{p, *p})
+		*p = rand.New(rand.NewSource(seed*1000003 + k*7919 + 11))
+	}
+	for _, p := range hard {
+		k++
+		pin(p)
+	}
+	for _, s := range softs {
+		k++
+		if *s.r == nil && (s.sd == nil || *s.sd == 0) {
+			pin(s.r)
+		}
+	}
+	k++
+	if !kidStreetDiceOwn {
+		pin(&kidStreetDice)
+	}
+	seeds := []*int64{&discoSeed, &smokeSeed, &objSP1Seed, &objSP2Seed, &blackoutSeed}
+	savedS := make([]int64, len(seeds))
+	for i, p := range seeds {
+		savedS[i] = *p
+		if *p == 0 {
+			*p = seed*999983 + int64(i)*104729 + 7
+		}
+	}
+	// and the pity counters of the session ("N parties in a row without one: the next one has it")
+	misses := []*int{&snakeMisses, &tankMisses}
+	savedM := make([]int, len(misses))
+	for i, p := range misses {
+		savedM[i], *p = *p, 0
+	}
+	lastKiller := killerLastCame
+	killerLastCame = false
+	t.Cleanup(func() {
+		for i, p := range misses {
+			*p = savedM[i]
+		}
+		killerLastCame = lastKiller
+		for i := len(undo) - 1; i >= 0; i-- {
+			*undo[i].p = undo[i].v
+		}
+		for i, p := range seeds {
+			*p = savedS[i]
+		}
+	})
+}
+
+// pinSession: the session state of the shared game that pinDice does not cover, for a test that plays a whole party
+// on medalGame (sp1Party, bwParty): the party-event and VIP-style dice, the history of the party events, the session
+// memory of the witnesses, the speech-bubble memory (on the wall clock: the game clock instead), the pity counters an
+// earlier test left (snakes, tanks, the killer of the last party) and the dice of partyPinDice (VIP zone, weather,
+// costumes, toro...). Everything goes back when the test ends. Without it TestObjComisariaReachable,
+// TestObjGraveReachable and TestBullWildKillsAGuestNotThePlayers failed in a group (or with -count) and passed alone:
+// another event or VIP zone put a witness or a cop by the player. Call it BEFORE pinDice and before loading the party.
+func pinSession(t *testing.T, g *Game, seed int64) {
+	t.Helper()
+	pr, vs, ph, pm, ms := partyRng, vipStyleRng, partyHist, phraseMem, memState
+	ss, sc := sayState, sayClock
+	sm, tm, klc := snakeMisses, tankMisses, killerLastCame
+	t.Cleanup(func() {
+		partyRng, vipStyleRng, partyHist, phraseMem, memState = pr, vs, ph, pm, ms
+		sayState, sayClock = ss, sc
+		snakeMisses, tankMisses, killerLastCame = sm, tm, klc
+	})
+	partyRng = rand.New(rand.NewSource(seed*7919 + 3))
+	vipStyleRng = rand.New(rand.NewSource(seed*7919 + 5))
+	partyHist, phraseMem = nil, map[string]float64{}
+	memState.seen, memState.lvl, memState.pick, memState.spoke, memState.last = nil, nil, nil, nil, 0
+	sayState.mem, sayState.last, sayState.lastAt, sayState.shownAt, sayState.queue = nil, "", 0, 0, nil
+	sayClock = func() float64 { return g.time }
+	snakeMisses, tankMisses, killerLastCame = 0, 0, false
+	tl := tankLast // the tank of the previous party (tankchance.go): it changes tankDue of this one
+	t.Cleanup(func() { tankLast = tl })
+	tankLast = false
+	// the "soft" dice of pinDice are pinned only when nil: one an earlier test left running (not nil) went on with its
+	// sequence and the party changed. Here nobody chose them: start them all from nothing (pinDice then pins them).
+	type soft struct {
+		r  **rand.Rand
+		sd *int64
+	}
+	softs := []soft{{&cdRng, &cdSeed}, {&toroRng, &toroSeed}, {&mdRng, &mdSeed}, {&lifeRng, &lifeSeed},
+		{&snakeRng, &snakeSeed}, {&tankRng, &tankSeed}, {&crowdRng, &crowdSeed}, {&danceRng, &danceSeed},
+		{&gfRng, &gfSeed}, {&sackRng, &sackSeed}, {&handsRng, &handsSeed}, {&rwRng, &rwSeed}, {&sscnRng, &sscnSeed},
+		{&fursuitRng, &fursuitSeed}, {&petRng, &petSeed}, {&fetchRng, &fetchSeed}, {&iceSkRng, &iceSkSeed},
+		{&duelRng, &duelSeed}, {&heroRng, &heroSeed}}
+	for _, s := range softs {
+		r, sd := *s.r, *s.sd
+		t.Cleanup(func() { *s.r, *s.sd = r, sd })
+		*s.r, *s.sd = nil, 0
+	}
+	partyPinDice(t)
 }

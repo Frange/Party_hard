@@ -16,11 +16,11 @@ import (
 // nearby gets a fright (a hop and a cry), with no consequence. If anything else takes him (a fright, a fight...) he
 // simply stops being a statue (still painted). At the end he steps down and goes on with the party, still painted.
 //
-// WHEN: street / square / open-air parties (Paris, fair, festival, Italy, beach, skate park, rooftop, motorway),
+// WHEN: street / square / open-air parties (Paris, fair, precinct (icon festival), Italy, beach, skate park, rooftop, motorway),
 // 20 % of them, between 30 and 160 s, once. Group "statue".
 // ---------------------------------------------------------------------------
 
-var statueIcons = map[string]bool{"eiffel": true, "funfair": true, "festival": true, "italy": true, "beach": true, "skate": true,
+var statueIcons = map[string]bool{"eiffel": true, "funfair": true, "italy": true, "beach": true, "skate": true,
 	"roof": true, "highway": true}
 
 const (

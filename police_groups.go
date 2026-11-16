@@ -84,9 +84,12 @@ func (g *Game) groupUnitNow() int {
 	if g.isIsland() && dbgRexKill { // -trexkill: the Power Rangers come for the T-Rex at once
 		return unitRangers
 	}
-	// every death of the party counts, not only the player's (2026-11-10)
+	// every death of the party counts, not only the player's (2026-11-10), but only those of THIS case: after the
+	// police leave, a new call starts again with the local police and the rest of the party is split among the
+	// groups once more (v1.5.0; caseKillBase is 0 until a first case closes)
 	k := maxI(g.kills, g.partyDeaths())
-	return gs[policeGroupFor(k, g.total, len(gs))]
+	b := minI(g.caseKillBase, k)
+	return gs[policeGroupFor(k-b, g.total-b, len(gs))]
 }
 
 // groupCrew: how many officers a vehicle of this group brings.

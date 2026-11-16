@@ -62,7 +62,7 @@ func TestBandSignClearOfHUDPirate2P(t *testing.T) {
 	if _, err := auditRender(g, auditShot{name: "band", setup: setup}, "es"); err != "" { // the HUD sets its layout
 		t.Fatal(err)
 	}
-	_, _, ry, _ := g.hudSide()
+	_, ry, _ := g.hudSide()
 	// the musicians where the banner, without the rule, would hang 3 px under the ambulance row (x as on the ship)
 	for _, sx := range []float64{60, 140, 230} {
 		for _, gap := range []float64{3, -6, 8} {

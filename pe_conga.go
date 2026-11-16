@@ -13,7 +13,13 @@ import (
 // to his business.
 //
 // WHEN: every party with a dance floor and room to walk (congaIcons: 25 of the 26 of the campaign, all but the space
-// station; 2026-11-11, owner: "nunca la he visto"); 35 % of those, between 70 and 240 s, up to twice (cooldown 150 s).
+// station; 2026-11-11, owner: "nunca la he visto"); 37 % of those, between 70 and 240 s, up to twice (cooldown 150 s).
+// 2026-11-15 (owner, after 1.4.1: "sigue sin verla"): it started only with 5 free guests within 150 px of the middle
+// of the floor and 2 of them within 90 px of the leader, and the free guests were 1 in 5 (pevPaired, pe_common.go):
+// it was planned in a third of the parties and almost never started. Now the leader is taken within congaFrom px, the
+// first dancers within congaFirstR, and for the first congaCallT seconds the leader CALLS: free guests up to congaCallR
+// px from the tail run to their place, so the line grows to 6-12. It breaks up by itself (end of the route or Dur+6 s),
+// when the leader dies, and when the police are called or a body falls near it (congaAlarm).
 // Where the 520 px route does not fit (a small or crowded floor) a SHORT conga of 4 to 6 dancers on a route of at least
 // congaShortRoute px runs instead of nothing. Group "dance" and Big: it never runs together with the dance contest, the musical
 // chairs or the hen/stag party.
@@ -28,7 +34,7 @@ var congaIcons = map[string]bool{"house": true, "neon": true, "disco": true, "di
 	"casino": true, "highway": true, "train": true, "hockey": true}
 
 const (
-	congaMax   = 10
+	congaMax   = 12
 	congaGap   = 13.0 // pixels between two dancers along the trail
 	congaSpeed = 24.0
 	congaJoinR = 26.0 // a guest this close to the line may join
@@ -38,6 +44,11 @@ const (
 	congaShortRoute = 200.0
 	congaShortMax   = 6
 	congaSmallArea  = 60000.0 // px² of roaming area: under this, the short conga (no campaign party is that small today)
+	congaFrom       = 240.0   // the leader and the first dancers: free guests this close to the middle of the floor
+	congaFirstR     = 150.0   // the first dancers: this close to the leader (and in sight of him)
+	congaCallT      = 14.0    // seconds of the call (the leader shouts, the near ones run to the tail)
+	congaCallR      = 130.0   // the call reaches this far from the tail
+	congaWantMin    = 8       // the line the call aims at: congaWantMin..congaMax
 )
 
 var congaLines = pevTexts("¡UNO, DOS, TRES... CONGA!", "¡Conga, conga, conga!", "¡Que no pare la conga!", "¡Me apunto!", "¡Hacedme sitio!", "¡Conga!",
@@ -52,13 +63,18 @@ type congaState struct {
 	max   int     // dancers at most: congaMax, or congaShortMax on a short route
 	nextJ float64
 	said  float64
+	want  int  // the call stops at this many dancers
+	pol   bool // the police had been called when it started
+	nb    int  // bodies on the floor when it started
+	alarm bool // it broke up because of a kill near it or the police (tests)
+	most  int  // the longest line it had (tests)
 }
 
 func (c *congaState) pevHas(gu *Guest) bool { return pevHasIn(c.line, gu) }
 
 func init() {
 	registerPartyEvent(&partyEvent{ID: "conga", Name: "Conga", Group: "dance", Big: true,
-		Prob: 0.35, AtMin: 70, AtMax: 240, Dur: 28, Cooldown: 150, MaxRuns: 2, Prio: 1,
+		Prob: 0.37, AtMin: 70, AtMax: 240, Dur: 28, Cooldown: 150, MaxRuns: 2, Prio: 1,
 		Eligible: func(g *Game, t partyTraits) bool { return t.dance && congaIcons[t.icon] && t.roam && t.guests >= 24 },
 		Start:    congaStart, Items: congaItems,
 		Update: pevGuard(congaUpdate, func(g *Game, a *partyAct) { pevReleaseAll(a.D.(*congaState).line, partyDice()) })})
@@ -95,11 +111,11 @@ func congaStart(g *Game, a *partyAct) bool {
 	center := congaFloor(g.lvl.Def)
 	var cand []*Guest
 	for _, gu := range g.guests {
-		if congaCanJoin(g, gu) && dist(gu.pos, center) < 150 {
+		if congaCanJoin(g, gu) && dist(gu.pos, center) < congaFrom {
 			cand = append(cand, gu)
 		}
 	}
-	if len(cand) < 5 {
+	if len(cand) < 4 {
 		return false
 	}
 	// the leader: the free guest nearest to the middle of the floor
@@ -144,17 +160,18 @@ func congaStart(g *Game, a *partyAct) bool {
 		}
 		lim = congaShortMax
 	}
-	st := &congaState{route: route, nextJ: g.time + 1.5, go_: g.time + 2.5, max: lim}
+	st := &congaState{route: route, nextJ: g.time + 0.8, go_: g.time + 3, max: lim, pol: g.policeCalled, nb: len(g.bodies)}
+	st.want = minI(lim, congaWantMin+r.Intn(congaMax-congaWantMin+1))
 	lm := &pevMem{gu: lead}
 	lm.hold(gDance)
 	st.line = []*pevMem{lm}
 	st.trail.add(lead.pos)
 	st.trail.prefix(lead.pos, faceVec(lead.pos, route[0]), func(p Vec) bool { return g.lvl.Free(p) && !g.lvl.SolidP(p.X, p.Y) })
 	// the first dancers: the nearest ones to the leader who can walk straight to him
-	for pass := 0; pass < 3 && len(st.line) < 4; pass++ {
+	for pass := 0; pass < 6 && len(st.line) < 6; pass++ {
 		var best *Guest
 		for _, gu := range cand {
-			if gu == lead || pevHasIn(st.line, gu) || !g.lvl.clearLine(gu.pos, lead.pos) || dist(gu.pos, lead.pos) > 90 {
+			if gu == lead || pevHasIn(st.line, gu) || !g.lvl.clearLine(gu.pos, lead.pos) || dist(gu.pos, lead.pos) > congaFirstR {
 				continue
 			}
 			if best == nil || dist(gu.pos, lead.pos) < dist(best.pos, lead.pos) {
@@ -190,6 +207,11 @@ func congaUpdate(g *Game, a *partyAct, dt float64) bool {
 		return true
 	}
 	lead := st.line[0].gu
+	if g.congaAlarm(st) { // the police or a body near the line: everybody lets go and goes back to his business
+		st.alarm = true
+		congaBreakUp(st)
+		return true
+	}
 	keep := st.line[:1]
 	for _, m := range st.line[1:] {
 		if m.mine() {
@@ -243,6 +265,29 @@ func congaUpdate(g *Game, a *partyAct, dt float64) bool {
 		}
 		gu.pos = slot
 	}
+	st.most = maxI(st.most, len(st.line))
+	// the call: at the start the near free guests run to the tail
+	if g.time-a.t0 < congaCallT && g.time >= st.nextJ && len(st.line) < st.want {
+		st.nextJ = g.time + 0.45
+		tail := st.trail.at(float64(len(st.line)) * congaGap)
+		var best *Guest
+		for _, gu := range g.guests {
+			if !congaCanJoin(g, gu) || pevHasIn(st.line, gu) || dist(gu.pos, tail) > congaCallR || !g.lvl.clearLine(gu.pos, tail) {
+				continue
+			}
+			if best == nil || dist(gu.pos, tail) < dist(best.pos, tail) {
+				best = gu
+			}
+		}
+		if best != nil {
+			m := &pevMem{gu: best, next: 1}
+			m.hold(gDance)
+			st.line = append(st.line, m)
+			if r.Float64() < 0.5 {
+				best.icon, best.iconT = pevPick(r, congaLines[3:6]), 1.6
+			}
+		}
+	}
 	// more guests join as the line passes
 	if g.time >= st.nextJ && len(st.line) < st.max && st.trail.length() > float64(len(st.line)+1)*congaGap {
 		st.nextJ = g.time + 0.7
@@ -274,6 +319,23 @@ func congaUpdate(g *Game, a *partyAct, dt float64) bool {
 		st.said = g.time
 		lead.icon, lead.iconT = pevPick(r, []string{congaLines[1], congaLines[2], congaLines[6], congaLines[9]}), 2
 	}
+	return false
+}
+
+// congaAlarm: the police were called after it started, or a body fell near the line (the leader's death is handled
+// apart: the line is not his any more).
+func (g *Game) congaAlarm(st *congaState) bool {
+	if g.policeCalled && !st.pol {
+		return true
+	}
+	for i := st.nb; i < len(g.bodies); i++ {
+		for _, m := range st.line {
+			if dist(g.bodies[i].pos, m.gu.pos) < 90 {
+				return true
+			}
+		}
+	}
+	st.nb = len(g.bodies)
 	return false
 }
 

@@ -105,6 +105,7 @@ func kidStreetRun(g *Game, s float64) (stuck float64, outside int) {
 // With a real Game after loadLevel, in each of the 27 parties: the three come exactly where the rule says (3 kids,
 // riding outside, never into a building, never stuck), nowhere else (not even dressed-up guests), and the caps hold.
 func TestKidStreetExactlyEveryOtherParty(t *testing.T) {
+	kidStreetAllThree(t) // v1.4.1: each kid rolls whether he comes; here the three come to check the rule
 	got := map[int]bool{}
 	tricksAll := 0
 	for idx := range campaignLevels {
@@ -184,6 +185,7 @@ func TestKidStreetExactlyEveryOtherParty(t *testing.T) {
 
 // Two players: the kids come all the same, the 2P caps hold; a dead kid never comes back.
 func TestKidStreetTwoPlayersCapsAndNoRespawn(t *testing.T) {
+	kidStreetAllThree(t)
 	for _, idx := range []int{0, 2, 10} {
 		g := peLoad(t, idx, true)
 		kidStreetRun(g, 20)
@@ -239,4 +241,11 @@ func TestKidStreetRandomModeSameRule(t *testing.T) {
 	if kidStreetOnFor(specialJurassic, &LevelDef{Title: "X"}, nil) || kidStreetOnFor(5000, &LevelDef{Icon: "station", Title: "Y"}, nil) {
 		t.Error("street kids on the island or the station")
 	}
+}
+
+// kidStreetAllThree: the three come to every party of the rule during the test (as before v1.4.1).
+func kidStreetAllThree(t *testing.T) {
+	old := kidStreetShowAll
+	kidStreetShowAll = true
+	t.Cleanup(func() { kidStreetShowAll = old })
 }

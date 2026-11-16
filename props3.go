@@ -112,23 +112,7 @@ func init() {
 		b.rect(52, 5, 16, 6, c(0x40a0e0))
 		b.rect(52, 5, 16, 1, white)
 	}}
-	pk["tent"] = &PropKind{W: 66, H: 54, FW: 60, FH: 18, Vars: 4, Draw: func(b *pixBuf, v int) {
-		pal := [][2]uint32{{0xe04a5a, 0xf4f0e0}, {0x40a0e0, 0xf4f0e0}, {0xf0c030, 0xf4f0e0}, {0x60c070, 0xf4f0e0}}[v%4]
-		for y := 4; y < 34; y++ {
-			t := float64(y-4) / 30
-			w := int(4 + 29*t)
-			for x := 33 - w; x < 33+w; x++ {
-				k := (x - (33 - w)) * 6 / (2*w + 1)
-				b.set(x, y, c(pal[k%2]))
-			}
-		}
-		b.rect(5, 34, 56, 18, c(pal[0]))
-		b.rect(5, 34, 56, 2, shade(c(pal[0]), 0.7))
-		b.rect(26, 38, 14, 14, c(0x24202c))
-		b.rect(32, 38, 2, 14, c(0x14121a))
-		b.rect(32, 0, 2, 6, c(0x6a4a30))
-		b.rect(34, 0, 7, 4, c(pal[0]))
-	}}
+	pk["tent"] = &PropKind{W: 66, H: 54, FW: 60, FH: 18, Vars: 4, Draw: drawCircusTent} // big top (circusart.go)
 	pk["foodtruck"] = &PropKind{W: 84, H: 46, FW: 80, FH: 20, Vars: 4, Draw: func(b *pixBuf, v int) {
 		col := c([]uint32{0xe04a5a, 0x40b0a0, 0xf0b030, 0x6a7ae0}[v%4])
 		b.cube(0, 6, 84, 40, 8, shade(col, 1.15), col)

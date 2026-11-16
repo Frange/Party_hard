@@ -209,6 +209,15 @@ func newPaperData(f paperFacts, fin finishBreak, pl []paperPlayer, endTime float
 	if fin.challenge {
 		d.score = append(d.score, [2]string{tr("Reto x5 al completar"), plus(fin.finalExtra)})
 	}
+	if fin.reto > 0 { // the RETO of every 2 or 3 parties (reto.go): only when it was met
+		d.score = append(d.score, [2]string{tr("Reto cumplido"), plus(fin.reto)})
+	}
+	if fin.secret > 0 { // the secret guest found (secretguest.go)
+		d.score = append(d.score, [2]string{tr("Invitado secreto"), plus(fin.secret)})
+	}
+	if fin.badday > 0 { // the bad-day guest eliminated (personality.go)
+		d.score = append(d.score, [2]string{tr("Invitado con mal día"), plus(fin.badday)})
+	}
 	d.totalK, d.total = tr("TOTAL"), fmt.Sprint(fin.total)
 	d.walletK, d.wallet = tr("A la cartera"), plus(fin.wallet)
 	for _, b := range paperBriefsFor(f, lsFmtTime(endTime)) {

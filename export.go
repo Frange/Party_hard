@@ -242,7 +242,7 @@ func exportObjects(root string) int {
 		n++
 	}
 	save("body_bag", "special", genBodyBag().scaled(wk).outlinedSel(0.45))
-	save("heli", "vehicle", genHeli().scaled(wk).outlinedSel(0.45))
+	save("heli", "vehicle", genHeliStock())
 	save("tank", "vehicle", genTank().outlinedSel(0.45))
 	save("ufo", "vehicle", genUFO().outlinedSel(0.45))
 	return n

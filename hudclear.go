@@ -20,7 +20,7 @@ func (g *Game) hudBlockRect() (r Rect, ok bool) {
 	}
 	panelB := g.hud.bottom - 3
 	b := panelB
-	obj, _, _, jail := g.hudSide()
+	obj, _, jail := g.hudSide()
 	if col0 := obj - g.cdLineH(); jail > col0 { // something is stacked under the panel: the last row of text is
 		b = jail + 2 // 16 px tall (line height of the font) where the column only moved 14
 	}

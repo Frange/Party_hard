@@ -8,80 +8,40 @@ import (
 )
 
 // ---------------------------------------------------------------------------
-// MEDALS (idea 210). Every campaign party gives a BRONZE, SILVER or GOLD medal by the POINTS of the party when it is
-// won (the final total of the newspaper: kills, chains, clean kills and the completion / unseen / speed bonuses).
-// The owner asked for EASY medals ("tantos trofeos para niños"): bronze is practically winning the party, silver a
-// normal party and gold a casual player who plays with gusto, no stealth, combos or rush needed.
-//
-// ONE function decides the numbers: medalThresholds(goal), from the kill target of the party (BAJAS x/N, cap.go). They
-// are fractions of medalReasonableMax(goal), the typical total of an EXPERT (every victim by the player, chains of 8,
-// rarely seen), fitted to the simulation of medals_calib_test.go that drives the real scoring code:
-//
-//	reasonable max R(goal) = goal*medalPtsPerKill + medalFlat
-//	bronze = 16 % of R, silver = 30 % of R, gold = 45 % of R (each one rounded down to 50)
-//
-// With 65 (normal party): 1050 / 1950 / 2950; with 95 (funfair, festival, ski): 1500 / 2850 / 4250. If the target
-// of a party changes (cap.go, bigCrowd, a new party, the guest settings) the numbers follow by themselves. Measured
-// (300 parties per style, fixed seed): a normal winner ("media": no chains, seen 20-60 %) gets GOLD in ~88 % of the
-// parties, a clumsy winner ("torpe") gold ~13 %, silver or better ~85 %, bronze always.
+// MEDALS (idea 210; ONE medal per level since v1.5.0). Every campaign party has ONE medal: it is won by WINNING the
+// party AND meeting the OBJECTIVE of that level in the same party (levelobjectives.go). Until v1.4.1 there were
+// bronze / silver / gold by points; the testers found gold too easy, so the points no longer give medals (they stay in
+// the newspaper and the shop).
 //
 // Which parties: the campaign list (campaign.go) - the parties that exist at that moment. NOT the secret island /
-// Jurassic park (just for fun), NOT the random mode, NOT the RETO DE HOY (its x3/x5 belongs to the challenge), NOT the
-// stealth mode (it has its own count and ending, it never reaches completeLevel). TWO PLAYERS: the party total (both
-// together) against the thresholds of the real target of that party (it is 20-30 people bigger, so the numbers are
-// too); the party list shows the one-player numbers, the hint plate at the start the exact ones.
+// Jurassic park (just for fun), NOT the random mode, NOT the RETO DE HOY, NOT the stealth mode, NOT a test party from
+// the editor (partyMedalOn). TWO PLAYERS: the counters of the objective add both players; a "never" one fails if
+// either player breaks it.
 //
-// Save: Progress.Medals, by the party's ICON (stable when a party is inserted), only the best one; old saves have
-// none. The trophy "Bañado en oro" (medalTrophy) wants gold in every party of the list at that moment.
+// Save: Progress.Medals, by the party's ICON (stable when a party is inserted). The single medal is stored as
+// medalGold (3), so an older game reading the save sees gold. MedalRev 2 (medalLegacyInit): any medal of an older
+// save (1 bronze, 2 silver, 3 gold) became the new medal (3), once. The trophy "Bañado en oro" (medalTrophy) wants the
+// medal in every party of the list at that moment (the retired ones never count).
+//
+// API kept from the three medals (v1.5.0 contracts): medalNone / medalGold are "not won" / "won"; medalBronze and
+// medalSilver remain as constants only (old saves); medalOf() returns medalGold for ANY stored medal; goldCount,
+// medalAllGold, medalSync, medalLevels, partyMedalOn keep their names. Gone: medalThresholds, medalFor,
+// medalReasonableMax, medalLine, medalLive and medalToastLines (no points, no live points toast: the objective toasts
+// live in levelobjectives.go).
 // ---------------------------------------------------------------------------
 
 const (
 	medalNone = iota
 	medalBronze
 	medalSilver
-	medalGold
+	medalGold // the single medal of a level
 )
 
 const (
-	medalTrophy = "t_goldall"  // gold in every campaign party (the island does not count)
-	medalStat   = "goldmedals" // how many golds right now (shown as x/N in OBJETIVOS)
-	// the expert's typical party (medals_calib_test.go): points per victim of the target, plus the flat bonuses
-	medalPtsPerKill = 97
-	medalFlat       = 300
-	// the medals as per mil of the reasonable max
-	medalBronzePM = 160
-	medalSilverPM = 300
-	medalGoldPM   = 450
+	medalTrophy = "t_goldall"  // the medal in every campaign party (the island does not count)
+	medalStat   = "goldmedals" // how many medals right now (shown as x/N in OBJETIVOS)
+	medalRevNow = 2            // MedalRev of a save that has been through the single medal (medalLegacyInit)
 )
-
-// medalReasonableMax: the typical total of an expert in a party with that kill target.
-func medalReasonableMax(goal int) int {
-	if goal < 1 {
-		goal = 1
-	}
-	return goal*medalPtsPerKill + medalFlat
-}
-
-// medalThresholds: the points of bronze, silver and gold for a party with that kill target (the ONLY place).
-func medalThresholds(goal int) [3]int {
-	r := medalReasonableMax(goal)
-	at := func(pm int) int { return maxI(50, r*pm/1000/50*50) }
-	b, s, g := at(medalBronzePM), at(medalSilverPM), at(medalGoldPM)
-	s = maxI(s, b+50)
-	g = maxI(g, s+50)
-	return [3]int{b, s, g}
-}
-
-// medalFor: the medal those points win.
-func medalFor(points, goal int) int {
-	th := medalThresholds(goal)
-	for m := medalGold; m >= medalBronze; m-- {
-		if points >= th[m-1] {
-			return m
-		}
-	}
-	return medalNone
-}
 
 // medalLevels: the icons of the parties that give a medal (the campaign list as it is now; never the island, never a
 // retired party: its medal stays in the save but it no longer counts, campaign_retired.go).
@@ -110,21 +70,24 @@ func (g *Game) medalGoalFor(def *LevelDef) int {
 	if def == nil {
 		return goalCap
 	}
-	return maxI(goalCap, g.guestMax()+5) + clampI(bigCrowd[def.Icon], 0, crowdMax)
+	return minI(maxI(goalCap, g.guestMax()+5)+clampI(bigCrowd[def.Icon], 0, crowdMax), totalCapOne) // the hard ceiling (cap.go totalCap)
 }
 
 // partyMedalOn: the party being played gives a medal.
 func (g *Game) partyMedalOn() bool {
 	return g.lvl != nil && g.lvl.Def != nil && g.levelIdx >= 0 && g.levelIdx < campaignN && g.dc == nil && !g.challenge &&
-		!g.stealth && medalLevel(g.lvl.Def.Icon)
+		!g.stealth && !g.fromEditor && medalLevel(g.lvl.Def.Icon)
 }
 
-// partyMedalGoal: the target the medal of this party is measured against (the real one: 2P and settings included).
-func (g *Game) partyMedalGoal() int { return g.goalMax() }
+// medalOf: medalGold when the medal of that party is won (any value an older save kept counts), medalNone otherwise.
+func (g *Game) medalOf(icon string) int {
+	if g.progress.Medals[icon] > 0 {
+		return medalGold
+	}
+	return medalNone
+}
 
-func (g *Game) medalOf(icon string) int { return clampI(g.progress.Medals[icon], medalNone, medalGold) }
-
-// goldCount: golds among the parties of the list now.
+// goldCount: medals among the parties of the list now.
 func (g *Game) goldCount() int {
 	n := 0
 	for _, k := range medalLevels() {
@@ -135,55 +98,33 @@ func (g *Game) goldCount() int {
 	return n
 }
 
-// awardMedal: the party was won (completeLevel, after finishScore). Remembers the medal of the newspaper and keeps
-// the best one in the save.
+// awardMedal: the party was won (completeLevel, after finishScore). The medal = the party won + its objective met
+// (levelobjectives.go objMet). Once per party (a second call changes nothing); saved by bankPoints.
 func (g *Game) awardMedal() {
-	g.run.medal, g.run.medalNew, g.run.medalOn = medalNone, false, false
+	r := &g.run
+	if r.medalSet {
+		return
+	}
+	r.medalSet = true
+	r.medal, r.medalNew, r.medalOn, r.objMet = medalNone, false, false, false
 	if !g.partyMedalOn() {
 		return
 	}
-	g.run.medalOn = true
-	g.run.medalGoal = g.partyMedalGoal()
-	m := medalFor(g.points, g.run.medalGoal)
-	g.run.medal = m
+	r.medalOn = true
+	if !g.objMet() {
+		g.objTry()
+		return
+	}
+	r.objMet = true
+	r.medal = medalGold
 	icon := g.lvl.Def.Icon
-	if m > g.medalOf(icon) {
+	if g.medalOf(icon) == medalNone {
 		if g.progress.Medals == nil {
 			g.progress.Medals = map[string]int{}
 		}
-		g.progress.Medals[icon] = m
-		g.run.medalNew = true
+		g.progress.Medals[icon] = medalGold
+		r.medalNew = true
 		g.medalSync()
-	}
-}
-
-// medalLive: every frame of the party (trackCuffs). When the points of the party (both players together in 2P, as
-// awardMedal counts them) reach bronze, silver or gold, a toast says so, like a trophy: the same queue (g.toasts),
-// so it never overlaps a trophy toast, and the same sound. One toast per medal and party (run.medalSaid, reset with
-// the party); if several medals are reached at once, one toast each, in order. Only in the parties that give a medal
-// (partyMedalOn: not the RETO, the stealth mode, the random mode or the island) and only while playing: the bonuses
-// of the end of the party show their medal in the newspaper. Nothing is saved here: awardMedal keeps the medal of a
-// WON party in progress.json, as before.
-func (g *Game) medalLive() {
-	r := &g.run
-	if r.done || g.mode != ModePlay || !g.partyMedalOn() {
-		return
-	}
-	if medalToastDemo > 0 && g.time > 0.5 { // -medaltoast N (progress frozen): the points jump to that medal
-		g.points = maxI(g.points, medalThresholds(g.partyMedalGoal())[clampI(medalToastDemo, 1, 3)-1])
-		medalToastDemo = 0
-	}
-	m := medalFor(g.points, g.partyMedalGoal())
-	if m <= r.medalSaid {
-		return
-	}
-	for r.medalSaid < m {
-		r.medalSaid++
-		g.toasts = append(g.toasts, trophyToast{medal: r.medalSaid, medalGoal: g.partyMedalGoal(), lvl: g.lvl})
-	}
-	if g.snd != nil {
-		g.medalSfx()
-		g.snd.Play("medal") // not the fanfare of a trophy: a short chime of its own
 	}
 }
 
@@ -195,21 +136,8 @@ func (g *Game) medalSfx() {
 	g.snd.sfx["medal"] = mix(tone(1320, 0.08, 0.35, 10, 1), shift(tone(1760, 0.16, 0.35, 8, 1), 0.08))
 }
 
-// medalToastDemo: the debug flag -medaltoast N (1 bronze, 2 silver, 3 gold).
+// medalToastDemo: the debug flag -medaltoast N (1 the objective met, 2 the objective failed; levelobjectives.go).
 var medalToastDemo int
-
-// medalToastLines: the three lines of the medal toast (Spanish keys, tr() runs in drawText).
-func medalToastLines(m, goal int) (head, name, foot string) {
-	th := medalThresholds(goal)
-	head = "¡Medalla conseguida!"
-	switch m {
-	case medalGold:
-		return head, "¡Medalla de oro!", "Gana la fiesta para quedártela"
-	case medalSilver:
-		return head, "¡Medalla de plata!", fmt.Sprintf("Siguiente: oro a %d puntos", th[2])
-	}
-	return head, "¡Medalla de bronce!", fmt.Sprintf("Siguiente: plata a %d puntos", th[1])
-}
 
 // medalSync: the x/N of the trophy follows the list of parties and the golds of the save.
 func (g *Game) medalSync() {
@@ -229,7 +157,7 @@ func (g *Game) medalSync() {
 	g.trophyDirty = true
 }
 
-// medalAllGold: gold in every party of the list (the trophy).
+// medalAllGold: the medal in every party of the list (the trophy).
 func (g *Game) medalAllGold() bool {
 	n := len(medalLevels())
 	return n > 0 && g.goldCount() >= n
@@ -243,12 +171,31 @@ func (g *Game) medalAllGold() bool {
 // taken away; the new trophy still shows as missing in OBJETIVOS and under the 100 % ("Nuevo: 1 trofeo").
 
 // medalLegacyInit runs once the game is loaded (newGame).
+// MedalRev 1 -> 2 (v1.5.0, ONE medal per level): any medal of the save (bronze, silver or gold) becomes the new medal
+// (medalGold), once; the keys never change.
 func (g *Game) medalLegacyInit() {
 	if g.progress.MedalRev == 0 {
 		g.progress.MenuTier = maxI(g.progress.MenuTier, g.v100MenuTier())
 		g.progress.MedalRev = 1
 	}
+	if g.progress.MedalRev < medalRevNow {
+		migrateMedalsV2(&g.progress)
+	}
 	g.medalSync()
+}
+
+// migrateMedalsV2: bronze / silver / gold -> the single medal; the save is marked MedalRev 2. Idempotent.
+func migrateMedalsV2(p *Progress) {
+	for k, v := range p.Medals {
+		if v > 0 {
+			p.Medals[k] = medalGold
+		} else {
+			delete(p.Medals, k)
+		}
+	}
+	if p.MedalRev < medalRevNow {
+		p.MedalRev = medalRevNow
+	}
 }
 
 // v100MenuTier: the menu tier v1.0.0 gave this (already migrated) save, with the rules of v1.0.0: 25 parties (every
@@ -293,13 +240,15 @@ func (g *Game) othersDoneExcept(skip string) bool {
 	return true
 }
 
-// medalDemo: the debug flag -medaldemo (progress frozen by the caller): every party open, medals in turn.
+// medalDemo: the debug flag -medaldemo (progress frozen by the caller): every party open, every other one with its medal.
 func (g *Game) medalDemo() {
 	g.progress = cloneProgress(g.progress)
 	g.progress.Unlocked = maxI(g.progress.Unlocked, campaignN)
 	g.progress.Medals = map[string]int{}
 	for i, k := range medalLevels() {
-		g.progress.Medals[k] = 1 + i%3
+		if i%2 == 0 {
+			g.progress.Medals[k] = medalGold
+		}
 	}
 	g.medalSync()
 }
@@ -318,29 +267,20 @@ func medalName(m int) string {
 	return ""
 }
 
-// medalLine: the short line with the points needed (party list and hint plate).
-func medalLine(goal int) string {
-	th := medalThresholds(goal)
-	return fmt.Sprintf("Oro %d · Plata %d · Bronce %d", th[2], th[1], th[0])
-}
-
-// medalHintLine: the third line of the hint plate at the start of a party that gives a medal ("" otherwise).
+// medalHintLine: the objective line of the hint plate at the start of a medal party ("" otherwise).
 func (g *Game) medalHintLine() string {
-	if !g.partyMedalOn() {
+	if !g.partyMedalOn() || g.obj == nil {
 		return ""
 	}
-	return "Medallas: " + medalLine(g.partyMedalGoal())
+	return objGoalLine(g.lvl.Def.Icon)
 }
 
 // medal colours: rim, face, light
 func medalCols(m int) (rim, face, hi color.RGBA) {
-	switch m {
-	case medalGold:
-		return rgb(0x8a5a10), rgb(0xf0c030), rgb(0xfff0a0)
-	case medalSilver:
-		return rgb(0x5a6070), rgb(0xc8d0dc), rgb(0xffffff)
+	if m == medalNone { // the medal not won yet: a dim grey one (party list, failed toast)
+		return rgb(0x2e3440), rgb(0x4a5260), rgb(0x5e6676)
 	}
-	return rgb(0x5a2e10), rgb(0xc88048), rgb(0xf4c090)
+	return rgb(0x8a5a10), rgb(0xf0c030), rgb(0xfff0a0) // any medal is THE medal (gold)
 }
 
 const medalIconW, medalIconH = 10.0, 14.0
@@ -361,11 +301,24 @@ func drawMedalS(dst *ebiten.Image, x, y float64, m int, s float64) {
 	if m == medalNone {
 		return
 	}
+	drawMedalRaw(dst, x, y, m, s)
+}
+
+// drawMedalEmpty: the medal not won yet (grey), same size as drawMedalS.
+func drawMedalEmpty(dst *ebiten.Image, x, y float64, s float64) {
+	drawMedalRaw(dst, x, y, medalNone, s)
+}
+
+func drawMedalRaw(dst *ebiten.Image, x, y float64, m int, s float64) {
 	rim, face, hi := medalCols(m)
 	x, y = float64(int(x)), float64(int(y))
 	r := func(dx, dy, w, h float64, c color.RGBA) { fillRect(dst, x+dx*s, y+dy*s, w*s, h*s, c) }
-	r(1, 0, 3, 5, rgb(0xd02a3a)) // ribbon
-	r(6, 0, 3, 5, rgb(0x2a5ad0))
+	rl, rr := rgb(0xd02a3a), rgb(0x2a5ad0) // ribbon
+	if m == medalNone {
+		rl, rr = rgb(0x4a4450), rgb(0x3e4656)
+	}
+	r(1, 0, 3, 5, rl)
+	r(6, 0, 3, 5, rr)
 	r(2, 4, 6, 10, rim) // the disc: an octagon of 10 x 10
 	r(1, 5, 8, 8, rim)
 	r(0, 6, 10, 6, rim)
@@ -375,22 +328,26 @@ func drawMedalS(dst *ebiten.Image, x, y float64, m int, s float64) {
 	r(4, 8, 2, 3, rim) // a little "1"
 }
 
-// paperMedal: the medal in the head of the points table of the newspaper (only parties that give one).
+// paperMedal: the medal in the head of the points table of the newspaper and the "Objetivo cumplido" row (only
+// parties that give one).
 func (g *Game) paperMedal(d *paperData) {
 	r := &g.run
 	if !r.medalOn || !r.done {
 		return
 	}
 	if r.medal == medalNone {
-		d.scoreTag = tr(fmt.Sprintf("SIN MEDALLA · bronce %d", medalThresholds(r.medalGoal)[0]))
+		d.scoreTag = tr("SIN MEDALLA")
 		return
 	}
 	d.medal = r.medal
+	if r.objMet && g.obj != nil { // the row of the objective (the RETO has the same kind of row, without points)
+		d.score = append(d.score, [2]string{tr("Objetivo cumplido"), "OK"})
+	}
 	if r.medalNew {
-		d.scoreTag = tr(medalName(r.medal)) + " · " + tr("¡NUEVA MEDALLA!")
+		d.scoreTag = tr("¡NUEVA MEDALLA!")
 		return
 	}
-	d.scoreTag = tr("MEDALLA DE " + medalName(r.medal))
+	d.scoreTag = tr("MEDALLA")
 }
 
 // medal on the newspaper canvas: 9 x 12, ribbon + disc, with its top left corner at x, y.
@@ -410,8 +367,8 @@ func (c *pcv) medal(x, y, m int) {
 }
 
 func init() {
-	medal := Trophy{medalTrophy, "Bañado en oro", "Consigue la medalla de ORO en todas las fiestas de la campaña (la Isla Nublada no cuenta: allí se va a jugar).",
-		medalStat, len(medalLevels()), evr("medal:goldall", "Vitrina de oro", "Tus medallas de oro brillan en la lista de fiestas. La gloria no se come, pero luce mucho.")}
+	medal := Trophy{medalTrophy, "Bañado en oro", "Consigue la medalla de todas las fiestas: gánalas cumpliendo su objetivo (la Isla Nublada no cuenta).",
+		medalStat, len(medalLevels()), evr("medal:goldall", "Vitrina de oro", "Tus medallas brillan en la lista de fiestas. La gloria no se come, pero luce mucho.")}
 	at := len(trophyList)
 	for i, t := range trophyList {
 		if t.id == legendTrophy {
@@ -422,28 +379,13 @@ func init() {
 	trophyList = append(append(trophyList[:at:at], medal), rest...)
 	for k, v := range map[string]string{
 		"Bañado en oro": "Dipped in gold",
-		"Consigue la medalla de ORO en todas las fiestas de la campaña (la Isla Nublada no cuenta: allí se va a jugar).": "Get the GOLD medal in every party of the campaign (Isla Nublada does not count: that one is just for fun).",
+		"Consigue la medalla de todas las fiestas: gánalas cumpliendo su objetivo (la Isla Nublada no cuenta).": "Get the medal of every party: win each one meeting its goal (Isla Nublada does not count).",
 		"Vitrina de oro": "Golden showcase",
-		"Tus medallas de oro brillan en la lista de fiestas. La gloria no se come, pero luce mucho.": "Your gold medals shine on the party list. You can't eat glory, but it looks great.",
-		"Oro %d · Plata %d · Bronce %d":           "Gold %d · Silver %d · Bronze %d",
-		"Medallas: Oro %d · Plata %d · Bronce %d": "Medals: Gold %d · Silver %d · Bronze %d",
-		"ORO":                     "GOLD",
-		"PLATA":                   "SILVER",
-		"BRONCE":                  "BRONZE",
-		"MEDALLA DE ORO":          "GOLD MEDAL",
-		"MEDALLA DE PLATA":        "SILVER MEDAL",
-		"MEDALLA DE BRONCE":       "BRONZE MEDAL",
-		"¡NUEVA MEDALLA!":         "NEW MEDAL!",
-		"SIN MEDALLA · bronce %d": "NO MEDAL · bronze %d",
-		"Nuevo:":                  "New:",
-		// the toast during the party (medalLive)
-		"¡Medalla conseguida!":           "Medal earned!",
-		"¡Medalla de bronce!":            "Bronze medal!",
-		"¡Medalla de plata!":             "Silver medal!",
-		"¡Medalla de oro!":               "Gold medal!",
-		"Siguiente: plata a %d puntos":   "Next: silver at %d points",
-		"Siguiente: oro a %d puntos":     "Next: gold at %d points",
-		"Gana la fiesta para quedártela": "Win the party to keep it",
+		"Tus medallas brillan en la lista de fiestas. La gloria no se come, pero luce mucho.": "Your medals shine on the party list. You can't eat glory, but it looks great.",
+		"MEDALLA":         "MEDAL",
+		"¡NUEVA MEDALLA!": "NEW MEDAL!",
+		"SIN MEDALLA":     "NO MEDAL",
+		"Nuevo:":          "New:",
 	} {
 		if _, ok := langDataEN[k]; !ok {
 			langDataEN[k] = v

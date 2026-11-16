@@ -134,7 +134,7 @@ func TestMedalV100SaveMatrix(t *testing.T) {
 			}
 		}
 		v100Load(t, g, raw)
-		if g.progress.MenuTier != c.want || g.menuTier() != c.want || g.progress.MedalRev != 1 {
+		if g.progress.MenuTier != c.want || g.menuTier() != c.want || g.progress.MedalRev != medalRevNow {
 			t.Errorf("%s: kept tier %d, menu %d (MedalRev %d), v1.0.0 showed %d", c.name, g.progress.MenuTier, g.menuTier(),
 				g.progress.MedalRev, c.want)
 			continue
@@ -164,7 +164,7 @@ func TestMedalV100SaveMatrix(t *testing.T) {
 			t.Fatal(err)
 		}
 		q, found := readProgressFile(path)
-		if !found || q.MedalRev != 1 || q.MenuTier != c.want || q.CampaignRev != campaignRev {
+		if !found || q.MedalRev != medalRevNow || q.MenuTier != c.want || q.CampaignRev != campaignRev {
 			t.Errorf("%s: saved MedalRev %d MenuTier %d rev %d", c.name, q.MedalRev, q.MenuTier, q.CampaignRev)
 		}
 		raw2, _ := json.Marshal(q)
@@ -246,7 +246,7 @@ func TestMedalNewSaveNewRules(t *testing.T) {
 		g.syncShop()
 		complFullCache.n, complCache.parts = 0, nil
 		g.medalLegacyInit()
-		if g.progress.MedalRev != 1 || g.menuTier() != c.want {
+		if g.progress.MedalRev != medalRevNow || g.menuTier() != c.want {
 			t.Errorf("%s: tier %d, want %d", c.name, g.menuTier(), c.want)
 		}
 	}
@@ -254,7 +254,7 @@ func TestMedalNewSaveNewRules(t *testing.T) {
 	g.progress = Progress{Unlocked: 1}
 	g.syncShop()
 	g.medalLegacyInit()
-	if g.progress.MedalRev != 1 || g.progress.MenuTier != tierNormal || g.menuTier() != tierNormal {
+	if g.progress.MedalRev != medalRevNow || g.progress.MenuTier != tierNormal || g.menuTier() != tierNormal {
 		t.Errorf("new game: MedalRev %d tier %d", g.progress.MedalRev, g.menuTier())
 	}
 }

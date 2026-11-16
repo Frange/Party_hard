@@ -93,6 +93,8 @@ func (g *Game) trapGuardBy(gd *Guard, cause killCause) {
 		return
 	}
 	gd.dead, gd.icon = true, ""
+	g.objDeath(gd.pos, true) // the level objective (levelobjectives_t1.go)
+	g.objGuardDown(gd)       // COMISARÍA: one of each unit of the staff (levelobjectives_sp1.go)
 	g.stat("guards", 1)
 	g.spawnBody(gd.pos, gd.cs, gd.dir)
 	g.bodies[len(g.bodies)-1].label = "Guardia " + g.personalName(gd, gd.cs)

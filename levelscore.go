@@ -69,6 +69,9 @@ type finishBreak struct {
 	unseen     int
 	speed      int
 	finalExtra int // RETO: the extra of the x5 on completion
+	reto       int // the RETO of every 2 or 3 parties (reto.go) when it was met: its points, after the x5
+	secret     int // the secret guest found (secretguest.go): his points, after the x5, never multiplied
+	badday     int // the bad-day guest eliminated (personality.go): his points, idem
 	total      int
 	wallet     int // what goes to the wallet (total x the golden wallet perk)
 	challenge  bool
@@ -98,12 +101,12 @@ type runStats struct {
 	knifed               bool // the knife (or hands, guards, officers, killer) took a life: no "noknife" trophy
 	fin                  finishBreak
 	done                 bool // fin is the real final breakdown (the level was completed)
-	// MEDALS (medals.go): set by awardMedal when the party is won; the newspaper shows them
-	medalOn   bool // this party gives a medal
-	medal     int  // the medal these points won (medalNone..medalGold)
-	medalNew  bool // ...and it is better than the one saved before
-	medalGoal int  // the kill target the thresholds were measured against
-	medalSaid int  // the best medal already announced in this party (the toast, medals.go medalLive)
+	// MEDALS (medals.go, one per level since v1.5.0): set by awardMedal when the party is won; the newspaper shows them
+	medalOn  bool // this party gives a medal
+	medal    int  // medalGold when the party won its medal (objective met), medalNone otherwise
+	medalNew bool // ...and it was not saved before
+	objMet   bool // the objective of the level was met (levelobjectives.go)
+	medalSet bool // awardMedal already ran for this party (it never runs twice)
 	// RACHA (streak.go): clean kills in a row per player and the extra points of its multiplier
 	streakN, streakBest [2]int
 	streakExtra         int        // extra of the streak multiplier (before the RETO x3, whose extra goes to killExtra)
@@ -224,7 +227,6 @@ func (g *Game) countKill(c killCause, guest bool) {
 func (g *Game) trackCuffs() {
 	g.tickClean(false)
 	g.streakTick()             // the streak breaks while a player is wanted / alerted / held (streak.go)
-	g.medalLive()              // the medal toast when the points reach bronze / silver / gold (medals.go)
 	for _, c := range g.cops { // who came (the newspaper)
 		if c.medic {
 			g.run.medic = true
@@ -290,6 +292,12 @@ func (g *Game) previewFinish() finishBreak {
 		}
 		f.finalExtra = f.total - sum
 	}
+	f.reto = g.retoBonus() // reto.go: fixed points, never multiplied
+	f.total += f.reto
+	f.secret = g.secretBonus() // secretguest.go: fixed points, never multiplied
+	f.total += f.secret
+	f.badday = g.badBonus() // personality.go: the bad-day guest eliminated, fixed, never multiplied
+	f.total += f.badday
 	f.wallet = int(float64(f.total) * g.perkMoney)
 	return f
 }
@@ -338,7 +346,13 @@ func (g *Game) levelDoneDemoSetup() {
 	}
 	g.run.slasher, g.run.camSeen, g.run.medic = true, 1, true
 	g.run.units = 1<<unitPolice | 1<<unitSWAT
+	g.paperDemoDeaths() // sample deaths for the news of the party (newspaper_party.go)
+	g.secretDemo()      // -secretguest: the secret guest found and the night's winner (secretguest.go, nightwinner.go)
+	g.nightDemo()
 	g.finishScore()
+	if g.obj != nil {
+		g.obj.demo = true // the objective of the level shown as met (levelobjectives.go)
+	}
 	g.awardMedal() // the medal of the party in the points table (medals.go); the progress is frozen here
 	g.mode = ModeLevelDone
 }

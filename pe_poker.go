@@ -449,6 +449,14 @@ func pokerUpdate(g *Game, a *partyAct, dt float64) bool {
 			pkrPhase(g, st, pkDeal, r)
 		}
 	}
+	if st.phase == pkSit { // the ones already sitting wait for the slow ones: hold them, or their pose runs out (gFun
+		// keeps 3 s) and the game broke before the first hand (TestPmPokerPlaysWithoutThePlayerAndCleansUp)
+		for _, s := range st.seats {
+			if s.sat {
+				s.m.keep()
+			}
+		}
+	}
 	if st.phase != pkSit {
 		for _, s := range st.seats {
 			s.m.keep()

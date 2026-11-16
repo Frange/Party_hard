@@ -58,7 +58,7 @@ const (
 // stormLevels: the open-air parties (by Def.Icon) where a storm makes sense: no roof over most of the floor
 // (indoor floor share 0-3 %), not daytime ITALIA, not the space station, not the island (it has its own weather).
 // The ski resort gets snow instead of rain (no lightning).
-var stormLevels = map[string]bool{"beach": true, "eiffel": true, "funfair": true, "stadium": true, "festival": true,
+var stormLevels = map[string]bool{"beach": true, "eiffel": true, "funfair": true, "stadium": true,
 	"grave": true, "circuit": true, "snow": true, "highway": true}
 
 // dawnLevels: night open-air parties where staying until sunrise is the classic ending of the night.
@@ -168,14 +168,14 @@ func (g *Game) weatherLevelReset() {
 	}
 	def := g.lvl.Def
 	campaign := g.levelIdx >= 0 && g.levelIdx < campaignN
-	p := weatherPlanFor(weatherDice(), def.Icon, campaign, def.Day, g.stealth, g.dc != nil)
+	p := weatherPlanFor(weatherDice(), def.Icon, campaign, !g.todIsNight(), g.stealth, g.dc != nil) // no dawn by day or at dusk (timeofday.go)
 	if dbgStorm > 0 && !g.stealth {
 		p = weatherPlan{storm: true, snow: def.Icon == "snow", at: 3, dur: 60, seed: 7}
 		if dbgStorm >= 2 && !p.snow {
 			p.strike, p.strikeAt = true, 9
 		}
 	}
-	if dbgDawn >= 0 && !g.stealth && !def.Day {
+	if dbgDawn >= 0 && !g.stealth && g.todIsNight() {
 		p.storm, p.strike, p.dawn = false, false, true
 		g.wth.dawnPin = dbgDawn / 100
 	}
@@ -446,7 +446,7 @@ func (g *Game) updateDawn(dt float64) {
 
 // dawnE: the eased dawn of the party (0 = night as always).
 func (g *Game) dawnE() float64 {
-	if g.lvl == nil || !g.wth.plan.dawn || g.lvl.Def.Day {
+	if g.lvl == nil || !g.wth.plan.dawn || !g.todIsNight() || g.todChanged() {
 		return 0
 	}
 	return smooth01(g.wth.dawnK)

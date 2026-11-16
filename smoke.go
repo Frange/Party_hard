@@ -318,6 +318,7 @@ func (g *Game) updateSmoke(dt float64) {
 			n := s.nades[i]
 			if g.stepNade(&n, dt) {
 				g.burstSmoke(n.pos, n.owner)
+				g.reactNote(rxBoom, n.pos) // reactions.go
 				continue
 			}
 			out = append(out, n)

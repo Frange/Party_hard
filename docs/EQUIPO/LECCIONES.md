@@ -76,6 +76,7 @@ GIT: NADIE LO TOCA. Solo el usuario hace commits, push y cambios del índice. Ni
 - [ ] QA da veredicto PASA / PASA CON RESERVAS / NO PASA, tras ejecutar él mismo tests y capturas.
 
 ## Pruebas y entrega
+- [ ] Un test que juega una fiesta entera en el juego compartido llama a `pinSession` + `pinDice` (testiso_test.go): dados "soft" que otro test dejó en marcha, `g.tick` (lo mueve `g.Update`), la biblioteca mp3 cargada, memorias de sesión y contadores de lástima cambiaban la partida y el test fallaba solo en la pasada completa (Grave/Comisaría/toro/pogo/policía, 2026-11-16).
 - [ ] Un test que cambia un global (noAssets, twoPlayerMode, dbgTwoPlayers, progressFrozen, testStartLevel, audioCtx...) lo restaura SIEMPRE con `t.Cleanup` (ghostfx_test.go dejó noAssets=true y rompió TestTitleThenIntroTheFirstTime en la pasada completa, 2026-11-04).
 - [ ] Si el cambio toca game.go, estado global o más de un área, QA exige la pasada completa `go test -count=1 -timeout 0 .` antes de PASA; los `-run` no detectan contaminación entre tests (el QA filtrado dio PASA y la pasada completa del build cazó un fallo, 2026-11-04).
 - [ ] Incidencia que no se reproduce = NO REPRODUCIDA, con los pasos intentados anotados; no se da por cerrada (capturas del cohete contaminadas por procesos paralelos, 2026-11-04).

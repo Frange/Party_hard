@@ -89,7 +89,7 @@ func (g *Game) partyGenreID() string {
 	if g.lvl == nil {
 		return ""
 	}
-	return genreForTitle(g.lvl.Def.Title).id
+	return g.partyGenre().id // the style of today (partystyle.go) or the usual genre
 }
 
 // musicPlan says what plays in a party and what the title card may claim about it. It is the single

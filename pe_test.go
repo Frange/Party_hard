@@ -27,7 +27,19 @@ func peLoad(t *testing.T, idx int, two bool) *Game {
 	prevPace, prevSc, prevTables := paceK, g.charSc, tablesOff
 	t.Cleanup(func() { paceK, g.charSc, jgGiven, tablesOff = prevPace, prevSc, nil, prevTables })
 	tablesOff = !peWithTables // no cloth tables unless the test wants them: the reactive tablehide would join in (pe_tables.go)
+	prevTwo, prevDbgTwo := twoPlayerMode, dbgTwoPlayers
+	t.Cleanup(func() { twoPlayerMode, dbgTwoPlayers = prevTwo, prevDbgTwo })
 	twoPlayerMode, dbgTwoPlayers = two, two
+	// every other own dice of the game (guard routes, twists, rivalries, personalities, blackout...): pinned per
+	// level and per party too, so the party plays the same whatever test ran before (testiso_test.go)
+	pinDice(t, peLoadSeed*7717+int64(idx)*31+1)
+	// ...and the session state pinDice and partyGame leave alone (the phrases said lately, the VIP-zone style dice, the
+	// pity counters of snakes and tanks, the killer of the last party): what an earlier test left changed the party
+	// (TestPevPogoStartsMidParty passed alone and failed in the full run)
+	pm, vs, sm, tm, klc := phraseMem, vipStyleRng, snakeMisses, tankMisses, killerLastCame
+	t.Cleanup(func() { phraseMem, vipStyleRng, snakeMisses, tankMisses, killerLastCame = pm, vs, sm, tm, klc })
+	phraseMem, snakeMisses, tankMisses, killerLastCame = map[string]float64{}, 0, 0, false
+	vipStyleRng = rand.New(rand.NewSource(peLoadSeed*7919 + int64(idx)*13 + 5))
 	// The session memory (memory.go) is global: loadLevel notes the witnesses of the previous party, and any test that killed
 	// before leaves its notes: the reactive "memory" event would start in this party (or not) depending on which test ran
 	// before. Every party of these tests starts with a clean memory, except in the test of the memory itself (peKeepMemory).
@@ -60,6 +72,7 @@ func peLoad(t *testing.T, idx int, two bool) *Game {
 	vipStyleDecision, vipMisses = vipStyle{}, 0
 	g.loadLevel(idx)
 	g.kp = killerPlan{}
+	duelBook = duelPlan{g: g, lvl: g.lvl} // no deadly dance duel (duelo.go, own dice) unless the test asks for it
 	fursuitLvl, fursuitWant = g.lvl, false
 	// nor the weapons on the floor (presets3.go): a guest who picks one up goes on a rampage and kills two or three
 	// (it broke TestFursuitPartyDanceAndBonus, "the suits changed the party", one run in a few)

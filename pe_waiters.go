@@ -11,7 +11,8 @@ import (
 // any drink). When the tray is empty the waiter goes back to the bar to restock. Sometimes (35 % of the waiters) he
 // trips on the way: everything falls, glass breaks on the floor, the ones close by get a fright and run a moment (nobody
 // is hurt, no body). The PLAYER can take something too with E when he is beside a waiter: a small bonus, once.
-// The waiters are actors of their own (not guests): they never count for the level and cannot be killed.
+// The waiters are actors of their own (not guests): they never count for the level; since v1.4.1 they can be stabbed
+// (pe_killperf.go: a body, the tray falls).
 //
 // WHEN: parties with a bar or a lounge feel (waitersIcons), 25 % of them, between 30 and 200 s, once.
 // ---------------------------------------------------------------------------

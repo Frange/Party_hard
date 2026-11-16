@@ -4,6 +4,7 @@ import (
 	"hash/fnv"
 	"math"
 	"math/rand"
+	"time"
 )
 
 // ---------------------------------------------------------------------------
@@ -103,6 +104,8 @@ var kidStreet struct {
 	own  map[*Guest]bool
 	st   map[*Guest]*kidStreetSt
 	rng  *rand.Rand
+	// arrive: how each kid of this party turns up (kidStreetRoll); a kid missing here does not come
+	arrive map[string]kidArrival
 }
 
 type kidStreetSt struct {
@@ -118,6 +121,7 @@ type kidStreetSt struct {
 func (g *Game) kidStreetSetup() {
 	kidStreet.lvl, kidStreet.on, kidStreet.comp, kidStreet.in = g.lvl, false, nil, nil
 	kidStreet.own, kidStreet.st = map[*Guest]bool{}, map[*Guest]*kidStreetSt{}
+	kidStreet.arrive = map[string]kidArrival{}
 	kidStreet.rng = rand.New(rand.NewSource(int64(g.levelIdx)*7727 + 13))
 	if g.lvl == nil || g.stealth || len(g.lvl.bowls) > 0 {
 		return
@@ -346,6 +350,7 @@ func (g *Game) kidStreetTick(gu *Guest, dt float64) {
 	if (gu.state == gGoto || gu.state == gIdle) && gu.timer < 1000 && !g.pevTaken(gu) && !g.kidStreetFrom(gu) {
 		g.kidStreetPick(gu)
 	}
+	g.kidStreetFleeLeash(gu)
 	// a trick on the flat when he stops (once per stop): the hop, a spin and the name of the trick
 	if gu.state == gIdle && len(gu.path) == 0 {
 		if !st.stopDone && gu.icon == "" {
@@ -414,20 +419,46 @@ func (g *Game) kidStreetFrom(gu *Guest) bool {
 	// one party in a few). Only checked while he stands in his area, so the way back from outside (kidStreetPath)
 	// is never refused again and again.
 	if gu.state == gGoto && len(gu.path) > 0 && kidStreetInCell(l, gu.pos) {
-		a := gu.pos
-		for _, b := range gu.path {
-			n := int(dist(a, b)/(navCell/2)) + 1
-			for k := 1; k <= n; k++ {
-				f := float64(k) / float64(n)
-				q := Vec{a.X + (b.X-a.X)*f, a.Y + (b.Y-a.Y)*f}
-				if !kidStreetInCell(l, q) && !l.Outdoor(q) {
-					return false
-				}
-			}
-			a = b
-		}
+		return kidStreetWayClear(l, gu.pos, gu.path)
 	}
 	return true
+}
+
+// kidStreetWayClear: the path from p never crosses an indoor cell outside the kids' area.
+func kidStreetWayClear(l *Level, p Vec, path []Vec) bool {
+	a := p
+	for _, b := range path {
+		n := int(dist(a, b)/(navCell/2)) + 1
+		for k := 1; k <= n; k++ {
+			f := float64(k) / float64(n)
+			q := Vec{a.X + (b.X-a.X)*f, a.Y + (b.Y-a.Y)*f}
+			if !kidStreetInCell(l, q) && !l.Outdoor(q) {
+				return false
+			}
+		}
+		a = b
+	}
+	return true
+}
+
+// kidStreetFleeLeash: a street kid frightened by something else of the party (a body, a fright, an animal...)
+// got the usual run to a random spot of the level, which may cross a building: on his ground he runs away
+// inside his area instead (kidStreetFleeTo), still frightened. (A path from outside his area is left alone:
+// it is the way back.)
+func (g *Game) kidStreetFleeLeash(gu *Guest) {
+	if gu.state != gScared && gu.state != gFlee && gu.state != gRun || len(gu.path) == 0 || g.pevTaken(gu) {
+		return
+	}
+	l := g.lvl
+	if !kidStreetInCell(l, gu.pos) {
+		return
+	}
+	if kidStreetInCell(l, gu.path[len(gu.path)-1]) && kidStreetWayClear(l, gu.pos, gu.path) {
+		return
+	}
+	if path, ok := g.kidStreetFleeTo(gu); ok {
+		gu.path = path // empty: no spot far enough on his ground, he stops scared where he is
+	}
 }
 
 // kidStreetInCell: p is on a cell of the street kids' area.
@@ -486,4 +517,172 @@ func kidStreetOwn(gu *Guest) {
 		kidStreet.own = map[*Guest]bool{}
 	}
 	kidStreet.own[gu] = true
+}
+
+// ---------------------------------------------------------------------------
+// Variety (v1.4.1, owner: "siempre salen por el mismo sitio, por la acera izquierda, y en todas las pantallas"):
+//   - WHO: in a party of the rule each of the three rolls his own dice (kidStreetShowP, ~55 %): some parties have
+//     the three, most one or two, a few none. The dice are our own (kidStreetDice), never g.rng, so the rest of the
+//     party keeps its dice. The SKATE PARK keeps the three (its bowls are theirs).
+//   - HOW: kidStreetStartP of them are already riding on their open ground when the party starts (a random cell of
+//     the area, away from the player's start); the rest ride in a few seconds later by one of the ways in of the
+//     party (kidStreetWays): the cell of their area nearest to each edge of the map that the area reaches, the cell
+//     next to each door that opens onto it, and the boat / the lift of the parties that have one. Every way is a
+//     cell of the area, which the player can reach from the start (kidStreetArea), so nobody is ever shut in.
+// ---------------------------------------------------------------------------
+
+const (
+	kidStreetShowP   = 0.55 // each kid comes to a party of the rule this often
+	kidStreetStartP  = 0.35 // ...already riding there when it starts (else he rides in by a way in)
+	kidStreetEdgeMax = 96.0 // an edge of the map is a way in when the area comes this close to it
+	kidStreetWayGap  = 80.0 // two ways in closer than this are the same one
+	kidStreetSpotGap = 120. // a kid already there is at least this far from the player's start
+)
+
+var (
+	kidStreetDice    = rand.New(rand.NewSource(time.Now().UnixNano() ^ 0x6b1d5))
+	kidStreetShowAll bool // tests: the three come, as before v1.4.1
+)
+
+// kidWay: a way into the party for a kid: a cell of his area (pos) and its name (L/R/T/B edge, door N, "ride" =
+// the boat or the lift of the party, "spot" = already there).
+type kidWay struct {
+	pos Vec
+	key string
+}
+
+// kidArrival: how one kid turns up in this party.
+type kidArrival struct {
+	way   kidWay
+	start bool // already riding when the party starts
+}
+
+// kidStreetWays: the ways in of the street kids' area of l (comp: its cells). ride: the party has a boat or a lift.
+func kidStreetWays(l *Level, comp []int, ride bool) []kidWay {
+	if l == nil || len(comp) == 0 {
+		return nil
+	}
+	var ways []kidWay
+	add := func(p Vec, key string) {
+		for _, w := range ways {
+			if w.key != "ride" && dist(w.pos, p) < kidStreetWayGap {
+				return
+			}
+		}
+		ways = append(ways, kidWay{p, key})
+	}
+	cellAt := func(c int) Vec { return cellCenter(c%l.cw, c/l.cw) }
+	nearest := func(score func(Vec) float64) (Vec, float64) {
+		best, bd := Vec{}, math.MaxFloat64
+		for _, c := range comp {
+			p := cellAt(c)
+			if d := score(p); d < bd {
+				best, bd = p, d
+			}
+		}
+		return best, bd
+	}
+	sides := []struct {
+		key   string
+		score func(Vec) float64
+	}{
+		{"L", func(p Vec) float64 { return p.X }},
+		{"R", func(p Vec) float64 { return l.W - p.X }},
+		{"T", func(p Vec) float64 { return p.Y }},
+		{"B", func(p Vec) float64 { return l.H - p.Y }},
+	}
+	for _, s := range sides {
+		if p, d := nearest(s.score); d <= kidStreetEdgeMax {
+			add(p, s.key)
+		}
+	}
+	for i, d := range l.Def.Doors {
+		c := Vec{d.R.X + d.R.W/2, d.R.Y + d.R.H/2}
+		if p, dd := nearest(func(q Vec) float64 { return dist(q, c) }); dd <= 40 {
+			add(p, "door"+string(rune('0'+i%10)))
+		}
+	}
+	if len(ways) < 2 { // the two ends of the area along its longest side: always far apart (kidStreetMinSpan)
+		lo, _ := nearest(func(p Vec) float64 { return p.X })
+		hi, _ := nearest(func(p Vec) float64 { return -p.X })
+		if math.Abs(hi.X-lo.X) < kidStreetMinSpan/2 {
+			lo, _ = nearest(func(p Vec) float64 { return p.Y })
+			hi, _ = nearest(func(p Vec) float64 { return -p.Y })
+		}
+		add(lo, "end1")
+		add(hi, "end2")
+	}
+	if ride {
+		ways = append(ways, kidWay{key: "ride"})
+	}
+	return ways
+}
+
+// kidStreetRoll: who of the three comes and how (r: the dice; start: the player's start, kept clear).
+func kidStreetRoll(r *rand.Rand, l *Level, comp []int, ways []kidWay, start Vec) map[string]kidArrival {
+	out := map[string]kidArrival{}
+	if len(comp) == 0 || len(ways) == 0 {
+		return out
+	}
+	for _, slug := range kidSlugs {
+		show := r.Float64() < kidStreetShowP
+		if !show && !kidStreetShowAll {
+			continue
+		}
+		if r.Float64() < kidStreetStartP {
+			c := comp[r.Intn(len(comp))]
+			for k := 0; k < 24; k++ {
+				if p := cellCenter(c%l.cw, c/l.cw); dist(p, start) >= kidStreetSpotGap {
+					break
+				}
+				c = comp[r.Intn(len(comp))]
+			}
+			out[slug] = kidArrival{way: kidWay{cellCenter(c%l.cw, c/l.cw), "spot"}, start: true}
+			continue
+		}
+		out[slug] = kidArrival{way: ways[r.Intn(len(ways))]}
+	}
+	return out
+}
+
+// kidStreetRide: the party brings its guests by boat / ship or by the lift (kidArrive keeps those ways in).
+func kidStreetRide(def *LevelDef) bool {
+	return def != nil && (def.Transit != "" || def.Police == "heli")
+}
+
+// kidStreetPlanArrivals: called by planKids in a party of the rule: rolls who comes and how.
+func (g *Game) kidStreetPlanArrivals() {
+	ways := kidStreetWays(g.lvl, kidStreet.comp, kidStreetRide(g.lvl.Def))
+	kidStreet.arrive = kidStreetRoll(kidStreetDice, g.lvl, kidStreet.comp, ways, g.lvl.Def.Start)
+}
+
+// kidStreetEnter: the kid turns up by his way: already riding on his ground, or riding in from an edge / a door.
+// False: his way is the party's boat or lift (kidArrive does that).
+func (g *Game) kidStreetEnter(slug, name string) bool {
+	a, ok := kidStreet.arrive[slug]
+	if !ok || !g.kidStreetActive() || a.way.key == "ride" {
+		return false
+	}
+	gu := g.addKidAt(slug, a.way.pos)
+	if gu == nil {
+		return true
+	}
+	g.kidStreetPick(gu)
+	if a.start {
+		gu.icon, gu.iconT = "", 0 // he was already there: no "¡Wiiii!" of arrival
+		return true
+	}
+	gu.hurry = true
+	door := len(a.way.key) > 4 && a.way.key[:4] == "door"
+	switch {
+	case slug == "diego" && door:
+		g.say(name + " llega en su monopatín por la puerta")
+	case door:
+		g.say(name + " llega en su patinete por la puerta")
+	case slug == "diego":
+		g.say(name + " llega en su monopatín por la acera")
+	default:
+		g.say(name + " llega en su patinete por la acera")
+	}
+	return true
 }

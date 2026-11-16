@@ -481,7 +481,7 @@ func (g *Game) drawJailHud(dst *ebiten.Image) {
 	if !g.is2P() || g.mode != ModePlay {
 		return
 	}
-	_, _, _, y := g.hudSide()
+	_, _, y := g.hudSide()
 	for _, p := range g.players() {
 		c := ringColor(p)
 		col := color.RGBA{c[0], c[1], c[2], 255}

@@ -108,6 +108,7 @@ func pevSwayX(gu *Guest, t, amp float64) float64 {
 
 // pevGuestKilled: a hook of killGuest. The gossiping granny dying is a fact for the newspaper (stat "abuela_dead").
 func (g *Game) pevGuestKilled(gu *Guest) {
+	g.paperNoteDeath(gu) // who died and how, for the news of the party (newspaper_party.go)
 	if f := pevFxs[gu]; f != nil {
 		f.trip, f.hid = 0, nil
 		if f.granny {

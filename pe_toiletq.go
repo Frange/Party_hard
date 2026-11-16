@@ -21,11 +21,11 @@ import (
 // inside) so the normal visitors and the portable-toilet queue keep working around him; the line is only a scene
 // of held guests (pevMem) in front of the door, and they are let go when it ends.
 //
-// WHEN: parties with a real toilet in the plan (or the fair / festival / beach, where the portable ones are the
+// WHEN: parties with a real toilet in the plan (or the fair / precinct (icon festival) / beach, where the portable ones are the
 // toilet), 20 %, between 60 and 240 s, once. Group "wc".
 // ---------------------------------------------------------------------------
 
-var toiletqIcons = map[string]bool{"festival": true, "funfair": true, "beach": true}
+var toiletqIcons = map[string]bool{"funfair": true, "beach": true}
 
 const (
 	tqSlot    = 13.0 // pixels between two people in the line

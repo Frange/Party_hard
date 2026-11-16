@@ -285,7 +285,7 @@ func TestVIPSuitLetsYouIn(t *testing.T) {
 }
 
 func TestVIPAttackWakesTheStaff(t *testing.T) {
-	g := vipGame(t, "FESTIVAL", false)
+	g := vipGame(t, "PARQUE DE ATRACCIONES", false)
 	g.p.pos = g.lvl.Def.Start
 	door := vipStaff(g, vipDoor)[0]
 	g.p.pos = Vec{door.pos.X + 10, door.pos.Y}
@@ -489,8 +489,13 @@ func TestVIPBehaviours(t *testing.T) {
 	if hits != vipByID("boxer").hp {
 		t.Errorf("tough VIP died after %d blows, want %d", hits, vipByID("boxer").hp)
 	}
-	// flee: runs away from the intruder
-	g = vipGame(t, "FESTIVAL", false)
+	// flee: the rock star runs away from the intruder (v1.5.0: the FESTIVAL, his party, became the COMISARÍA; he is
+	// tried at the funfair)
+	oldPlan := vipPlan["PARQUE DE ATRACCIONES"]
+	t.Cleanup(func() { vipPlan["PARQUE DE ATRACCIONES"] = oldPlan })
+	vipPlan["PARQUE DE ATRACCIONES"] = "rockstar"
+	g = vipGame(t, "PARQUE DE ATRACCIONES", false)
+	vipPlan["PARQUE DE ATRACCIONES"] = oldPlan
 	boss = vipStaff(g, vipBoss)[0]
 	start := boss.pos
 	g.p.pos = Vec{boss.pos.X - 18, boss.pos.Y}

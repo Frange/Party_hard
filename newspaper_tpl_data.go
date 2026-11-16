@@ -88,8 +88,6 @@ var ptPlaces = []ptNoun{
 	{es: "banquillo", en: "bench", theme: "hockey"},
 	{es: "cabina del DJ", fem: true, en: "DJ booth", theme: "disco"},
 	{es: "bola de espejos", fem: true, en: "mirror ball", theme: "disco70"},
-	{es: "escenario", en: "main stage", theme: "festival"},
-	{es: "zona de acampada", fem: true, en: "campsite", theme: "festival"},
 	{es: "rampa", fem: true, en: "half-pipe", theme: "skate"},
 	{es: "parrilla de salida", fem: true, en: "starting grid", theme: "circuit"},
 	{es: "azotea", fem: true, en: "rooftop", theme: "roof"},

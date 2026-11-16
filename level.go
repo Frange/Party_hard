@@ -134,6 +134,7 @@ type LevelDef struct {
 	RoadCar     string               // vehicle that drives the roads (default: ordinary cars)
 	PropScale   float64              // props added to the level when it loads (phones, toilets, items) get this size too
 	CharScale   float64              // 0 or 1 = normal; below 1 every person is drawn smaller and walks slower (the island)
+	edited      bool                 // an editor correction (override) was applied: no layout variants (layout.go)
 }
 
 type Prop struct {

@@ -105,9 +105,28 @@ func (g *Game) pevTaken(gu *Guest) bool {
 	return false
 }
 
+// pevPaired: he is really with somebody now (walking to a chat, waiting for him, chatting, kissing, dancing together).
+// The partner pointer is not cleared when a chat ends (game.go): an idle guest whose chat is over is not paired, and
+// counting him as busy left only 1 guest in 5 free for the party events (the conga and the pogo never found people).
+func pevPaired(gu *Guest) bool {
+	p := gu.partner
+	if p == nil || p.out() || p.partner != gu {
+		return false
+	}
+	switch p.state {
+	case gChatGo, gWaitP, gChat, gKiss, gDanceWith:
+		return true
+	}
+	switch gu.state {
+	case gChatGo, gWaitP, gChat, gKiss, gDanceWith:
+		return true
+	}
+	return false
+}
+
 // pevFreeGuest: a guest who can be taken without breaking anything he is doing.
 func (g *Game) pevFreeGuest(gu *Guest) bool {
-	if !lifeFree(gu) || gu.quirk != "" || gu.leader != nil || gu.armed || gu.partner != nil || g.inSelfie(gu) || g.inContest(gu) || g.pevTaken(gu) {
+	if !lifeFree(gu) || gu.quirk != "" || gu.leader != nil || gu.armed || pevPaired(gu) || g.inSelfie(gu) || g.inContest(gu) || g.pevTaken(gu) {
 		return false
 	}
 	if starSlugs[guestSlug(gu)] || g.duet != nil && (g.duet.a == gu || g.duet.b == gu) { // they have acts of their own
@@ -310,6 +329,7 @@ type pevPerf struct {
 	path       []Vec
 	moving     bool
 	anim       float64
+	dead       bool // stabbed (pe_killperf.go): his body lies on the floor, he is never drawn nor moved again
 }
 
 func newPevPerf(spec CharSpec, entry Vec, dir Dir) *pevPerf {
@@ -321,6 +341,10 @@ const pevPerfSpeed = 22.0
 
 // step walks along path; true = arrived (or nothing to walk).
 func (pf *pevPerf) step(dt float64) bool {
+	if pf.dead {
+		pf.moving = false
+		return true
+	}
 	m, arr := follow(&pf.pos, &pf.dir, &pf.path, pevPerfSpeed, dt)
 	pf.moving = m
 	if m {
@@ -331,6 +355,9 @@ func (pf *pevPerf) step(dt float64) bool {
 
 // draw: the artist in the animation given (or walking if he is on the move).
 func (pf *pevPerf) draw(g *Game, dst *ebiten.Image, anim int, phase float64) {
+	if pf.dead {
+		return
+	}
 	if pf.moving {
 		anim, phase = AnimWalk, pf.anim
 	}
@@ -664,6 +691,11 @@ func (g *Game) pevShowStart(spec CharSpec, actLen float64, outdoor bool) (*pevSh
 func (g *Game) pevShowStep(s *pevShow, dt float64, watchers int, every float64, land func(n int)) bool {
 	r := partyDice()
 	age := g.time - s.t0
+	if s.pf.dead { // the artist was stabbed (pe_killperf.go): the audience goes, the coins and the act are over
+		s.crowd.release(g, r)
+		s.coins = nil
+		return true
+	}
 	switch s.phase {
 	case showEnter:
 		if s.pf.step(dt) {

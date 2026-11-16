@@ -11,9 +11,9 @@ import (
 //
 // Before: EVERY level had one 28-68 s after the start and, after each one was caught, up to two more 70-130 s later.
 // Now (killerRegulation):
-//   - a level has a killer with probability killerChance (0.30; 0.22 until 2026-11-12, the owner asked for a bit
-//     more), at a random moment (killerAtMin..killerAtMax); never two parties in a row with one: on average about
-//     1 party in 4 (0.23). The old slow-player accelerator
+//   - a level has a killer with probability killerChance (0.42 since v1.4.1, owner: "voy por la 12 y no he visto
+//     ninguno"; 0.30 before, 0.22 until 2026-11-12), at a random moment (killerAtMin..killerAtMax, 30 s - 2:00); never
+//     two parties in a row where one CAME: on average about 1 party in 3-4 (0.30). The old slow-player accelerator
 //     (3:30, one comes anyway) was REMOVED: it gave a killer to almost every long party;
 //   - at most ONE per level, unless the level passes killerSecondAfter (5:00): then one more (two in total at most);
 //   - never in STEALTH (those levels never plan one), not in cinematics (they never run updateSlasher);
@@ -27,9 +27,9 @@ import (
 
 const (
 	killerRegulation  = true
-	killerChance      = 0.30 // per party; with no back-to-back parties the real rate is p/(1+p) = ~0.23 (about 1 in 4)
+	killerChance      = 0.42 // per party; with no back-to-back parties the real rate is p/(1+p) = ~0.30 (about 1 in 3-4)
 	killerAtMin       = 30.0
-	killerAtMax       = 150.0
+	killerAtMax       = 120.0
 	killerSecondAfter = 300.0 // 5:00
 	killerForcedAt    = 6.0
 )
@@ -50,8 +50,12 @@ var dbgKiller bool
 type killerPlan struct {
 	planned bool
 	at      float64
-	spawned int // killers that came in this level
+	spawned int  // killers that came in this level
+	played  bool // the level was really played (killerDue ran in ModePlay): not a menu backdrop
 }
+
+// killerLastCame: a killer came in the last level that was really played (the "never two in a row" rule).
+var killerLastCame bool
 
 // killerPlanFor decides whether a level gets a killer and when (its own rand: the dice of the party are not moved).
 func killerPlanFor(r *rand.Rand, stealth bool) killerPlan {
@@ -87,7 +91,14 @@ func (k killerPlan) allowed(t float64) int {
 
 // killerLevelReset runs when a level loads.
 func (g *Game) killerLevelReset() {
-	prev := g.kp.planned
+	// v1.4.1: "the previous party had one" = a killer really CAME in the last level played (spawned). It used to be
+	// "was planned", and every load that is not a party (the menu and list backdrop, a retry before his moment, the
+	// RETO list) rolled the dice too: a plan rolled there blocked the next real party, so far fewer came than planned.
+	// A load that was never played keeps the answer of the last party that was.
+	if g.kp.played || g.kp.spawned > 0 {
+		killerLastCame = g.kp.spawned > 0
+	}
+	prev := killerLastCame
 	g.kp = killerPlan{}
 	if !killerRegulation {
 		return
@@ -112,6 +123,7 @@ func (g *Game) killerLevelReset() {
 
 // killerDue: may a new killer come now?
 func (g *Game) killerDue() bool {
+	g.kp.played = true // only the party being played asks (updateSlasher)
 	if !killerRegulation {
 		return !g.slasherDone && g.time >= g.slasherT
 	}

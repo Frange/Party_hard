@@ -36,20 +36,23 @@ const padDeadzone = 0.25
 // Hardware access goes through these variables so that the tests can feed fake pads.
 var (
 	padIDsFn  = defaultPadIDs
-	padHeldFn = ebiten.IsStandardGamepadButtonPressed
-	padJustFn = inpututil.IsStandardGamepadButtonJustPressed
-	padAxisFn = ebiten.StandardGamepadAxisValue
+	padHeldFn = padHeldAny // standard layout, or the raw fallback of the pads Ebiten does not know (padraw.go)
+	padJustFn = padJustAny
+	padAxisFn = padAxisAny
 )
 
-// defaultPadIDs lists the connected gamepads with a standard layout.
+// defaultPadIDs lists every connected gamepad: the standard ones first, then the ones without a standard
+// layout (read raw, padraw.go). Before v1.4.1 those were dropped and such a pad was never detected.
 func defaultPadIDs() []ebiten.GamepadID {
-	var out []ebiten.GamepadID
-	for _, id := range ebiten.AppendGamepadIDs(nil) {
-		if ebiten.IsStandardGamepadLayoutAvailable(id) {
-			out = append(out, id)
+	var std, raw []ebiten.GamepadID
+	for _, id := range allPadIDs() {
+		if rawStdFn(id) {
+			std = append(std, id)
+		} else {
+			raw = append(raw, id)
 		}
 	}
-	return out
+	return append(std, raw...)
 }
 
 func activeGamepad() (ebiten.GamepadID, bool) {
@@ -70,6 +73,14 @@ func padConnected() bool {
 // padAxis returns the left stick / D-pad direction of the active gamepad,
 // each roughly in [-1,1], or (0,0) if no gamepad is connected.
 func padAxis() (dx, dy float64) {
+	if !twoInput { // one player: whichever pad is being moved (a phantom device cannot hide the real one)
+		for _, id := range padList() {
+			if dx, dy = padAxisOf(id); dx != 0 || dy != 0 {
+				return dx, dy
+			}
+		}
+		return 0, 0
+	}
 	id, ok := activeGamepad()
 	if !ok {
 		return 0, 0
@@ -102,12 +113,29 @@ func padAxisOf(id ebiten.GamepadID) (dx, dy float64) {
 	return dx, dy
 }
 
+// padPressed / padJustPressed: with one player any connected pad counts (v1.4.1); with two, the player's own.
 func padPressed(b ebiten.StandardGamepadButton) bool {
+	if !twoInput {
+		for _, id := range padList() {
+			if padHeldFn(id, b) {
+				return true
+			}
+		}
+		return false
+	}
 	id, ok := activeGamepad()
 	return ok && padHeldFn(id, b)
 }
 
 func padJustPressed(b ebiten.StandardGamepadButton) bool {
+	if !twoInput {
+		for _, id := range padList() {
+			if padJustFn(id, b) {
+				return true
+			}
+		}
+		return false
+	}
 	id, ok := activeGamepad()
 	return ok && padJustFn(id, b)
 }
@@ -296,7 +324,7 @@ var dbgPadHints bool
 // hardware access of trackInputDevice, for the tests
 var (
 	keysJustFn    = inpututil.AppendJustPressedKeys
-	padButtonsFn  = inpututil.AppendJustPressedStandardGamepadButtons
+	padButtonsFn  = padJustButtons
 	devKeyBuf     []ebiten.Key
 	devPadBuf     []ebiten.StandardGamepadButton
 	trackPadAxisT = 0.5 // a stick pushed this far counts as using the pad
@@ -312,7 +340,7 @@ func trackInputDevice() {
 		devPadBuf = padButtonsFn(id, devPadBuf[:0])
 		dx := padAxisFn(id, ebiten.StandardGamepadAxisLeftStickHorizontal)
 		dy := padAxisFn(id, ebiten.StandardGamepadAxisLeftStickVertical)
-		if len(devPadBuf) > 0 || dx > trackPadAxisT || dx < -trackPadAxisT || dy > trackPadAxisT || dy < -trackPadAxisT {
+		if len(devPadBuf) > 0 || rawAnyJustFn(id) || dx > trackPadAxisT || dx < -trackPadAxisT || dy > trackPadAxisT || dy < -trackPadAxisT {
 			lastInputPad = true
 			return
 		}
@@ -468,6 +496,9 @@ func bindingFrom(sb savedBinding, def Binding) Binding {
 		}
 	}
 	b.Pad = ebiten.StandardGamepadButton(sb.Pad)
+	if b.Pad < noPad || b.Pad > ebiten.StandardGamepadButtonMax { // a broken value: the default button
+		b.Pad = def.Pad
+	}
 	return b
 }
 

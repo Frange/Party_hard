@@ -291,6 +291,7 @@ func (g *Game) eachSlasher(fn func()) {
 		fn()
 		g.swapSlasherSlot()
 	}
+	g.objGraveEach(fn) // the five killers of the CEMENTERIO (levelobjectives_sp1.go)
 }
 
 // allSlashers lists the special killers of the party (one or two).
@@ -301,6 +302,11 @@ func (g *Game) allSlashers() []*Slasher {
 	}
 	if g.slot2.s != nil {
 		out = append(out, g.slot2.s)
+	}
+	for _, sl := range g.objGraveSlots() { // the five killers of the CEMENTERIO (levelobjectives_sp1.go)
+		if sl.s != nil {
+			out = append(out, sl.s)
+		}
 	}
 	return out
 }

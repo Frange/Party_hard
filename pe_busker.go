@@ -13,11 +13,11 @@ import (
 // rhythm (the sway of the animation, no new audio), some guests stop to listen and toss coins into the hat, and
 // they clap at the end. They leave when they are done. No points, nothing to pick up.
 //
-// WHEN: open-air parties with a street, square or beach feel (Paris, fair, festival, beach) and the ski resort
+// WHEN: open-air parties with a street, square or beach feel (Paris, fair, precinct (icon festival), beach) and the ski resort
 // terrace; 25 % of them, between 40 and 200 s, up to twice. Group "street".
 // ---------------------------------------------------------------------------
 
-var buskerIcons = map[string]bool{"eiffel": true, "funfair": true, "festival": true, "beach": true, "snow": true}
+var buskerIcons = map[string]bool{"eiffel": true, "funfair": true, "beach": true, "snow": true}
 
 const buskActLen = 26.0
 
@@ -30,6 +30,7 @@ type buskerState struct {
 	duo     bool
 	prev    int
 	cheered int
+	fled    bool // one of the duo was stabbed: the other walks out (pe_killperf.go)
 }
 
 func (b *buskerState) pevHas(gu *Guest) bool { return b.show.pevHas(gu) }
@@ -96,6 +97,13 @@ func buskerUpdate(g *Game, a *partyAct, dt float64) bool {
 	n := 3 + r.Intn(2)
 	if st.duo {
 		n++
+	}
+	if st.second != nil && (st.fled || st.show.pf.dead || st.second.dead) {
+		if buskerFlee(g, st, dt) {
+			st.show.end(g)
+			return true
+		}
+		return false
 	}
 	done := g.pevShowStep(&st.show, dt, n, 3.6, nil)
 	if st.second != nil {

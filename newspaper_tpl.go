@@ -56,6 +56,8 @@ type ptVals struct {
 	P, Q, F ptPerson
 	A, L, O ptNoun
 	N, M    int
+	V, G, I ptPerson // the news of the party (newspaper_party.go): a guest who died, a guest who was there, the VIP
+	C       string   // how V died (a key of paperCauses)
 }
 
 // paperTplGeneral: the contexts every party has (the others only exist when the party had them, and go first).
@@ -190,6 +192,9 @@ func paperTplByID(id string) *paperTpl {
 func paperTplIDs(f paperFacts) []string {
 	var out []string
 	for _, p := range paperTplPicks(f) {
+		out = append(out, p.id)
+	}
+	for _, p := range paperLevelPicks(f) { // the news of the party (newspaper_party.go)
 		out = append(out, p.id)
 	}
 	return out
@@ -343,6 +348,21 @@ func (v *ptVals) slot(tok, lang string) string {
 		return v.L.form(form, lang)
 	case "O":
 		return v.O.form(form, lang)
+	case "V":
+		return v.V.form(form, lang)
+	case "G":
+		return v.G.form(form, lang)
+	case "I":
+		return v.I.form(form, lang)
+	case "C":
+		c, ok := paperCauses[v.C]
+		if !ok {
+			c = paperCauses["other"]
+		}
+		if lang == "en" {
+			return c[1]
+		}
+		return strings.ReplaceAll(c[0], "{o}", pick2(v.V.fem, "a", "o"))
 	case "N":
 		return strconv.Itoa(v.N)
 	case "M":

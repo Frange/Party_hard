@@ -51,7 +51,7 @@ func TestFootprintsOnlyInPlanLevelsAndWhenMoving(t *testing.T) {
 	for _, e := range footprintPlan {
 		idx := ambientLevelIdx(e.Title)
 		if idx < 0 {
-			if e.Title == "PLAYA" { // generated for the random mode only
+			if e.Title == "PLAYA" || e.Title == "FESTIVAL" { // generated only (random mode / the editor's random level; v1.5.0 the COMISARÍA took the festival's place)
 				continue
 			}
 			t.Fatalf("plan level %s does not exist", e.Title)

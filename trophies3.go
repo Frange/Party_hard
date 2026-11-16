@@ -6,13 +6,13 @@ package main
 //	s_lastone  die when only ONE guest was missing to finish the party   (stat "lastone", set in die())
 //	s_noknife  complete a party without a single knife kill              (stat "noknife", set in completeLevel())
 //	s_shopall  own everything the shop sells                             (checked in checkTrophies, shopAllBought)
-//	s_daily    complete RETO DE HOY once                                  (stat "daily", set in dailyWin, daily.go)
+//	s_daily    complete a RETO once (stat "daily": retoWin in reto.go since v1.4.1; dailyWin, daily.go, is inert)
 func init() {
 	sec := []Trophy{
 		{"s_lastone", "Tan cerca, tan muerto", "Muere cuando solo te faltaba 1 invitado para acabar la fiesta.", "lastone", 1, evr("secret:lastone", "Medalla secreta", "Un honor discreto. No lo cuentes.")},
 		{"s_noknife", "Yo no he sido", "Completa una fiesta sin matar con el cuchillo (veneno y trampas no cuentan).", "noknife", 1, evr("secret:noknife", "Medalla secreta", "Un honor discreto. No lo cuentes.")},
 		{"s_shopall", "Liquidación total", "Compra todo lo que vende la tienda.", "shopall", 1, evr("secret:shopall", "Medalla secreta", "Un honor discreto. No lo cuentes.")},
-		{"s_daily", "Deberes hechos, funeral incluido", "Completa el RETO DE HOY.", "daily", 1, evr("secret:daily", "Medalla secreta", "Un honor discreto. No lo cuentes.")},
+		{"s_daily", "Deberes hechos, funeral incluido", "Completa un RETO.", "daily", 1, evr("secret:daily", "Medalla secreta", "Un honor discreto. No lo cuentes.")},
 	}
 	at := len(trophyList)
 	for i, t := range trophyList {
@@ -33,7 +33,7 @@ func init() {
 		"Liquidación total":                   "Clearance sale",
 		"Compra todo lo que vende la tienda.": "Buy everything the shop sells.",
 		"Deberes hechos, funeral incluido":    "Homework done, funeral included",
-		"Completa el RETO DE HOY.":            "Complete TODAY'S CHALLENGE.",
+		"Completa un RETO.":                   "Complete a CHALLENGE.",
 	} {
 		if _, ok := langDataEN[k]; !ok {
 			langDataEN[k] = v

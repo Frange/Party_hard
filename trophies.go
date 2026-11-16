@@ -273,9 +273,12 @@ type trophyToast struct {
 	name, reward string
 	t            float64
 	secret       bool
-	medal        int // a medal reached during the party (medals.go medalLive): medalBronze..medalGold, 0 = a trophy
-	medalGoal    int // ...and the kill target its thresholds come from (the "next medal" line)
+	medal        int  // the objective of the level (levelobjectives.go): medalGold = its toast, 0 = a trophy
+	objFail      bool // ...the "failed" toast instead of the "met" one
 	lvl          *Level
+	reto         int  // a RETO card of the party (reto.go): bank index + 1, 0 = not a RETO
+	retoDone     bool // ...the "met" card instead of the start one
+	secretGuest  int  // the secret guest found (secretguest.go): his points, 0 = not that card; name = his name
 }
 
 const (
@@ -292,7 +295,7 @@ func (g *Game) toastHeld() bool {
 
 func (g *Game) updateToasts(dt float64) {
 	// a medal belongs to its party: one still waiting when the party is over (or another one began) is dropped
-	for len(g.toasts) > 0 && g.toasts[0].medal > 0 && (g.toasts[0].lvl != g.lvl || g.mode != ModePlay) {
+	for len(g.toasts) > 0 && (g.toasts[0].medal > 0 || g.toasts[0].reto > 0 || g.toasts[0].secretGuest > 0) && (g.toasts[0].lvl != g.lvl || g.mode != ModePlay) {
 		g.toasts = g.toasts[1:]
 	}
 	if len(g.toasts) == 0 {
@@ -316,8 +319,14 @@ func (g *Game) drawToast(dst *ebiten.Image) {
 	}
 	tt := g.toasts[0]
 	w, h := 400.0, 64.0
-	if tt.medal > 0 { // a medal is not a trophy: a smaller pill (medalToastW x medalToastH)
-		w, h = medalToastW, medalToastH
+	if tt.medal > 0 { // the objective toast is not a trophy: the medal pill, as wide as its text needs
+		w, h = g.objToastW(tt), medalToastH
+	}
+	if tt.reto > 0 { // the RETO card (reto.go): the medal pill, as wide as its text needs
+		w, h = g.retoToastW(tt), medalToastH
+	}
+	if tt.secretGuest > 0 { // the secret guest card (secretguest.go): the same pill
+		w, h = g.secretToastW(tt), medalToastH
 	}
 	slide := 1.0
 	switch {
@@ -337,15 +346,16 @@ func (g *Game) drawToast(dst *ebiten.Image) {
 	filledEllipse(dst, x+w-10, y+10, 10, 10, rgb(0x14161e))
 	filledEllipse(dst, x+10, y+h-10, 10, 10, rgb(0x14161e))
 	filledEllipse(dst, x+w-10, y+h-10, 10, 10, rgb(0x14161e))
-	if tt.medal > 0 { // the medal in its colours, its name and the next step: two lines
-		cx, cy := x+26, y+h/2
-		_, face, _ := medalCols(tt.medal)
-		filledEllipse(dst, cx, cy, 17, 17, rgb(0x2a2c3a))
-		filledEllipse(dst, cx, cy, 14, 14, rgb(0x3a3c4e))
-		drawMedalS(dst, cx-10, cy-14, tt.medal, 2)
-		_, name, foot := medalToastLines(tt.medal, tt.medalGoal)
-		g.drawText(dst, name, x+52, y+7, rgb(0xf4f6ff), 1)
-		g.drawText(dst, foot, x+52, y+24, face, 1)
+	if tt.reto > 0 {
+		g.drawRetoToast(dst, tt, x, y, h)
+		return
+	}
+	if tt.secretGuest > 0 {
+		g.drawSecretToast(dst, tt, x, y, h)
+		return
+	}
+	if tt.medal > 0 { // the objective of the level met / failed (levelobjectives.go): two lines
+		g.drawObjToast(dst, tt, x, y, h)
 		return
 	}
 	// the gold cup in a circle

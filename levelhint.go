@@ -20,9 +20,10 @@ import (
 // ---------------------------------------------------------------------------
 
 const (
-	lhDur    = 4.8 // seconds on screen, counted from the end of the start marker
-	lhBottom = 70.0
-	lhLineH  = 12.0
+	lhDur      = 4.8 // seconds on screen, counted from the end of the start marker
+	lhObjExtra = 2.4 // ...plus this with the objective of the level (levelobjectives.go): the objective has time too
+	lhBottom   = 70.0
+	lhLineH    = 12.0
 )
 
 // lhActionFn: an action key was just pressed (hit, use or dance, either player); the tests replace it.
@@ -46,30 +47,29 @@ type hintTheme struct{ goal, tip string }
 
 // hintThemes: by icon key (campaign.go / levelIconColors). Every line is at most 48 characters.
 var hintThemes = map[string]hintTheme{
-	"house":    {"Fiesta en casa: que no quede ni uno en pie", "Los armarios y arbustos son buenos escondites"},
-	"beach":    {"Fiesta en la playa: la arena no cuenta nada", "Cuidado con los socorristas, siempre miran"},
-	"neon":     {"Noche de neón: apaga a todos los invitados", "Con tanta luz, mejor ve por las sombras"},
-	"bull":     {"Plaza de toros: hoy el toro eres tú", "El toro no distingue entre invitados y tú"},
-	"eiffel":   {"París de noche: sin testigos ni baguettes", "Los mimos callan, pero los gendarmes no"},
-	"boat":     {"Crucero nocturno: aquí nadie oye nada", "Los guardias hacen ronda: vigila la cubierta"},
-	"funfair":  {"Feria: ni noria ni algodón, solo tú y ellos", "Entre atracciones hay buenos rincones ciegos"},
-	"stadium":  {"Estadio: deja el campo sin hinchas", "El público grita, pero nadie mira lo bajo"},
-	"disco":    {"Discoteca: haz callar la pista", "El DJ aguanta el ritmo; tú, el cuchillo"},
-	"festival": {"Festival: que la última canción sea la tuya", "Entre el público es fácil pasar desapercibido"},
-	"skate":    {"Skate park: nadie baja de la rampa vivo", "Los patinadores corren más: no los persigas"},
-	"grave":    {"Cementerio: aquí ya hay sitio de sobra", "Los muertos no hablan; los vivos, sí"},
-	"cinema":   {"Cine: la última sesión no tiene final feliz", "En la oscuridad nadie ve, salvo las cámaras"},
-	"circuit":  {"Circuito: ni una vuelta más para nadie", "Los coches cruzan la pista: no te atropellen"},
-	"snow":     {"Estación de esquí: la nieve lo tapa todo", "El hielo y la gente no se llevan bien contigo"},
-	"roof":     {"Azotea: vacía la fiesta de las alturas", "Desde aquí arriba se ve quién te mira"},
-	"casino":   {"Casino: la banca siempre gana, y tú también", "Cuidado con las cámaras y los de seguridad"},
-	"highway":  {"Autopista: cuidado con el tráfico, y con ellos", "Cruza solo cuando no pase ningún coche"},
-	"train":    {"Estación de tren: nadie coge el último tren", "Los vigilantes hacen ronda: mide tus pasos"},
-	"station":  {"Estación espacial: en el espacio nadie te oye", "Con poca gravedad los nervios, no la puntería"},
-	"pub":      {"Pub: la última ronda corre de tu cuenta", "El camarero lo ve todo: cuida tus pasos"},
-	"plaza":    {"Plaza europea: vacía el paseo sin hacer ruido", "La gente cae bien en las esquinas de la plaza"},
-	"market":   {"Mercado: aquí todo está a buen precio", "Los puestos tapan la vista: úsalos"},
-	"mall":     {"Centro comercial: liquidación de invitados", "Muchas cámaras y mucha gente: mide bien"},
+	"house":   {"Fiesta en casa: que no quede ni uno en pie", "Los armarios y arbustos son buenos escondites"},
+	"beach":   {"Fiesta en la playa: la arena no cuenta nada", "Cuidado con los socorristas, siempre miran"},
+	"neon":    {"Noche de neón: apaga a todos los invitados", "Con tanta luz, mejor ve por las sombras"},
+	"bull":    {"Plaza de toros: hoy el toro eres tú", "Deja trabajar al toro: tú no mates a nadie"},
+	"eiffel":  {"París de noche: sin testigos ni baguettes", "Los mimos callan, pero los gendarmes no"},
+	"boat":    {"Crucero nocturno: aquí nadie oye nada", "Los guardias hacen ronda: vigila la cubierta"},
+	"funfair": {"Feria: ni noria ni algodón, solo tú y ellos", "Entre atracciones hay buenos rincones ciegos"},
+	"stadium": {"Estadio: deja el campo sin hinchas", "El público grita, pero nadie mira lo bajo"},
+	"disco":   {"Discoteca: haz callar la pista", "El DJ aguanta el ritmo; tú, el cuchillo"},
+	"skate":   {"Skate park: nadie baja de la rampa vivo", "Los patinadores corren más: no los persigas"},
+	"grave":   {"Cementerio: aquí ya hay sitio de sobra", "Los muertos no hablan; los vivos, sí"},
+	"cinema":  {"Cine: la última sesión no tiene final feliz", "En la oscuridad nadie ve, salvo las cámaras"},
+	"circuit": {"Circuito: ni una vuelta más para nadie", "Los coches cruzan la pista: no te atropellen"},
+	"snow":    {"Estación de esquí: la nieve lo tapa todo", "El hielo y la gente no se llevan bien contigo"},
+	"roof":    {"Azotea: vacía la fiesta de las alturas", "Desde aquí arriba se ve quién te mira"},
+	"casino":  {"Casino: la banca siempre gana, y tú también", "Cuidado con las cámaras y los de seguridad"},
+	"highway": {"Autopista: cuidado con el tráfico, y con ellos", "Cruza solo cuando no pase ningún coche"},
+	"train":   {"Estación de tren: nadie coge el último tren", "Los vigilantes hacen ronda: mide tus pasos"},
+	"station": {"Estación espacial: en el espacio nadie te oye", "Con poca gravedad los nervios, no la puntería"},
+	"pub":     {"Pub: la última ronda corre de tu cuenta", "El camarero lo ve todo: cuida tus pasos"},
+	"plaza":   {"Plaza europea: vacía el paseo sin hacer ruido", "La gente cae bien en las esquinas de la plaza"},
+	"market":  {"Mercado: aquí todo está a buen precio", "Los puestos tapan la vista: úsalos"},
+	"mall":    {"Centro comercial: liquidación de invitados", "Muchas cámaras y mucha gente: mide bien"},
 }
 
 // hintGeneric: for a level without an entry in the table.
@@ -136,6 +136,11 @@ func (g *Game) levelHintLines() []string {
 			disguise = true
 		}
 	}
+	if hintThemeOf(g.lvl.Def) == "bull" {
+		// the medal of the bullring is won with NO kill of yours, and traps and poison count as yours
+		// (levelobjectives.go): its own tip, never "arm a trap and wait"
+		traps, poison = false, false
+	}
 	switch {
 	case g.lvl.vip != nil:
 		tip = hintVIP
@@ -153,15 +158,29 @@ func (g *Game) levelHintLines() []string {
 
 func (h *levelHint) reset(g *Game) {
 	*h = levelHint{lines: g.levelHintLines()}
-	if m := g.medalHintLine(); m != "" && len(h.lines) > 0 { // the points of the medals (medals.go), a third line
-		h.lines = append(h.lines, m)
+	h.addObjective(g)
+}
+
+// addObjective: with the objective of the level armed (objBegin, after loadLevel), lines 3 and 4 are "Objetivo: ..."
+// and the special line of the level (levelobjectives.go).
+func (h *levelHint) addObjective(g *Game) {
+	if pl := g.objPlateLines(); pl != nil && len(h.lines) == 2 {
+		h.lines = append(h.lines, pl...)
 	}
+}
+
+// dur: the seconds the plate stays (longer with the objective of the level).
+func (h *levelHint) dur() float64 {
+	if len(h.lines) > 3 {
+		return lhDur + lhObjExtra
+	}
+	return lhDur
 }
 
 // active: the plate is on screen right now.
 func (g *Game) levelHintActive() bool {
 	h := &g.lh
-	return levelHintOn && !h.closed && len(h.lines) > 0 && h.t < lhDur &&
+	return levelHintOn && !h.closed && len(h.lines) > 0 && h.t < h.dur() &&
 		g.mode == ModePlay && !g.stealth && g.lvl != nil && !g.sb.active()
 }
 
@@ -178,8 +197,8 @@ func (g *Game) updateLevelHint(dt float64) {
 }
 
 // levelHintShown: the lines on the plate now. The plate stays two lines tall (taller, it covered the players at the
-// start): with the medals line of a campaign party (medals.go) the second line shows the tip for the first half of
-// the time and the points of the medals for the second half.
+// start): with the objective of the level (levelobjectives.go) it shows the goal of the party and the tip for the
+// first lhDur/2 seconds and then "Objetivo: ..." and the special line of the level until the end.
 func (g *Game) levelHintShown() []string {
 	h := &g.lh
 	if len(h.lines) <= 2 {
@@ -187,6 +206,9 @@ func (g *Game) levelHintShown() []string {
 	}
 	if h.t < lhDur/2 {
 		return h.lines[:2]
+	}
+	if len(h.lines) > 3 {
+		return h.lines[2:4]
 	}
 	return []string{h.lines[0], h.lines[2]}
 }
@@ -202,7 +224,7 @@ func (g *Game) drawLevelHint(dst *ebiten.Image) {
 	slide := 0.0
 	if h.t < 0.25 {
 		slide = math.Round((0.25 - h.t) / 0.25 * 24)
-	} else if left := lhDur - h.t; left < 0.25 {
+	} else if left := h.dur() - h.t; left < 0.25 {
 		slide = math.Round((0.25 - left) / 0.25 * 24)
 	}
 	w := 0.0
@@ -219,8 +241,11 @@ func (g *Game) drawLevelHint(dst *ebiten.Image) {
 		if i > 0 {
 			col = rgb(0xe8e4f4)
 		}
-		if i == 1 && len(h.lines) > 2 && l == h.lines[2] { // the medals line
-			col = rgb(0xe8b860)
+		if len(h.lines) > 3 && h.t >= lhDur/2 { // the objective of the level: the goal in gold, the special line under it
+			col = rgb(0xf0c030)
+			if i > 0 {
+				col = rgb(0xe8b860)
+			}
 		}
 		g.drawTextC(dst, l, screenW/2, y+4+lhLineH*float64(i), col, 1)
 	}
@@ -236,7 +261,7 @@ func init() {
 		"Noche de neón: apaga a todos los invitados":     "Neon night: switch every guest off",
 		"Con tanta luz, mejor ve por las sombras":        "With so much light, stick to the shadows",
 		"Plaza de toros: hoy el toro eres tú":            "Bullring: today you are the bull",
-		"El toro no distingue entre invitados y tú":      "The bull cannot tell guests from you",
+		"Deja trabajar al toro: tú no mates a nadie":     "Let the bull do the work: don't kill anyone",
 		"París de noche: sin testigos ni baguettes":      "Paris by night: no witnesses, no baguettes",
 		"Los mimos callan, pero los gendarmes no":        "Mimes keep quiet, gendarmes do not",
 		"Crucero nocturno: aquí nadie oye nada":          "Night cruise: nobody hears a thing out here",
@@ -247,8 +272,6 @@ func init() {
 		"El público grita, pero nadie mira lo bajo":      "The crowd shouts, but nobody looks down",
 		"Discoteca: haz callar la pista":                 "Disco: shut the dance floor up",
 		"El DJ aguanta el ritmo; tú, el cuchillo":        "The DJ holds the beat; you hold the knife",
-		"Festival: que la última canción sea la tuya":    "Festival: make the last song yours",
-		"Entre el público es fácil pasar desapercibido":  "In the crowd it is easy to go unnoticed",
 		"Skate park: nadie baja de la rampa vivo":        "Skate park: nobody rolls down alive",
 		"Los patinadores corren más: no los persigas":    "Skaters are faster: do not chase them",
 		"Cementerio: aquí ya hay sitio de sobra":         "Graveyard: plenty of room already",

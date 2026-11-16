@@ -84,8 +84,10 @@ func TestLevelTitleClearOfHUD(t *testing.T) {
 			t.Errorf("%q should keep the big size", s)
 		}
 	}
-	if g.levelTitleScale(alcalaTitle) >= 4 {
-		t.Errorf("%q is too wide for the big size next to the HUD", alcalaTitle)
+	// v1.4.1: the HUD panel is narrower (196 px), so the long title may now keep the big size; whatever size it
+	// gets, it must fit between the panel and its mirror
+	if sc := g.levelTitleScale(alcalaTitle); g.levelTitleSpan(alcalaTitle, sc) > levelTitleRoom() {
+		t.Errorf("%q at size %v does not fit next to the HUD", alcalaTitle, sc)
 	}
 }
 

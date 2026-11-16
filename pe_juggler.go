@@ -15,11 +15,11 @@ import (
 // it back: a small bonus (once, 30 points) and the juggler thanks him. If not, the juggler picks it up himself, with
 // shame, and goes on. Coins from the audience, applause at the end.
 //
-// WHEN: open-air parties of the street kind (Paris, fair, festival, beach) and birthday parties, 20 % of them, between 50
+// WHEN: open-air parties of the street kind (Paris, fair, precinct (icon festival), beach) and birthday parties, 20 % of them, between 50
 // and 200 s, up to twice. Group "street".
 // ---------------------------------------------------------------------------
 
-var jugglerIcons = map[string]bool{"eiffel": true, "funfair": true, "festival": true, "beach": true, "cake": true}
+var jugglerIcons = map[string]bool{"eiffel": true, "funfair": true, "beach": true, "cake": true}
 
 const (
 	jgActLen  = 24.0
@@ -154,7 +154,11 @@ func jugglerUpdate(g *Game, a *partyAct, dt float64) bool {
 	return false
 }
 
-func bubbleOnce(g *Game, pf *pevPerf, txt string) { g.bubble(pf, bubGuest, pf.pos, txt, false, 0) }
+func bubbleOnce(g *Game, pf *pevPerf, txt string) {
+	if !pf.dead {
+		g.bubble(pf, bubGuest, pf.pos, txt, false, 0)
+	}
+}
 
 func (s *pevShow) crowdCheer(r *rand.Rand) {
 	for _, m := range s.crowd.mem {

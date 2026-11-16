@@ -36,7 +36,8 @@ const lateJoinMin = 10
 // events with extra people, kids, famous powers) asks guestRoom, so one check closes them all. A group already
 // on its way when the threshold is crossed is simply cancelled (addGuestAt finds no room).
 func (g *Game) arrivalsClosed() bool {
-	return g.mode == ModePlay && (g.time > 3 && g.aliveCount() <= lateJoinMin || g.cdClosed()) // or closed by the countdown (countdown.go)
+	return g.mode == ModePlay && (g.time > 3 && g.aliveCount() <= lateJoinMin || g.cdClosed() || // or closed by the countdown (countdown.go)
+		g.bwActive()) // or the wild bull is loose in the PLAZA DE TOROS (bullwild.go)
 }
 
 // ---------------------------------------------------------------------------
@@ -55,34 +56,56 @@ func (g *Game) arrivalsClosed() bool {
 // goalCap: the most people a one-player party may ever count as its kill target.
 const goalCap = 65
 
+// ---------------------------------------------------------------------------
+// THE HARD CEILING (user, v1.4.1: "he tenido que matar a 92 personas para ganar un escenario. Dijimos máximo
+// 65-70 y NO se puede superar"). The 92 came from the big-crowd parties below (target 65+30 = 95 with one
+// player) and nothing stopped the settings (guest maximum up to 100, +5) either. totalCap() is the ONE ceiling
+// of g.total (BAJAS x/N): goalMax() never passes it, so guestRoom()/goalLeft(), the start trim, the medals and
+// every arrival route (taxi, bus, train, limousine, visitors, God, famous powers, kids, Fall Guys, themed
+// groups...) follow it. One player: 70. Two players: 95 (65 + the most of the 20-30 extra people).
+// TestGuestTotalNeverExceedsCap (cap_total_test.go) plays every party with forced events and checks it.
+// ---------------------------------------------------------------------------
+const (
+	totalCapOne = 70 // one player: the kill target (g.total) of a party never passes this
+	totalCapTwo = 95 // two players: same, with the 20-30 extra people (big-crowd parties included)
+)
+
+// totalCap: the hard ceiling of g.total for this party (one or two players).
+func (g *Game) totalCap() int {
+	if g.twoExtra > 0 {
+		return totalCapTwo
+	}
+	return totalCapOne
+}
+
 // goalStartRoom: places of the target kept free at the start for the late arrivals.
 const goalStartRoom = 6
 
-// goalMax is the most the total of the party (kill target) may reach.
-func (g *Game) goalMax() int { return maxI(goalCap, g.guestMax()+5) + g.twoExtra + g.crowdExtra }
+// goalMax is the most the total of the party (kill target) may reach, never above totalCap().
+func (g *Game) goalMax() int {
+	return minI(maxI(goalCap, g.guestMax()+5)+g.twoExtra+g.crowdExtra, g.totalCap())
+}
 
 // ---------------------------------------------------------------------------
 // Big-crowd parties (user, 2026-11-10: "2 o 3 pantallas con más personajes; las demás siguen con el máximo").
 // The campaign parties listed in bigCrowd (by Def.Icon, campaign.go) have the most free walkable ground and few
 // obstacles (measured with bigcrowd_test.go TestBigCrowdLevels: free roam cells reachable from the start), so
-// they take crowdMax (30) more people: kill target 65+30 = 95, live cap 60+30 = 90, start ~78-83 (the start
-// keeps goalStartRoom + crowdExtra/5 places for the arrivals). The density stays the one of the fullest normal
-// parties (~50 free cells per guest), so it looks full but nobody gets stuck. Everything that reads goalMax,
+// they take more people, but since v1.4.1 never above the hard ceiling totalCap() (above): the extra is clipped
+// to fit (crowdExtraFit), so one player gets +5 (kill target 70, live cap 65) and two players 0..10 (target 95).
+// The start keeps goalStartRoom + crowdExtra/5 places for the arrivals. Everything that reads goalMax,
 // guestCap or guestRoom (taxis, bus, train, God, famous powers, Fall Guys, kids...) follows it on its own.
-//   - two players: the 20-30 extra of two players also apply, but the combined target never passes
-//     crowdTwoTotal (110): the big-crowd extra shrinks to fit (65 + 20..30 + 15..25).
+//   - two players: the 20-30 extra of two players also apply; the combined target never passes totalCapTwo.
 //   - RETO DE HOY and the stealth mode play these parties with the normal 65 (the daily modifiers, e.g. the
 //     6:30 clock, were tuned for 65 and the challenge must be the same for everybody; stealth has its own count).
 //   - the island and the random-mode rolls (no Icon) are never big-crowd.
 // ---------------------------------------------------------------------------
 
 // bigCrowd: the extra people of each big-crowd party (never more than crowdMax).
-var bigCrowd = map[string]int{"funfair": 30, "festival": 30, "snow": 30}
+// v1.5.0: the FESTIVAL left (its place is the COMISARÍA, icon "festival": a closed yard with 10 police staff, not big).
+var bigCrowd = map[string]int{"funfair": 30, "snow": 30}
 
-const (
-	crowdMax      = 30  // the most a big-crowd party adds to the target and to the live cap
-	crowdTwoTotal = 110 // two players on a big-crowd party: the kill target never passes this
-)
+// crowdMax: the most a big-crowd party may ask for (what it really gets is clipped by totalCap, crowdExtraFit).
+const crowdMax = 30
 
 // crowdBonusFor: how many more people this party takes (0 for every normal party).
 func (g *Game) crowdBonusFor(def *LevelDef) int {
@@ -92,15 +115,13 @@ func (g *Game) crowdBonusFor(def *LevelDef) int {
 	return clampI(bigCrowd[def.Icon], 0, crowdMax)
 }
 
-// crowdExtraFit: the big-crowd extra once the two players extra (g.twoExtra) is known.
+// crowdExtraFit: the big-crowd extra once the two players extra (g.twoExtra) is known, clipped so the target
+// stays under totalCap() (one player: +5; two players: whatever is left of 95).
 func (g *Game) crowdExtraFit(n int) int {
 	if n <= 0 {
 		return 0
 	}
-	if g.twoExtra > 0 {
-		n = minI(n, maxI(0, crowdTwoTotal-goalCap-g.twoExtra))
-	}
-	return n
+	return minI(n, maxI(0, g.totalCap()-goalCap-g.twoExtra))
 }
 
 // startRoom: places of the target kept free at the start (more in a big-crowd party: more arrivals).
@@ -118,6 +139,7 @@ func (g *Game) goalReserve() int {
 			n++
 		}
 	}
+	n += g.objGraveReserve() // the CEMENTERIO's killers still to come (levelobjectives_sp1.go)
 	for _, gu := range g.guests {
 		if gu.py != nil && gu.dead {
 			return n // the arsonist already died: he is in the total
@@ -162,7 +184,11 @@ func (g *Game) guestRoom() int {
 	if g.arrivalsClosed() {
 		return 0
 	}
-	if r := minI(g.guestCap()-g.guestLive(), g.goalLeft()); r > 0 {
+	r := minI(g.guestCap()-g.guestLive(), g.goalLeft())
+	if g.handGodWaits() { // God's hand is planned and still to come: the taxis and the bus leave his places (hands.go)
+		r -= handGodHold
+	}
+	if r > 0 {
 		return r
 	}
 	return 0

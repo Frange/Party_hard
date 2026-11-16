@@ -173,6 +173,14 @@ func limoImage(silver bool) PropImg {
 	return PropImg{img: limoImgs[k], ox: limoFront, oy: limoBase}
 }
 
+// limoCentred: the same cached sprite anchored at the middle of its length (the street scene of the limousine flips it
+// to drive either way, streetscenes_cross.go): one painter for every limousine of the game (TestLimoSingleDrawFunction).
+func limoCentred(silver bool) PropImg {
+	pi := limoImage(silver)
+	pi.ox = float64(limoImgW) / 2
+	return pi
+}
+
 // limoSilver: which paint a limousine wears (Vehicle.pad is free on ground vehicles).
 func limoSilver(v *Vehicle) bool { return v.pad == 1 }
 

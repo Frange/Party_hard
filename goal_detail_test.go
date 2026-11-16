@@ -16,6 +16,10 @@ func goalDetailGame(t *testing.T) *Game {
 		g.trophySel, g.trophyScroll, uiLang, g.progress.Trophies = prevSel, prevScroll, prevLang, prevTr
 	})
 	g.mode = ModeTrophies
+	// the shared album game may come from a test that left the trophy cursor down the list (it started at 60 under
+	// -shuffle): every detail test starts at the top
+	g.trophySel, g.trophyScroll = 0, 0
+	goalDet = goalDetailState{}
 	return g
 }
 

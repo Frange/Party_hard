@@ -17,11 +17,11 @@ import (
 // consequence). If the owner dies, it stays until the event ends.
 //
 // WHEN: parties where somebody may well carry luggage (station, cruise, beach, Paris, Italy, motorway, house,
-// festival, casino, ski, fair, birthday), 18 % of them, between 40 and 220 s, once. Group "lost".
+// precinct (icon festival), casino, ski, fair, birthday), 18 % of them, between 40 and 220 s, once. Group "lost".
 // ---------------------------------------------------------------------------
 
 var suitcaseIcons = map[string]bool{"train": true, "boat": true, "beach": true, "eiffel": true, "italy": true, "highway": true,
-	"house": true, "festival": true, "casino": true, "snow": true, "funfair": true, "cake": true}
+	"house": true, "casino": true, "snow": true, "funfair": true, "cake": true}
 
 const (
 	suitcaseWalkMax = 18.0

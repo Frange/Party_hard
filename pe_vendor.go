@@ -17,11 +17,11 @@ import (
 // complicate the economy, with one of four short treats (pe_treats.go): a churro turbo (+30 % speed for 8 s), a party
 // hat, a balloon or a lemonade (full stamina). None of them touches sight, stealth or points. Then he leaves.
 //
-// WHEN: open-air parties with a street (Paris, Italy, festival, fair, beach, motorway, skate park), 20 % of them,
+// WHEN: open-air parties with a street (Paris, Italy, precinct (icon festival), fair, beach, motorway, skate park), 20 % of them,
 // between 50 and 230 s, once. Group "street" (never together with the mime, the juggler or the buskers).
 // ---------------------------------------------------------------------------
 
-var vendorIcons = map[string]bool{"eiffel": true, "italy": true, "festival": true, "funfair": true, "beach": true, "highway": true, "skate": true}
+var vendorIcons = map[string]bool{"eiffel": true, "italy": true, "funfair": true, "beach": true, "highway": true, "skate": true}
 
 const (
 	vendorStopT   = 16.0

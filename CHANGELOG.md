@@ -1,6 +1,216 @@
 # Registro de cambios de Party Hardy
 ---
 
+## [v1.5.0] - 2026-11-15 - medio
+
+### Añadido
+- **Una sola MEDALLA por fiesta, con su OBJETIVO propio**: se gana venciendo la fiesta y cumpliendo su objetivo; los
+  puntos ya no dan bronce, plata ni oro. El objetivo se ve en la lista de fiestas (medalla gris o dorada), en la placa
+  de inicio, en el HUD ("OBJ 1/5", "OBJ OK", "OBJ FALLADO" junto al RETO) y en el periódico ("Objetivo cumplido"), con
+  aviso al cumplirlo o fallarlo y una pista tras 3 intentos. Objetivos: HOUSE PARTY (esconde 5 cuerpos), MIAMI BEACH
+  (los 3 socorristas en tus 5 primeras bajas), GLOW NEON (6 bajas durante los apagones), BARCELONA (envenena a 4),
+  PLAZA DE TOROS (no mates: que lo haga el toro), PARÍS (8 bajas limpias), ALCALÁ (5 bajas en las terrazas), CRUCERO
+  (que te vean matar 2 veces como mucho), PARQUE DE ATRACCIONES (caza a los 6 animalitos de la granja nueva), ESTADIO
+  (8 primeras bajas en el césped), COMISARÍA (un agente de cada cuerpo), SKATE PARK (tumba 2 veces a Tecnoblade),
+  CEMENTERIO (acaba con los 5 asesinos), GUADALAJARA (el DJ del templete, el último), CIRCUITO (gana antes de 6:00),
+  ESQUÍ (atrapa a 4 con la bola de nieve), ROOFTOP (electrocuta a 5 en la piscina), CASINO (los 5 VIP antes que nadie),
+  AUTOPISTA (nunca pases de 1 estrella), ITALIA (6 bajas en el anfiteatro), ESTACIÓN DE TREN (4 cuerpos en las vías),
+  CUMPLEAÑOS (4 bajas con la tarta explosiva), PISTA DE HOCKEY (todo a mano), DISCO SETENTERA (mata a 8 mientras
+  bailan), BARCO PIRATA (5 bajas a cañonazos) y ESTACIÓN ESPACIAL (5 bajas en gravedad cero). En la fiesta con medalla
+  lo que pide el objetivo está siempre (tarta, cañones, cuadro eléctrico y gravedad cero que se recargan, 4 apagones
+  en el Glow Neon, 5 VIP coronados en el casino, 5 asesinos en el cementerio...).
+- **COMISARÍA** (nueva fiesta, en el sitio del FESTIVAL): la jubilación del comisario en el patio de una comisaría de
+  ladrillo, con barra, pista con DJ, aseos, coches patrulla de los 5 cuerpos, garita con barrera y 10 agentes de
+  plantilla que solo actúan si te ven matar o cargar un cuerpo. El FESTIVAL deja la campaña y el modo aleatorio.
+- **TORO SALVAJE en la PLAZA DE TOROS**: sale de los toriles y embiste a los invitados (sus muertes cuentan en BAJAS pero
+  no son tuyas); a ti te voltea la primera vez y te mata la segunda. Quien ve una cornada huye por las 4 puertas y se
+  puede ganar sin matar.
+- **Giros por nivel** (algunas fiestas): MAREA en la playa (la orilla se cubre y el mar se lleva los cuerpos), OLEAJE en
+  el barco pirata y el crucero (todo se tambalea y resbala), GRAVEDAD CERO en la estación espacial, HIELO de verdad en
+  el esquí y el hockey, NIEBLA en el cementerio (solo ves un círculo; los demás, zombis incluidos, tampoco ven),
+  CAMPANAS en París, Alcalá y Guadalajara (el pueblo se para a mirar la torre), FICHAS en el casino (premio o ruina),
+  AFICIÓN en el estadio y el circuito (gol o meta: celebran y ven menos) y COLAS en las atracciones del parque y el
+  skate park.
+- **Duelos de baile a muerte** entre invitados normales (~1 de cada 4-5 fiestas): reto, corro que aplaude, 2-3 rondas,
+  votación y el perdedor cae (no es baja tuya); con noticia en el periódico.
+- **Tecnoblade**, nuevo invitado famoso (el rey cerdo con corona, capa y espada, con sus frases): sale a veces entre los
+  famosos; su tarjeta está en OBJETIVOS > PERSONAJES y, tras eliminarlo 5 veces, se viste desde el vestuario.
+
+### Cambiado
+- **Partidas guardadas**: se conserva todo; cualquier medalla vieja (bronce, plata u oro) pasa a ser la medalla nueva de
+  esa fiesta, y las victorias y medallas del FESTIVAL pasan a la COMISARÍA. El trofeo "Bañado en oro" pide la medalla de
+  todas las fiestas (las retiradas no cuentan).
+- **Tope de 70 invitados** (95 con 2 jugadores) en cualquier fiesta y con cualquier llegada; las fiestas grandes (parque,
+  esquí) bajan de 95 a 70.
+- **Guardias con rutas variables**: cada partida barajan sus puntos, empiezan en otro sitio, añaden 2-4 puntos nuevos y a
+  veces se escapan un momento a la barra, el baño o la pista.
+- **Conga, pogo y la mano de Dios ahora salen**: la conga forma filas de 6 a 12 y se deshace sola; el pogo sale más
+  (también en el estadio); la mano del demonio (~1 de cada 3-4 fiestas) y la de Dios (~1 de cada 9-10) tienen dados
+  propios y la de Dios nunca pasa del tope de invitados.
+- La barra de sprint va sobre el personaje: pequeña, sobre la cabeza de cada jugador (verde, amarilla o roja según lo
+  que quede), solo mientras corre o se recupera y 1,5 s después de llenarse; ya no ocupa sitio bajo el marcador.
+- Los asesinos especiales salen más (≈1 de cada 3-4 fiestas) y antes; Diego, César y Sam-sam ya no salen siempre ni
+  siempre por el mismo lado; el traje dorado se ve aunque lleves otra skin.
+- Ya en la v1.4.1 y siguen en esta: RETO cada 2-3 partidas y HUD pequeño, hora del día al aire libre, invitado secreto,
+  personalidades, invitado con mal día, visitantes y cumpleaños, frases sobre el último suceso y rivalidad entre
+  famosos, mandos genéricos en macOS, muebles, barras, helicópteros y plaza de toros redibujados, y fiestas sin abrir
+  ocultas ("???") en el selector.
+
+### Arreglado
+- Tras escapar de la policía, la siguiente llamada vuelve a empezar por los policías normales y escala de nuevo (antes
+  venía directamente el último cuerpo que hubo y las estrellas volvían al máximo alcanzado).
+- Los eventos de fiesta casi nunca arrancaban (los invitados que acababan de charlar seguían "ocupados").
+- La mano de Dios apartaba plazas del tope de invitados y casi nunca podía bajar; ahora baja pronto y solo crea los
+  invitados que caben.
+- Las alertas y los sitios de las muertes (alertPos/killPos) y la memoria de frases no se limpiaban entre fiestas.
+- En el BARCO PIRATA un guardia podía empezar junto a la salida del jugador.
+- El niño de la calle podía huir atravesando edificios.
+- Dos guardias que se cruzaban de frente podían quedarse empujándose para siempre.
+- MIAMI BEACH: una distribución dejaba sin sitio al toro mecánico.
+
+## [v1.4.1] - 2026-11-15 - menor
+
+### Añadido
+- **RETO cada 2 o 3 partidas** (sustituye al RETO DE HOY, que desaparece de la lista de fiestas): al empezar sale una
+  tarjeta corta con el reto y sus puntos, y en el marcador una ficha discreta ("RETO 1/3", "RETO 1:23", "RETO OK" en
+  verde o "RETO FALLADO" en rojo). 12 retos distintos (no matar en 2 minutos, que nadie te vea matar, sin cuchillo,
+  acabar antes de 4:00, que nadie llame a la policía, no correr, sin esposas, no pasar de 2 estrellas, cadena de 5,
+  esconder 3 cuerpos, 3 bajas con trampas, 5 bajas limpias), de 300 a 700 puntos según la dificultad, que se suman al
+  ganar la fiesta y salen en el periódico ("Reto cumplido"). Nunca el mismo dos veces seguidas; si pierdes, el reto te
+  espera en la partida siguiente. En la lista de fiestas, donde estaba el botón, se ve cuándo llega el próximo.
+  Partidas guardadas: nada se borra; el trofeo secreto del reto diario ahora se consigue completando un RETO.
+- **El periódico cuenta TU fiesta**: cada una de las 26 fiestas tiene 30 noticias propias (en español e inglés) y el
+  periódico de final de fiesta imprime tres: hasta dos sobre lo que pasó de verdad en esa partida (quién murió y cómo
+  —cuchillo, veneno, trampa, explosión, descarga, fuego, atropello, animal, otro asesino, seguridad—, los famosos que
+  estaban, el VIP, la policía) y una sobre el sitio (la noria, el telesilla, las cigüeñas, el loro del barco...). Nunca
+  se inventa una muerte: sin datos salen noticias del lugar. No se repiten de una partida a la siguiente en la misma
+  sesión. Nada nuevo se guarda en la partida.
+- **Invitado secreto**: en una de cada tres fiestas de la campaña (más o menos), un invitado normal (nunca un VIP, un
+  artista, un famoso ni un niño), distinto cada vez, lleva una estrellita dorada sobre la cabeza. Al empezar sale una
+  línea corta ("Hoy hay un invitado secreto"); si lo eliminas tú, un aviso te lo confirma y al ganar la fiesta suma
+  +300 puntos ("Invitado secreto" en el cuadro de puntuación y una noticia en el periódico). Cuenta como una baja más
+  (ni doble ni extra de policía); si lo mata otro o se va, se pierde. No se guarda nada en la partida.
+- **Premios de la noche en el periódico**: al completar la fiesta puede salir quién bebió más copas, quién bailó más
+  minutos o quién fue el último en irse, con su nombre (solo invitados que ya tenían nombre; sin datos no sale). Ocupa
+  el sitio de una noticia del lugar, así que siguen siendo tres noticias de la fiesta.
+- **Escenas en la carretera** (como las obras: dados propios, solo en las fiestas con calle, una a la vez y como mucho
+  dos por partida; no cuentan como sucesos de la fiesta): una grúa se lleva un coche mal aparcado con el dueño
+  corriendo detrás, un camión de mudanzas pierde el sofá y lo suben entre dos, la barredora municipal recoge hojas y
+  vasos, un repartidor de pizza se cae y la pizza acaba en manos de un invitado o de un perro, el coche de autoescuela
+  avanza a tirones y se cala, el coche de boda con latas y pitidos, el camión de los helados (a veces se acaba), una
+  pata con sus patitos cruza y el tráfico espera (nadie los atropella y no dan nada), un pelotón de ciclistas con uno
+  en monociclo, un radar con flash y un conductor que saluda, y una limusina que deja a un famoso en una alfombra roja
+  muy corta. Los coches de las escenas hacen cola como los demás y los de detrás esperan cuando paran.
+- **Escenas en la acera** (comparten los dados y el límite de las escenas de la carretera): a una señora se le rompe
+  la bolsa de la compra y la fruta rueda por la acera (la que llega a la carretera la aplastan los coches), un niño
+  con una cometa que se engancha en un árbol o una farola, un hombre anuncio ("COMPRO ORO") que se marca una
+  coreografía cuando pasa cerca de la música, un paseador con ocho perros que tiran cada uno por su lado y lo
+  arrastran, un skater que intenta un truco, falla y se estrella contra un cono (se levanta y se va cojeando; si te
+  acercas sale huyendo), un camión que pinta la raya de la carretera y quien la pisa deja huellas de colores un rato,
+  un acordeonista en una esquina que se calla cuando pasa un policía y sigue cuando se va, y un cartero que reparte
+  cartas hasta que le persigue un perro. Se puede matar a todos (menos al skater) y a los perros, como al perro
+  callejero; solo salen si la acera está libre de punta a punta.
+- **Visitantes sorpresa**: a veces (1 de cada 7 fiestas, más o menos) entra por el borde del nivel un grupo con
+  comportamiento propio: un equipo de baile en chándal a juego que hace una coreografía sincronizada en la pista y
+  luego se queda bailando, una boda (arroz, tres fotos con flash y la novia lanza el ramo: corren a por él varias
+  invitadas), una excursión de turistas que sigue el paraguas del guía y hace fotos en cada parada, y una celebridad
+  sin nombre con guardaespaldas rodeada de fans que piden autógrafos. Son invitados normales: cuentan para BAJAS x/N
+  como los que trae una limusina (solo vienen si cabe gente), se pueden matar, ven y avisan como todos y se quedan en
+  la fiesta. Si matas al que va delante o llega la policía, el número se corta.
+- **Cumpleaños inesperado**: de vez en cuando un invitado cumple años: aparece una tarta pequeña con su vela (y a
+  veces un globo), los vecinos se acercan y le cantan "¡Cumpleaños feliz!", sopla y aplauden. Si lo matas, hay
+  pánico o llega la policía, se corta y se recoge. El periódico lo cuenta con su nombre (solo si pasó).
+- **Hora del día**: las fiestas al aire libre (Barcelona, Plaza de Toros, Alcalá, Parque de Atracciones,
+  Estadio, Festival, Skate Park, Guadalajara, Circuito, Esquí, Autopista e Italia) pueden tocarte de día, al atardecer
+  (tinte anaranjado suave) o de noche (azul oscuro con farolas, cabina del DJ y pista iluminadas): la mitad de las
+  partidas conservan su hora de siempre. Nunca tan oscuro como para no jugar (el mismo límite que las noches de
+  siempre). Los interiores, las noches pintadas en el decorado (playa, neones, azotea, París, crucero, cementerio), el barco
+  pirata, la estación espacial y la isla no cambian, ni el sigilo ni el reto. Solo cambia el dibujo: la vista de
+  invitados, guardias y cámaras es la misma; el guardia con linterna solo sale de noche y el amanecer solo llega a una
+  fiesta de noche. Nada se guarda.
+- **Estilo de música de cada fiesta**: algunas partidas (dados propios, algo menos de la mitad) cambian el género de
+  siempre por uno afín (la casa puede sonar a electrónica, disco o pop; la autopista a punk o metal; el casino a disco o
+  clásica...). Cambia la música sintetizada (tres canciones del estilo: el DJ sigue cambiando de canción dentro de él),
+  los bailes de la pista, la energía (se baila un 15-25 % más rápido o más lento y va más o menos gente a la pista) y
+  una luz suave del color del estilo sobre la pista. La tarjeta del principio dice el género que suena. No cambian la
+  música tras matar al DJ, los grupos con estilo propio, los menús ni las escenas, ni las fiestas de música fija (plaza
+  de toros, cementerio, estación de tren, disco setentera, barco pirata, estación espacial, la isla) ni el sigilo.
+  Nada se guarda.
+- **Personalidades**: más o menos 1 de cada 5 invitados normales lleva un iconito sobre la cabeza con su manera de ser.
+  TÍMIDO (gota azul): se aparta de los corrillos, casi no baila y sale corriendo si matas cerca. BAILARÍN (bola de discoteca): va
+  más a la pista y baila más rato. GLOTÓN (muslito): va más a la barra y a la comida. CHIVATO (ojo): ve los cuerpos y
+  las muertes desde más lejos, avisa antes y, si hay varios testigos, es él quien corre al teléfono. Son invitados
+  normales (cuentan en BAJAS y se pueden eliminar); nunca artistas, VIP, famosos, niños ni el invitado secreto. No son
+  sucesos de la fiesta. Nada se guarda.
+- **Invitado con mal día**: en más o menos 1 de cada 4-5 fiestas de la campaña llega un invitado con una nube gris
+  sobre la cabeza (borracho, ex o plasta, con su frase al aparecer) que persigue a los demás para darles la lata:
+  unos se van, otros le aguantan y alguno le suelta una torta. Si lo eliminas tú (cuchillo, trampa...), +200 puntos
+  al ganar la fiesta ("Invitado con mal día" en la puntuación y, si hay sitio, una noticia con su nombre); si no lo
+  tocas, no pasa nada. Nunca es el invitado secreto. Nada se guarda.
+- **Los invitados comentan lo que acaba de pasar**: a veces uno o dos invitados tranquilos que están cerca sueltan una
+  frase corta en su bocadillo sobre lo último que ha ocurrido: una explosión (tarta, trampa, fuegos, coche, granada de
+  humo), el apagón, la llegada de la policía, la ambulancia o los bomberos, un cuerpo ("¿Ese está durmiendo?"), un
+  fuego, un famoso que llega, una conga, un pogo, una boda o un equipo de baile, y la tormenta (6-8 frases por suceso,
+  en español e inglés). Como mucho dos bocadillos por suceso y cada invitado una vez cada 20 s; nunca tapan a los
+  jugadores ni a otros bocadillos, y nunca hablan artistas, niños ni quien está en un suceso. No son sucesos de la fiesta.
+- **Rivalidad entre famosos**: si coinciden en la fiesta Cristiano Ronalda y Lionel Mesi, Kylian Mbapé y Lamine Yamel,
+  el rey del rock y el del pop, el fontanero y el erizo, o los dos Sayan, a veces (como mucho una vez por fiesta) se
+  retan ("¡Esta pista es mía!" / "¡Ni lo sueñes!") y hacen un duelo de baile cara a cara de 9 s con los invitados de
+  alrededor aplaudiendo; acaba con uno celebrando entre confeti y el otro quitándole importancia. Nunca con la policía
+  en la fiesta ni con gente asustada cerca; si matas a uno durante el duelo se corta en el acto. Si acaba, el periódico
+  puede contarlo (las noticias especiales del periódico son como mucho tres). Nada se guarda.
+- **Distribución variable**: en 6 fiestas (HOUSE PARTY, MIAMI BEACH, GLOW NEON, ROOFTOP PARTY, CASINO y CRUCERO
+  NOCTURNO) la mitad de las partidas cambian de sitio 2 o 3 muebles grandes (mesas, sofás, cama, tele, bufé, ruleta,
+  tumbonas, socorrista...) entre 3 colocaciones preparadas a mano, para que el mapa no se aprenda de memoria. Nunca se
+  mueven paredes, puertas, salidas, el inicio, el DJ, el escenario, el baño ni las barras. Cada colocación se
+  comprueba al cargar (nada encima de nada, todo alcanzable); si no pasa, se juega la de siempre. Una fiesta corregida
+  en el editor conserva siempre su mapa (`-layout N` fija la colocación en las capturas). Nada se guarda en la partida.
+
+### Cambiado
+- **Las fiestas a las que aún no has llegado son un secreto**: en la lista de fiestas (1 y 2 jugadores) una fiesta
+  bloqueada sale solo como "???" con candado y un icono apagado, sin número, nombre ni descripción; el modo ALEATORIO
+  solo juega escenarios de fiestas ya abiertas (o los extra que no son de la campaña). La partida guardada no cambia.
+- **La PLAZA DE TOROS parece una plaza de toros**: ruedo redondo de arena amarilla con el rastrillado en anillos y los
+  círculos de los tercios, barrera roja con remate ocre y burladeros, callejón, contrabarrera, tendidos de piedra en
+  anillo con escaleras, galería de arcos blancos, tejado de teja, palco presidencial y portones de toriles, cuadrillas,
+  arrastre y puerta grande. Las 4 salidas del ruedo siguen exactamente igual (sitio, tamaño y paso), igual que muros,
+  zonas, objetos y tamaño del nivel; las gradas son solo dibujo y no cortan ningún paso.
+- **Marcador de arriba a la izquierda más pequeño**: de 248x91 a 196x75 píxeles; gente, guardias y puntos en una sola
+  fila (con iconos en vez de las palabras GENTE / GUARDIAS / PUNTOS), las bajas siguen en grande y las fichas de reto y
+  cadena van junto al reloj (o en una fila propia solo si no caben).
+- **Carpas de circo en el FESTIVAL**: las tiendas son ahora carpas de circo en pixel art, con rayas verticales rojas y
+  blancas (también alguna azul o amarilla), cúpula puntiaguda con vuelo festoneado, entrada oscura en cuña y mástil con
+  banderín. Mismo tamaño y colisión que antes.
+- **Baños con rótulo "WC"**: las casetas portátiles, las cabinas de baño y los váteres de las casas llevan un rótulo
+  "WC" (igual en español e inglés) para que se vea qué son. No cambia dónde se usan ni su colisión.
+- **Muebles y barras de bar redibujados** en pixel art de paleta cálida, con contorno oscuro y sombreado de 2-3 tonos:
+  sofás, sillones y sofás largos (en rojo, azul, verde y mostaza; los sillones y sofás largos ahora tienen 4 colores),
+  cama, televisor con mueble, planta, lámpara de pie, estantería con libros, frigorífico, armario, silla, taburete rojo,
+  mesa-barril y encimera. La barra de bebidas lleva pared de ladrillo (o azulejo en la blanca), estantes con botellas de
+  colores, rótulo luminoso "BAR", grifos de cerveza, nevera de bebidas, guirnalda de luces y dos taburetes rojos. Mismo
+  tamaño, colisión y sitios donde la gente se sienta o bebe.
+- **Ya se puede matar a todos los artistas**: los músicos callejeros (guitarrista y cantante), el malabarista, el
+  mimo, los camareros con bandeja, el conductor del coche averiado y el payaso y el mago decorativos de la FIESTA DE
+  CUMPLEAÑOS mueren con el ataque normal: dejan cadáver y sangre, cuentan como asesinato (testigos, estrellas, racha)
+  y su número termina limpio (el público se va, la bandeja cae, el compañero que queda se marcha). No cuentan para el
+  total de la fiesta, igual que antes. Siguen igual, a propósito, el pintor subido a la escalera (solo se le mata
+  tirándola) y los drones.
+- **Helicópteros redibujados**: cuerpo con 3 tonos (techo claro, color, panza en el color de la franja), cristales
+  azules con reflejo, capó del motor, mástil, cola con aleta y estabilizador, patines con soportes y contorno oscuro. El
+  de policía es azul y blanco con una franja de cuadros y "POLICE" en la cola; el de alquiler de la llegada a la isla es
+  naranja; el resto (negro y violeta, militar, SWAT, guardas, sanitario) conserva sus colores. Rotor principal de 2 palas
+  que se ven girar sobre una estela suave (puntas rojas y blancas en el de policía) y rotor de cola en cruz. Mismo
+  tamaño, ancla, sombra, rutas y helipuertos.
+- **El equipo de televisión ya no va a la PISTA DE HOCKEY** (es un recinto cerrado): sigue viniendo a las fiestas
+  animadas y con sitio (casa, playa, neón, París, feria, festival, skate, azotea, casino, autopista, cumpleaños, disco
+  setentera y las ciudades nuevas). Ninguna fiesta tiene más sucesos que antes.
+
+### Arreglado
+- **Mandos que el juego no detectaba** (mandos genéricos por Bluetooth o USB, sobre todo en Mac): ahora cuenta
+  cualquier mando conectado, también los que no tienen mapeo estándar (se leen con una distribución habitual: botones,
+  gatillos, cruceta y stick izquierdo), se detectan al enchufarlos sin reiniciar y con 1 jugador vale cualquier mando.
+  Los mandos que ya funcionaban siguen igual (mismo orden de Mando 1 / Mando 2 y mismos botones).
+
 ## [v1.4.0] - 2026-11-12 - medio
 
 ### Añadido

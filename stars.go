@@ -121,8 +121,9 @@ func (g *Game) spawnStars() {
 		}
 	}
 	// a few more famous faces wandering around on their own
-	pool := append([]string(nil), specialPool...)
+	pool := specialPoolShuffled() // without the pig king: he visits on his own dice (tecnocerdo_art.go)
 	g.rng.Shuffle(len(pool), func(i, j int) { pool[i], pool[j] = pool[j], pool[i] })
+	firstSpecial := len(g.guests)
 	nSpecial := 5 + g.rng.Intn(4)
 	nSpecial = maxI(0, nSpecial-g.spawnBeanGang()) // a Fall Guys gang takes famous places (fallguys.go)
 	for _, slug := range pool {
@@ -135,6 +136,7 @@ func (g *Game) spawnStars() {
 			nSpecial--
 		}
 	}
+	g.tcMaybeVisit(g.guests[firstSpecial:]) // sometimes one of them is the pig king instead (tecnocerdo_art.go)
 	// special characters the player bought turn up on their own as well
 	if len(castSlugs) > 0 {
 		for k := 0; k < 3; k++ {

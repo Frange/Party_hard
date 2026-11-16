@@ -111,6 +111,8 @@ var ipOriginalNames = ipHashSet(
 	0xd3738d1dc77c0c88, 0x7ee4860870908e2b, 0x095a4948bc871d39, 0xc2e1e2386bc6dd18, 0x7e168fc63988a5dc,
 	// fourth audit (2026-11-11, owner: "every name with legal trouble"): a cartoon devil (ES/EN), a singer
 	0x500c2ac9abd50130, 0x4904b58694217715, 0x76e8c9d24df3b0eb, 0xf07e99334493b1d0,
+	// v1.4.1: the pig king of the block videos (tecnocerdo_art.go, shown with one letter changed)
+	0xb6fabb483e877610,
 )
 
 var ipOriginalInText = ipHashSet(
@@ -198,6 +200,7 @@ var ipOriginalInText = ipHashSet(
 	0x4042da478700bd4b, 0x19f96c0f0d6e0f90, 0x62af993edef892f3, 0x7869861630c0ebb5,
 	0x056518ee5931fcdc, 0x1009ddb199809390, 0xfb44ac7321c44a64, 0xb72c252251cec464, 0x63f3975cc596e18f,
 	0x8cf232684e9234b0, 0x083492b3e64791cb, 0xbe42923b4cfbd85c, 0x3f7d80a6983331f2, 0x930b4ab86402bcd7,
+	0xb6fabb483e877610, // the pig king of the block videos (tecnocerdo_art.go)
 )
 var ipFold = strings.NewReplacer("á", "a", "à", "a", "â", "a", "ä", "a", "ã", "a", "é", "e", "è", "e", "ê", "e", "ë", "e",
 	"í", "i", "ì", "i", "î", "i", "ï", "i", "ó", "o", "ò", "o", "ô", "o", "ö", "o", "õ", "o", "ú", "u", "ù", "u", "û", "u", "ü", "u",

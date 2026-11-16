@@ -89,6 +89,9 @@ func (g *Game) sees(from Vec, dir Dir, to Vec, rng, minDot float64) bool {
 	}
 	rng *= g.blackoutSight() // blackout.go: half as far in the dark
 	rng *= g.dailySight()    // RETO DE HOY "Ojo de lince" (daily.go)
+	rng = g.twistSight(rng)  // the graveyard fog: nobody sees further than the player (twist_fog.go)
+	// celebrating fans / guests in a queue see less (twist_crowdcheer.go, twist_queues.go)
+	rng = g.twistSightAt(from, rng)
 	d := dist(from, to)
 	if d > rng {
 		return false
@@ -221,6 +224,8 @@ type Guest struct {
 	reportTo          *Cop
 	seat              *seatSit // the seat he booked or sits on (seats.go)
 	name              string   // proper display name, or "" for a generic guest
+	drinks            int      // drinks had in this party (the night's winner in the newspaper, nightwinner.go; memory only)
+	danceT            float64  // seconds danced in this party (idem)
 }
 
 func (gu *Guest) out() bool { return gu.dead || gu.gone }
@@ -281,7 +286,9 @@ type Guard struct {
 	dead     bool
 	callT    float64
 	special  bool
-	vipGuard // VIP zone staff (vip.go); zero value = an ordinary guard
+	staff    int        // COMISARÍA: the police staff of the station, its unit + 1 (0 = an ordinary guard; comisaria.go)
+	gr       guardRound // varied patrol: rounds and debug trail (guardroutes.go)
+	vipGuard            // VIP zone staff (vip.go); zero value = an ordinary guard
 }
 
 // Police hierarchy tiers, one per criminality star. Only one tier is ever on
@@ -434,6 +441,7 @@ type Player struct {
 	cooldown   float64
 	stabT      float64
 	stamina    float64
+	stamShowT  float64 // seconds the stamina bar over his head still shows (sprintbar.go)
 	dead       bool
 	knockT     float64
 	danceT     float64
@@ -453,6 +461,7 @@ type Player struct {
 	danceCool  float64   // game time before which nobody else comes to hit him for dancing (dancebother.go)
 	jail       jailState // cuffs, custody and the prison break (twojail.go)
 	suitT      float64   // seconds left of the gold VIP suit: nobody can see or report him (vip.go)
+	suit       suitWear  // the look under the gold suit, given back when it ends (suitdress.go)
 	invite     bool      // he holds a stolen VIP invitation (one use, vip.go)
 	passT      float64   // seconds left of the pass he showed at the VIP gate
 	vipWarns   int       // warnings the VIP guards gave him on this level (vip.go: 1 thrown out, 2 beaten, 3 killed)
@@ -501,6 +510,7 @@ type Game struct {
 	blk                    blackoutState // the blackout event (blackout.go)
 	smk                    smokeState    // smoke grenades and their clouds (smoke.go)
 	wth                    weatherState  // storm / dawn of some open-air parties (weather.go)
+	tod                    todState      // time of day of the party: day / dusk / night (timeofday.go)
 	musicReact             float64       // 0..1: how "alert" the music sounds (musicreact.go)
 	cheerT                 float64
 	roadCars               []*RoadCar
@@ -696,8 +706,12 @@ type Game struct {
 	dc, dcArm                                   *dailyChallenge // RETO DE HOY in force / armed for the next loadLevel (daily.go)
 	dcToday                                     dailyChallenge  // cache of dailyToday
 	dcKey                                       string
-	run                                         runStats  // kills by cause, times seen / cuffed, final breakdown (levelscore.go)
-	killCause                                   killCause // how the kill about to happen was made (levelscore.go)
+	rt                                          *retoRun       // the RETO of this party, every 2 or 3 parties (reto.go)
+	obj                                         *objRun        // the OBJECTIVE of the level, for its medal (levelobjectives.go)
+	objTries                                    map[string]int // failed tries per objective, in memory only (levelobjectives.go)
+	bw                                          *bullWild      // PLAZA DE TOROS: the wild bull and the guests running for the gates (bullwild.go)
+	run                                         runStats       // kills by cause, times seen / cuffed, final breakdown (levelscore.go)
+	killCause                                   killCause      // how the kill about to happen was made (levelscore.go)
 	iconMode                                    bool
 	perkSpeed, perkStamina, perkCool, perkMoney float64
 	shopTab, shopSel, shopScroll                int
@@ -755,7 +769,10 @@ type Game struct {
 	testVictim    *Guest
 	noHeat        bool // the kill that is happening does not count as a crime (zombies)
 	locatedN      int  // player kills the police have located so far (never goes down)
-	starFloor     int  // highest star level reached: the next call starts there again
+	starFloor     int  // highest star level reached in this case: a refreshed call starts there again (0 once the police leave)
+	starPeak      int  // highest star level of the whole party (starFloor of the cases already closed; AUTOPISTA objective)
+	caseKillBase  int  // deaths of the party when the last case closed: a new case escalates from police again (police_groups.go)
+	caseLocBase   int  // located kills when the last case closed: the stars of a new case start from there (killer.go)
 	killByPlayer  bool // set while a body is spawned by a player kill
 	menuSel       int  // row in the level grid (ModeLevelSelect)
 	mainSel       int  // row in the main menu (ModeMenu)
@@ -826,11 +843,10 @@ func newGame(mute bool) *Game {
 	as.vignette = genVignette().img()
 	as.dark = ebiten.NewImage(screenW, screenH)
 	as.bag = genBodyBag().scaled(wk).outlinedSel(0.45).img()
-	as.heli = genHeli().scaled(wk).outlinedSel(0.45).img()
+	as.heli = genHeliStock().img()
 	as.heliOX, as.heliOY = math.Round(41*wk+1), math.Round(34*wk+1)
-	liv := [6][3]uint32{{0xdcdce8, 0x2a4a9a, 0}, {0x20202c, 0x5a2a9a, 1}, {0x5a6a3a, 0x2c3a1c, 2}, {0x30323a, 0x20222a, 3}, {0xf4f4f8, 0xd02a5a, 4}, {0xf8f8fc, 0xd02828, 5}}
-	for i, l := range liv {
-		as.heliU[i] = genHeliPal(l[0], l[1], int(l[2])).scaled(wk).outlinedSel(0.45).img()
+	for i, l := range heliLivery { // heliart.go: the redrawn helicopters (v1.4.1)
+		as.heliU[i] = genHeliSide(l[0], l[1], int(l[2])).scaled(wk).outlinedSel(0.45).img()
 	}
 	as.tank = genTank().scaled(1.5).outlinedSel(0.45).img()
 	as.ufo = genUFO().scaled(1.5).outlinedSel(0.45).img()
@@ -844,7 +860,7 @@ func newGame(mute bool) *Game {
 				as.bag = oa.Frames[0].img()
 			case "heli":
 				// the exported copy of the built-in helicopter keeps its liveries; only a redrawn one replaces them
-				if sameSprite(oa.Frames[0], genHeli().scaled(wk).outlinedSel(0.45)) {
+				if heliStockSprite(oa.Frames[0]) {
 					break
 				}
 				as.heli = oa.Frames[0].img()
@@ -880,6 +896,8 @@ func (g *Game) loadLevel(i int) {
 	g.run = runStats{}
 	g.killCause = kcNone
 	g.dailyLoad() // RETO DE HOY armed by startDaily (daily.go)
+	g.rt = nil    // the RETO (reto.go) is armed by startLevel after the load
+	g.obj = nil   // ...and so is the objective of the level (levelobjectives.go)
 	g.applyShop()
 	g.dailyApplyStats()
 	g.levelIdx = i
@@ -889,6 +907,7 @@ func (g *Game) loadLevel(i int) {
 		def = jurassicLevel() // the last party: not part of the campaign list
 	} else {
 		def = levelDefs[i]
+		def = g.layoutPick(i, def) // DISTRIBUCIÓN VARIABLE: own dice, half of the parties keep the original (layout.go)
 	}
 	if g.stealth {
 		def = stealthDef(def) // short hedges that make corridors (stealth.go)
@@ -897,6 +916,7 @@ func (g *Game) loadLevel(i int) {
 		g.charSc, g.visK, paceK = def.CharScale, math.Sqrt(def.CharScale), 0.86*def.CharScale
 	}
 	nickRNG, nickUsed = g.rng, map[string]bool{}
+	phraseMem = map[string]float64{} // its times are g.time of the last party (bubbles.go): a new party starts clean
 	g.famousOwned, g.famousPick = map[string]*Guest{}, map[string]bool{}
 	g.crowdExtra = g.crowdBonusFor(def) // before pickStartTarget, which adds it to the start (cap.go)
 	g.pickStartTarget()
@@ -939,6 +959,10 @@ func (g *Game) loadLevel(i int) {
 	g.spawnJurassic()
 	g.wanted, g.kills = 0, 0
 	g.policeCalled, g.pendingCar, g.pendingAmb, g.ambCalled, g.ambCount, g.ambTwin = false, -1, -1, false, 0, false
+	g.ambAt = 0 // the time of the last ambulance was of the party that ended (it delayed the second one, game.go)
+	// where the police go first and the last kill they know of: the last party's spots are nothing here (they were
+	// never cleared, and alertPos is only set when empty: the police of the next party walked to the old spot)
+	g.alertPos, g.killPos = Vec{}, Vec{}
 	g.points, g.titleT = 0, 4.5
 	g.callerGuest, g.callerGuard, g.suspect = nil, nil, nil
 	g.lastKiller = lastKill{}
@@ -949,9 +973,12 @@ func (g *Game) loadLevel(i int) {
 	g.blackoutLevelReset()
 	g.killerLevelReset()
 	g.dailyApplyEvents()  // RETO DE HOY: sure blackout / sure killer
+	g.todLevelReset()     // day / dusk / night, own dice, before the torch guard and the dawn read it (timeofday.go)
 	g.partyReset()        // party events: own dice, after blackout and daily (partyevents.go)
 	g.weatherLevelReset() // storm or dawn, own dice (weather.go)
 	g.smokeLevelReset()   // smoke grenades on the floor some parties, own dice (smoke.go)
+	g.partyStyleReset()   // the music style of today, own dice (partystyle.go)
+	g.twistReset()        // the level twist: tide, swell, zero gravity, ice; own dice (twist.go)
 	g.train, g.trainT = nil, 10+g.rng.Float64()*14
 	if fastEv {
 		g.trainT = 2
@@ -973,7 +1000,9 @@ func (g *Game) loadLevel(i int) {
 	g.pendingUnit = -1
 	g.stars, g.starsDecayT = 0, 0
 	g.locatedN, g.starFloor = 0, 0
+	g.starPeak, g.caseKillBase, g.caseLocBase = 0, 0, 0
 	g.handSat, g.handGod = false, false
+	g.handsReset() // the hands of Satan and God: own dice per party (hands.go)
 	g.musicMode = ""
 	g.djDead, g.songIdx, g.nextSong = false, 0, 70+g.rng.Float64()*40
 	g.arrivals, g.arrivalT, g.elevators = 0, 40+g.rng.Float64()*30, nil
@@ -1021,21 +1050,24 @@ func (g *Game) loadLevel(i int) {
 		gu := &Guest{pos: pf.Pos, dir: pf.Dir, cs: cs, name: name, perf: pf.Role, state: gPerform, role: g.rng.Intn(2), keep: true}
 		g.guests = append(g.guests, gu)
 	}
-	for k, route := range def.Guards {
+	gplan := planGuardRoutes(g.lvl, def, guardDice(), g.stealth) // varied routes, own dice (guardroutes.go)
+	for k, route := range gplan.routes {
 		var hx, hy float64
-		for _, p := range route {
+		for _, p := range def.Guards[k] { // the post stays where the level put it (same leash as always)
 			hx += p.X
 			hy += p.Y
 		}
-		home := Vec{hx / float64(len(route)), hy / float64(len(route))}
+		home := Vec{hx / float64(len(def.Guards[k])), hy / float64(len(def.Guards[k]))}
 		gd := &Guard{pos: route[0], cs: g.as.guardCS[k%len(g.as.guardCS)], route: route, ri: 1 % len(route), state: gdWait, timer: g.rng.Float64(), home: home, leash: 170}
+		g.guardRoundSetup(gd, &gplan)
 		g.guards = append(g.guards, gd)
 	}
 	if len(g.as.specialGuardCS) > 0 && len(def.Guards) > 0 {
-		route := def.Guards[g.rng.Intn(len(def.Guards))]
+		route := gplan.routes[g.rng.Intn(len(def.Guards))]
 		sg := &Guard{pos: route[len(route)-1], cs: g.as.specialGuardCS[g.rng.Intn(len(g.as.specialGuardCS))], route: route, ri: 0, state: gdWait, timer: g.rng.Float64(), home: route[0], leash: 220, special: true}
 		g.guards = append(g.guards, sg)
 	}
+	g.comisariaStaff(def) // COMISARÍA: the 10 guards wear the uniforms of the 5 police units (comisaria.go)
 	g.addLifeguards()
 	g.spawnHippies()
 	g.spawnWally()
@@ -1085,16 +1117,24 @@ func (g *Game) startLevel(i int) {
 	g.mode = ModePlay
 	g.snd.StartMusic()
 	g.say(g.lvl.Def.Intro)
-	g.dailyIntro() // RETO DE HOY: the modifiers of the day
+	g.dailyIntro()   // RETO DE HOY: the modifiers of the day
+	g.objBegin()     // the objective of the level, for its medal (levelobjectives.go), before the RETO
+	g.retoBegin()    // the RETO every 2 or 3 parties (reto.go)
+	g.secretBegin()  // the secret guest, 1 party in 3 (secretguest.go)
+	g.personaBegin() // personalities and the bad-day guest (personality.go)
 }
 
 // startRandomLevel picks from the random-mode pool: everything after the
-// fixed campaign block (other venues, plus re-seeded campaign kinds). It
-// never gates on unlock progress.
+// fixed campaign block (other venues, plus re-seeded campaign kinds). Since
+// v1.4.1 a reroll of a party not reached yet never comes out (levellock.go).
 func (g *Game) startRandomLevel() {
 	n := len(levelDefs)
 	if n <= campaignN {
 		g.startLevel(g.rng.Intn(maxI(n, 1)))
+		return
+	}
+	if pool := g.randomPool(); len(pool) > 0 {
+		g.startLevel(pool[g.rng.Intn(len(pool))])
 		return
 	}
 	g.startLevel(campaignN + g.rng.Intn(n-campaignN))
@@ -1108,7 +1148,7 @@ func (g *Game) say(s string) { g.sayOffer(s) }
 func (g *Game) aliveCount() int {
 	n := 0
 	for _, gu := range g.guests {
-		if !gu.out() && gu.py == nil { // the arsonist does not have to die for the party to end
+		if (!gu.out() || g.objTecnoDown(gu)) && gu.py == nil { // the arsonist does not have to die for the party to end; the pig king about to get up still counts (levelobjectives_sp2.go)
 			n++
 		}
 	}
@@ -1287,32 +1327,18 @@ func (g *Game) Update() error {
 					return i
 				}
 			}
-			if mx >= dailyBtnX && mx <= dailyBtnX+dailyBtnW && my >= dailyBtnY && my <= dailyBtnY+dailyBtnH {
-				return rows // the RETO DE HOY button on top
-			}
 			return -1
 		}, &g.menuSel)
-		if g.menuSel > rows {
+		if g.menuSel >= rows { // v1.4.1: the RETO DE HOY button on top is gone (reto.go); daily.go stays inert
 			g.menuSel = 0
 		}
-		onBtn := g.menuSel == rows // the button on top (daily.go)
 		if actDown.just() {
-			if onBtn {
-				g.menuSel = 0
-			} else {
-				g.menuSel = (g.menuSel + 1) % rows
-			}
+			g.menuSel = (g.menuSel + 1) % rows
 		}
 		if actUp.just() {
-			if onBtn {
-				g.menuSel = rows - 1
-			} else if g.menuSel%levelRowsPerCol == 0 {
-				g.menuSel = rows // from the top of any column: up to the button
-			} else {
-				g.menuSel--
-			}
+			g.menuSel = (g.menuSel - 1 + rows) % rows
 		}
-		if !onBtn && (actRight.just() || actLeft.just()) {
+		if actRight.just() || actLeft.just() {
 			step := levelRowsPerCol
 			if actLeft.just() {
 				step = rows - levelRowsPerCol%rows
@@ -1325,9 +1351,7 @@ func (g *Game) Update() error {
 			}
 		}
 		if actConfirm.just() || click {
-			if onBtn {
-				g.startDaily(false, -1) // RETO DE HOY (does nothing when it was lost / done today)
-			} else if g.menuSel == shown {
+			if g.menuSel == shown {
 				g.startRandomLevel()
 			} else if g.menuSel == shown+1 && g.jpListed() {
 				g.startLevel(specialJurassic)
@@ -1502,6 +1526,11 @@ func (g *Game) updatePlay(dt float64) {
 	if g.dailyTick() { // RETO DE HOY: "Contrarreloj"
 		return
 	}
+	g.retoTick()        // RETO (reto.go)
+	g.objTick()         // the objective of the level (levelobjectives.go)
+	g.secretGuestTick() // the secret guest (secretguest.go)
+	g.personaTick()     // personalities and the bad-day guest (personality.go)
+	g.reactTick()       // guests comment what just happened; the rivalry of two famous guests (reactions.go, rivalry.go)
 	if g.shake > 0 {
 		g.shake -= dt
 	}
@@ -1539,10 +1568,14 @@ func (g *Game) updatePlay(dt float64) {
 	g.seenNow = false
 	g.updateMurder(dt)
 	g.updateSlashers(dt)
+	g.bullWildTick(dt) // PLAZA DE TOROS: the wild bull, before the arrivals it closes (bullwild.go)
 	g.updateArrivals(dt)
 	g.updateLife(dt)
 	g.updateParty(dt) // sometimes-events (partyevents.go)
+	g.twistTick(dt)   // the level twist (twist.go)
 	g.updateWorks(dt) // roadworks and their crane (roadworks.go, crane.go)
+	// tow truck, ducks, ice cream van... on the road, own dice (streetscenes*.go)
+	g.updateStreetScenes(dt)
 	// duels on the ship, snowballs, clowns, hockey players (venueacts.go)
 	g.updateVenueActs(dt)
 	// CEMENTERIO: zombies, ghosts and ghost hunters, own dice (graveyard.go)
@@ -1861,6 +1894,10 @@ func (g *Game) updatePlayer(dt float64) {
 	} else if p.stamina < g.perkStamina {
 		p.stamina += dt * 0.9
 	}
+	if sprintDemo && g.time < 0.05 { // -sprintdemo: start tired, to see the bar (sprintbar.go)
+		p.stamina = g.perkStamina * (0.15 + 0.35*float64(p.idx))
+	}
+	p.sprintTick(dt, g.perkStamina) // when the stamina bar over his head shows (sprintbar.go)
 	speed *= g.perkSpeed
 	speed *= p.speedMul()     // the ball and chain of the one who escaped (twojail.go)
 	speed *= g.pevSpeedMul(p) // a churro of the street vendor: a few seconds faster (pe_treats.go)
@@ -1882,6 +1919,7 @@ func (g *Game) updatePlayer(dt float64) {
 			break
 		}
 	}
+	speed *= g.twistSpeedMul(p)                // wading through the high tide (twist_tide.go)
 	if g.iceMovePlayer(p, dx, dy, speed, dt) { // slippery ground: inertia (ice.go)
 		// moved by the ice
 	} else if p.moving {
@@ -2051,6 +2089,9 @@ func (g *Game) killGuest(gu *Guest, byPlayer bool) {
 	if gu.out() {
 		return
 	}
+	if g.objSP2Kill(gu, byPlayer) { // SKATE PARK: the pig king's first fall, he gets up (levelobjectives_sp2.go)
+		return
+	}
 	cause := g.killCause
 	g.killCause = kcNone
 	if byPlayer || g.credit { // a kill of the player (his hands, his poison, his traps): the statistics
@@ -2058,6 +2099,8 @@ func (g *Game) killGuest(gu *Guest, byPlayer bool) {
 	}
 	gu.dead = true
 	gu.icon = ""
+	g.objVictim(gu)                          // who it is (dancing?), for objDeath (levelobjectives_t2.go)
+	g.objDeath(gu.pos, byPlayer || g.credit) // kills somewhere / at some moment for the level objective (levelobjectives_t1.go)
 	// the gossiping granny dying is news (pe_fx.go)
 	g.pevGuestKilled(gu)
 	if gu.py != nil { // the arsonist: he was not part of the guest count, now he is a body like any other
@@ -2085,6 +2128,9 @@ func (g *Game) killGuest(gu *Guest, byPlayer bool) {
 	}
 	g.spawnBody(gu.pos, gu.cs, gu.dir)
 	g.bodies[len(g.bodies)-1].label = guestLabel(gu)
+	g.secretKilled(gu, byPlayer || g.credit)  // the secret guest of the party (secretguest.go)
+	g.personaKilled(gu, byPlayer || g.credit) // the shy run, the bad-day guest pays (personality.go)
+	nightNoteOut(g, gu)                       // the last one to leave, for the newspaper (nightwinner.go)
 	g.killByPlayer = false
 	if byPlayer && gu.vipCard {
 		g.vipTakeCard(gu) // his VIP invitation is yours (vip.go)
@@ -2119,6 +2165,8 @@ func (g *Game) killGuard(gd *Guard) {
 	}
 	gd.dead = true
 	gd.icon = ""
+	g.objDeath(gd.pos, true) // the level objective (levelobjectives_t1.go)
+	g.objGuardDown(gd)       // COMISARÍA: one of each unit of the staff (levelobjectives_sp1.go)
 	g.stat("guards", 1)
 	g.killByPlayer = true
 	g.spawnBody(gd.pos, gd.cs, gd.dir)
@@ -2153,9 +2201,10 @@ func (g *Game) completeLevel() {
 		g.snd.Play("win")
 		g.lifeFinish()  // the mascot alive is a bonus in the base (partylife.go)
 		g.finishScore() // completion bonuses and the x5 of the RETO (levelscore.go), before banking
-		g.awardMedal()  // bronze / silver / gold of a campaign party (medals.go), saved by bankPoints
+		g.awardMedal()  // the medal: the party won + its objective met (medals.go), saved by bankPoints
 		g.bankPoints()
 		g.unlockNext()
+		g.retoWin() // the RETO is over (reto.go); its points are in the total already (finishScore)
 		if g.dc != nil {
 			g.dailyWin() // RETO DE HOY done: not again until tomorrow (daily.go)
 		}
@@ -2263,7 +2312,7 @@ func (g *Game) witnessAct(hit bool) {
 	}
 	var seers []*Guest
 	for _, gu := range g.guests {
-		if g.canWatch(gu) && g.sees(gu.pos, gu.dir, p.pos, guestRange, guestDot) {
+		if g.canWatch(gu) && g.sees(gu.pos, gu.dir, p.pos, g.guestSight(gu), guestDot) { // the snitch sees farther (personality.go)
 			gu.sawKiller = true
 			gu.sawPos = p.pos
 			gu.sawP, gu.warned = p, false
@@ -2296,6 +2345,7 @@ func (g *Game) witnessAct(hit bool) {
 	if len(seers) > 0 {
 		g.killPos = p.pos
 		sort.Slice(seers, func(i, j int) bool { return dist(seers[i].pos, p.pos) < dist(seers[j].pos, p.pos) })
+		g.snitchFirst(seers) // a snitch among them is the caller (personality.go)
 		for i, gu := range seers {
 			if i == 0 && g.callerAvailable() {
 				g.becomeCaller(gu)
@@ -2339,7 +2389,7 @@ func (g *Game) alarm(gu *Guest, txt string) {
 	}
 	gu.partner = nil
 	gu.state = gAlarm
-	gu.timer = 1.0 + g.rng.Float64()*1.3
+	gu.timer = (1.0 + g.rng.Float64()*1.3) * g.personaAlarmK(gu) // the snitch hurries (personality.go)
 	gu.icon, gu.iconT = txt, 1.4
 	gu.path = nil
 	// no beep here: with a crowd (zombies, the T-Rex, a fight) the guests warn each other non stop
@@ -2455,6 +2505,9 @@ func (g *Game) interact() {
 		return
 	}
 	if g.craneInteract(p) { // drop the load of the roadworks crane (crane.go)
+		return
+	}
+	if g.objBallInteract(p) { // ESTACIÓN DE ESQUÍ: push the giant snowball of the objective (levelobjectives_t2.go)
 		return
 	}
 	var cs []candidate
@@ -2598,6 +2651,10 @@ func (g *Game) dispose(pool bool) {
 		}
 	}
 	p.carrying = nil
+	if g.rt != nil {
+		g.rt.hid++ // RETO "Limpieza" (reto.go)
+	}
+	g.objBump(objHid, 1) // objective "Esconde 5 cuerpos" (levelobjectives.go)
 	g.award(p.pos, 20, "cadáver")
 	if pool {
 		g.snd.Play("splash")
@@ -2634,7 +2691,12 @@ func (g *Game) triggerTrap(pr *Prop) {
 func (g *Game) triggerTrapNow(pr *Prop) {
 	g.credit = true
 	defer func() { g.credit = false }()
+	g.objTrapOn(pr) // the level objective knows which trap kills (levelobjectives_t2.go)
+	defer g.objTrapOn(nil)
 	centre := Vec{pr.X, pr.Y - 8}
+	if t := pr.K.Trap; t == "cake" || t == "explode" || t == "fireworks" {
+		g.reactNote(rxBoom, centre) // the guests around may say something (reactions.go)
+	}
 	switch pr.K.Trap {
 	case "gas", "fireworks", "piano":
 		g.credit = false
@@ -2811,7 +2873,13 @@ func (g *Game) guestPick(gu *Guest) {
 		}
 		return
 	}
+	if g.personaPick(gu) { // a personality or the bad day chooses (personality.go)
+		return
+	}
 	r := g.rng.Float64()
+	if len(d.Dance) > 0 {
+		r = partyStyleRemap(r, g.partyStyleEnergyK()) // more or fewer go to the floor with the style of today (partystyle.go)
+	}
 	var target Vec
 	next := gIdle
 	dur := 2 + g.rng.Float64()*5
@@ -2944,6 +3012,9 @@ func (g *Game) updateGuest(gu *Guest, dt float64) {
 	if gu.poison > 0 && g.updatePoison(gu, dt) {
 		return
 	}
+	if g.bullFleeGuest(gu, dt) { // PLAZA DE TOROS: running for a gate of the ruedo (bullwild.go)
+		return
+	}
 	g.maybePickWeapon(gu)
 	g.guestExcuse(gu, dt) // excuses.go: a pending witness may blurt out an absurd excuse
 	if g.mode == ModePlay && gu.iconT <= 0 && gu.perf == "" && (gu.state == gIdle || gu.state == gDance || gu.state == gLounge || gu.state == gGoto) && g.rng.Float64() < dt*0.003 {
@@ -3052,6 +3123,7 @@ func (g *Game) updateGuest(gu *Guest, dt float64) {
 		}
 	case gDance:
 		gu.anim += dt * 5
+		gu.danceT += dt
 		gu.timer -= dt
 		if gu.timer <= 0 {
 			gu.state, gu.timer = gIdle, 0
@@ -3061,6 +3133,7 @@ func (g *Game) updateGuest(gu *Guest, dt float64) {
 			gu.walk(guestSpeed*1.6, dt)
 		} else {
 			gu.anim += dt * 5
+			gu.danceT += dt
 			gu.dir = faceTo(gu.pos, g.p.pos)
 			if g.time > gu.danceEnd {
 				gu.state, gu.timer = gIdle, 1
@@ -3077,6 +3150,7 @@ func (g *Game) updateGuest(gu *Guest, dt float64) {
 		if gu.timer <= 0 {
 			g.snd.Play("glug")
 			gu.drunk++
+			gu.drinks++
 			poisoned := false
 			if gu.offered {
 				g.startPoison(gu)
@@ -3304,7 +3378,7 @@ func (g *Game) guestScan(gu *Guest) {
 		if b.informer != nil && b.informer != gu && g.reporterActive(b.informer) {
 			continue // someone is already going to warn about this one
 		}
-		if g.sees(gu.pos, gu.dir, b.pos, guestRange, guestDot) {
+		if g.sees(gu.pos, gu.dir, b.pos, g.guestSight(gu), guestDot) {
 			known := g.knows(gu, b)
 			g.knowBody(gu, b)
 			if g.callerAvailable() {
@@ -3482,7 +3556,7 @@ func (g *Game) updateGuard(gd *Guard, dt float64) {
 		return
 	}
 	p := g.p
-	if gd.vip == 0 && gd.state != gdBeat && gd.state != gdChase && gd.state != gdReact {
+	if (gd.vip == 0 || gd.vip == vipEscort) && gd.state != gdBeat && gd.state != gdChase && gd.state != gdReact { // a casino VIP's escort watches too (levelobjectives_sp2.go)
 		rng := guardRange
 		if gd.special {
 			rng *= 1.3
@@ -3490,7 +3564,7 @@ func (g *Game) updateGuard(gd *Guard, dt float64) {
 		if g.wanted > 0 || p.carrying != nil {
 			rng *= 1.4
 		}
-		if !p.hidden && !p.dead && !g.stealthBoxed(p) && g.sees(gd.pos, gd.dir, p.pos, rng, guardDot) {
+		if !p.hidden && !p.dead && !g.stealthBoxed(p) && g.sees(gd.pos, gd.dir, p.pos, rng, guardDot) && g.comStaffSees(gd, p) { // (COMISARÍA staff: only a crime, comisaria.go)
 			rate := 1.0
 			if dist(gd.pos, p.pos) < 45 {
 				rate = 2.5
@@ -3541,12 +3615,15 @@ func (g *Game) updateGuard(gd *Guard, dt float64) {
 			g.callPoliceGuard(gd)
 		}
 	}
+	g.guardRoundTick(gd, dt)
 	switch gd.state {
 	case gdWait:
 		gd.timer -= dt
 		if gd.timer <= 0 {
-			gd.path = g.lvl.Path(gd.pos, gd.route[gd.ri])
-			gd.ri = (gd.ri + 1) % len(gd.route)
+			if !g.guardRoundStart(gd) { // or a short round to a bar / toilet / dance floor (guardroutes.go)
+				gd.path = g.lvl.Path(gd.pos, gd.route[gd.ri])
+				gd.ri = (gd.ri + 1) % len(gd.route)
+			}
 			gd.state = gdPatrol
 		}
 	case gdPatrol:
@@ -3645,12 +3722,15 @@ func (g *Game) guardSeparate(gd *Guard, dt float64) {
 			fy += dy / d * k
 		}
 	}
+	if gd.moving { // two guards walking head-on along the same line used to push each other to a standstill:
+		fx, fy = fx-fy, fy+fx // a sideways share lets them step round each other (each turns his own way)
+	}
 	gd.pos.X += fx * push * dt
 	gd.pos.Y += fy * push * dt
 }
 
 func (g *Game) guardWalk(gd *Guard, speed, dt float64) bool {
-	m, arr := followIce(&gd.pos, &gd.vel, &gd.dir, &gd.path, speed*paceK, dt)
+	m, arr := followIce(&gd.pos, &gd.vel, &gd.dir, &gd.path, speed*paceK, dt, slipLaw)
 	gd.moving, gd.curSpd = m, speed
 	return arr
 }
@@ -3903,6 +3983,10 @@ func (g *Game) endPoliceCall() {
 	g.suspect = nil
 	g.wanted = 0
 	g.clearSuspects()
+	// v1.5.0 (owner's bug): the case is over, so the next call is a NEW case: it starts again with the local police
+	// and escalates by the deaths and the located kills from now on, not by the tier or the stars this one reached
+	g.starPeak = maxI(g.starPeak, maxI(g.starFloor, g.stars))
+	g.caseKillBase, g.caseLocBase, g.starFloor = maxI(g.kills, g.partyDeaths()), g.locatedN, 0
 	g.stars, g.starsDecayT, g.respKind, g.pendingUnit = 0, 0, unitPolice, -1
 	if g.medicsOnTheWay() {
 		// the paramedics are coming or working: the bodies stay found so they pick them
@@ -4294,7 +4378,7 @@ func (g *Game) removeBody(b *Body) {
 }
 
 func (g *Game) copWalk(c *Cop, speed, dt float64) bool {
-	m, arr := followIce(&c.pos, &c.vel, &c.dir, &c.path, speed*paceK, dt)
+	m, arr := followIce(&c.pos, &c.vel, &c.dir, &c.path, speed*paceK, dt, slipLaw)
 	c.moving, c.curSpd = m, speed
 	return arr
 }

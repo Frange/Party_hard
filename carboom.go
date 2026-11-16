@@ -42,6 +42,7 @@ func (g *Game) f1AtEdge(e *Event) bool {
 // f1Explode: the car blows up (called once).
 func (g *Game) f1Explode(e *Event) {
 	e.boom = &f1Boom{}
+	g.reactNote(rxBoom, Vec{e.x, e.y}) // reactions.go
 	d := f1Drivers[e.n]
 	g.snd.Play("boom")
 	g.decals = append(g.decals, Decal{pos: Vec{e.x, e.y}, kind: 1, r: 15}) // the burnt spot stays (damage.go stamps it)

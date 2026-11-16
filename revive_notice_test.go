@@ -83,7 +83,7 @@ func TestReviveNoticeBlockedDeaths(t *testing.T) {
 func TestReviveNoticeOnePlayerUnchanged(t *testing.T) {
 	g := twoGame(false)
 	g.mode = ModePlay
-	_, _, rev, jail := g.hudSide()
+	_, rev, jail := g.hudSide()
 	if rev != jail {
 		t.Error("one player: the ambulance row takes no room")
 	}
@@ -110,15 +110,15 @@ func TestReviveNoticeMargins(t *testing.T) {
 			g := reviveGame()
 			g.hud.bottom = 80
 			g.p.item = "poison" // the OBJETO row above it
-			g.p.stamina = 3     // and the stamina bars
 			kill(g, g.p2, "Un asesino te ha dado caza")
-			_, stam, rev, jail := g.hudSide()
+			obj, rev, jail := g.hudSide()
+			stam := obj + 8 + 12 // the bottom of the two OBJETO rows (v1.5.0: the stamina bar is over the head)
 			b, ok := g.reviveNoticeBox(rev)
 			if !ok {
 				t.Fatal("the notice must be on")
 			}
 			if rev-stam < 12 {
-				t.Errorf("the box starts %.0f px under the stamina row", rev-stam)
+				t.Errorf("the box starts %.0f px under the OBJETO rows", rev-stam)
 			}
 			if jail-(b.y+b.h) < 12 {
 				t.Errorf("the next row starts %.0f px under the box", jail-(b.y+b.h))

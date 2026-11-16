@@ -18,7 +18,7 @@ import (
 // with a squeal, the audience runs away and it is over. The bubbles go through the bubble manager, so they keep off the
 // HUD and the "[E] ..." prompts (hudclear.go) like every other bubble.
 //
-// WHEN: loud open venues (festival, fair, beach, rooftop, skate park, birthday, boat, train station, Italy,
+// WHEN: loud open venues (precinct (icon festival), fair, beach, rooftop, skate park, birthday, boat, train station, Italy,
 // motorway, Paris); 10 % of those parties, between 40 and 260 s; a second time at most, after a long cooldown.
 // Capture: -pevent megafono (near the player), megafono:show (no alarm breaks it), megafono:kill (the speaker is stabbed after two announcements).
 // ---------------------------------------------------------------------------

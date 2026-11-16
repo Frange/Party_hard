@@ -26,60 +26,10 @@ func medalGame(t *testing.T) *Game {
 		g.run = runStats{}
 		g.dc, g.challenge, g.stealth = nil, false, false
 		g.toasts = nil
+		g.obj, g.objTries, g.fromEditor = nil, nil, false // the objective of the level (levelobjectives.go)
 		g.loadLevel(0)
 	})
 	return g
-}
-
-// One function, monotonic, coherent with the kill target of every party.
-func TestMedalThresholdsMonotonic(t *testing.T) {
-	prev := [3]int{}
-	for goal := 1; goal <= 200; goal++ {
-		th := medalThresholds(goal)
-		if !(th[0] > 0 && th[0] < th[1] && th[1] < th[2]) {
-			t.Fatalf("goal %d: %v not bronze < silver < gold", goal, th)
-		}
-		for i := range th {
-			if th[i]%50 != 0 || th[i] < prev[i] {
-				t.Fatalf("goal %d: %v (previous %v): not round or going down", goal, th, prev)
-			}
-		}
-		if th[2] >= medalReasonableMax(goal) {
-			t.Fatalf("goal %d: gold %d above the reasonable max", goal, th[2])
-		}
-		prev = th
-	}
-	g := medalGame(t)
-	for i := 0; i < campaignN; i++ {
-		def := levelDefs[i]
-		want := goalCap + bigCrowd[def.Icon]
-		if got := g.medalGoalFor(def); got != want {
-			t.Errorf("%s: medal goal %d, its kill target is %d", def.Title, got, want)
-		}
-		if g.medalGoalFor(def) > goalCap && medalThresholds(g.medalGoalFor(def))[2] <= medalThresholds(goalCap)[2] {
-			t.Errorf("%s: a bigger party should ask for more points", def.Title)
-		}
-	}
-	// the real target of a loaded party is what the hint and the medal use
-	for _, i := range []int{0, campaignIdx("funfair")} {
-		g.loadLevel(i)
-		if g.partyMedalGoal() != g.goalMax() || g.partyMedalGoal() != g.medalGoalFor(g.lvl.Def) {
-			t.Errorf("party %d: medal goal %d, goalMax %d, list %d", i, g.partyMedalGoal(), g.goalMax(), g.medalGoalFor(g.lvl.Def))
-		}
-	}
-}
-
-func TestMedalForPoints(t *testing.T) {
-	for _, goal := range []int{65, 95, 110} {
-		th := medalThresholds(goal)
-		cases := map[int]int{0: medalNone, th[0] - 1: medalNone, th[0]: medalBronze, th[1] - 1: medalBronze, th[1]: medalSilver,
-			th[2] - 1: medalSilver, th[2]: medalGold, th[2] * 3: medalGold}
-		for pts, want := range cases {
-			if got := medalFor(pts, goal); got != want {
-				t.Errorf("goal %d, %d points: medal %d, want %d", goal, pts, got, want)
-			}
-		}
-	}
 }
 
 // The parties with a medal are the campaign list as it is (the island never), whatever is inserted later.
@@ -98,48 +48,63 @@ func TestMedalLevelsAreTheCampaign(t *testing.T) {
 	}
 }
 
-// Won only when better, only campaign parties, never the RETO, the stealth mode, the random mode or the island.
+// v1.5.0: the medal = the party won + the objective of the level met; once per party, never twice, only campaign
+// parties (never the RETO DE HOY, the stealth mode, the random mode, the island or the editor).
 func TestMedalAwardOnlyImproves(t *testing.T) {
 	g := medalGame(t)
 	g.progress.Medals = nil
-	g.loadLevel(2)
-	icon := g.lvl.Def.Icon
-	th := medalThresholds(g.goalMax())
-	g.points = th[1]
+	house := campaignIdx("house")
+	arm := func() {
+		g.loadLevel(house)
+		g.mode = ModePlay
+		g.objBegin()
+	}
+	// objective not met: no medal
+	arm()
 	g.awardMedal()
-	if g.medalOf(icon) != medalSilver || !g.run.medalNew || g.run.medal != medalSilver || !g.run.medalOn {
-		t.Fatalf("silver: saved %d, run %+v", g.medalOf(icon), g.run.medal)
+	if g.medalOf("house") != medalNone || g.run.medal != medalNone || !g.run.medalOn || g.run.objMet {
+		t.Fatalf("medal without the objective: %v %+v", g.progress.Medals, g.run)
 	}
-	g.points = th[0]
+	// met: the medal, new
+	arm()
+	g.objBump(objHid, 5)
 	g.awardMedal()
-	if g.medalOf(icon) != medalSilver || g.run.medalNew || g.run.medal != medalBronze {
-		t.Fatalf("a worse party changed the medal: saved %d, new %v", g.medalOf(icon), g.run.medalNew)
+	if g.medalOf("house") != medalGold || !g.run.medalNew || g.run.medal != medalGold || !g.run.objMet {
+		t.Fatalf("objective met: saved %d, run %+v", g.medalOf("house"), g.run)
 	}
-	g.points = th[2]
+	// a second call in the same party changes nothing (newspaper demo + completeLevel)
 	g.awardMedal()
-	if g.medalOf(icon) != medalGold || !g.run.medalNew {
-		t.Fatalf("gold not saved: %d", g.medalOf(icon))
+	if !g.run.medalNew || g.progress.Medals["house"] != medalGold {
+		t.Fatal("awardMedal ran twice")
 	}
-	if len(g.progress.Medals) != 1 {
-		t.Errorf("other parties got medals: %v", g.progress.Medals)
+	// again in another party: kept, not new, nothing duplicated
+	arm()
+	g.objBump(objHid, 9)
+	g.awardMedal()
+	if g.run.medalNew || g.run.medal != medalGold || len(g.progress.Medals) != 1 {
+		t.Fatalf("second medal: %+v %v", g.run, g.progress.Medals)
 	}
-	// no medal: RETO, challenge, stealth, a random roll
+	// no medal: RETO DE HOY, challenge, stealth, a random roll, the island, the editor
 	g.progress.Medals = nil
-	g.points = th[2] * 2
 	for name, set := range map[string]func(){
 		"reto":    func() { g.dc = &dailyChallenge{} },
 		"challe":  func() { g.challenge = true },
 		"stealth": func() { g.stealth = true },
 		"random":  func() { g.levelIdx = campaignN },
 		"island":  func() { g.levelIdx = specialJurassic },
+		"editor":  func() { g.fromEditor = true },
 	} {
-		g.loadLevel(2)
+		g.loadLevel(house)
 		set()
+		g.objBegin()
+		if g.obj != nil {
+			t.Errorf("%s armed the objective", name)
+		}
 		g.awardMedal()
 		if len(g.progress.Medals) != 0 || g.run.medalOn {
 			t.Errorf("%s gave a medal: %v", name, g.progress.Medals)
 		}
-		g.dc, g.challenge, g.stealth = nil, false, false
+		g.dc, g.challenge, g.stealth, g.fromEditor = nil, false, false, false
 	}
 }
 
@@ -152,11 +117,14 @@ func TestMedalTrophyAllGold(t *testing.T) {
 	for _, k := range ls[:len(ls)-1] {
 		g.progress.Medals[k] = medalGold
 	}
-	g.progress.Medals[ls[len(ls)-1]] = medalSilver
+	delete(g.progress.Medals, ls[len(ls)-1])
+	for _, i := range retiredParties() { // a retired party with a medal never counts (campaign_retired.go)
+		g.progress.Medals[campaignLevels[i].icon] = medalGold
+	}
 	g.medalSync()
 	g.checkTrophies()
 	if g.progress.Trophies[medalTrophy] {
-		t.Fatal("trophy with a silver left")
+		t.Fatal("trophy with a party left")
 	}
 	var tr Trophy
 	for _, x := range trophyList {
@@ -229,11 +197,12 @@ func TestMedalSaveCompatible(t *testing.T) {
 	g := medalGame(t)
 	g.progress = Progress{Unlocked: 1}
 	g.medalLegacyInit()
-	if g.progress.MenuTier != tierNormal || g.progress.MedalRev != 1 || g.medalOf("house") != medalNone || g.goldCount() != 0 {
+	if g.progress.MenuTier != tierNormal || g.progress.MedalRev != medalRevNow || g.medalOf("house") != medalNone || g.goldCount() != 0 {
 		t.Errorf("new game: %+v", g.progress)
 	}
 	g.loadLevel(0)
-	g.points = 99999
+	g.objBegin()
+	g.objBump(objHid, 5)
 	g.awardMedal() // nil map: created
 	if g.medalOf(g.lvl.Def.Icon) != medalGold {
 		t.Error("no medal on a new game")
@@ -297,7 +266,8 @@ func TestMedalStickyMenuTier(t *testing.T) {
 	}
 }
 
-// The party list: medals and the points line of the highlighted party, in ES and EN, with its margins.
+// The party list: the medal of every party (won / not) and the objective line of the highlighted party, in ES and EN,
+// with its margins.
 func TestMedalLevelSelectLayout(t *testing.T) {
 	pg, pe, pu := gameLang, editorLang, uiLang
 	t.Cleanup(func() { gameLang, editorLang, uiLang = pg, pe, pu })
@@ -305,7 +275,9 @@ func TestMedalLevelSelectLayout(t *testing.T) {
 	g.progress.Unlocked = campaignN
 	g.progress.Medals = map[string]int{}
 	for i, k := range medalLevels() {
-		g.progress.Medals[k] = 1 + i%3
+		if i%2 == 0 { // won and not won: both medals are drawn (gold / grey)
+			g.progress.Medals[k] = medalGold
+		}
 	}
 	for _, lang := range []string{"es", "en"} {
 		gameLang, editorLang, uiLang = lang, lang, lang
@@ -318,7 +290,7 @@ func TestMedalLevelSelectLayout(t *testing.T) {
 			img.Deallocate()
 			rec := textRec
 			textRec = nil
-			want := tr(medalLine(g.medalGoalFor(levelDefs[campaignAtSlot(sel)])))
+			want := objGoalLine(levelDefs[campaignAtSlot(sel)].Icon) // the objective of the medal (levelobjectives.go)
 			var line *textRect
 			var texts []textRect
 			for i, r := range rec.texts {
@@ -369,7 +341,8 @@ func TestMedalLevelSelectLayout(t *testing.T) {
 	}
 }
 
-// The hint plate at the start carries the medals line (exact for the party) and fits; not in the random mode.
+// The hint plate at the start: the goal and tip first, then "Objetivo: ..." and the special line of the level (only
+// when the objective is armed: not in the random mode); every line fits.
 func TestMedalHintLine(t *testing.T) {
 	hintRestore(t)
 	pu := uiLang
@@ -377,50 +350,74 @@ func TestMedalHintLine(t *testing.T) {
 	g := medalGame(t)
 	for _, lang := range []string{"es", "en"} {
 		uiLang = lang
-		for _, i := range []int{0, campaignIdx("festival")} {
-			g.loadLevel(i)
-			if n := len(g.lh.lines); n != 3 || g.lh.lines[2] != g.medalHintLine() {
-				t.Fatalf("party %d: hint %q", i, g.lh.lines)
+		for _, o := range levelObjectives {
+			g.loadLevel(campaignIdx(o.key))
+			g.mode = ModePlay
+			g.objBegin()
+			if n := len(g.lh.lines); n != 4 || g.lh.lines[2] != g.medalHintLine() || g.lh.lines[3] != objLang(o.special) {
+				t.Fatalf("%s: hint %q", o.key, g.lh.lines)
 			}
-			if w := g.textW(g.lh.lines[2], 1); w+24 > 520 {
-				t.Errorf("[%s] medals line %.0f px wide", lang, w)
+			for _, l := range g.lh.lines {
+				if w := g.textW(l, 1); w+24 > 520 {
+					t.Errorf("[%s] %q %.0f px wide", lang, l, w)
+				}
 			}
-			// the plate stays two lines: the tip first, the medals in the second half
 			if sh := g.levelHintShown(); len(sh) != 2 || sh[1] != g.lh.lines[1] {
 				t.Errorf("first half shows %q", sh)
 			}
 			g.lh.t = lhDur*0.5 + 0.1
-			if sh := g.levelHintShown(); len(sh) != 2 || sh[1] != g.medalHintLine() {
+			if sh := g.levelHintShown(); len(sh) != 2 || sh[0] != g.medalHintLine() || sh[1] != g.lh.lines[3] {
 				t.Errorf("second half shows %q", sh)
 			}
+			if g.lh.dur() != lhDur+lhObjExtra { // the plate lasts longer with the objective
+				t.Errorf("plate %.1f s with the objective", g.lh.dur())
+			}
+			// after objTipAfter failed tries the special line becomes the tip
+			g.objTries = map[string]int{o.key: objTipAfter}
+			g.loadLevel(campaignIdx(o.key))
+			g.objBegin()
+			if g.lh.lines[3] != objLang(o.tip) {
+				t.Errorf("%s: no tip after %d tries: %q", o.key, objTipAfter, g.lh.lines)
+			}
+			g.objTries = nil
 		}
 	}
 	g.loadLevel(campaignN)
+	g.objBegin()
 	if len(g.lh.lines) != 2 {
-		t.Errorf("random roll has a medals line: %q", g.lh.lines)
+		t.Errorf("random roll has an objective line: %q", g.lh.lines)
 	}
 }
 
-// The newspaper: the medal and "NEW MEDAL" in the head of the points table, clear of the head text, ES and EN.
+// The newspaper: the medal and "NEW MEDAL" in the head of the points table, clear of the head text, the row
+// "Objetivo cumplido", ES and EN.
 func TestMedalPaper(t *testing.T) {
 	pu := uiLang
 	t.Cleanup(func() { uiLang = pu })
 	g := medalGame(t)
+	g.loadLevel(campaignIdx("house"))
+	g.objBegin()
 	for _, lang := range []string{"es", "en"} {
 		uiLang = lang
 		for _, c := range []struct {
 			m   int
 			new bool
-		}{{medalBronze, true}, {medalSilver, false}, {medalGold, true}, {medalNone, false}} {
-			g.run = runStats{done: true, medalOn: true, medal: c.m, medalNew: c.new, medalGoal: 95}
+		}{{medalGold, true}, {medalGold, false}, {medalNone, false}} {
+			g.run = runStats{done: true, medalOn: true, medal: c.m, medalNew: c.new, objMet: c.m == medalGold}
 			d := paperSample(paperFacts{seed: 9}, false, false, 3)
+			rows := len(d.score)
 			g.paperMedal(d)
 			if c.m == medalNone {
-				if !strings.Contains(d.scoreTag, fmt.Sprint(medalThresholds(95)[0])) || d.medal != 0 {
+				if d.scoreTag != tr("SIN MEDALLA") || d.medal != 0 || len(d.score) != rows {
 					t.Errorf("[%s] no medal: %q", lang, d.scoreTag)
 				}
-			} else if d.medal != c.m || strings.Contains(d.scoreTag, tr("¡NUEVA MEDALLA!")) != c.new || !strings.Contains(d.scoreTag, tr(medalName(c.m))) {
-				t.Errorf("[%s] medal %d new %v: %q", lang, c.m, c.new, d.scoreTag)
+			} else {
+				if d.medal != c.m || strings.Contains(d.scoreTag, tr("¡NUEVA MEDALLA!")) != c.new {
+					t.Errorf("[%s] medal new %v: %q", lang, c.new, d.scoreTag)
+				}
+				if len(d.score) != rows+1 || d.score[rows][0] != tr("Objetivo cumplido") {
+					t.Errorf("[%s] no objective row: %q", lang, d.score)
+				}
 			}
 			_, lay := renderPaper(d, 0)
 			var head, tag *ptext

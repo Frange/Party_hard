@@ -346,6 +346,7 @@ func (g *Game) updateParty(dt float64) {
 	if !g.partyActive() {
 		return
 	}
+	g.killArtDebug() // -killartnow only (pe_killperf.go)
 	if !g.pev.ready {
 		g.partyReset()
 	}

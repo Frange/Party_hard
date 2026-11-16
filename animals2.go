@@ -460,7 +460,7 @@ func (g *Game) animalKill(v any, msg, actor string) bool {
 	case *Guest:
 		if !t.out() {
 			g.killGuest(t, false)
-			g.sayNews("kill", map[string]string{"actor": actor, "victim": guestLabel(t)})
+			g.sayNews("animal_kill", map[string]string{"actor": actor, "victim": guestLabel(t)})
 			return true
 		}
 	}
@@ -468,6 +468,10 @@ func (g *Game) animalKill(v any, msg, actor string) bool {
 }
 
 func (g *Game) updateBull(a *Animal, dt float64) {
+	if g.bwOwns(a) { // PLAZA DE TOROS: the wild bull (bullwild.go)
+		g.updateBullWild(a, dt)
+		return
+	}
 	a.sprayT = math.Max(0, a.sprayT-dt) // impact pose timer (see bullFrame)
 	switch a.state {
 	case aIdle, aGraze, aWalk:

@@ -95,6 +95,14 @@ func auditGame(t *testing.T) *Game {
 		loadLanguages()
 		auditG = newGame(true)
 	})
+	// a test that runs g.Update in a party (TestPadPauseStartOpensOClosesXPicks) moves the frame counter g.tick (and
+	// loads the mp3 library of the machine, syncRealMusic): the parties of later tests (updatePlay does not move the
+	// counter) then ran their per-N-frames work on other frames and TestPevPogoStartsMidParty failed only in the full
+	// run. Whatever a test changes there goes back with it.
+	if g := auditG; g != nil {
+		lib, sf, tk := g.lib, g.songFile, g.tick
+		t.Cleanup(func() { g.lib, g.songFile, g.tick = lib, sf, tk })
+	}
 	// the shared game keeps its progress between tests: give it back as it was (a deep copy through JSON)
 	if snap, err := json.Marshal(auditG.progress); err == nil {
 		g := auditG
@@ -102,6 +110,9 @@ func auditGame(t *testing.T) *Game {
 			g.progress = Progress{}
 			_ = json.Unmarshal(snap, &g.progress)
 			g.trophyToasted = nil // the trophies announced go with the progress they were won in (trophies.go)
+			// and what syncShop derives from it (castSlugs, the owned characters, the police uniforms): a trophy
+			// reward won in a test (skin:tr_marciano) stayed in castSlugs and changed the guests of the next party
+			g.syncShop()
 		})
 	}
 	return auditG
@@ -271,6 +282,7 @@ func auditReset(g *Game) {
 	g.challenge = false
 	g.shopBuyOpen, g.shopBuyFocus = false, false
 	g.dc, g.dcArm = nil, nil
+	g.rt = nil // the RETO (reto.go)
 	g.end, g.intro, g.title = nil, nil, nil
 	g.showCredits, g.trophyOv, g.debugMenu, g.helpOv = false, false, false, false
 	goalDet = goalDetailState{} // the OBJETIVOS detail window (goal_detail.go)
@@ -362,6 +374,17 @@ func auditShots() []auditShot {
 			auditReset(g)
 			g.mode = ModeLevelSelect
 			g.menuSel = sel
+		})
+	}
+	for _, two := range []bool{false, true} { // the RETO of every 2 or 3 parties: its card and its HUD chip (reto.go)
+		two := two
+		add(fmt.Sprintf("HUD with RETO card + chip players=%v", two), false, func(g *Game) {
+			auditPlay(g, two)
+			g.rt = &retoRun{idx: 2}
+			g.toasts = []trophyToast{{reto: 3, t: 2, lvl: g.lvl}}
+			g.run.chainN[0], g.run.chainLast[0] = 12, g.time
+			g.p.item = "poison"
+			g.p.suitT = suitDuration
 		})
 	}
 	add("HUD with RETO DE HOY (time + icons) players=1", false, func(g *Game) {
@@ -823,9 +846,13 @@ func auditWithoutBackdrop(g *Game, rec *textRecorder) *textRecorder {
 	for _, t := range base.texts {
 		bt[key(t)] = true
 	}
+	// the backdrop's fills are matched without their seq: in a menu the party behind is drawn first, and any text it
+	// leaves on screen (a balloon, an event label) shifts the seq of every fill of the bedroom drawn after it (that made
+	// the whole bedroom count as panels: 549 false problems in the menu and the party list)
+	nf := func(f panelRect) panelRect { f.seq = 0; return f }
 	bf := map[panelRect]bool{}
 	for _, f := range base.fills {
-		bf[f] = true
+		bf[nf(f)] = true
 	}
 	out := &textRecorder{panels: rec.panels}
 	for _, t := range rec.texts {
@@ -834,7 +861,7 @@ func auditWithoutBackdrop(g *Game, rec *textRecorder) *textRecorder {
 		}
 	}
 	for _, f := range rec.fills {
-		if !bf[f] {
+		if !bf[nf(f)] {
 			out.fills = append(out.fills, f)
 		}
 	}
@@ -929,6 +956,39 @@ func TestMenusHaveNoKeyHelpLines(t *testing.T) {
 					}
 				}
 			}
+		}
+	}
+}
+
+// The party drawn behind a menu may leave texts on screen (a balloon, an event label) before the bedroom covers it:
+// those texts shift the seq of every bedroom fill, and the backdrop must still be recognised (it once turned the whole
+// bedroom into "panels": 549 false problems in the main menu and the party list, depending on the tests run before).
+func TestAuditBackdropIgnoresTextsOfThePartyBehind(t *testing.T) {
+	g := auditGame(t)
+	defer func(a, b, c string) { gameLang, editorLang, uiLang = a, b, c }(gameLang, editorLang, uiLang)
+	var sh auditShot
+	for _, s := range auditShots() {
+		if s.name == "main menu players=1 debug=false row=0" {
+			sh = s
+		}
+	}
+	if sh.setup == nil {
+		t.Fatal("the main menu shot is gone")
+	}
+	for _, behind := range []int{0, 3} {
+		gameLang, editorLang = "es", "es"
+		sh.setup(g)
+		textRec = &textRecorder{}
+		for i := 0; i < behind; i++ { // what the party left on screen before the menu: hidden under the bedroom wall
+			textRec.texts = append(textRec.texts, textRect{"drawText", "¡Hola!", 400, 100 + float64(i)*20, 36, 16, 1, screenW, screenH, image.Rect(0, 0, screenW, screenH), false})
+		}
+		img := ebiten.NewImage(screenW, screenH)
+		g.Draw(img)
+		img.Deallocate()
+		rec := auditWithoutBackdrop(g, auditOcclude(textRec))
+		textRec = nil
+		if fails := auditCheck(sh.name, rec, sh.panels, auditAllow, auditOutside); len(fails) > 0 {
+			t.Errorf("%d texts of the party behind: %d problems, first: %s", behind, len(fails), fails[0].msg)
 		}
 	}
 }

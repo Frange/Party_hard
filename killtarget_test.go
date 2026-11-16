@@ -109,7 +109,7 @@ func TestKillTargetCappedAllLevels(t *testing.T) {
 	for i := 0; i < n; i++ {
 		g := playGame(t, i, int64(7+i))
 		name := fmt.Sprintf("L%02d %s", i+1, g.lvl.Def.Title)
-		capN := goalCap + bigCrowd[g.lvl.Def.Icon] // 65, or 95 in the big-crowd parties (cap.go)
+		capN := minI(goalCap+bigCrowd[g.lvl.Def.Icon], totalCapOne) // 65, or 70 in the big-crowd parties (cap.go totalCap)
 		if g.goalMax() != capN {
 			t.Fatalf("%s: one player cap %d, want %d", name, g.goalMax(), capN)
 		}

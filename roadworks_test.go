@@ -249,6 +249,10 @@ func TestRoadworksWorkersFromTheGuests(t *testing.T) {
 					continue
 				}
 				nGuests, total := len(g.guests), g.total
+				atStart := map[*Guest]bool{}
+				for _, gu := range g.guests {
+					atStart[gu] = true
+				}
 				drilled := map[*Guest]bool{}
 				for f := 0; f < 30*30; f++ {
 					rwStep(g, 1.0/30)
@@ -275,7 +279,15 @@ func TestRoadworksWorkersFromTheGuests(t *testing.T) {
 						t.Fatal("a worker without hard hat and vest")
 					}
 				}
-				if len(g.guests) != nGuests || g.total != total {
+				// rwStep runs updateAmbient: taxis and buses may drop ordinary arrivals in these 30 s (55 -> 59 one run in
+				// three). The works themselves add nobody: every worker was a guest at the start, and each new guest is
+				// counted once in the total, as any arrival.
+				for _, w := range run.ws {
+					if !atStart[w.m.gu] {
+						t.Fatal("a worker who was not a guest of the party")
+					}
+				}
+				if len(g.guests)-nGuests != g.total-total || len(g.guests) < nGuests {
 					t.Fatalf("the works changed the party: guests %d -> %d, total %d -> %d", nGuests, len(g.guests), total, g.total)
 				}
 				t.Logf("%s two=%v seed %d: %d workers, %d drilled", g.lvl.Def.Title, two, seed, len(run.ws), len(drilled))

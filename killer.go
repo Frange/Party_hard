@@ -264,7 +264,7 @@ func (g *Game) slasherThink(s *Slasher, dt float64) {
 			s.turnT = 0
 		}
 	}
-	m, _ := follow(&s.pos, &s.dir, &s.path, speed, dt)
+	m, _ := followIce(&s.pos, twistSlashVel(s), &s.dir, &s.path, speed, dt, slipLaw) // slides a little on ice (twist_ice.go)
 	s.moving, s.curSpd = m, speed
 	if m {
 		s.anim += dt * stridePhase(speed)
@@ -572,7 +572,7 @@ func (g *Game) updateReport(gu *Guest, dt float64) {
 
 // copSlashHook: police that see the special enemy go for him; returns true when it handled the cop.
 func (g *Game) copSlashHook(c *Cop, dt float64) bool {
-	s := g.slasher
+	s := g.copSlashTarget(c) // g.slasher; in the CEMENTERIO the nearest of its five (levelobjectives_sp1.go)
 	if c.medic {
 		return false
 	}
@@ -700,7 +700,7 @@ func (g *Game) starsTarget() int {
 		return 0
 	}
 	g.countLocated()
-	t := g.locatedN / g.starStep()
+	t := (g.locatedN - g.caseLocBase) / g.starStep() // the located kills of this case (endPoliceCall sets the base)
 	if t < 1 {
 		t = 1
 	}
@@ -934,6 +934,7 @@ func (g *Game) copBrutal(c *Cop, dt float64) {
 
 func (g *Game) explodeAt(x, y float64) {
 	g.snd.Play("boom")
+	g.reactNote(rxBoom, Vec{x, y}) // the guests around may say something (reactions.go)
 	g.shake = 0.5
 	g.burst(Vec{x, y - 14}, 36, 130, rgb(0xff9030), 0.8, 3, 60)
 	g.burst(Vec{x, y - 14}, 20, 90, rgb(0x303030), 1.0, 3, -20)

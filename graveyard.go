@@ -267,7 +267,7 @@ func (g *Game) gyGhostsStep(run *gyRun, r *rand.Rand, dt float64) {
 func (g *Game) gyScare(run *gyRun, gh *gyGhost, r *rand.Rand) {
 	for _, gu := range g.guests {
 		if gu.out() || gu.perf != "" || gu.state == gZombie || gu.state == gLift || gu.state == gScared ||
-			g.gyIsCrew(run, gu) || g.pevTaken(gu) || dist(gu.pos, Vec{gh.x, gh.y}) > gyScareR {
+			g.gyIsCrew(run, gu) || g.pevTaken(gu) || dist(gu.pos, Vec{gh.x, gh.y}) > g.twistSight(gyScareR) { // the fog cuts it too (no-op while gyScareR < fogSightR)
 			continue
 		}
 		gu.state, gu.timer, gu.path = gScared, 4+r.Float64()*3, nil

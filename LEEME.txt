@@ -16,7 +16,7 @@ CONSÉRVALOS: no borres ni sustituyas la carpeta assets entera. Si instalas el j
 copia antes esos dos ficheros a la carpeta assets nueva. Una partida de una versión anterior se actualiza sola al
 cargarla, sin perder nada.
 
-Versión v.1.4.0 - Frange (abajo a la derecha del menú principal, con el homenaje a Party Hard; también en Créditos,
+Versión v.1.5.0 - Frange (abajo a la derecha del menú principal, con el homenaje a Party Hard; también en Créditos,
 en el título de la ventana y en VERSION.txt). Todo lo que trae cada versión está en CHANGELOG.md: cambio menor = x.y.Z,
 medio = x.Y.0, grande = X.0.0. Las teclas fijas (R, M, F11, Enter/Esc) ya no se rotulan en el menú: están en la ventana
 de ayuda, el botón "?" (o F1).
@@ -24,7 +24,7 @@ de ayuda, el botón "?" (o F1).
 ACTUALIZAR CON UN PARCHE
 ------------------------
 En vez del juego completo puede llegarte un parche, PartyHardy-Parche-<Mac|Windows>-1.0.0-a-<a>.zip (por ejemplo
-PartyHardy-Parche-Mac-1.0.0-a-1.4.0.zip), con SÓLO lo que cambia. Sólo hay UN parche por versión y siempre parte de la
+PartyHardy-Parche-Mac-1.0.0-a-1.5.0.zip), con SÓLO lo que cambia. Sólo hay UN parche por versión y siempre parte de la
 1.0.0 (no hay parches entre versiones intermedias): sirve únicamente sobre la 1.0.0 (mírala en VERSION.txt o abajo a la
 derecha del menú); si tienes otra versión, descarga el juego completo. Sigue su LEEME_ACTUALIZAR.txt.
 - Qué incluye: los ficheros nuevos y cambiados (ejecutables, .app, assets, música, LEEME, CHANGELOG, VERSION.txt) en
@@ -64,7 +64,7 @@ NOVEDADES v7
 - El tanque revienta coches y vehiculos de emergencias. Los helicopteros sueltan a la gente en la puerta.
 - DJ en todos los niveles; si lo matas suena punk rock. Muchas canciones nuevas, una lista distinta por escenario.
 - Animales nuevos: gato, pollitos, toro, elefante, jirafa, canguro. Caballo y perro mas pequenos.
-- Escenarios extra del modo aleatorio: plaza de toros, discoteca, pub, cine, estadio, plazas, París, festival, feria, supermercado, centro comercial.
+- Escenarios extra del modo aleatorio: plaza de toros, discoteca, pub, cine, estadio, plazas, París, feria, supermercado, centro comercial.
 
 
 MÚSICA PROPIA (mp3)
@@ -129,7 +129,7 @@ de frente, huyen; hay que pillarlos por la espalda. También están en la tienda
 26 FIESTAS
 ----------
 La campaña tiene 26 escenarios, siempre en este orden: House Party, Miami Beach, Glow Neon, BARCELONA,
-Plaza de Toros, PARÍS, ALCALÁ DE HENARES, Crucero Nocturno, Parque de Atracciones, Estadio, Festival,
+Plaza de Toros, PARÍS, ALCALÁ DE HENARES, Crucero Nocturno, Parque de Atracciones, Estadio, COMISARÍA,
 Skate Park, CEMENTERIO (noche de brujas), GUADALAJARA, Circuito, ESTACIÓN DE ESQUÍ, Rooftop Party, CASINO,
 Autopista, ITALIA, Estación de Tren, Fiesta de Cumpleaños, Pista de Hockey, Disco Setentera, BARCO PIRATA y,
 de colofón, la Estación Espacial (y después, la isla secreta). Pub, Plaza Europea, Centro Comercial y
@@ -210,14 +210,14 @@ Dos opciones más, solo aquí (apagadas por defecto):
   camaras NO funcionan (sin cono ni grabacion) y todos ven la MITAD de lejos; vuelve la luz con un "clac".
   -storm 1: fuerza la TORMENTA a los ~3 s (lluvia; en la estacion de esqui, nevada) con un relampago a los ~9 s;
   -storm 2: ademas un rayo cae sobre un invitado a los ~12 s. Congela el progreso. La tormenta real sale a veces (1 fiesta
-  de cada 5-6) solo en fiestas al aire libre: Miami Beach, París, Parque de atracciones, Estadio, Festival,
+  de cada 5-6) solo en fiestas al aire libre: Miami Beach, París, Parque de atracciones, Estadio,
   Cementerio, Circuito, Estacion de esqui y Autopista; nunca en sigilo ni en el Reto de hoy; como mucho una por fiesta,
   a los 70-200 s, dura 40-80 s y no cambia lo que ven guardias ni camaras. El rayo sobre un invitado es muy raro y no
   cuenta como baja tuya (ni estrellas ni policia).
   -dawn 0: fuerza el AMANECER en la fiesta (la noche aclara poco a poco: por tiempo, ~5 min, o por invitados caidos);
   -dawn P (1-100): amanecer fijo al P % (para capturas). Congela el progreso. El real sale en 1 de cada 3 fiestas de
-  Miami Beach, París, Festival y Rooftop Party; solo cambia la luz (las farolas se apagan al final).
-  -medaldemo: todas las fiestas abiertas con medallas de ejemplo (bronce, plata y oro alternas); no se guarda nada.
+  Miami Beach, París, Comisaría y Rooftop Party; solo cambia la luz (las farolas se apagan al final).
+  -medaldemo: todas las fiestas abiertas y una de cada dos con su medalla (de ejemplo); no se guarda nada.
   -hidedemo x,y,in|out|busy: el jugador está en x,y, entra en el escondite más cercano al segundo 1 y (out, busy: con el
   compañero en el sitio) sale al segundo 2, para ver dónde reaparece.
   -wildnow ANIMAL: un animal salvaje junto a la salida (frog, squirrel, boar, croc, cheetah, lion, cobaya, capibara).
@@ -229,6 +229,30 @@ Dos opciones más, solo aquí (apagadas por defecto):
 
 NOVEDADES DE LA ÚLTIMA VERSIÓN
 ------------------------------
+- v1.5.0: UNA sola MEDALLA por fiesta, que se gana venciendo la fiesta y cumpliendo su OBJETIVO propio (se ve en la
+  lista de fiestas, al empezar, en el HUD como "OBJ" y en el periódico); los puntos ya no dan medallas. Tu partida se
+  conserva: cualquier medalla vieja (bronce, plata u oro) pasa a ser la nueva. La COMISARÍA ocupa el sitio del FESTIVAL
+  (que deja la campaña y el modo aleatorio; lo ganado allí se conserva). TORO SALVAJE en la Plaza de Toros. Tope de 70
+  invitados (95 con 2 jugadores). Giros por nivel: marea, oleaje, gravedad cero, hielo, niebla, campanas, fichas del
+  casino, afición y colas. Duelos de baile a muerte entre invitados; la conga, el pogo y las manos de Dios y del
+  demonio ahora sí salen; guardias con rutas que cambian cada partida; nuevo famoso Tecnoblade; la barra de sprint va
+  sobre la cabeza de cada jugador (solo al correr o recuperarse). Arreglos: tras escapar de la policía, la siguiente
+  llamada vuelve a empezar por los policías normales; limpieza de alertas y frases entre fiestas, guardia junto a la
+  salida en el barco pirata, niño de la calle que atravesaba edificios y la mano de Dios que apartaba plazas.
+- v1.4.1: las tiendas del FESTIVAL son ahora carpas de circo (rayas rojas y blancas, banderín arriba) y los baños
+  (casetas portátiles, cabinas y váteres) llevan un rótulo "WC" para que se vea qué son.
+- v1.4.1: el RETO llega solo cada 2 o 3 partidas (sustituye al RETO DE HOY; 12 retos de 300 a 700 puntos, tarjeta al
+  empezar y ficha "RETO" junto al reloj) y el marcador de arriba a la izquierda es más pequeño (una fila con iconos).
+  El periódico cuenta TU fiesta: 30 noticias propias por fiesta (lo que pasó de verdad y el sitio) y premios de la
+  noche (más copas, más baile, último en irse). Ya se puede matar a todos los artistas (músicos, malabarista, mimo,
+  camareros, payaso y mago). Muebles, barras de bar y helicópteros redibujados; la PLAZA DE TOROS rehecha (mismas
+  salidas y muros). Las fiestas aún no abiertas salen como "???" en la lista. Las fiestas al aire libre pueden tocar de
+  día, al atardecer o de noche; algunas partidas cambian el estilo de música por uno afín; en 6 fiestas 2-3 muebles
+  grandes cambian de sitio. Escenas en la carretera y en la acera (grúa, mudanza, patitos, skater, cometa...), invitado
+  secreto con estrella (+300), visitantes sorpresa (equipo de baile, boda, turistas, celebridad), cumpleaños inesperado,
+  personalidades (tímido, bailarín, glotón, chivato), invitado con mal día (+200), frases de los invitados sobre el
+  último suceso y duelos de baile entre famosos rivales. Arreglo: mandos genéricos (Bluetooth/USB, sobre todo en Mac)
+  que no se detectaban. Nada de esto cambia la partida guardada.
 - v1.4.0: nueva fiesta 14 de la lista: GUADALAJARA (después del Cementerio y antes del Circuito). La plaza al
   atardecer con el toro negro en el monte, la "Pastelería Mariam", "Miel de la Alcarria", el palacio de piedra, la
   iglesia de dos torrecillas, el panteón de cúpula gris y el estadio morado. En medio, la fuente octogonal con
@@ -278,7 +302,7 @@ NOVEDADES DE LA ÚLTIMA VERSIÓN
 - v1.1.1: el marcador de arriba a la izquierda vuelve a verse siempre; solo se oculta mientras un jugador pasa por
   debajo (en la v1.1.0 no aparecía nunca).
 - v1.1.0 (resumen; el detalle está en CHANGELOG.md): BARCO PIRATA (fiesta 25; la Estación Espacial pasa a la 26);
-  MEDALLAS de bronce, plata y oro por fiesta (se ven al elegir fiesta y al empezar, y en el periódico) y el trofeo
+  MEDALLAS por fiesta (entonces de bronce, plata y oro; desde la v1.5.0 una sola, con objetivo) y el trofeo
   "Bañado en oro" (si ya tenías el menú de oro o el 100 % COMPLETADO, lo conservas); TORMENTA (nevada en el esquí) y
   AMANECER en algunas fiestas; GRANADA DE HUMO; disfraces temáticos en algunas fiestas; capibaras; con 2 jugadores, una
   ambulancia por jugador y por fiesta; el HUD se oculta cuando un jugador pasa por debajo; nombres de famosos con una letra
@@ -426,7 +450,7 @@ música sintetizada en ese estilo (al empezar sale un letrero pequeño con el g�
    9 Parque de atracciones: Chiptune       23 Estación de tren: Rap (boom bap)
   10 Estadio: Pop                          24 Cumpleaños: Pop · 25 Hockey: Rock · 26 Disco setentera: Disco
   11 Discoteca: Techno                     27 Barco pirata: Épica · 28 Estación espacial: Electrónica
-  12 Festival: Electrónica                 Isla Nublada (secreto): Orquestal épica
+  12 Comisaría: Disco                      Isla Nublada (secreto): Orquestal épica
   13 Parque de skate: Punk                 (el número del mp3 cuenta también la Discoteca 11 y el Cine 15,
   14 Cementerio: Metal                      que ya no se juegan)
 En el modo aleatorio: pub = rock, plaza europea = pasodoble, centro comercial = pop. Si muere el DJ, entra el punk; una
@@ -436,7 +460,7 @@ la tabla te sirve para saber qué canción poner en cada pantalla.
 Cada fiesta tiene además su TIPO de fiesta (con nombre gracioso), que sale en la pantalla ELIGE LA FIESTA bajo el
 nombre ("Botellón de salón · House") y en el letrero del principio. Tipos: 1 Botellón de salón, 2 Chiringuito sin ley,
 3 Rave de neón, 4 Hoguera con botas, 5 Fiesta de capotes, 6 Cena de gala con vals, 7 Fiesta mayor con cigüeñas,
-8 Fiesta del capitán, 9 Feria sin cinturón, 10 Final de copa, 11 Sesión de madrugada, 12 Festival de barro, 13 Jam en
+8 Fiesta del capitán, 9 Feria sin cinturón, 10 Final de copa, 11 Sesión de madrugada, 12 Jubilación del comisario, 13 Jam en
 el bowl, 14 Velatorio con riffs, 15 Sesión golfa, 16 Verbena con miel y templete, 17 Carrera sin freno, 18 Après-ski
 con chocolate, 19 Terraza con piscina, 20 Noche de corbata, 21 Atasco con altavoces, 22 Pasta, amore y caos, 23 Fiesta
 sin billete, 24 Soplavelas sin control, 25 Prórroga sin árbitro, 26 Fiebre de pata de elefante, 27 Abordaje con ron,
@@ -498,7 +522,8 @@ PUNTOS, RETO Y PERIODICO DE FIN DE NIVEL (levelscore.go, newspaper.go):
 - Al COMPLETAR cualquier nivel: +200 por completar, +150 si nadie te vio matar, +300 si tardas menos de 3:00 (+150 menos de 5:00).
 - ESTILO: cadena (cada baja a menos de 4 s de la anterior sube su valor x1,2, x1,4... hasta x3; "CADENA xN" en el HUD) y
   "LIMPIO" +50 por baja que nadie vio en 3 s. "A LA CAMARA" (matar delante de una camara y salir indemne) NO esta hecho.
-- RETO (tecla C en la lista de fiestas, o -challenge): cada baja y bonus de estilo valen x3 y, al completar el nivel, el total x5
+- RETO (desde la v1.4.1 llega solo cada 2 o 3 partidas con uno de 12 retos y sus puntos; ver CHANGELOG). El antiguo
+  RETO DE HOY (solo con la bandera de depuración -challenge): cada baja y bonus de estilo valen x3 y, al completar el nivel, el total x5
   (si pierdes no hay x5 ni bonus). Etiqueta "RETO x3" dentro del panel del HUD (fila de BAJAS, a la derecha).
 - Al completar sale la PORTADA del periodico, que es la UNICA pantalla de fin de nivel (ya no hay pagina de resultados aparte):
   cabecera con titulo en tipografia de periodico ("EL DIARIO DE LA JUERGA" / "THE PARTY GAZETTE"), titular con el numero de

@@ -16,15 +16,17 @@ import (
 // Like the pizza boy they can be stabbed (pevStab: a body, a kill, the other one runs off).
 // Hook for the newspaper: g.stat("tv_crew") and the id "tvcrew" in pevState.ran ("according to the local television").
 //
-// WHEN: 14 of the campaign parties (tvIcons), 16 % per party, between 90 and 300 s,
+// WHEN: the lively campaign parties in tvIcons (plus the city levels that add their icon: Barcelona, Alcalá, Guadalajara,
+// Italy, the pirate ship), 16 % per party, between 90 and 300 s,
 // once. It also waits for the mess: before 150 s it only comes if there are 4+ bodies, police or a siren about; later
 // it comes anyway ("by chance"). Group "tv".
 // ---------------------------------------------------------------------------
 
-// tvIcons: the parties a TV crew would go to (14 of the campaign: lively places and landmarks, not the bullring, the stadium,
-// the cemetery, the cinema, the stations, the ranch, the circuit or the snow).
-var tvIcons = map[string]bool{"house": true, "beach": true, "neon": true, "eiffel": true, "funfair": true, "disco": true, "festival": true,
-	"skate": true, "roof": true, "casino": true, "highway": true, "cake": true, "hockey": true, "disco70": true}
+// tvIcons: the parties a TV crew would go to (lively places and landmarks with room, not the bullring, the stadium,
+// the cemetery, the cinema, the stations, the circuit, the snow, the indoor ice rink or the retired disco). v1.4.1: the
+// disco (retired) and the hockey rink (indoor) were taken out so the crew stays at most at 2/3 of the levels.
+var tvIcons = map[string]bool{"house": true, "beach": true, "neon": true, "eiffel": true, "funfair": true, "festival": true,
+	"skate": true, "roof": true, "casino": true, "highway": true, "cake": true, "disco70": true}
 
 const (
 	tvActLen    = 24.0
@@ -264,6 +266,7 @@ func (s *tvState) pevStab(g *Game, p *Player, maxD float64) bool {
 
 // pevKillPerf: the player stabs one of our street characters (same book-keeping as the pizza boy).
 func (g *Game) pevKillPerf(pf *pevPerf, label string) {
+	pf.dead, pf.path, pf.moving = true, nil, false
 	g.killByPlayer = true
 	g.spawnBody(pf.pos, pf.cs, pf.dir)
 	g.bodies[len(g.bodies)-1].label = label
@@ -278,6 +281,12 @@ func (g *Game) pevKillPerf(pf *pevPerf, label string) {
 
 // pevStab: a running event may take the blow (the TV crew, the magician).
 func (g *Game) pevStab(p *Player, maxD float64) bool {
+	if g.entertainerStab(p, maxD) { // the decorative clown and magician of the birthday party (pe_killperf.go)
+		return true
+	}
+	if g.sscnStab(p, maxD) { // the people and dogs of the street scenes (scenes_ped.go)
+		return true
+	}
 	if !g.partyActive() {
 		return false
 	}

@@ -170,8 +170,8 @@ func TestCharimpAKeepsTheCast(t *testing.T) {
 			t.Errorf("%s is no longer a famous guest", slug)
 		}
 	}
-	if len(fn) != 342 { // 318 + Maggie (simpsons_art.go) + Cell (dragonball_art.go) + Ron (dnh_art.go) + 5 Planetarios (planet_art.go) + Big Boss (ktm_art.go) + 2 Lost Prophets (bandsb_art.go) + 4 footballers (futbol_art.go) + 9 Fall Guys beans (fallguys.go)
-		t.Errorf("famous characters: %d, want 342", len(fn))
+	if len(fn) != 343 { // 318 + Maggie (simpsons_art.go) + Cell (dragonball_art.go) + Ron (dnh_art.go) + 5 Planetarios (planet_art.go) + Big Boss (ktm_art.go) + 2 Lost Prophets (bandsb_art.go) + 4 footballers (futbol_art.go) + 9 Fall Guys beans (fallguys.go) + the pig king (tecnocerdo_art.go)
+		t.Errorf("famous characters: %d, want 343", len(fn))
 	}
 }
 

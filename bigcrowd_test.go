@@ -11,7 +11,8 @@ import (
 )
 
 // Big-crowd parties (cap.go bigCrowd, user 2026-11-10): 2 or 3 campaign parties with a lot of free ground take
-// 30 more people (kill target 95, live cap 90); every other party keeps the 65 of the kill target cap.
+// more people; every other party keeps the 65 of the kill target cap. Since v1.4.1 the extra is clipped by the hard
+// ceiling (cap.go totalCap: 70 with one player, 95 with two): one player gets +5 (target 70, live cap 65).
 
 // freeRoamCells: navigation cells inside the Roam zones, free and reachable from the start (where the guests can
 // really stand and walk).
@@ -85,8 +86,9 @@ func TestBigCrowdLevelsChosenByRoom(t *testing.T) {
 		if b < 0 || b > crowdMax {
 			t.Errorf("%s: bonus %d outside 0..%d", ic, b, crowdMax)
 		}
-		if g.crowdExtra != b || g.goalMax() != goalCap+b || g.guestCap() != g.guestMax()+b {
-			t.Errorf("%s: extra %d, target cap %d, live cap %d; want %d, %d, %d", ic, g.crowdExtra, g.goalMax(), g.guestCap(), b, goalCap+b, g.guestMax()+b)
+		fb := minI(b, totalCapOne-goalCap) // clipped by the hard ceiling (cap.go totalCap)
+		if g.crowdExtra != fb || g.goalMax() != goalCap+fb || g.guestCap() != g.guestMax()+fb {
+			t.Errorf("%s: extra %d, target cap %d, live cap %d; want %d, %d, %d", ic, g.crowdExtra, g.goalMax(), g.guestCap(), fb, goalCap+fb, g.guestMax()+fb)
 		}
 		rows = append(rows, row{ic, freeRoamCells(g.lvl), g.total, g.goalMax(), b})
 	}
@@ -122,18 +124,18 @@ func TestBigCrowdReachesItsTarget(t *testing.T) {
 			capBreaches = 0
 			g := bigPlay(t, i, int64(31+i), two)
 			name := fmt.Sprintf("L%02d %s two=%v", i+1, g.lvl.Def.Title, two)
-			want := goalCap + crowdMax
+			want := minI(goalCap+crowdMax, totalCapOne)
 			if two {
-				want = minI(goalCap+g.twoExtra+crowdMax, crowdTwoTotal)
-				if g.crowdExtra <= 0 || g.goalMax() != want || g.twoExtra < extraGuest {
+				want = minI(goalCap+g.twoExtra+crowdMax, totalCapTwo)
+				if g.crowdExtra < 0 || g.goalMax() != want || g.twoExtra < extraGuest {
 					t.Fatalf("%s: extra %d+%d, cap %d, want %d", name, g.twoExtra, g.crowdExtra, g.goalMax(), want)
 				}
 			}
 			if g.goalMax() != want {
 				t.Fatalf("%s: cap %d, want %d", name, g.goalMax(), want)
 			}
-			if g.total <= goalCap-goalStartRoom || g.total > want-g.startRoom() {
-				t.Errorf("%s: start %d, want %d..%d", name, g.total, goalCap-goalStartRoom+1, want-g.startRoom())
+			if g.total < 40 || g.total > want-g.startRoom() {
+				t.Errorf("%s: start %d, want %d..%d", name, g.total, 40, want-g.startRoom())
 			}
 			if g.guestLive() > g.guestCap() {
 				t.Errorf("%s: %d guests at the start, live cap %d", name, g.guestLive(), g.guestCap())
@@ -179,7 +181,7 @@ func TestBigCrowdNotInDailyNorStealth(t *testing.T) {
 		t.Errorf("daily: extra %d, cap %d, start %d", g.crowdExtra, g.goalMax(), g.total)
 	}
 	g.loadLevel(lv) // a normal load leaves the challenge: big again
-	if g.dc != nil || g.crowdExtra != crowdMax {
+	if g.dc != nil || g.crowdExtra != minI(crowdMax, totalCapOne-goalCap) {
 		t.Errorf("after the daily: extra %d", g.crowdExtra)
 	}
 	g.stealthNext = true // the real entry (startStealth): stealthBegin turns it on at the start of loadLevel
@@ -192,9 +194,10 @@ func TestBigCrowdNotInDailyNorStealth(t *testing.T) {
 	}
 }
 
-// The police stretches with T = 95 (and 110 with two players): every group gets its share, in order, none empty.
+// The police stretches with the hard ceilings T = 70 and 95 (cap.go totalCap) and a wider 110: every group gets its
+// share, in order, none empty.
 func TestBigCrowdPoliceStretches(t *testing.T) {
-	for _, total := range []int{goalCap + crowdMax, crowdTwoTotal} {
+	for _, total := range []int{totalCapOne, totalCapTwo, 110} {
 		for n := 1; n <= len(groupStat); n++ {
 			cnt := make([]int, n)
 			prev := 0
@@ -223,9 +226,9 @@ func TestBigCrowdHUDThreeFigures(t *testing.T) {
 		for _, lang := range []string{"es", "en"} {
 			g := hudPlay(t, two)
 			gameLang, editorLang = lang, lang
-			g.total = goalCap + crowdMax
+			g.total = goalCap + crowdMax // 95: wider than any one player target can be now (cap.go totalCapOne)
 			if two {
-				g.total = crowdTwoTotal
+				g.total = 110 // three figures: wider than the two players ceiling (totalCapTwo)
 				g.run.kills[0][kcKnife], g.run.kills[1][kcKnife] = 100, 108
 			}
 			for _, gu := range g.guests {
@@ -276,19 +279,19 @@ func TestBigCrowdFrameCost(t *testing.T) {
 	killTargetLevels(t)
 	lv := -1
 	for i := 0; i < campaignN; i++ {
-		if levelDefs[i].Icon == "festival" {
+		if levelDefs[i].Icon == "funfair" { // (v1.5.0: the festival, the old subject, became the COMISARÍA, not big)
 			lv = i
 		}
 	}
 	if lv < 0 {
-		t.Fatal("no festival")
+		t.Fatal("no funfair")
 	}
 	var movedK [2]float64
 	var walledN [2]int
 	measure := func(bonus int) (live int, upd, drw float64) {
-		old := bigCrowd["festival"]
-		bigCrowd["festival"] = bonus
-		defer func() { bigCrowd["festival"] = old }()
+		old := bigCrowd["funfair"]
+		bigCrowd["funfair"] = bonus
+		defer func() { bigCrowd["funfair"] = old }()
 		g := bigPlay(t, lv, 5, false)
 		g.lvl.graded = true // the colour grade of the background reads pixels: only inside the running game
 		img := ebiten.NewImage(screenW, screenH)
@@ -344,8 +347,8 @@ func TestBigCrowdFrameCost(t *testing.T) {
 	if movedK[1] < movedK[0]*0.8 {
 		t.Errorf("the big crowd moves less (jams?): %.2f vs %.2f of the guests walked", movedK[1], movedK[0])
 	}
-	if n95 <= n65+15 {
-		t.Errorf("the big crowd has %d live vs %d", n95, n65)
+	if n95 < n65 || n95 > totalCapOne { // v1.4.1: the extra is clipped by the hard ceiling (cap.go totalCap)
+		t.Errorf("the big crowd has %d live vs %d (ceiling %d)", n95, n65, totalCapOne)
 	}
 	if u95 > 6 {
 		t.Errorf("update %.2f ms per frame with %d guests: over the 6 ms budget", u95, n95)

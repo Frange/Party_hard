@@ -38,6 +38,19 @@ type paperFacts struct {
 	famous, famousDead           []ptPerson      // famous guests of the party, with the names the game shows
 	animalKinds, animalDeadKinds []string        // kinds of the animals of the party (all / dead)
 	tplAvoid                     map[string]bool // template ids printed by the last parties of the session
+	// for the news of the party (newspaper_party.go)
+	levelKey         string       // the bank of the party (its icon in the campaign; "" outside the list)
+	deaths           []paperDeath // who died and how
+	guests           []ptPerson   // guests with a name alive at the end
+	vip              ptPerson     // the VIP of the party
+	vipHere, vipDead bool
+	// special news of the party (nightwinner.go)
+	secretGot ptPerson      // the secret guest found (secretguest.go); name "" = none
+	night     []paperWinner // the night's winners with data and a name
+	bday      paperBday     // a guest's birthday sung (or cut by his death) in this party (pe_cumple.go)
+	badGot    ptPerson      // the bad-day guest eliminated by a player (personality.go); name "" = none
+	rival     [2]ptPerson   // the dance duel of two famous rivals: winner, loser (rivalry.go); "" = none
+	duel      [2]ptPerson   // the deadly dance duel of two guests: winner, the one who died (duelo.go); "" = none
 }
 
 func (g *Game) paperFactsNow() paperFacts {
@@ -76,6 +89,17 @@ func (g *Game) paperFactsNow() paperFacts {
 	f.rare = g.paperRareSet()
 	f.famous, f.famousDead = g.paperFamousNow()
 	f.animalKinds, f.animalDeadKinds = g.paperAnimalsNow()
+	if !f.island {
+		f.levelKey = paperLevelKeyOf(g.levelIdx)
+	}
+	f.deaths = paperDeathsOf(g)
+	f.guests = g.paperGuestsNow()
+	f.vip, f.vipHere, f.vipDead = g.paperVIPNow()
+	f.secretGot, f.night = g.secretFound(), g.paperNightNow() // nightwinner.go
+	f.bday = g.paperBdayNow()                                 // pe_cumple.go
+	f.badGot = g.badFound()                                   // personality.go
+	f.rival = g.paperRivalNow()                               // rivalry.go
+	f.duel = g.paperDuelNow()                                 // duelo.go
 	for _, gu := range g.guests {
 		if gu.perf == "dj" {
 			f.dj = true

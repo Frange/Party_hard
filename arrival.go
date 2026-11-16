@@ -322,10 +322,14 @@ var (
 	arrHeliSide, arrHeliFront *ebiten.Image
 )
 
+// the colours of the rental helicopter (body and trim; the sliding door uses them too)
+const arrHeliBody, arrHeliTrim = 0xe8822a, 0x8a3c16
+
 func arrHeliImgs() (side, front *ebiten.Image) {
 	if arrHeliSide == nil {
-		arrHeliSide = genHeliPal(0xf2c230, 0xd0402a, 0).scaled(wk).outlinedSel(0.45).img()
-		arrHeliFront = genHeliView(0xf2c230, 0xd0402a, 0, true).scaled(wk).outlinedSel(0.45).img()
+		// the civil rental helicopter: orange with a dark trim (heliart.go)
+		arrHeliSide = genHeliSide(arrHeliBody, arrHeliTrim, 0).scaled(wk).outlinedSel(0.45).img()
+		arrHeliFront = genHeliView(arrHeliBody, arrHeliTrim, 0, true).scaled(wk).outlinedSel(0.45).img()
 	}
 	return arrHeliSide, arrHeliFront
 }
@@ -408,18 +412,26 @@ func arrRotor(cv *ebiten.Image, hx, hy, rpm, rot float64) {
 	if rpm > 0.5 {
 		filledEllipse(cv, hx, hy, L, 16, rgba(0x22222a, uint8(46*rpm)))
 	}
-	for k := 0; k < 3; k++ {
-		ang := rot + float64(k)*2*math.Pi/3
+	for k := 0; k < 2; k++ { // two blades with light tips (heliart.go draws the in-game ones the same way)
+		ang := rot + float64(k)*math.Pi
 		dx := math.Cos(ang) * L
 		yy := hy + math.Sin(ang)*14
 		al := uint8(235)
 		if rpm > 0.5 {
-			al = 110
+			al = 150
 		}
 		x0, x1 := math.Min(hx, hx+dx), math.Max(hx, hx+dx)
 		fillRect(cv, math.Round(x0), math.Round(yy-2), math.Max(4, math.Round(x1-x0)), 5, rgba(0x22222a, al))
+		if math.Abs(dx) > 24 {
+			tx := math.Round(hx + dx - 12)
+			if dx < 0 {
+				tx = math.Round(hx + dx)
+			}
+			fillRect(cv, tx, math.Round(yy-2), 12, 5, rgba(0xc8c8d0, al))
+		}
 	}
-	fillRect(cv, hx-6, hy-4, 12, 8, rgb(0x3a3a46))
+	fillRect(cv, hx-6, hy-4, 12, 8, rgb(0x2e2e38))
+	fillRect(cv, hx-5, hy-4, 10, 2, rgb(0x62626e))
 }
 
 // arrHead draws the top of a player (his head) at scale 2 (like his whole body), centred on cx with the top of the head at topY.
@@ -728,8 +740,8 @@ func (g *Game) arrDrawHeli(cv *ebiten.Image, a *arrivalState, cs [2]*CharSet, n 
 	if slide < 1 {
 		w := math.Round(dw * (1 - slide))
 		x := dx0 + dw - w
-		fillRect(cv, x, dy0, w, dh, dk(rgb(0xc89a1c)))
-		fillRect(cv, x+2, dy0+2, math.Max(0, w-4), dh-4, dk(rgb(0xf2c230)))
+		fillRect(cv, x, dy0, w, dh, dk(shade(rgb(arrHeliBody), 0.72)))
+		fillRect(cv, x+2, dy0+2, math.Max(0, w-4), dh-4, dk(rgb(arrHeliBody)))
 		if w > 24 {
 			fillRect(cv, x+6, dy0+8, w-12, 18, dk(rgb(0x7ab0d8)))
 			fillRect(cv, x+6, dy0+8, w-12, 3, dk(rgb(0xa8d8f0)))

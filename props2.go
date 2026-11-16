@@ -112,7 +112,7 @@ func init() {
 		b.rect(4, 12, 20, 32, shade(c(col), 0.8))
 		b.rect(4, 12, 20, 1, shade(c(col), 1.3))
 		b.rect(18, 26, 3, 3, c(0xd8d8e0))
-		b.rect(8, 16, 12, 5, c(0xe8e8f0))
+		drawWCSign(b, 7, 14) // "WC" plate on the door (circusart.go)
 	}}
 	pk["surfboard"] = &PropKind{W: 18, H: 54, FW: 10, FH: 5, Vars: 3, Draw: func(b *pixBuf, v int) {
 		cc := []uint32{0xe84a8a, 0x30b0e0, 0xf0c030}[v%3]
@@ -269,13 +269,7 @@ func init() {
 		b.rect(0, 12, 26, 2, c(0x6a4a22))
 		b.rect(11, 10, 3, 14, c(0x6a4a22))
 	}}
-	pk["sofa"] = &PropKind{W: 28, H: 62, FW: 26, FH: 56, UseKind: "lounge", Use: []Vec{{-22, -20}, {-22, -40}}, Vars: 2, Draw: func(b *pixBuf, v int) {
-		base := []uint32{0xe8e8f0, 0xb89a60}[v%2]
-		b.cube(0, 0, 28, 62, 8, shade(c(base), 1.1), c(base))
-		b.rect(2, 6, 10, 50, shade(c(base), 0.85))
-		b.rect(12, 6, 14, 24, shade(c(base), 1.15))
-		b.rect(12, 32, 14, 24, shade(c(base), 1.15))
-	}}
+	pk["sofa"] = &PropKind{W: 28, H: 62, FW: 26, FH: 56, UseKind: "lounge", Use: []Vec{{-22, -20}, {-22, -40}}, Vars: 4, Draw: drawSofaArt}
 	pk["barrel"] = &PropKind{W: 22, H: 28, FW: 18, FH: 8, Draw: func(b *pixBuf, v int) {
 		b.rect(2, 6, 18, 20, c(0x7a4a28))
 		b.ellipse(11, 7, 9, 3.4, c(0xa06a38))

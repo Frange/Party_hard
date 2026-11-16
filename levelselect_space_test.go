@@ -11,12 +11,21 @@ import (
 func TestLevelSelectSpacing(t *testing.T) {
 	pg, pe, pu := gameLang, editorLang, uiLang
 	t.Cleanup(func() { gameLang, editorLang, uiLang = pg, pe, pu })
+	// The panel is drawn over the party behind the menu, and that party was whatever the previous test left in the
+	// shared game, sometimes with a VIP zone (its labels) rolled by the session dice: the result changed with the
+	// order of the tests. The backdrop is now always the first party, with no VIP zone and pinned dice.
+	prevOff := vipOff
+	t.Cleanup(func() { vipOff = prevOff })
+	vipOff = true
+	pinDice(t, 11)
 	for _, lang := range []string{"es", "en"} {
 		gameLang, editorLang = lang, lang
 		for _, sel := range []int{0, 9, 19, 24, 27} {
 			g := auditGame(t)
 			auditReset(g)
 			t.Cleanup(func() { auditReset(g); g.mode = ModeMenu })
+			g.loadLevel(0)
+			g.lvl.graded = true // gradeBG reads pixels, which cannot be done without a window
 			g.mode, g.menuSel = ModeLevelSelect, sel
 			g.time = 40 // any moment: the sleeper may be complaining right now
 			textRec = &textRecorder{}

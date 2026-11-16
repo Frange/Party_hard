@@ -38,7 +38,7 @@ func TestHeliViews(t *testing.T) {
 		if same(f, r) {
 			t.Fatalf("livery %d: front and rear views are identical", i)
 		}
-		side := genHeliPal(l[0], l[1], int(l[2]))
+		side := genHeliSide(l[0], l[1], int(l[2]))
 		if side.w == f.w && same(side, f) {
 			t.Fatalf("livery %d: the front view is the side sprite", i)
 		}
@@ -150,7 +150,7 @@ func TestStockHeliSprite(t *testing.T) {
 		t.Fatal("identical sprites differ")
 	}
 	// the copy exported into assets/ by an older build must still count as the stock one
-	if oa, err := loadObjAsset("assets/sprites/objetos/heli"); err == nil && !sameSprite(oa.Frames[0], a) {
+	if oa, err := loadObjAsset("assets/sprites/objetos/heli"); err == nil && !heliStockSprite(oa.Frames[0]) {
 		t.Fatal("the exported helicopter in assets/ is not recognised as the stock one")
 	}
 }

@@ -23,6 +23,13 @@ type Progress struct {
 	// RETO DE HOY (daily.go): the date YYYY-MM-DD of the day it was lost / completed; locked while it equals today's date.
 	ChallengeLock string `json:"challengeLock,omitempty"`
 	ChallengeDone string `json:"challengeDone,omitempty"`
+	// RETO (reto.go, v1.4.1; replaces the RETO DE HOY in the menu, whose two keys above stay inert): RetoIn = plain
+	// parties left before the next challenge (0 = the next party brings one; old saves have none), RetoCur = the id of
+	// the challenge armed and not finished yet (it waits for the next party if this one was lost), RetoLast = the id
+	// of the last one finished (never the same twice in a row).
+	RetoIn   int    `json:"retoIn,omitempty"`
+	RetoCur  string `json:"retoCur,omitempty"`
+	RetoLast string `json:"retoLast,omitempty"`
 	// KillerWait (goalkillers.go): parties left until the next killer is guaranteed after one was killed (0 = none; old saves have none).
 	KillerWait int `json:"killerWait,omitempty"`
 	// CampaignRev (progress_migrate.go): which campaign layout the save was written with (0 = the old 21 parties).

@@ -175,7 +175,7 @@ func TestMarginsHelpWindow(t *testing.T) {
 	}
 }
 
-// The HUD: the panel stands 16 px from the screen edges, and the notes stacked under it (OBJETO, stamina, ambulance,
+// The HUD: the panel stands 16 px from the screen edges, and the notes stacked under it (OBJETO, ambulance,
 // jail) never touch the panel nor each other, in 1 and 2 players.
 func TestMarginsHUDAndSideNotes(t *testing.T) {
 	if hudX < 16 || hudY < 16 {
@@ -188,12 +188,12 @@ func TestMarginsHUDAndSideNotes(t *testing.T) {
 		}
 		hudRecord(g)
 		panelBottom := g.hud.bottom - 3
-		o, s, r, j := g.hudSide()
+		o, r, j := g.hudSide()
 		lines := 1.0
 		if two {
 			lines = 2
 		}
-		blocks := []mrect{{"OBJETO", hudX, o, 120, 8 + 12*(lines-1)}, {"stamina", hudX, s, 70, 4 + 6*(lines-1)}}
+		blocks := []mrect{{"OBJETO", hudX, o, 120, 8 + 12*(lines-1)}}
 		if two {
 			blocks = append(blocks, mrect{"ambulance", hudX, r, 120, 8}, mrect{"jail", hudX, j, 120, 8})
 		}

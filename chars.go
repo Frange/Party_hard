@@ -1874,6 +1874,7 @@ func genChar(s *CharSpec, vw int, p Pose) *pixBuf {
 		// ptf_art.go
 		ptfHead(b, s, vw, p, hxp, hyp, rx, ry, ey)
 		ktmHead(b, s, vw, p, hxp, hyp, rx, ry, ey) // ktm_art.go
+		tcHead(b, s, vw, p, hxp, hyp, rx, ry, ey)  // the pig king's snout, ears and fur collar (tecnocerdo_art.go)
 		bsbHead(b, s, vw, p, hxp, hyp, rx, ry, ey) // band fringes, crest, cap (bandsb_art.go)
 		fbHead(b, s, vw, p, hxp, hyp, rx, ry, ey)  // footballers' hair (futbol_art.go)
 		pnkHead(b, s, vw, p, hxp, hyp, rx, ry, ey) // punk bands (pnk_art.go)
@@ -1920,6 +1921,9 @@ func genChar(s *CharSpec, vw int, p Pose) *pixBuf {
 			return
 		}
 		if ktmHeld(b, s, kind, vw, hx0, hy0) { // Kratos's axe (ktm_art.go)
+			return
+		}
+		if tcHeld(b, s, kind, vw, hx0, hy0) { // the pig king's sword (tecnocerdo_art.go)
 			return
 		}
 		if plagueHeld(b, s, kind, vw, hx0, hy0) { // the beak doctor's staff (plague_killer.go)

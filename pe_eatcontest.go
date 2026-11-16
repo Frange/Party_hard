@@ -18,7 +18,7 @@ import (
 // They are plain guests: they can be killed, they see and report. If one of them dies or runs off, or there is a new body
 // near or the police are called, everybody runs away and the contest is over; the fat look always goes back.
 //
-// WHEN: barbecues, squares, fairs, the festival, the house and the birthday garden; 11 % of those parties,
+// WHEN: barbecues, squares, fairs, the precinct (icon festival), the house and the birthday garden; 11 % of those parties,
 // between 50 and 240 s, ONCE per party. Big (a crowd gathers).
 // Capture: -pevent comer (near the player), comer:show (four at the table, no alarm breaks it), comer:kill (a contestant is stabbed).
 // ---------------------------------------------------------------------------
@@ -35,7 +35,7 @@ const (
 	eatStack   = 12   // food on each plate at the start
 )
 
-// where it fits: the house, the birthday garden, Italy (square), the fair, the festival; and any party with
+// where it fits: the house, the birthday garden, Italy (square), the fair, the precinct (icon festival); and any party with
 // a barbecue
 var eatIcons = map[string]bool{"house": true, "cake": true, "italy": true, "funfair": true, "festival": true}
 

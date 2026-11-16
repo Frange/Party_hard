@@ -89,6 +89,7 @@ func (g *Game) updateEvents(dt float64) {
 	if g.mode != ModePlay || g.testVictim != nil {
 		return
 	}
+	g.handsStep() // the hands of Satan and God come at the time their dice gave (hands.go)
 	if g.time >= g.eventT || g.forceEv > 0 && g.time > 1 {
 		if fastEv {
 			g.eventT = g.time + 14 + g.rng.Float64()*6
@@ -122,6 +123,18 @@ func (g *Game) startEvent() {
 	if rareBigKinds[kind] && !forced && !fastEv {
 		rareBigN++ // counted when tried: a big one that cannot start here does not get a second go in this party
 	}
+	g.launchEvent(kind, forced)
+}
+
+// launchRare starts one rare set piece of this kind now (the hands of hands.go); false = it could not start here.
+func (g *Game) launchRare(kind int) bool {
+	before := len(g.events)
+	g.launchEvent(kind, false)
+	return len(g.events) > before
+}
+
+// launchEvent: the start of a rare set piece of a known kind (the dice are rolled in startEvent).
+func (g *Game) launchEvent(kind int, forced bool) {
 	live := g.liveGuests()
 	e := &Event{kind: kind}
 	switch kind {
@@ -314,8 +327,9 @@ func rareKind(r *rand.Rand, t float64, bigN int, sat, god bool, owned func(int) 
 	if kind >= evScooters && kind <= evPrank && !owned(kind) {
 		kind = rareSmall[r.Intn(len(rareSmall))] // the kids' shows come only once earned
 	}
-	// each hand (Satan, God) shows up at most once per party
-	if kind == evSatan && sat || kind == evGod && god {
+	// The hands (Satan, God) are not rolled here any more: hands.go decides them per party with dice of their own (they
+	// were 1 roll in 25 each, and God almost never found room for his guests). sat/god stay for the callers (unused).
+	if kind == evSatan || kind == evGod {
 		kind = rareSmall[r.Intn(len(rareSmall))]
 	}
 	if kind != evZombie && !rareBigKinds[kind] && r.Float64() < zombieExtra {
@@ -632,6 +646,11 @@ func (g *Game) stepSuper(e *Event, dt float64) bool {
 // kill the player on contact. One stab puts a zombie down.
 // ---------------------------------------------------------------------------
 
+const (
+	zombieChaseR = 150.0 // a zombie runs after a player in sight this close
+	zombieSmellR = 200.0 // ... else it shuffles towards the nearest guest this close
+)
+
 func (g *Game) updateZombie(gu *Guest, dt float64) {
 	gu.timer -= dt
 	defer g.focus(gu.pos)() // two players: the zombie hunts and bites the nearest one, not always the first
@@ -639,11 +658,12 @@ func (g *Game) updateZombie(gu *Guest, dt float64) {
 	speed := 8.0
 	var tp Vec
 	have := false
-	if !p.hidden && !p.dead && dist(gu.pos, p.pos) < 150 && g.lvl.LOS(gu.pos, p.pos) {
+	// the graveyard fog (twist_fog.go) cuts what a zombie notices like everybody's sight (twistSight, twist_hooks.go)
+	if !p.hidden && !p.dead && dist(gu.pos, p.pos) < g.twistSight(zombieChaseR) && g.lvl.LOS(gu.pos, p.pos) {
 		tp, have = p.pos, true
 		speed = 22
 	} else {
-		best := 200.0
+		best := g.twistSight(zombieSmellR)
 		for _, o := range g.guests {
 			if o.out() || o.state == gZombie || o.state == gLift {
 				continue
@@ -843,6 +863,9 @@ func (g *Game) drawEventsTop(dst *ebiten.Image) {
 		for _, r := range g.lvl.solidsP {
 			fillRect(dst, g.wx(r.X), g.wy(r.Y), r.W, r.H, color.RGBA{255, 0, 0, 90})
 		}
+	}
+	if dbgGuardPath {
+		g.drawGuardTrails(dst) // -guardtrace (guardroutes.go)
 	}
 	defer g.drawFloats(dst)
 	defer g.drawUseMarks(dst)

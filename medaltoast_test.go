@@ -6,7 +6,7 @@ import (
 	"github.com/hajimehoshi/ebiten/v2"
 )
 
-// medalToasts: the medals of the toast queue, in order (0 = a trophy toast).
+// medalToasts: the medal (objective) marks of the toast queue, in order (0 = a trophy toast).
 func medalToasts(g *Game) []int {
 	var out []int
 	for _, t := range g.toasts {
@@ -27,124 +27,119 @@ func eqInts(a, b []int) bool {
 	return true
 }
 
-// One toast per medal and party, in order, never twice; nothing written into the save.
+// objArm: the shared test game in a campaign party of that icon with its objective armed (as startLevel does).
+func objArm(t *testing.T, g *Game, icon string) {
+	t.Helper()
+	g.loadLevel(campaignIdx(icon))
+	g.mode = ModePlay
+	g.toasts = nil
+	g.objBegin()
+	g.lh.closed = true
+	if g.obj == nil {
+		t.Fatalf("%s: no objective armed", icon)
+	}
+}
+
+// v1.5.0: one toast when the objective is met, never twice; nothing written into the save.
 func TestMedalToastOncePerTier(t *testing.T) {
 	g := medalGame(t)
-	g.run, g.toasts, g.points = runStats{}, nil, 0
+	objArm(t, g, "house")
 	before := len(g.progress.Medals)
-	th := medalThresholds(g.partyMedalGoal())
-	g.points = th[0] - 1
-	g.medalLive()
+	g.objBump(objHid, 4)
+	g.objTick()
 	if len(g.toasts) != 0 {
-		t.Fatalf("toast below bronze: %v", medalToasts(g))
+		t.Fatalf("toast before the objective: %v", medalToasts(g))
 	}
-	g.points = th[0]
-	g.medalLive()
-	g.medalLive()
-	if got := medalToasts(g); !eqInts(got, []int{medalBronze}) {
-		t.Fatalf("after bronze (twice): %v", got)
-	}
-	g.points = th[1] + 10
-	g.medalLive()
-	g.points = th[0] // points going down (a seen streak kill taken back) never repeat a toast
-	g.medalLive()
-	g.points = th[1]
-	g.medalLive()
-	if got := medalToasts(g); !eqInts(got, []int{medalBronze, medalSilver}) {
-		t.Fatalf("after silver: %v", got)
-	}
-	g.points = th[2]
-	g.medalLive()
-	g.points = th[2] * 3
-	g.medalLive()
-	if got := medalToasts(g); !eqInts(got, []int{medalBronze, medalSilver, medalGold}) {
-		t.Fatalf("after gold: %v", got)
+	g.objBump(objHid, 1)
+	g.objTick()
+	g.objTick()
+	g.objBump(objHid, 3)
+	g.objTick()
+	if got := medalToasts(g); !eqInts(got, []int{medalGold}) || g.toasts[0].objFail {
+		t.Fatalf("after the objective (several ticks): %v", got)
 	}
 	if len(g.progress.Medals) != before || g.run.medal != medalNone || g.run.medalNew {
 		t.Fatalf("the toast touched the save / the medal of the party: %v %+v", g.progress.Medals, g.run)
 	}
 	// a new party (the same one retried) announces again
-	g.loadLevel(0)
-	g.mode = ModePlay
-	g.toasts = nil
-	g.points = th[0]
-	g.medalLive()
-	if got := medalToasts(g); !eqInts(got, []int{medalBronze}) {
+	objArm(t, g, "house")
+	g.objBump(objHid, 5)
+	g.objTick()
+	if got := medalToasts(g); !eqInts(got, []int{medalGold}) {
 		t.Fatalf("new party: %v", got)
 	}
 }
 
-// Several medals at once: one toast each, queued after a trophy toast already waiting (never on top of it).
+// The objective toast waits behind a trophy toast already queued (never on top of it).
 func TestMedalToastQueueAfterTrophy(t *testing.T) {
 	g := medalGame(t)
-	g.run, g.points = runStats{}, 0
+	objArm(t, g, "house")
 	g.toasts = []trophyToast{{name: "Primera sangre", reward: "Gorro de novato"}}
-	g.points = medalThresholds(g.partyMedalGoal())[2] + 500
-	g.medalLive()
-	if got := medalToasts(g); !eqInts(got, []int{0, medalBronze, medalSilver, medalGold}) {
-		t.Fatalf("queue %v, want trophy then bronze, silver, gold", got)
+	g.objBump(objHid, 5)
+	g.objTick()
+	if got := medalToasts(g); !eqInts(got, []int{0, medalGold}) {
+		t.Fatalf("queue %v, want trophy then the objective", got)
 	}
-	// the queue shows one at a time: the first leaves after toastLife, then the bronze one
 	g.updateToasts(toastLife + 0.1)
-	if got := medalToasts(g); !eqInts(got, []int{medalBronze, medalSilver, medalGold}) {
+	if got := medalToasts(g); !eqInts(got, []int{medalGold}) {
 		t.Fatalf("after the trophy toast: %v", got)
 	}
 }
 
-// Only the parties that give a medal, only while playing; with the debug flags (frozen progress) it shows like the
-// trophy toast does (checkTrophies also toasts with the progress frozen).
+// Only the parties that give a medal arm an objective (so no toast anywhere else).
 func TestMedalToastOnlyWhereMedals(t *testing.T) {
 	g := medalGame(t)
-	gold := medalThresholds(g.partyMedalGoal())[2]
 	try := func(name string, set func(), want int) {
 		t.Helper()
-		g.run, g.toasts, g.points = runStats{}, nil, 0
-		g.challenge, g.stealth, g.mode = false, false, ModePlay
+		g.loadLevel(campaignIdx("house"))
+		g.toasts, g.mode = nil, ModePlay
 		set()
-		g.points = gold
-		g.medalLive()
+		g.objBegin()
+		g.objBump(objHid, 5)
+		g.objTick()
 		if len(g.toasts) != want {
 			t.Errorf("%s: %d toasts, want %d", name, len(g.toasts), want)
 		}
+		g.challenge, g.stealth, g.fromEditor, g.mode = false, false, false, ModePlay
 	}
-	try("normal party, frozen progress", func() { progressFrozen = true }, 3)
+	try("normal party, frozen progress", func() { progressFrozen = true }, 1)
 	try("RETO", func() { g.challenge = true }, 0)
 	try("stealth", func() { g.stealth = true }, 0)
-	try("end of the party (bonuses)", func() { g.run.done = true }, 0)
-	try("paused / newspaper", func() { g.mode = ModeLevelDone }, 0)
-	g.challenge, g.stealth, g.mode = false, false, ModePlay
+	try("editor", func() { g.fromEditor = true }, 0)
+	try("random", func() { g.levelIdx = campaignN }, 0)
+	try("island", func() { g.levelIdx = specialJurassic }, 0)
 }
 
-// Two players: the points of the party (both together) against the thresholds of the real 2P target.
+// Two players: the counters of both add up; a "never" objective fails if either player breaks it.
 func TestMedalToastTwoPlayer(t *testing.T) {
 	g := hudPlay(t, true)
 	snapshotGlobals(t)
 	progressFrozen = true
-	t.Cleanup(func() { g.toasts, g.run = nil, runStats{} })
-	if !g.is2P() || !g.partyMedalOn() {
-		t.Fatal("no 2P campaign party")
+	t.Cleanup(func() { g.toasts, g.run, g.obj = nil, runStats{}, nil; g.loadLevel(0) })
+	if !g.is2P() {
+		t.Fatal("no 2P party")
 	}
-	two := medalThresholds(g.partyMedalGoal())
-	one := medalThresholds(goalCap)
-	if two[0] <= one[0] {
-		t.Fatalf("2P bronze %d should be above the 1P one %d", two[0], one[0])
-	}
-	g.run, g.toasts = runStats{}, nil
-	g.points = two[0] - 1
-	g.medalLive()
+	objArm(t, g, "eiffel")
+	g.run.cleanKills = [2]int{5, 2}
+	g.objTick()
 	if len(g.toasts) != 0 {
-		t.Fatalf("2P below its bronze: %v", medalToasts(g))
+		t.Fatalf("7 of 8: %v", medalToasts(g))
 	}
-	// J1 and J2 score: the combined g.points is what counts
-	g.withPlayer(g.p, func() { g.points += 1 })
-	g.medalLive()
-	if got := medalToasts(g); !eqInts(got, []int{medalBronze}) {
-		t.Fatalf("2P bronze: %v", got)
+	g.run.cleanKills[1]++
+	g.objTick()
+	if got := medalToasts(g); !eqInts(got, []int{medalGold}) {
+		t.Fatalf("2P 8 clean kills: %v", got)
+	}
+	objArm(t, g, "hockey")
+	g.run.kills[1][kcTrap] = 1 // J2 used a trap
+	g.objTick()
+	if g.obj.state != rsFailed || len(g.toasts) != 1 || !g.toasts[0].objFail {
+		t.Fatalf("2P trap by J2: state %d toasts %+v", g.obj.state, g.toasts)
 	}
 }
 
-// The medal toast is a smaller pill than the trophy one (two lines): inside the screen (16 px), clear of the HUD
-// panel (12 px), every line inside the pill with >= 6 px, in Spanish and English, for every medal.
+// The objective toast is the medal pill (two lines): inside the screen (16 px), clear of the HUD panel (12 px),
+// every line inside the pill with >= 6 px, in Spanish and English, met and failed, for every objective.
 func TestMedalToastLayout(t *testing.T) {
 	snapshotLang(t)
 	for _, two := range []bool{false, true} {
@@ -152,38 +147,43 @@ func TestMedalToastLayout(t *testing.T) {
 		img := ebiten.NewImage(screenW, screenH)
 		for _, lang := range []string{"es", "en"} {
 			uiLang = lang
-			for m := medalBronze; m <= medalGold; m++ {
-				g.toasts = []trophyToast{{medal: m, medalGoal: g.partyMedalGoal(), t: 1}}
-				g.drawHUDPanel(img)
-				textRec = &textRecorder{}
-				g.drawToast(img)
-				rec := textRec
-				textRec = nil
-				const w, h = medalToastW, medalToastH // smaller than the trophy pill (2026-11-12)
-				px, py := float64(screenW/2)-w/2, 16.0
-				if py < 16 || px < 16 || px+w > screenW-16 {
-					t.Fatalf("pill outside the margins")
-				}
-				if hudX+hudW+12 > px || g.hud.bottom < 0 {
-					t.Fatalf("pill %v too close to the HUD panel (right edge %v)", px, hudX+hudW)
-				}
-				if len(rec.texts) != 2 {
-					t.Fatalf("%s medal %d: %d lines", lang, m, len(rec.texts))
-				}
-				for _, tx := range rec.texts {
-					if tx.x < px+6 || tx.x+tx.w > px+w-6 || tx.y < py+6 || tx.y+tx.h > py+h-6 {
-						t.Errorf("%s medal %d: %q (%v,%v %vx%v) not 6 px inside the pill", lang, m, tx.s, tx.x, tx.y, tx.w, tx.h)
+			for _, o := range levelObjectives {
+				objArm(t, g, o.key)
+				for _, fail := range []bool{false, true} {
+					tt := trophyToast{medal: medalGold, objFail: fail, t: 1, lvl: g.lvl}
+					g.toasts = []trophyToast{tt}
+					g.drawHUDPanel(img)
+					textRec = &textRecorder{}
+					g.drawToast(img)
+					rec := textRec
+					textRec = nil
+					w, h := g.objToastW(tt), medalToastH
+					px, py := float64(int(screenW/2-w/2)), 16.0
+					if px < 16 || px+w > screenW-16 {
+						t.Fatalf("pill outside the margins")
 					}
-					if tx.x != float64(int(tx.x)) || tx.y != float64(int(tx.y)) {
-						t.Errorf("%q at a fractional position", tx.s)
+					if hudX+hudW+12 > px {
+						t.Fatalf("pill %v too close to the HUD panel (right edge %v)", px, hudX+hudW)
 					}
-					if lang == "en" && (tx.s == "¡Medalla conseguida!" || tx.s == "Gana la fiesta para quedártela") {
-						t.Errorf("Spanish in English: %q", tx.s)
+					if len(rec.texts) != 2 {
+						t.Fatalf("%s %s: %d lines", lang, o.key, len(rec.texts))
+					}
+					for _, tx := range rec.texts {
+						if tx.x < px+6 || tx.x+tx.w > px+w-6 || tx.y < py+6 || tx.y+tx.h > py+h-6 {
+							t.Errorf("%s %s fail=%v: %q (%v,%v %vx%v) not 6 px inside the pill", lang, o.key, fail, tx.s, tx.x, tx.y, tx.w, tx.h)
+						}
+						if tx.x != float64(int(tx.x)) || tx.y != float64(int(tx.y)) {
+							t.Errorf("%q at a fractional position", tx.s)
+						}
+						if lang == "en" && (tx.s == "¡OBJETIVO CUMPLIDO!" || tx.s == o.goal[0]) {
+							t.Errorf("Spanish in English: %q", tx.s)
+						}
 					}
 				}
 			}
 		}
 		img.Deallocate()
-		g.toasts = nil
+		g.toasts, g.obj = nil, nil
+		g.loadLevel(0)
 	}
 }

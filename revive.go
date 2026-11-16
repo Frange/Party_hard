@@ -508,7 +508,7 @@ func (g *Game) drawReviveHud(dst *ebiten.Image) {
 	if g.mode != ModePlay || !g.is2P() {
 		return
 	}
-	_, _, ry, _ := g.hudSide()
+	_, ry, _ := g.hudSide()
 	if b, ok := g.reviveNoticeBox(ry); ok {
 		// the box follows the fade of the HUD panel (hudhide.go); the label over the phone belongs to the map
 		g.withHudFade(dst, func(d *ebiten.Image) { g.drawReviveNotice(d, b) })
@@ -659,7 +659,7 @@ const revPromptNear = 30.0
 // boxes over a phone keep 12 px away from it.
 func (g *Game) revHudReserved() (w, h float64) {
 	w, h = hudX+hudW, g.hud.bottom
-	_, _, ry, _ := g.hudSide()
+	_, ry, _ := g.hudSide()
 	if b, ok := g.reviveNoticeBox(ry); ok {
 		w, h = math.Max(w, b.x+b.w), b.y+b.h
 	}

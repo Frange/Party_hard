@@ -16,6 +16,7 @@ func partyGame(t *testing.T) *Game {
 	g := auditGame(t)
 	prevReg, prevHist, prevSeed, prevRng, prevDbg := partyRegistry, partyHist, partySeed, partyRng, dbgPartyEvent
 	prevFast, prevSnd, prevProg := fastEv, g.snd, progressFrozen
+	prevGod := g.god    // peMidParty and the frequency test turn god on: a later zombie test found its players unbitable
 	prevMem := memState // the session memory of memory.go is global: what a test leaves in it never reaches the next one
 	// loadLevel rolls time-seeded dice (snakes, tank, venue crowds, stash, disco, dance bother, life): the same level then differs
 	// from run to run (a stash or a crowd on the spot an event wants) and the behaviour tests failed one run in ten. Pinned here.
@@ -29,6 +30,7 @@ func partyGame(t *testing.T) *Game {
 		memState = prevMem
 		partyRegistry, partyHist, partySeed, partyRng, dbgPartyEvent = prevReg, prevHist, prevSeed, prevRng, prevDbg
 		fastEv, g.snd, progressFrozen = prevFast, prevSnd, prevProg
+		g.god = prevGod
 		g.pev, g.stealth, g.dc, g.blk = pevState{}, false, nil, blackoutState{}
 		g.levelIdx = 0
 	})

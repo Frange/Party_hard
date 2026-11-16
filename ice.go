@@ -20,9 +20,9 @@ import (
 // ---------------------------------------------------------------------------
 
 const (
-	iceAccel    = 2.2  // 1/s: how fast the speed follows the wish (instant on normal ground); turns take ~0.5 s
-	iceFriction = 0.85 // 1/s: how fast a skater who stops pushing slows down
-	iceGrip     = 0.0  // share of the speed kept when hitting a wall (0 = the component is lost)
+	iceAccel    = 2.4 // 1/s: how fast the speed follows the wish (instant on normal ground); turns take ~0.5 s
+	iceFriction = 1.1 // 1/s: how fast a skater who stops pushing slows down (v1.4.1: a bit more grip, twist_ice.go)
+	iceGrip     = 0.0 // share of the speed kept when hitting a wall (0 = the component is lost)
 )
 
 // iceLevel is the level in play (set by loadLevel): followIce has no Game at hand.
@@ -61,10 +61,15 @@ func (l *Level) OnIce(p Vec) bool {
 	return iceKind(kind)
 }
 
-// iceStep moves vel one step toward the wish velocity (zero wish: friction only).
+// iceStep moves vel one step toward the wish velocity (zero wish: friction only), with the rink's grip.
 func iceStep(vel *Vec, wish Vec, dt float64) {
+	iceStepK(vel, wish, dt, slipK{iceAccel, iceFriction, 1})
+}
+
+// iceStepK: iceStep with the grip of a ground and a walker (slipAt, twist_ice.go).
+func iceStepK(vel *Vec, wish Vec, dt float64, s slipK) {
 	if wish.X == 0 && wish.Y == 0 {
-		k := math.Exp(-iceFriction * dt)
+		k := math.Exp(-s.fric * dt)
 		vel.X *= k
 		vel.Y *= k
 		if math.Hypot(vel.X, vel.Y) < 1.5 {
@@ -72,7 +77,7 @@ func iceStep(vel *Vec, wish Vec, dt float64) {
 		}
 		return
 	}
-	k := 1 - math.Exp(-iceAccel*dt)
+	k := 1 - math.Exp(-s.accel*dt)
 	vel.X += (wish.X - vel.X) * k
 	vel.Y += (wish.Y - vel.Y) * k
 }
@@ -111,10 +116,12 @@ func iceMove(l *Level, pos, vel *Vec, dt float64, npc ...bool) {
 // iceMovePlayer: the movement of a player standing on ice. It returns false when the ground is normal (the caller
 // then moves as always). dx,dy is the raw input direction, speed the wish speed already multiplied by every perk.
 func (g *Game) iceMovePlayer(p *Player, dx, dy, speed, dt float64) bool {
-	if !g.lvl.OnIce(p.pos) {
+	sk, on := g.lvl.slipAt(p.pos, slipPlayer) // the rink, the ski slope, zero gravity (twist_ice.go)
+	if !on {
 		p.vel = Vec{}
 		return false
 	}
+	speed *= sk.speed
 	var wish Vec
 	if p.moving {
 		l := math.Hypot(dx, dy)
@@ -133,7 +140,7 @@ func (g *Game) iceMovePlayer(p *Player, dx, dy, speed, dt float64) bool {
 		}
 	}
 	before := p.pos
-	iceStep(&p.vel, wish, dt)
+	iceStepK(&p.vel, wish, dt, sk)
 	iceMove(g.lvl, &p.pos, &p.vel, dt)
 	if v := math.Hypot(p.vel.X, p.vel.Y); v > 3 {
 		p.anim += dt * stridePhase(v/paceK) * 0.8 // the legs keep skating while it glides
@@ -146,9 +153,15 @@ func (g *Game) iceMovePlayer(p *Player, dx, dy, speed, dt float64) bool {
 }
 
 // followIce is follow() for walkers that may be on ice: off the ice it IS follow() (and the velocity is cleared).
-func followIce(pos, vel *Vec, dir *Dir, path *[]Vec, speed, dt float64) (moved, arrived bool) {
+// class (optional): slipGuest (default), slipLaw or slipPlayer: how well that walker skates (twist_ice.go).
+func followIce(pos, vel *Vec, dir *Dir, path *[]Vec, speed, dt float64, class ...int) (moved, arrived bool) {
 	l := iceLevel
-	if l == nil || !l.hasIce() || !l.OnIce(*pos) {
+	cl := slipGuest
+	if len(class) > 0 {
+		cl = class[0]
+	}
+	sk, on := l.slipAt(*pos, cl)
+	if !on {
 		if l != nil && (vel.X != 0 || vel.Y != 0) && len(*path) > 0 {
 			// stepped off the ice with momentum: the skater drifted away from the line of his path, so a straight walk
 			// to the next waypoint could cut through something; plan the rest again from where he is
@@ -163,7 +176,7 @@ func followIce(pos, vel *Vec, dir *Dir, path *[]Vec, speed, dt float64) (moved, 
 		if vel.X == 0 && vel.Y == 0 {
 			return false, true
 		}
-		iceStep(vel, Vec{}, dt)
+		iceStepK(vel, Vec{}, dt, sk)
 		iceMove(l, pos, vel, dt, true)
 		iceFaceVel(dir, *vel)
 		return false, true
@@ -182,12 +195,13 @@ func followIce(pos, vel *Vec, dir *Dir, path *[]Vec, speed, dt float64) (moved, 
 		*path = (*path)[1:]
 		return true, false
 	}
+	speed *= sk.speed
 	w := speed
 	if last { // slow down on the approach so that it stops on the spot
 		w = math.Min(speed, d*2.4)
 	}
 	wish := Vec{dx / d * w, dy / d * w}
-	iceStep(vel, wish, dt)
+	iceStepK(vel, wish, dt, sk)
 	iceMove(l, pos, vel, dt, true)
 	iceFaceVel(dir, Vec{dx, dy})
 	if iceFx.g != nil {
@@ -238,6 +252,9 @@ var iceFx iceFxState
 func (g *Game) iceTrace(pos, vel Vec) {
 	f := &iceFx
 	f.g = g
+	if zeroGOn(g.lvl) { // floating: no marks on the floor
+		return
+	}
 	v := math.Hypot(vel.X, vel.Y)
 	if v < 12 {
 		return
@@ -255,7 +272,7 @@ func (g *Game) iceTrace(pos, vel Vec) {
 
 // drawIceMarks paints the marks on the ice (1 px lines, fading over 5 s).
 func (g *Game) drawIceMarks(dst *ebiten.Image) {
-	if g.lvl == nil || !g.lvl.hasIce() {
+	if g.lvl == nil || !g.lvl.hasSlick() {
 		return
 	}
 	f := &iceFx

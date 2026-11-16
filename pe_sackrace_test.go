@@ -27,7 +27,7 @@ func sackGame(t *testing.T, idx int, two bool, seed int64) *Game {
 // sackExpected: the campaign parties that always have room for a race (an open venue and a clear course of sackCourseW x
 // sackCourseH with no prop and no dance floor on it). Other open venues (sackIcons: the bullring, the beach, the piazza)
 // may have one or not depending on the small things the level scatters at random; any other party never has one.
-var sackExpected = []string{"eiffel", "funfair", "festival"}
+var sackExpected = []string{"eiffel", "funfair"} // (v1.5.0: the festival became the COMISARÍA, no race there)
 
 func TestSackCoursesOnlyInSpaciousLevels(t *testing.T) {
 	g := partyGame(t)
@@ -200,7 +200,7 @@ func TestSackRaceRunsWithAWinner(t *testing.T) {
 
 // A dead runner stops the race: the others freeze and look at the body, then they are let go.
 func TestSackRaceStopsWhenARunnerDies(t *testing.T) {
-	idx := campaignIdx("festival")
+	idx := campaignIdx("funfair")
 	for seed := int64(1); seed <= 5; seed++ {
 		g := sackGame(t, idx, false, seed)
 		var victim *Guest
@@ -287,7 +287,7 @@ func TestSackRaceTwoPlayers(t *testing.T) {
 
 // The drawing runs in every phase (lines, poles, tape, sacks, hops, trips, claps).
 func TestSackRaceDraws(t *testing.T) {
-	g := sackGame(t, campaignIdx("festival"), false, 2)
+	g := sackGame(t, campaignIdx("funfair"), false, 2)
 	phases := map[int]bool{}
 	scr := ebiten.NewImage(screenW, screenH)
 	sackRun(g, 70, func(s *sackState) {

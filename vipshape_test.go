@@ -93,7 +93,7 @@ func TestVIPShapesQualityAllLevels(t *testing.T) {
 func TestVIPShapesVariety(t *testing.T) {
 	vipStyleSetup(t)
 	vipChanceSetup(t, 99)
-	d := vipLevelDef(t, "FESTIVAL")
+	d := vipLevelDef(t, "PARQUE DE ATRACCIONES")
 	shapes, sizes, secs, parties := map[string]bool{}, map[[2]float64]bool{}, map[int]bool{}, 0
 	for k := 0; k < 80; k++ {
 		st := vipRollStyle(vipStyleDice())
@@ -133,14 +133,14 @@ func vipStaffCount(g *Game) (vips, guards int) {
 func TestVIPMiniPartyMoreSecurity(t *testing.T) {
 	vipStyleSetup(t)
 	vipStyleDecision = vipStyle{set: true, shape: vsRect, cols: 3, rows: 1, sec: vipSecLow}
-	low := vipGame(t, "FESTIVAL", false)
+	low := vipGame(t, "PARQUE DE ATRACCIONES", false)
 	lv, lg := vipStaffCount(low)
 	if lv != 1 || lg < 2 {
 		t.Errorf("low security: %d VIPs %d guards, want 1 and >= 2", lv, lg)
 	}
 	for _, n := range []int{1, 2} {
 		vipStyleDecision = vipStyle{set: true, shape: vsOval, cols: 6, rows: 3, sec: vipSecHigh, partyN: n, extra: vipPickExtra(vipStyleDice(), nil, "rockstar", n)}
-		g := vipGame(t, "FESTIVAL", false)
+		g := vipGame(t, "PARQUE DE ATRACCIONES", false)
 		v, gu := vipStaffCount(g)
 		if v != 1+n {
 			t.Errorf("party of %d: %d VIPs (shape %s)", 1+n, v, g.lvl.vip.shapeName())
@@ -217,7 +217,7 @@ func TestVIPZoneNeverEmpty(t *testing.T) {
 
 // The killers never pick the VIP staff (nor the VIP) as a victim.
 func TestVIPKillersSkipTheStaff(t *testing.T) {
-	g := vipGame(t, "FESTIVAL", false)
+	g := vipGame(t, "PARQUE DE ATRACCIONES", false)
 	s := &Slasher{pos: g.lvl.vip.posts[0]}
 	for _, gd := range g.guards {
 		s.pos = Vec{gd.pos.X, gd.pos.Y + 20}

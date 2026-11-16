@@ -10,7 +10,9 @@ func killerGame(t *testing.T, two bool) *Game {
 	t.Helper()
 	g := auditGame(t)
 	prevTwo, prevDbg, prevK, prevFast, prevSnd, prevProg := twoPlayerMode, dbgTwoPlayers, dbgKiller, fastEv, g.snd, progressFrozen
+	prevCame := killerLastCame
 	t.Cleanup(func() {
+		killerLastCame = prevCame
 		twoPlayerMode, dbgTwoPlayers, dbgKiller, fastEv = prevTwo, prevDbg, prevK, prevFast
 		g.slasher, g.slot2 = nil, slasherSlot{}
 		g.snd = prevSnd // the shared game keeps its real Sounds: a Sounds without a context crashes syncMusic in later tests
@@ -48,10 +50,10 @@ func TestKillerChanceAboutOneInThree(t *testing.T) {
 			}
 		}
 	}
-	if hits < 65 || hits > 115 { // 0.30 of 300 = 90
-		t.Errorf("%d of %d levels have a killer, want about 30%%", hits, n)
+	if hits < 100 || hits > 152 { // 0.42 of 300 = 126 (v1.4.1)
+		t.Errorf("%d of %d levels have a killer, want about 42%%", hits, n)
 	}
-	if killerChance != 0.30 || killerSecondAfter != 300 {
+	if killerChance != 0.42 || killerSecondAfter != 300 {
 		t.Errorf("constants changed: %v %v", killerChance, killerSecondAfter)
 	}
 }
@@ -120,7 +122,7 @@ func TestKillerSlowPlayerHasNoAccelerator(t *testing.T) {
 	}
 }
 
-// About one party in 4 has a killer (0.30 / 1.30 = 0.23) and never two in a row.
+// About one party in 3-4 has a killer (0.42 / 1.42 = 0.30, v1.4.1) and never two in a row.
 func TestKillerRateAndNeverBackToBack(t *testing.T) {
 	r := rand.New(rand.NewSource(3))
 	n, hits, prev := 6000, 0, false
@@ -135,8 +137,8 @@ func TestKillerRateAndNeverBackToBack(t *testing.T) {
 		prev = p.planned
 	}
 	rate := float64(hits) / float64(n)
-	if rate < 0.20 || rate > 0.26 {
-		t.Errorf("rate %.3f, want about 1 in 4", rate)
+	if rate < 0.26 || rate > 0.34 {
+		t.Errorf("rate %.3f, want about 1 in 3-4", rate)
 	}
 }
 
@@ -246,5 +248,56 @@ func TestHUDClockPausedByHelpDoesNotCount(t *testing.T) {
 	}
 	if g.time != 100 {
 		t.Errorf("the time moved to %v with the help open", g.time)
+	}
+}
+
+// v1.4.1 (owner: "voy por la 12 y no he visto ningún asesino"): with the real game, over N seeds of the session dice,
+// a campaign played in order from party 3 sees a killer step out in about 1 party in 3-4, never in two parties in a
+// row, never in STEALTH; the menu backdrop loaded between parties (loadLevel(0), not played) no longer blocks the
+// next party.
+func TestKillerCampaignFrequencyFromParty3(t *testing.T) {
+	g := killerGame(t, false)
+	old, oldCame := killerRng, killerLastCame
+	t.Cleanup(func() { killerRng, killerLastCame = old, oldCame })
+	parties, came := 0, 0
+	for seed := int64(1); seed <= 6; seed++ {
+		killerRng = rand.New(rand.NewSource(seed * 977))
+		g.kp, killerLastCame = killerPlan{}, false
+		prevCame := false
+		for i := 2; i < campaignN; i++ {
+			if campaignLevels[i].retired {
+				continue
+			}
+			if i%3 == 0 { // back to the menu now and then: its backdrop party rolls the dice but is never played
+				g.loadLevel(0)
+				g.mode = ModeMenu
+			}
+			g.loadLevel(i)
+			g.mode, g.titleT = ModePlay, 0
+			g.slasher, g.slot2 = nil, slasherSlot{}
+			g.testVictim = nil
+			got := false
+			for g.time = 0; g.time < 200; g.time += 0.25 {
+				g.updateSlashers(0.25)
+				g.updateVehicles(0.25)
+				if s := g.slasher; s != nil && s.state == slHunt {
+					got = true
+					s.state = slGone // caught at once: the rate, not the killer, is under test
+				}
+			}
+			parties++
+			if got {
+				came++
+				if prevCame {
+					t.Errorf("seed %d: killers in two parties in a row (%d)", seed, i+1)
+				}
+			}
+			prevCame = got
+		}
+	}
+	rate := float64(came) / float64(parties)
+	t.Logf("killers in %d of %d campaign parties from the 3rd: %.0f %%", came, parties, rate*100)
+	if rate < 0.24 || rate > 0.38 {
+		t.Errorf("killer rate %.2f, want about 1 in 3-4", rate)
 	}
 }

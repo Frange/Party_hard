@@ -159,5 +159,6 @@ func drawBarcelonaFloor(bg *ebiten.Image, r Rect) {
 // staleOverride: an editor correction saved for the old ranch party (its title was "BULL'S EYE") would lay the ranch's
 // walls and props over BARCELONA: it is ignored (the file stays on disk, untouched).
 func staleOverride(la *LevelAsset, icon string) bool {
-	return icon == "ranch" && la != nil && la.Meta.Title != "" && la.Meta.Title != barcelonaTitle
+	return icon == "ranch" && la != nil && la.Meta.Title != "" && la.Meta.Title != barcelonaTitle ||
+		comisariaStale(la, icon) // ...and one saved for the old FESTIVAL over the COMISARÍA (comisaria.go)
 }

@@ -9,7 +9,7 @@ import (
 )
 
 // ---------------------------------------------------------------------------
-// EVENT "pogo" (idea 316): a MOSH PIT. With the fast music of a club, a festival or the stadium, a group of 4 to 8
+// EVENT "pogo" (idea 316): a MOSH PIT. With the fast music of a club, the precinct (icon festival) or the stadium, a group of 4 to 8
 // ordinary guests forms a circle on the dance floor and spins in a whirl, jumping and shoving each other (the push of
 // the character sheet), bouncing off one another; now and then one of them goes down and gets up again. It is pure
 // atmosphere: nobody is hurt. A few guests watch from outside (a fan, open at the back: the player is never closed in).
@@ -20,12 +20,13 @@ import (
 // so nobody is left stuck; the movement only goes to walkable points (never into a wall or the water).
 //
 // WHEN: a party event of the "dance" group (never together with the conga, the dance battle, the couples or the dance
-// contest), Big, chance 11 % only in the fast-music parties (pogoIcons) with 20+ guests, at most once a party.
+// contest), Big, chance 18 % (2026-11-15, it was 11 % and it needed 6 free guests within 260 px, who were not there:
+// nobody had seen one; now 5 within pogoCandR and the free guests are counted right, pevPaired) only in the fast-music parties (pogoIcons) with 20+ guests, at most once a party.
 // Never in STEALTH, the RETO DE HOY or the island (the frame). Capture: -pevent pogo (or pogo:fall, pogo:kill).
 // ---------------------------------------------------------------------------
 
-// pogoIcons: the fast-music parties (club, neon, festival, stadium, the 70s disco, the skate park).
-var pogoIcons = map[string]bool{"disco": true, "neon": true, "festival": true, "stadium": true, "disco70": true, "skate": true}
+// pogoIcons: the fast-music parties (club, neon, precinct (icon festival), stadium, the 70s disco, the skate park).
+var pogoIcons = map[string]bool{"disco": true, "neon": true, "stadium": true, "disco70": true, "skate": true}
 
 var (
 	pogoStart = pevTexts("¡POGO, POGO!", "¡Que empiece el pogo!", "¡A saltar todos!")
@@ -36,14 +37,15 @@ var (
 )
 
 const (
-	pogoChance  = 0.11
+	pogoChance  = 0.18
+	pogoCandR   = 320.0 // the members come from this far
 	pogoMinN    = 4
 	pogoMaxN    = 8
-	pogoRad     = 17.0 // radius of the circle
+	pogoRad     = 21.0 // radius of the circle (17 looked like a lump in the crowd, 2026-11-15)
 	pogoOpenRad = 30.0 // radius when it opens around a body
 	pogoMinLen  = 20.0
 	pogoMaxLen  = 40.0
-	pogoWalkMax = 14.0
+	pogoWalkMax = 18.0
 	pogoOpenT   = 2.5
 	pogoSpeed   = 42.0 // px/s at most when they shuffle round the circle
 	pogoFallP   = 0.10 // a shove knocks the other one down
@@ -97,12 +99,65 @@ func (g *Game) danceFloorSpot(r *rand.Rand, rad float64) (Vec, bool) {
 		d := g.lvl.Def.Dance[i]
 		for k := 0; k < 10; k++ {
 			p := Vec{d.X + d.W*(0.3+0.4*r.Float64()), d.Y + d.H*(0.3+0.4*r.Float64())}
-			if g.pevClear(p, rad) && g.pevPlayerFar(p, 60) {
+			if g.pogoClear(p, rad) && g.pevPlayerFar(p, 60) {
 				return p, true
 			}
 		}
 	}
-	return g.pevSpot(r, rad, false)
+	for i := 0; i < 90 && len(g.lvl.Def.Roam) > 0; i++ {
+		if p := g.lvl.RandomRoam(r); g.pogoClear(p, rad) && g.pevPlayerFar(p, 70) {
+			return p, true
+		}
+	}
+	return Vec{}, false
+}
+
+// pogoFloorOK: floors where nothing is planted (badGround) but people may jump: the stadium's dance floor is on the
+// pitch, so the pogo never found a spot there (2026-11-15).
+var pogoFloorOK = map[string]bool{"pitch": true, "arena": true}
+
+// pogoGround: a point where the members may stand and shove (walkable, no water, no road, no helipad).
+func (l *Level) pogoGround(p Vec) bool {
+	if !l.Free(p) || l.SolidP(p.X, p.Y) || l.InPool(p) {
+		return false
+	}
+	if !l.badGround(p) {
+		return true
+	}
+	d := l.Def
+	if d.Highway && d.Road.Has(p.X, p.Y) {
+		return false
+	}
+	for _, f := range d.Floors {
+		if spotBadFloors[f.Kind] && !pogoFloorOK[f.Kind] && f.R.Grow(6).Has(p.X, p.Y) {
+			return false
+		}
+	}
+	for _, pd := range d.Pads {
+		if math.Hypot(pd.X-p.X, pd.Y-p.Y) < 60 {
+			return false
+		}
+	}
+	for _, rs := range d.Roads {
+		if rs.R.Grow(8).Has(p.X, p.Y) {
+			return false
+		}
+	}
+	return true
+}
+
+// pogoClear: pevClear on pogo ground (the spot and a ring of 8 points around it).
+func (g *Game) pogoClear(p Vec, rad float64) bool {
+	if !g.lvl.pogoGround(p) {
+		return false
+	}
+	for i := 0; i < 8; i++ {
+		a := float64(i) * math.Pi / 4
+		if !g.lvl.pogoGround(Vec{p.X + math.Cos(a)*rad, p.Y + math.Sin(a)*rad*0.8}) {
+			return false
+		}
+	}
+	return true
 }
 
 // danceFree: a free guest an event may take for a dance (named guests too, unlike the fight: with the asset folder
@@ -137,11 +192,11 @@ func pogoStartFn(g *Game, a *partyAct) bool {
 	if !ok {
 		return false
 	}
-	cand := g.danceCands(c, 260)
-	if len(cand) < pogoMinN+2 {
+	cand := g.danceCands(c, pogoCandR)
+	if len(cand) < pogoMinN+1 {
 		return false
 	}
-	n := minI(pogoMinN+r.Intn(pogoMaxN-pogoMinN+1), len(cand)-2)
+	n := minI(pogoMinN+1+r.Intn(pogoMaxN-pogoMinN), len(cand))
 	s := &pogoState{center: c, t0: g.time, rad: pogoRad, spin: 1, police: g.policeCalled, bodies: len(g.bodies),
 		length: pogoMinLen + r.Float64()*(pogoMaxLen-pogoMinLen),
 		bump:   map[*Guest]float64{}, shoveT: map[*Guest]float64{}, fall: map[*Guest]float64{}}
@@ -317,7 +372,7 @@ func (g *Game) pogoMoveTo(gu *Guest, p Vec, dt float64) {
 	step := math.Min(d, pogoSpeed*dt)
 	q := Vec{gu.pos.X + (p.X-gu.pos.X)/d*step, gu.pos.Y + (p.Y-gu.pos.Y)/d*step}
 	l := g.lvl
-	if l.Free(q) && !l.SolidP(q.X, q.Y) && !l.InPool(q) && !l.badGround(q) {
+	if l.pogoGround(q) {
 		gu.pos = q
 	}
 }

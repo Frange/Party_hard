@@ -716,7 +716,8 @@ func genFunfair(rng *rand.Rand) *LevelDef {
 	d.Props = props
 	d.Roam = []Rect{R(30, 90, 900, 330), R(14, 410, 930, 36), R(300, 456, 400, 22)}
 	d.Dance = []Rect{R(560, 350, 160, 50)}
-	d.Animals = []AnimalSpawn{{"cat", Vec{140, 380}, R(40, 330, 250, 90)}}
+	// the petting zoo FIRST (its objective, levelobjectives_t1.go): the animal cap keeps the first ones
+	d.Animals = append(funFarm(), AnimalSpawn{"cat", Vec{140, 380}, R(40, 330, 250, 90)})
 	d.Guards = [][]Vec{{{50, 130}, {50, 400}}, {{910, 130}, {910, 400}}, {{frontX - 180, 430}, {frontX + 180, 430}}}
 	d.Glows = []Glow{{Vec{480, 170}, color.RGBA{200, 60, 140, 150}, 110, true}}
 	d.Doors = append(d.Doors, doorLog...)
@@ -868,6 +869,8 @@ func genByKind0(rng *rand.Rand, kind string) *LevelDef {
 		return genGuadalajara(rng) // guadalajara.go
 	case "barcelona":
 		return genBarcelona(rng) // barcelona.go
+	case "comisaria":
+		return genComisaria(rng) // comisaria.go
 	}
 	return genBeach(rng)
 }

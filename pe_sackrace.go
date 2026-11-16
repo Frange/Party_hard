@@ -16,7 +16,7 @@ import (
 //
 // A reactive, Minor party event "sacos" (it never takes one of the places of the frame, so the mean of planned events
 // per party does not move): in SOME parties (sackPartyChance) of the open venues (beach, bullring, Paris square, Italian piazza, fair,
-// festival) and only where the level has a clear course of sackCourseW x sackCourseH px of walkable outdoor floor
+// precinct (icon festival)) and only where the level has a clear course of sackCourseW x sackCourseH px of walkable outdoor floor
 // with nothing solid on it (sackCourses, measured on the guests' grid), 3-5 guests line up at a start line drawn on
 // the ground, pull sacks up to their waists and race in hops toward a finish line with two poles, pennants and a tape;
 // a few others watch at the finish and cheer. Someone always trips (lies dizzy a moment, gets up and goes on); the
@@ -46,7 +46,7 @@ const (
 )
 
 // sackIcons: the open, spacious venues where a sack race makes sense.
-var sackIcons = map[string]bool{"beach": true, "bull": true, "eiffel": true, "funfair": true, "festival": true, "italy": true}
+var sackIcons = map[string]bool{"beach": true, "bull": true, "eiffel": true, "funfair": true, "italy": true}
 
 var (
 	sackJoin  = pevTexts("¡Carrera de sacos!", "¡Yo me apunto!", "¡Esta la gano yo!")

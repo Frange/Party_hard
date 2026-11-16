@@ -39,7 +39,9 @@ var campaignLevels = []campaignEntry{
 	{kind: "funfair", seed: 107, title: "PARQUE DE ATRACCIONES", icon: "funfair"},
 	{kind: "stadium", seed: 59, title: "ESTADIO", icon: "stadium"},
 	{kind: "club", seed: 23, title: "DISCOTECA", icon: "disco", retired: true}, // retired in v1.4.0 (campaign_retired.go)
-	{kind: "festival", seed: 95, title: "FESTIVAL", icon: "festival"},
+	// COMISARÍA (v1.5.0, comisaria.go) took the place of the FESTIVAL: same index, same icon "festival", same won_N,
+	// medal and editor key, so the saves keep everything (nothing to migrate)
+	{kind: "comisaria", seed: 95, title: comisariaTitle, icon: "festival"},
 	{kind: "skatepark", seed: 211, title: "SKATE PARK", icon: "skate"},
 	{kind: "graveyard", seed: 311, title: "CEMENTERIO", icon: "grave"},
 	{kind: "cinema", seed: 47, title: "CINE", icon: "cinema", retired: true}, // retired in v1.4.0 (campaign_retired.go)
@@ -178,11 +180,12 @@ func builtinLevels() []*LevelDef {
 				la = levelOverrides[legacyStationKey]
 			}
 			if la != nil && staleOverride(la, e.icon) {
-				la = nil // an editor correction of the old ranch: its layout is not the one of BARCELONA (barcelona.go)
+				la = nil // an editor correction of the old ranch / festival: not the layout of BARCELONA / the COMISARÍA
 			}
 			if la != nil {
 				applyLevelOverride(d, la)
-				addMurray(d) // an edited level may have moved things next to him: re-check his spot
+				d.edited = true // the user's correction wins: this party keeps its layout (layout.go)
+				addMurray(d)    // an edited level may have moved things next to him: re-check his spot
 			}
 			addMirrorBall(d, e.icon) // the dance parties under a roof hang a mirror ball (discoball.go)
 			out = append(out, d)

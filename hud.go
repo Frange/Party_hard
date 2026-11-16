@@ -12,29 +12,34 @@ import (
 // THE PLAY HUD: one compact panel in the top left corner (it replaces the loose lines POINTS / KILLS /
 // GENTE / GUARDIAS / forces that used to float over the map).
 //
-//	+------------------------------------------------------------+
-//	| [icon] 23  GENTE                                    PUNTOS |   big number = people left (pops when it drops,
-//	|            GUARDIAS 2                               01240  |   pulses gold when only the last guests remain)
-//	| [=========progress bar (kills so far)=======-------------] |   2P: the filled part is split blue / red by who killed
-//	| BAJAS 12/35  7 5   (figures at scale 2)                    |
-//	| [clock] 1:23                        RETO x3  CADENA x4     |   chips only when they apply (never in STEALTH)
-//	| POLICIA:2 FBI:1 ASESINO:1                                  |   forces on the scene (only when there are any)
-//	+------------------------------------------------------------+
+//	+--------------------------------------+
+//	| [icon]23 [shield]2            01240  |   people left (scale 2; pops when it drops, gold for the last guests),
+//	| [======progress bar=====-----------] |   guards (shield), points (scale 2, counting up). 2P: bar split by who killed
+//	| BAJAS 12/35  7 5                     |   figures at scale 2; the 2P kills at scale 1 in each player's colour
+//	| [clock] 1:23 [icons]   RETO 1/3      |   chips (RETO, CADENA) when they fit next to the icons...
+//	| RETO OK  CADENA x4                   |   ...or on their own row (only then)
+//	| POLICIA:2 FBI:1 ASESINO:1            |   forces on the scene (only when there are any)
+//	+--------------------------------------+
+//
+// v1.4.1 (owner: "too big, it gets in the way"): 196 x 75 instead of 248 x 91; the words GENTE / GUARDIAS / PUNTOS
+// became the person and shield icons and the place of the numbers; the BAJAS figures stay at scale 2 (asked before).
 //
 // Stars of the police stay top centre (drawStars); the help "?" and the trophy counter stay top right; the stealth
-// phase panel stays on the right (650,34). Everything under the panel (item, stamina) starts at hudState.bottom.
+// phase panel stays on the right (650,34). Everything under the panel (item, ambulance, jail) starts at hudState.bottom.
 // Points count up (animated), the bar eases; both are updated in updatePlay, so a pause freezes them.
 // ---------------------------------------------------------------------------
 
 const (
 	hudX, hudY = 16.0, 16.0 // 16 px from the screen edges (as the trophy counter)
-	hudW       = 248.0
+	hudW       = 196.0
 	hudPad     = 8.0
-	hudBarY    = 46.0 // relative to hudY
-	hudRowBY   = 48.0 // BAJAS row (text box top of the scale-2 figures; the box is 32 high, the glyphs sit in its middle)
-	hudRowTY   = 75.0 // TIME row (clock + M:SS)
-	hudRowCY   = 86.0 // forces rows
-	hudBaseH   = 91.0 // height without forces
+	hudRow1Y   = 0.0  // people / guards / points (text box top of the scale-2 figures; glyphs ~6..24 inside)
+	hudBarY    = 28.0 // relative to hudY
+	hudRowBY   = 29.0 // BAJAS row (text box top of the scale-2 figures; the box is 32 high, the glyphs sit in its middle)
+	hudRowTY   = 56.0 // TIME row (clock + M:SS)
+	hudRowCY   = 67.0 // chips row (when it is needed), then the forces rows
+	hudRowDY   = 11.0 // pitch of the scale-1 rows under the TIME row
+	hudBaseH   = 75.0 // height without chips row and forces (>= 6 px under the ink of the last row)
 )
 
 type hudState struct {
@@ -146,21 +151,25 @@ func drawPersonIcon(dst *ebiten.Image, x, y float64, c color.RGBA) {
 func (g *Game) drawHUDPanel(dst *ebiten.Image) {
 	cnt := g.hudCounts()
 	lines := g.hudForceLines(cnt.forces)
-	g.hud.bottom = hudY + hudPanelH(len(lines)) + 3 // the column under the panel keeps its place while the panel is hidden
+	rows := len(lines)
+	rows += len(g.hudChipLines())
+	g.hud.bottom = hudY + hudPanelH(rows) + 3 // the column under the panel keeps its place while the panel is hidden
 	g.withHudFade(dst, func(d *ebiten.Image) { g.paintHUDPanel(d, cnt, lines) })
 }
 
-// hudPanelH: the height of the panel with n lines of forces.
+// hudPanelH: the height of the panel with n scale-1 rows under the TIME row (chips row + forces).
 func hudPanelH(n int) float64 {
 	if n > 0 {
-		return hudBaseH + 11*float64(n)
+		return hudBaseH + hudRowDY*float64(n)
 	}
 	return hudBaseH
 }
 
 func (g *Game) paintHUDPanel(dst *ebiten.Image, cnt hudCounts, lines []string) {
 	h := &g.hud
-	ph := hudPanelH(len(lines))
+	chipLines := g.hudChipLines()
+	rows := len(lines) + len(chipLines)
+	ph := hudPanelH(rows)
 	px, py := hudX, hudY
 	fillRect(dst, px, py, hudW, ph, rgba(0x08060f, 175))
 	edge := rgba(0x6a5a9a, 190)
@@ -169,7 +178,7 @@ func (g *Game) paintHUDPanel(dst *ebiten.Image, cnt hudCounts, lines []string) {
 	fillRect(dst, px, py, 1, ph, edge)
 	fillRect(dst, px+hudW-1, py, 1, ph, edge)
 
-	// ---- people left: icon + big number + labels
+	// ---- people left: icon + number (scale 2), then the guards: shield + number
 	people := cnt.people
 	numCol := rgb(0xff8070)
 	if h.pop > 0 {
@@ -177,11 +186,14 @@ func (g *Game) paintHUDPanel(dst *ebiten.Image, cnt hudCounts, lines []string) {
 	} else if a := g.aliveCount(); a >= 1 && a <= lastGuestsMax && g.mode == ModePlay {
 		numCol = hudLerp(rgb(0xff8070), rgb(0xffd860), 0.5+0.5*math.Sin(g.time*4)) // the last guests: the number glows gold
 	}
-	drawPersonIcon(dst, px+hudPad, py+16, numCol)
-	g.drawText(dst, itoa(people), px+hudPad+17, py+2, numCol, 3)
-	lx := px + hudPad + 17 + 3*18 + 8 // the label column does not move with the digits
-	g.drawText(dst, "GENTE", lx, py+7, rgb(0xd8d0f0), 1)
-	g.drawText(dst, fmt.Sprintf("GUARDIAS %d", cnt.guards), lx, py+19, rgb(0xff9a60), 1)
+	r1 := py + hudRow1Y
+	drawPersonIcon(dst, px+hudPad, r1+8, numCol)
+	ns := itoa(people)
+	nx := px + hudPad + 15
+	g.drawText(dst, ns, nx, r1, numCol, 2)
+	gx := nx + math.Max(g.textW(ns, 2), 24) + 8 // the guards do not move with one or two digits
+	drawGuardIcon(dst, gx, r1+11)
+	g.drawText(dst, itoa(cnt.guards), gx+10, r1+7, rgb(0xff9a60), 1)
 
 	// ---- points (counts up), right aligned
 	pts := g.points
@@ -190,8 +202,7 @@ func (g *Game) paintHUDPanel(dst *ebiten.Image, cnt hudCounts, lines []string) {
 	}
 	ps := fmt.Sprintf("%04d", pts)
 	right := px + hudW - hudPad
-	g.drawText(dst, "PUNTOS", right-g.textW("PUNTOS", 1), py+7, rgb(0xd8d0f0), 1)
-	g.drawText(dst, ps, right-g.textW(ps, 2), py+17, rgb(0xb88cff), 2)
+	g.drawText(dst, ps, right-g.textW(ps, 2), r1, rgb(0xb88cff), 2)
 
 	// ---- progress bar (the thin line): how much of the party is done
 	bx, by, bw := px+hudPad, py+hudBarY, hudW-2*hudPad
@@ -217,9 +228,7 @@ func (g *Game) paintHUDPanel(dst *ebiten.Image, cnt hudCounts, lines []string) {
 		fillRect(dst, bx, by, fw, 1, rgba(0xffffff, 70))
 	}
 
-	// ---- kills
-	// The figures are scale 2 (they were 1: too small and tight); the word BAJAS and the chips stay at 1, centred
-	// on the same line.
+	// ---- kills: the figures at scale 2; the word BAJAS and the 2P kills at scale 1, centred on the same line
 	ry := py + hudRowBY
 	ry1 := ry + 8
 	kw := "BAJAS"
@@ -232,20 +241,41 @@ func (g *Game) paintHUDPanel(dst *ebiten.Image, cnt hudCounts, lines []string) {
 		for i, pl := range g.players() {
 			c := ringColor(pl)
 			s := itoa(g.run.killsOf(i))
-			g.drawText(dst, s, x, ry, color.RGBA{c[0], c[1], c[2], 255}, 2)
-			x += g.textW(s, 2) + 8
+			g.drawText(dst, s, x, ry1, color.RGBA{c[0], c[1], c[2], 255}, 1)
+			x += g.textW(s, 1) + 6
 		}
 	}
 
 	// ---- the time of the level (the one the speed bonus counts)
 	g.drawHUDClock(dst, px+hudPad, py+hudRowTY)
 	g.drawHUDStatus(dst, g.hudIconsX(), py+hudRowTY+hudIconDY) // status icons (hudicons.go): right of the clock, only the active ones
-	g.drawChips(dst, right, py+hudRowTY)                       // RETO / CADENA moved here: the bigger BAJAS figures need the whole row above
+	cy := py + hudRowTY
+	fy := py + hudRowCY
+	if len(chipLines) > 0 { // the chips do not fit next to the icons: their own row(s), left aligned
+		for k, cl := range chipLines {
+			g.drawChipList(dst, cl, px+hudPad, cy+hudRowDY*float64(k+1), false)
+		}
+		fy += hudRowDY * float64(len(chipLines))
+	} else {
+		g.drawChipsAt(dst, right, cy, true) // RETO / OBJ / CADENA on the TIME row, right aligned
+	}
 
 	// ---- forces on the scene
 	for i, l := range lines {
-		g.drawText(dst, l, px+hudPad, py+hudRowCY+11*float64(i), rgb(0x90c8ff), 1)
+		g.drawText(dst, l, px+hudPad, fy+hudRowDY*float64(i), rgb(0x90c8ff), 1)
 	}
+}
+
+// drawGuardIcon: the little shield of the guards counter (7x8, dark edge).
+func drawGuardIcon(dst *ebiten.Image, x, y float64) {
+	dark, c := rgb(0x1a0c10), rgb(0xff9a60)
+	fillRect(dst, x-1, y-1, 9, 7, dark)
+	fillRect(dst, x, y+6, 7, 2, dark)
+	fillRect(dst, x+1, y+8, 5, 1, dark)
+	fillRect(dst, x, y, 7, 5, c)
+	fillRect(dst, x+1, y+5, 5, 2, c)
+	fillRect(dst, x+2, y+7, 3, 1, c)
+	fillRect(dst, x+3, y+1, 1, 5, shade(c, 0.6))
 }
 
 // hudForceLines packs the forces ("POLICIA:2") into at most two lines of the panel width.
@@ -273,29 +303,134 @@ func (g *Game) hudForceLines(forces []string) []string {
 	return lines
 }
 
-// drawChips: "RETO x3" and "CADENA xN", right aligned on the TIME row (levelscore.go gives the values).
-func (g *Game) drawChips(dst *ebiten.Image, right, y float64) {
+// hudChip: one chip of the TIME row (RETO x3 of the debug RETO DE HOY, RETO of reto.go, CADENA xN).
+type hudChip struct {
+	s     string
+	c     color.RGBA
+	flag  bool
+	medal bool // the objective of the level (levelobjectives.go): a tiny medal instead of the flag
+}
+
+const hudChipGap = 10.0
+
+// hudChips: the chips that apply right now, left to right.
+func (g *Game) hudChips() []hudChip {
 	if g.stealth || g.mode != ModePlay {
-		return
+		return nil
 	}
-	if n := maxI(g.chainNow(0), g.chainNow(1)); n >= 2 {
-		s := fmt.Sprintf("CADENA x%d", n)
-		g.drawText(dst, s, right-g.textW(s, 1), y, rgb(0x60e0ff), 1)
-		right -= g.textW(s, 1) + 10
-	}
+	var out []hudChip
 	if g.challenge {
 		s := "RETO x3"
 		if left, ok := g.dailyTimeLeft(); ok { // RETO DE HOY "Contrarreloj": the time left, red in the last minute
-			s = "RETO " + hudClockText(left) // compact: the x3 is in the party list and the score anyway
+			s = "RETO " + hudClockText(left)
 		}
-		w := g.textW(s, 1)
 		col := rgb(0xff9030)
 		if left, ok := g.dailyTimeLeft(); ok && left < 60 && int(g.time*2)%2 == 0 {
 			col = rgb(0xff4a3a)
 		}
-		g.drawText(dst, s, right-w, y, col, 1)
-		drawChallengeFlag(dst, right-w-9, y, col)
+		out = append(out, hudChip{s: s, c: col, flag: true})
 	}
+	if s, c := g.retoChip(); s != "" { // the RETO of every 2 or 3 parties (reto.go)
+		out = append(out, hudChip{s, color.RGBA{c[0], c[1], c[2], 255}, true, false})
+	}
+	if s, c := g.objChip(); s != "" { // the objective of the level, for its medal (levelobjectives.go)
+		out = append(out, hudChip{s: s, c: c, medal: true})
+	}
+	if n := maxI(g.chainNow(0), g.chainNow(1)); n >= 2 {
+		out = append(out, hudChip{s: fmt.Sprintf("CADENA x%d", n), c: rgb(0x60e0ff)})
+	}
+	return out
+}
+
+// hudChipW: the width of a chip (the flag takes 9 px before the text).
+func (g *Game) hudChipW(c hudChip) float64 {
+	w := g.textW(c.s, 1)
+	if c.flag || c.medal {
+		w += 9
+	}
+	return w
+}
+
+// hudChipsW: the width of every chip with their gaps.
+func (g *Game) hudChipsW(chips []hudChip) float64 {
+	w := 0.0
+	for i, c := range chips {
+		if i > 0 {
+			w += hudChipGap
+		}
+		w += g.hudChipW(c)
+	}
+	return w
+}
+
+// hudChipRow: the chips need their own row (they do not fit right of the clock and the status icons).
+func (g *Game) hudChipRow() bool {
+	chips := g.hudChips()
+	if len(chips) == 0 {
+		return false
+	}
+	left := g.hudIconsX()
+	if ic := g.hudIcons(); len(ic) > 0 {
+		left += hudStripW(ic)
+	}
+	return hudX+hudW-hudPad-g.hudChipsW(chips) < left+hudChipGap
+}
+
+// hudChipLines: when the chips do not fit on the TIME row, the rows under it, each one inside the panel (a chip
+// that does not fit next to the previous one starts a new row). nil = they fit on the TIME row.
+func (g *Game) hudChipLines() [][]hudChip {
+	if !g.hudChipRow() {
+		return nil
+	}
+	room := hudW - 2*hudPad
+	var out [][]hudChip
+	var cur []hudChip
+	for _, c := range g.hudChips() {
+		if len(cur) > 0 && g.hudChipsW(append(append([]hudChip(nil), cur...), c)) > room {
+			out = append(out, cur)
+			cur = nil
+		}
+		cur = append(cur, c)
+	}
+	if len(cur) > 0 {
+		out = append(out, cur)
+	}
+	return out
+}
+
+// drawChipsAt: the chips from x (left aligned) or ending at x (alignRight).
+func (g *Game) drawChipsAt(dst *ebiten.Image, x, y float64, alignRight bool) {
+	g.drawChipList(dst, g.hudChips(), x, y, alignRight)
+}
+
+func (g *Game) drawChipList(dst *ebiten.Image, chips []hudChip, x, y float64, alignRight bool) {
+	if alignRight {
+		x -= g.hudChipsW(chips)
+	}
+	for _, c := range chips {
+		tx := x
+		if c.flag {
+			drawChallengeFlag(dst, x, y+2, c.c) // centred on the capitals of the chip
+			tx += 9
+		}
+		if c.medal {
+			drawChipMedal(dst, x, y+1, c.c)
+			tx += 9
+		}
+		g.drawText(dst, c.s, tx, y, c.c, 1)
+		x += g.hudChipW(c) + hudChipGap
+	}
+}
+
+// drawChipMedal: the 6x8 medal icon of the objective chip (ribbon + disc in the chip colour, dark edge).
+func drawChipMedal(dst *ebiten.Image, x, y float64, c color.RGBA) {
+	dark := rgb(0x1a0c10)
+	fillRect(dst, x+1, y, 1, 3, rgb(0xd02a3a))
+	fillRect(dst, x+4, y, 1, 3, rgb(0x2a5ad0))
+	fillRect(dst, x, y+3, 6, 5, dark)
+	fillRect(dst, x+1, y+3, 4, 5, c)
+	fillRect(dst, x, y+4, 6, 3, c)
+	fillRect(dst, x+2, y+4, 1, 1, rgb(0xffffff))
 }
 
 // drawChallengeFlag: the 6x7 flag icon of the RETO chip (whole pixels, dark edge).
@@ -351,9 +486,10 @@ func (g *Game) drawHUDClock(dst *ebiten.Image, x, y float64) {
 // hudSideGap: the free space between the HUD panel and the first note under it.
 const hudSideGap = 12.0
 
-// hudSide: the y of each note stacked in the column under the HUD panel (OBJETO, stamina bar(s), ambulance, jail),
-// one under the other and never touching: a block only takes room when it is on screen. x is always hudX.
-func (g *Game) hudSide() (obj, stam, rev, jail float64) {
+// hudSide: the y of each note stacked in the column under the HUD panel (OBJETO, ambulance, jail), one under the
+// other and never touching: a block only takes room when it is on screen. x is always hudX. v1.5.0: the stamina bar
+// is no longer here: it is drawn over the head of each player (sprintbar.go).
+func (g *Game) hudSide() (obj, rev, jail float64) {
 	y := g.hud.bottom - 3 + hudSideGap + g.cdLineH() // the countdown line goes first (countdown.go)
 	lines := 1
 	if g.is2P() {
@@ -362,15 +498,7 @@ func (g *Game) hudSide() (obj, stam, rev, jail float64) {
 	obj = y
 	for _, pl := range g.players() {
 		if pl.item != "" && g.mode == ModePlay {
-			y += 12*float64(lines) + 2
-			break
-		}
-	}
-	stam = y
-	for _, pl := range g.players() {
-		if g.mode == ModePlay && pl.stamina < 5.9 {
-			y += 10 + float64(lines-1)*6 // the bar(s) are 4 high, 6 apart
-			y += 6
+			y += 12*float64(lines) + 2 + 6 // the row(s), then 12 px to the next block (the stamina row used to give them)
 			break
 		}
 	}

@@ -193,7 +193,7 @@ func TestCountdownLineMargins(t *testing.T) {
 			if y-panelBottom < 12 || x < 16 || x+w > screenW-16 {
 				t.Errorf("%s fired=%v: line at %.0f,%.0f w %.0f (panel ends at %.0f)", lang, fired, x, y, w, panelBottom)
 			}
-			obj, _, _, _ := g.hudSide()
+			obj, _, _ := g.hudSide()
 			if obj-(y+h) < 4 {
 				t.Errorf("%s: the OBJETO line (y %.0f) touches the countdown (ends %.0f)", lang, obj, y+h)
 			}

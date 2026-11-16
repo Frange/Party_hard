@@ -74,7 +74,7 @@ func TestToroPropOnlyInItsVenuesAndReachable(t *testing.T) {
 		venues[i] = true
 		t.Logf("venue %d %s (%s)", i, levelDefs[i].Title, levelDefs[i].Icon)
 	}
-	if len(venues) < 4 {
+	if len(venues) < 3 { // (v1.5.0: 3, the beach, the fair and the birthday; the festival became the COMISARÍA, no bull)
 		t.Fatalf("only %d campaign venues for the bull", len(venues))
 	}
 	toroForce = true
@@ -350,11 +350,11 @@ func TestToroDebugFlag(t *testing.T) {
 	}
 	// peLoad starts a new party game (and clears the flag): the bull is forced there and the flag set again
 	toroForce = true
-	g = peLoad(t, campaignIdx("festival"), false) // (v1.4.0: the ranch became BARCELONA, no mechanical bull there)
+	g = peLoad(t, campaignIdx("funfair"), false) // (v1.4.0: the ranch became BARCELONA; v1.5.0: the festival the COMISARÍA)
 	dbgPartyEvent = "toro:fall"
 	toroLvl = nil // the first session starts 3 s into the party (toroDue with the flag)
 	if g.lvl.bullRide() == nil {
-		t.Fatal("no bull in the festival")
+		t.Fatal("no bull in the funfair")
 	}
 	fell := false
 	for f := 0; f < 30*40 && !fell; f++ {

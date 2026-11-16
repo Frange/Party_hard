@@ -251,6 +251,9 @@ func (g *Game) waveFront(sd waveSide, p Vec) bool {
 }
 
 func waveStart(g *Game, a *partyAct) bool {
+	if g.twistCrowdBusy() { // the crowd is celebrating a goal (twist_crowdcheer.go): the wave waits (the frame retries)
+		return false
+	}
 	r := partyDice()
 	sides := waveSides(g.lvl)
 	if len(sides) == 0 {

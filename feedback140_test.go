@@ -420,8 +420,10 @@ func TestNoTrophyAtPartyStartAndMedalSound(t *testing.T) {
 	if !g.partyMedalOn() {
 		t.Fatal("level 0 gives no medal")
 	}
-	g.points = medalThresholds(g.partyMedalGoal())[0]
-	g.medalLive()
+	g.objBegin() // v1.5.0: the toast comes from the objective of the level (levelobjectives.go)
+	g.lh.closed = true
+	g.objBump(objHid, 5)
+	g.objTick()
 	m := g.snd.sfx["medal"]
 	if len(m) == 0 || string(m) == string(g.snd.sfx["win"]) {
 		t.Error("the medal toast has no sound of its own")

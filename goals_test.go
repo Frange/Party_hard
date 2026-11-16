@@ -213,11 +213,14 @@ func TestKillerGuaranteeAfterKill(t *testing.T) {
 		t.Fatalf("kill: card=%v wait=%d", g.progress.Album, g.progress.KillerWait)
 	}
 	// the party where it happened had a killer (planned): the next one can never have one...
-	g.kp = killerPlan{planned: true, at: 30}
+	oldCame := killerLastCame
+	t.Cleanup(func() { killerLastCame = oldCame })
+	g.kp = killerPlan{planned: true, at: 30, spawned: 1, played: true} // he came (v1.4.1: what counts as "had one")
 	g.killerLevelReset()
 	if g.kp.planned {
 		t.Fatal("the very next party cannot have a killer (never two in a row)")
 	}
+	g.kp.played = true // that party is played, and no killer comes
 	if g.progress.KillerWait != 1 {
 		t.Fatalf("wait = %d after one party, want 1", g.progress.KillerWait)
 	}
@@ -254,14 +257,19 @@ func TestKillerNoGuaranteeWhenAllGot(t *testing.T) {
 	}
 }
 
-// The rate of parties with a killer is the base one (killerChance 0.30 since v1.4.0: ~0.23, never back to back) when
+// The rate of parties with a killer is the base one (killerChance 0.42 since v1.4.1: ~0.30, never back to back) when
 // no killer is ever killed.
 func TestKillerBaseRateUnchangedByTheGuarantee(t *testing.T) {
+	oldCame := killerLastCame
+	t.Cleanup(func() { killerLastCame = oldCame })
 	g := goalsGame(t)
 	g.progress.KillerWait = 0
 	hits, prev := 0, false
 	for i := 0; i < 4000; i++ {
-		g.kp = killerPlan{planned: prev}
+		g.kp = killerPlan{planned: prev, played: true}
+		if prev {
+			g.kp.spawned = 1 // he came
+		}
 		g.killerLevelReset()
 		if g.kp.planned && prev {
 			t.Fatal("two in a row")
@@ -271,8 +279,8 @@ func TestKillerBaseRateUnchangedByTheGuarantee(t *testing.T) {
 		}
 		prev = g.kp.planned
 	}
-	if rate := float64(hits) / 4000; rate < 0.20 || rate > 0.26 {
-		t.Errorf("base rate %.3f, want about 0.23", rate)
+	if rate := float64(hits) / 4000; rate < 0.26 || rate > 0.34 {
+		t.Errorf("base rate %.3f, want about 0.30", rate)
 	}
 }
 

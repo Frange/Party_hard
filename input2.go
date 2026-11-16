@@ -105,10 +105,17 @@ func keyAllowed(p int, k ebiten.Key) bool {
 	return true
 }
 
-// padList: the standard gamepads that are connected, in a stable order.
+// padList: the gamepads that are connected, in a stable order: the standard ones first (as before v1.4.1,
+// so "Mando 1/2" do not move), then the ones read raw (padraw.go).
 func padList() []ebiten.GamepadID {
 	out := append([]ebiten.GamepadID(nil), padIDsFn()...)
-	sort.Slice(out, func(i, j int) bool { return out[i] < out[j] })
+	sort.SliceStable(out, func(i, j int) bool {
+		si, sj := rawStdFn(out[i]), rawStdFn(out[j])
+		if si != sj {
+			return si
+		}
+		return out[i] < out[j]
+	})
 	return out
 }
 

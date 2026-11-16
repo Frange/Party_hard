@@ -1,0 +1,111 @@
+package main
+
+import (
+	"fmt"
+	"strings"
+	"testing"
+)
+
+// TestPartyListHidesLockedParties: in the party list a party not reached yet paints neither its number, nor its
+// name, nor its subtitle (only "???"), in ES and EN, with 1 and 2 players; the parties reached show all of it.
+func TestPartyListHidesLockedParties(t *testing.T) {
+	snapshotLang(t)
+	g := auditGame(t)
+	shown := campaignShown()
+	for _, open := range []int{1, 12, shown} { // rows open: a new game, half way, everything
+		for _, two := range []bool{false, true} {
+			for _, lang := range []string{"es", "en"} {
+				for _, sel := range []int{0, open - 1, minI(open, shown-1)} { // first row, newest open row, first locked row
+					open, two, sel := open, two, sel
+					sh := auditShot{fmt.Sprintf("open=%d two=%v sel=%d", open, two, sel), func(g *Game) {
+						auditReset(g)
+						twoPlayerMode, dbgTwoPlayers = two, two
+						g.progress.Unlocked = campaignAtSlot(open-1) + 1
+						g.mode = ModeLevelSelect
+						g.menuSel = sel
+					}, true}
+					rec, err := auditRender(g, sh, lang)
+					if err != "" {
+						t.Fatal(err)
+					}
+					prevUI := uiLang
+					uiLang = lang
+					var all []string
+					hidden := 0
+					for _, tx := range rec.texts {
+						all = append(all, tx.s)
+						if strings.TrimSpace(strings.TrimPrefix(strings.TrimSpace(tx.s), ">")) == lockedPartyLabel {
+							hidden++
+						}
+					}
+					joined := "\n" + strings.Join(all, "\n") + "\n"
+					for row := 0; row < shown; row++ {
+						idx := campaignAtSlot(row)
+						title := tr(levelDefs[idx].Title)
+						sub := tr(partySubtitle(levelDefs[idx].Title))
+						num := fmt.Sprintf("%d %s", row+1, title)
+						if row < open {
+							if !strings.Contains(joined, num) {
+								t.Errorf("%s %s: open row %d does not show %q", sh.name, lang, row+1, num)
+							}
+							continue
+						}
+						if strings.Contains(joined, title) {
+							t.Errorf("%s %s: locked row %d paints its name %q", sh.name, lang, row+1, title)
+						}
+						if sub != "" && strings.Contains(joined, sub) {
+							t.Errorf("%s %s: locked row %d paints its subtitle %q", sh.name, lang, row+1, sub)
+						}
+						for _, s := range all {
+							f := strings.Fields(strings.TrimPrefix(strings.TrimSpace(s), ">"))
+							if len(f) > 0 && f[0] == fmt.Sprint(row+1) {
+								t.Errorf("%s %s: locked row %d paints its number in %q", sh.name, lang, row+1, s)
+							}
+						}
+					}
+					if hidden != shown-open {
+						t.Errorf("%s %s: %d rows painted as %q, want %d", sh.name, lang, hidden, lockedPartyLabel, shown-open)
+					}
+					uiLang = prevUI
+				}
+			}
+		}
+	}
+}
+
+// TestRandomModeOnlyReachedVenues: the random mode never plays a reroll of a party not reached yet; with
+// everything open it keeps the whole pool.
+func TestRandomModeOnlyReachedVenues(t *testing.T) {
+	g := auditGame(t)
+	all := len(levelDefs) - campaignN
+	if all <= 0 {
+		t.Fatal("no random-mode levels")
+	}
+	rerolls := 0
+	for j := campaignN; j < len(levelDefs); j++ {
+		if randomRollOf(j) >= 0 {
+			rerolls++
+		}
+	}
+	if rerolls == 0 {
+		t.Fatal("no reroll of a campaign party was found in the random pool")
+	}
+	for _, open := range []int{1, 12, campaignShown()} {
+		g.progress.Unlocked = campaignAtSlot(open-1) + 1
+		pool := g.randomPool()
+		if len(pool) == 0 {
+			t.Fatalf("open=%d: empty random pool", open)
+		}
+		for _, j := range pool {
+			if c := randomRollOf(j); c >= 0 && c >= g.progress.Unlocked {
+				t.Errorf("open=%d: the random mode can play %q, not reached yet", open, levelDefs[j].Title)
+			}
+		}
+		if open == campaignShown() && len(pool) != all {
+			t.Errorf("everything open: pool %d of %d", len(pool), all)
+		}
+		if open == 1 && len(pool) >= all {
+			t.Errorf("a new game keeps the whole pool (%d)", len(pool))
+		}
+	}
+}

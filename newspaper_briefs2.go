@@ -282,7 +282,7 @@ func paperBriefsFor(f paperFacts, timeStr string) []paperBrief {
 func paperTplInsert(f paperFacts, list []paperBrief) []paperBrief {
 	picks := paperTplPicks(f)
 	if len(picks) == 0 {
-		return list
+		return append(paperLevelBriefs(f), list...)
 	}
 	nEv := len(paperEventBriefs(f))
 	if nEv > len(list) {
@@ -299,6 +299,7 @@ func paperTplInsert(f paperFacts, list []paperBrief) []paperBrief {
 	}
 	out := make([]paperBrief, 0, len(list)+len(picks))
 	out = append(out, list[:nEv]...)
+	out = append(out, paperLevelBriefs(f)...) // the news of this party: what happened in it and its place (newspaper_party.go)
 	out = append(out, spec...)
 	rest := list[nEv:]
 	for i, b := range rest {

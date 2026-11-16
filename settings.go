@@ -224,7 +224,7 @@ func (g *Game) updateSettings() {
 			return
 		}
 		for _, id := range padList() { // the button of whichever pad is pressed
-			for _, b := range inpututil.AppendJustPressedStandardGamepadButtons(id, nil) {
+			for _, b := range padJustButtonsFn(id, nil) {
 				bd.Pad = b
 				g.capturing = false
 				saveBindings()
@@ -356,7 +356,7 @@ func (g *Game) updateJoin() {
 	}
 	p := settingsJoin - 1
 	for i, id := range padList() {
-		if len(inpututil.AppendJustPressedStandardGamepadButtons(id, nil)) > 0 {
+		if padAnyJust(id) {
 			devPref[p], settingsJoin = i, 0
 			refreshPlayerDevices()
 			saveBindings()

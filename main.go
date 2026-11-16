@@ -83,6 +83,7 @@ func main() {
 	kidsF := flag.Bool("kidsnow", false, "the three kids arrive a few seconds after the start (debug)")
 	ringF := flag.Int("ring", 0, "1 red / 2 yellow: a guest rings a phone at second 2 (debug)")
 	pyroF := flag.Bool("pyronow", false, "the arsonist walks into the party a moment after the start (debug)")
+	sprintDemoF := flag.Bool("sprintdemo", false, "the players start tired, to see the stamina bar over their heads (debug)")
 	zapF := flag.Bool("zapnow", false, "electrocute a few guests next to the player a moment after the start (debug)")
 	hideDemoF := flag.String("hidedemo", "", "x,y,in|out|busy: the player stands at x,y, goes into the nearest hiding place at second 1 and (out, busy: the partner on the spot) comes out at second 2 (debug)")
 	pauseF := flag.Bool("pausenow", false, "open the PAUSE window (Esc) a moment after the party starts (debug)")
@@ -106,6 +107,7 @@ func main() {
 	blackoutF := flag.Bool("blackout", false, "force the BLACKOUT event at ~3 s of the party, 10 s long (debug, progress frozen)")
 	stormF := flag.Int("storm", 0, "STORM of the open-air parties: 1 rain (snow at the ski resort) from ~3 s with a flash at ~9 s, 2 also a bolt on a guest at ~12 s (weather.go, debug, progress frozen)")
 	dawnF := flag.Int("dawn", -1, "DAWN in a night party: 0 slowly along the party, 1-100 fixed at that percent (weather.go, debug, progress frozen)")
+	todF := flag.String("timeofday", "", "TIME OF DAY of the open-air parties of the list: day, dusk or night (timeofday.go, debug, progress frozen)")
 	blameF := flag.Bool("blamenow", false, "at ~2 s a guest is killed next to another one and the police are called: the officer takes the passer-by for the suspect (wrongsuspect.go, debug)")
 	camKillF := flag.Bool("camkill", false, "in a level with a camera (3, 5-ish: house party, disco, cinema, casino, station): at ~3 s a guest is killed in front of the camera, to see the red LED/cone and WANTED (debug)")
 	stealthBoxF := flag.Bool("stealthbox", false, "with -stealth: start with the cardboard box already on (debug)")
@@ -118,6 +120,8 @@ func main() {
 	coopDemoF := flag.Int("coopdemo", 0, "two players: 1 scoreboard, 2 dance duet and marked trap, 3 carrying the partner (debug)")
 	twopF := flag.Bool("twop", false, "start every party with two players, without saving the choice (debug)")
 	solidsF := flag.Bool("solids", false, "draw every solid rectangle in red (debug)")
+	guardRouteF := flag.Int64("guardroute", 0, "seed of the varied guard routes, N > 0 (debug, guardroutes.go)")
+	guardTraceF := flag.Bool("guardtrace", false, "every route guard leaves a dotted trail (debug, guardroutes.go)")
 	walkF := flag.Bool("walkbot", false, "the player walks about at random and logs where he gets stuck (debug)")
 	roadCarsF := flag.String("roadcars", "", "with -testroad: park these vehicles (comma separated) on the roads (debug)")
 	roadF := flag.Bool("testroad", false, "add four one-lane roads to the level (debug)")
@@ -143,8 +147,9 @@ func main() {
 	wardPickSelF := flag.Int("wardpicksel", 0, "with -wardpick: the cell selected in the character picker (debug)")
 	wearCharF := flag.String("wearchar", "", "player 1 (and 2) wear these characters: slug[,slug2], in memory only (debug, progress frozen)")
 	levelSel := flag.Bool("levelselect", false, "open the level select screen (debug)")
-	medalDemoF := flag.Bool("medaldemo", false, "every party unlocked with sample medals (bronze, silver, gold in turn), nothing saved (debug)")
-	medalToastF := flag.Int("medaltoast", 0, "in the party (-level N): the points jump to bronze (1), silver (2) or gold (3) to show the medal toasts, nothing saved (debug)")
+	partiesOpenF := flag.Int("partiesopen", 0, "play as if the first N parties of the list were open, 1..26 (debug, progress frozen, nothing saved)")
+	medalDemoF := flag.Bool("medaldemo", false, "every party unlocked, every other one with its medal, nothing saved (debug)")
+	medalToastF := flag.Int("medaltoast", 0, "in the party (-level N): the toast of the objective of the level met (1) or failed (2), nothing saved (debug)")
 	streakDemoF := flag.Int("streakdemo", 0, "in the party: each player starts a RACHA of N clean kills (streak.go), nothing saved (debug)")
 	edload := flag.String("edload", "", "character/object/background to load in the editor, name (debug)")
 	edcarry := flag.String("edcarry", "", "held object to give the character in the editor (debug)")
@@ -161,6 +166,8 @@ func main() {
 	expM := flag.String("exportmusic", "", "render a batch of mp3 songs into this folder (needs ffmpeg) and exit")
 	batchF := flag.Int("musicbatch", 2, "batch number for -exportmusic (a new number gives new songs)")
 	flag.Bool("visible", false, "force a normal visible window even with debug flags (quiet mode off)")
+	flag.IntVar(&secretForce, "secretguest", 0, "force the secret guest on the party of -level (1; 2 = also eliminate him at once; with -leveldonedemo: found) (debug)")
+	flag.IntVar(&retoForce, "reto", 0, "force the RETO N (1..12, reto.go retoBank) on the party of -level (debug)")
 	flag.Parse()
 	quiet := quietMode(flag.CommandLine, os.Getenv("PH_QUIET"))
 	if debugFlagsActive(flag.CommandLine) {
@@ -168,6 +175,9 @@ func main() {
 	}
 	if *pevsF || (*pevF != "" && partyByID(*pevF) == nil && !rwPeventID(*pevF)) { // obras[:stage]: roadworks.go
 		fmt.Print(partyList())
+		os.Exit(0)
+	}
+	if sscnListFlag() { // -scene list / an unknown id: the ids of the street scenes (streetscenes.go)
 		os.Exit(0)
 	}
 	if *bowlKidsF {
@@ -296,6 +306,7 @@ func main() {
 		levelDefs = append(levelDefs, def)
 		*level = len(levelDefs)
 	}
+	dbgTimeOfDay = *todF // before the party loads: the torch guard and the dawn read it (timeofday.go)
 	fastEv = *fastEvents
 	dbgPartyEvent = *pevF
 	g.forceBand = *bandF // before the party starts: planBand reads it in loadLevel (it was set after, -band did nothing)
@@ -451,7 +462,8 @@ func main() {
 	dbgPeleaDie = *peleaDieF     // pe_pelea.go
 	g.dbgCheer = *cheerF
 	debugZap = *zapF
-	hideDemo = *hideDemoF // hideexit.go
+	sprintDemo = *sprintDemoF // sprintbar.go
+	hideDemo = *hideDemoF     // hideexit.go
 	pauseNow = *pauseF
 	pyroNow = *pyroF
 	g.dbgRoad = *roadF
@@ -460,6 +472,10 @@ func main() {
 	}
 	g.walkBot = *walkF
 	dbgSolids = *solidsF
+	if *guardRouteF > 0 {
+		guardReseed(*guardRouteF)
+	}
+	dbgGuardPath = *guardTraceF
 	if *withF != "" {
 		g.dbgWith = strings.Split(*withF, ",")
 	}
@@ -551,8 +567,15 @@ func main() {
 		g.progress.Escapes = *escapesF
 		g.syncShop()
 	}
+	if *partiesOpenF > 0 { // levellock.go: play as if the first N rows of the party list were open (memory only)
+		progressFrozen = true
+		g.progress.Unlocked = campaignAtSlot(clampI(*partiesOpenF, 1, campaignShown())-1) + 1
+	}
 	if *levelSel {
 		g.mode = ModeLevelSelect
+		if *partiesOpenF > 0 { // as when it opens from the menu: the newest open party is selected
+			g.menuSel = g.campaignMenuSel()
+		}
 	}
 	// medals.go / streak.go (progress frozen by debugFlagsActive)
 	medalToastDemo, streakDemo = *medalToastF, *streakDemoF

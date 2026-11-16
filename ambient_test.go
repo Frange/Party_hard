@@ -55,7 +55,9 @@ func TestAmbientPlanEveryLevelNoPanic(t *testing.T) {
 		}
 	}
 	for _, e := range ambientPlan {
-		if e.Fx != 0 && ambientLevelIdx(e.Title) < 0 && e.Title != "PLAYA" {
+		// PLAYA and FESTIVAL: generated only (the random level of the editor; v1.5.0 the COMISARÍA took the festival's
+		// place in the campaign, comisaria_text.go), so they are not in levelDefs
+		if e.Fx != 0 && ambientLevelIdx(e.Title) < 0 && e.Title != "PLAYA" && e.Title != "FESTIVAL" {
 			t.Errorf("plan for %q: no such level", e.Title)
 		}
 	}

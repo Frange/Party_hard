@@ -244,7 +244,7 @@ func TestGraffitiKilledHalfway(t *testing.T) {
 
 // No painter where there is no free wall, and nothing in stealth or in the island (the frame never runs there).
 func TestGraffitiNeverWithoutAWall(t *testing.T) {
-	for _, icon := range []string{"beach", "festival", "pirate"} { // (the skate park has graffiti walls since v1.4.0)
+	for _, icon := range []string{"beach", "funfair", "pirate"} { // (the skate park has graffiti walls since v1.4.0)
 		g := gfGame(t, campaignIdx(icon), false, 1)
 		if len(gfLv.segs) != 0 {
 			t.Errorf("%s: walls for the painter %v", icon, gfLv.segs)

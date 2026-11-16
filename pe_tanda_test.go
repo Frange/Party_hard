@@ -263,6 +263,11 @@ func TestStatueIsAStillGuest(t *testing.T) {
 			return "the statue is not a plain guest"
 		}
 		tandaFarPlayers(g, gu.pos)
+		for _, o := range g.guests { // a star's act (duets.go starAct: an electric guitar...) may kill: not the statue's doing
+			if starSlugs[guestSlug(o)] {
+				o.starT = 1e6
+			}
+		}
 		alive, total := g.aliveCount(), g.total
 		start := gu.pos
 		for i := 0; i < 30*40; i++ {
@@ -278,7 +283,7 @@ func TestStatueIsAStillGuest(t *testing.T) {
 			t.Error("he moved with nobody near")
 		}
 		if g.aliveCount() != alive || g.total != total {
-			t.Error("the statue changed the counts")
+			t.Errorf("the statue changed the counts: alive %d -> %d, total %d -> %d (%s)", alive, g.aliveCount(), total, g.total, g.lvl.Def.Title)
 		}
 		peDraw(g)
 		// a player very close: sooner or later he jumps into another pose and somebody gets a fright

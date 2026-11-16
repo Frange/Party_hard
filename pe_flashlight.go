@@ -54,7 +54,7 @@ var (
 )
 
 // flashIcons: night venues with room to walk a patrol in the dark (roomy, mostly open air). Day levels never.
-var flashIcons = map[string]bool{"grave": true, "funfair": true, "festival": true, "skate": true,
+var flashIcons = map[string]bool{"grave": true, "funfair": true, "skate": true,
 	"train": true, "snow": true, "circuit": true}
 
 type flashGuard struct {
@@ -82,7 +82,7 @@ var flashGuards = map[*Guard]*flashGuard{}
 func init() {
 	registerPartyEvent(&partyEvent{ID: "linterna", Name: "Guardia con linterna", Group: "guard",
 		Prob: flashChance, AtMin: 20, AtMax: 110, Dur: 300, MaxRuns: 1, Prio: 1,
-		Eligible: func(g *Game, t partyTraits) bool { return t.roam && flashIcons[t.icon] },
+		Eligible: func(g *Game, t partyTraits) bool { return t.roam && flashIcons[t.icon] && todNightFor(g, t.icon) }, // only by night (timeofday.go)
 		Start:    flashStart,
 		Update:   flashUpdate})
 }
@@ -149,7 +149,7 @@ func (g *Game) flashRoute() ([]Vec, bool) {
 }
 
 func flashStart(g *Game, a *partyAct) bool {
-	if len(g.as.guardCS) == 0 || g.lvl == nil || g.lvl.Def.Day || g.guestRoom() < 1 { // a guard like any: only with room (cap.go)
+	if len(g.as.guardCS) == 0 || g.lvl == nil || !g.todIsNight() || g.guestRoom() < 1 { // a guard like any: only with room (cap.go)
 		return false
 	}
 	for gd, s := range flashGuards { // another party's

@@ -164,11 +164,11 @@ func TestCharimpICountsUnchanged(t *testing.T) {
 		t.Errorf("%d catalogue characters, want 282", len(charCatalogSlugs))
 	}
 	// measured before this pass: 295 character cards, 339 entries in famousPresets
-	if n := len(charCards()); n != 319 { // 295 + Maggie (simpsons_art.go) + Cell (dragonball_art.go) + Ron (dnh_art.go) + 5 Planetarios (planet_art.go) + Big Boss (ktm_art.go) + 2 Lost Prophets (bandsb_art.go) + 4 footballers (futbol_art.go) + 9 Fall Guys beans (fallguys.go)
-		t.Errorf("%d character cards in the album, want 319", n)
+	if n := len(charCards()); n != 320 { // 295 + Maggie (simpsons_art.go) + Cell (dragonball_art.go) + Ron (dnh_art.go) + 5 Planetarios (planet_art.go) + Big Boss (ktm_art.go) + 2 Lost Prophets (bandsb_art.go) + 4 footballers (futbol_art.go) + 9 Fall Guys beans (fallguys.go) + the pig king (tecnocerdo_art.go)
+		t.Errorf("%d character cards in the album, want 320", n)
 	}
-	if n := len(famousPresets); n != 363 { // 339 + Maggie + Cell + Ron + 5 Planetarios + Big Boss + 2 Lost Prophets + 4 footballers + 9 Fall Guys beans
-		t.Errorf("%d famous presets, want 363", n)
+	if n := len(famousPresets); n != 364 { // 339 + Maggie + Cell + Ron + 5 Planetarios + Big Boss + 2 Lost Prophets + 4 footballers + 9 Fall Guys beans + the pig king
+		t.Errorf("%d famous presets, want 364", n)
 	}
 	for _, slug := range charimpIImproved {
 		if presetByName(slug) == nil {

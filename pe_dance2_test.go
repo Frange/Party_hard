@@ -24,7 +24,11 @@ func TestDance2Registered(t *testing.T) {
 		if e == nil {
 			t.Fatalf("%s not registered", c.id)
 		}
-		if e.Group != c.group || !e.Big || e.Minor || e.DailyOK || e.MaxRuns != 1 || e.Prob < 0.10 || e.Prob > 0.12 {
+		lo, hi := 0.10, 0.12
+		if c.id == "pogo" { // 18 % since 2026-11-15 (nobody had seen one at 11 %, pe_pogo.go)
+			lo, hi = 0.16, 0.20
+		}
+		if e.Group != c.group || !e.Big || e.Minor || e.DailyOK || e.MaxRuns != 1 || e.Prob < lo || e.Prob > hi {
 			t.Errorf("%s: group %q big %v prob %.2f runs %d", c.id, e.Group, e.Big, e.Prob, e.MaxRuns)
 		}
 		fits := peEligible(g, c.id)

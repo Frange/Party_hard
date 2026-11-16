@@ -20,7 +20,7 @@ import (
 
 // heliLivery: body, trim and style per responder kind (police .. rangers) and medical at [5].
 var heliLivery = [6][3]uint32{
-	{0xdcdce8, 0x2a4a9a, 0}, {0x20202c, 0x5a2a9a, 1}, {0x5a6a3a, 0x2c3a1c, 2},
+	{0x2a52b0, 0xf0f0f6, heliStylePolice}, {0x20202c, 0x5a2a9a, 1}, {0x5a6a3a, 0x2c3a1c, 2},
 	{0x30323a, 0x20222a, 3}, {0xf4f4f8, 0xd02a5a, 4}, {0xf8f8fc, 0xd02828, 5},
 }
 
@@ -32,30 +32,84 @@ const heliViewCX, heliViewCY = 32, 34
 func genHeliView(body, trim uint32, style int, front bool) *pixBuf {
 	b := newPix(64, 64)
 	b.ox, b.oy = 1, 1
-	dark := c(0x3a3a46)
-	b.rect(14, 52, 36, 2, dark) // skids
-	b.rect(20, 44, 2, 8, dark)
-	b.rect(42, 44, 2, 8, dark)
-	b.ellipse(32, 36, 15, 14, c(trim))
-	b.ellipse(32, 33, 14, 13, c(body))
-	b.rect(25, 18, 14, 9, c(body)) // engine cowling
-	b.rect(25, 18, 14, 2, c(trim))
-	b.rect(30, 10, 4, 9, dark) // mast and hub
-	b.rect(28, 8, 8, 3, dark)
+	hi, mid, lo := heliTones(body)
+	thi, tmid, tlo := heliTones(trim)
+	// skids: the cross tubes, the struts and the two skid ends seen end-on
+	b.rect(16, 46, 32, 2, heliMetal)
+	b.rect(16, 46, 32, 1, heliMetalHi)
+	for _, sx := range []int{19, 43} {
+		b.rect(sx, 44, 2, 7, heliMetal)
+	}
+	b.rect(15, 50, 7, 3, heliMetal)
+	b.rect(42, 50, 7, 3, heliMetal)
+	b.rect(16, 50, 5, 1, heliMetalHi)
+	b.rect(43, 50, 5, 1, heliMetalHi)
+	// the cabin, shaded by height (light top, body, belly in the trim colour)
+	for y := 20; y <= 47; y++ {
+		dy := (float64(y) + 0.5 - 34) / 14
+		if dy*dy > 1 {
+			continue
+		}
+		half := 15 * math.Sqrt(1-dy*dy)
+		for x := int(math.Round(32 - half)); x < int(math.Round(32+half)); x++ {
+			col := mid
+			switch {
+			case y >= 45:
+				col = tlo
+			case y >= 39:
+				col = tmid
+				if y == 39 {
+					col = thi
+				}
+			case y <= 22:
+				col = hi
+			case y >= 37:
+				col = lo
+			}
+			if x <= int(math.Round(32-half)) || x >= int(math.Round(32+half))-1 { // the flanks turn away into shadow
+				col = shade(col, 0.82)
+			}
+			b.set(x, y, col)
+		}
+	}
+	// engine cowling, mast and hub
+	b.rect(24, 16, 16, 6, mid)
+	b.rect(24, 16, 16, 1, hi)
+	b.rect(24, 21, 16, 1, lo)
+	b.rect(30, 10, 4, 6, heliMetal)
+	b.rect(27, 8, 10, 3, heliMetal)
+	b.rect(28, 8, 8, 1, heliMetalHi)
 	if front {
-		b.ellipse(32, 31, 11, 9, c(0x7ab0d8)) // wind-screen
-		b.ellipse(32, 29, 8, 5, c(0xa8d8f0))
-		b.rect(31, 22, 2, 17, c(trim)) // frame
-		b.rect(29, 44, 6, 2, c(0xf0e070))
-		b.rect(31, 14, 2, 4, c(trim)) // tail fin peeping above
+		// two windscreen panes with a frame between them and a glint
+		for y := 25; y <= 37; y++ {
+			dy := (float64(y) + 0.5 - 31) / 7
+			half := 12 * math.Sqrt(math.Max(0, 1-dy*dy))
+			for x := int(math.Round(32 - half)); x < int(math.Round(32+half)); x++ {
+				heliGlass(b, x, y, 25, 37)
+			}
+		}
+		b.rect(31, 24, 2, 15, lo)         // frame
+		b.rect(29, 44, 6, 2, c(0xfff0a0)) // landing light
+		b.rect(31, 13, 2, 3, mid)         // fin peeping above
 	} else {
-		b.rect(24, 24, 16, 2, c(body)) // stabiliser
-		b.rect(26, 21, 4, 3, dark)     // exhausts
-		b.rect(35, 21, 4, 3, dark)
-		b.ellipse(32, 28, 5, 5, shade(c(body), 0.8)) // the tail boom comes at the viewer
-		b.rect(31, 12, 3, 14, c(trim))               // fin
-		b.rect(22, 33, 4, 5, c(0x7ab0d8))            // side windows
-		b.rect(39, 33, 4, 5, c(0x7ab0d8))
+		b.rect(25, 18, 4, 3, heliMetal) // exhausts
+		b.rect(35, 18, 4, 3, heliMetal)
+		b.rect(19, 30, 4, 6, c(0x4f86c0)) // side windows
+		b.rect(41, 30, 4, 6, c(0x4f86c0))
+		b.rect(19, 30, 4, 1, c(0x7ab4e0))
+		b.rect(41, 30, 4, 1, c(0x7ab4e0))
+		// the tail is the nearest part: boom end, stabiliser and fin in front of the cabin
+		b.rect(26, 7, 12, 1, heliOutline) // a dark edge so the fin reads over the mast
+		b.rect(30, 8, 4, 22, lo)          // fin
+		b.rect(31, 8, 2, 21, mid)
+		b.rect(31, 8, 1, 21, hi)
+		b.rect(18, 31, 28, 3, heliOutline) // stabiliser
+		b.rect(19, 31, 26, 2, mid)
+		b.rect(19, 31, 26, 1, hi)
+		b.ellipse(32, 32, 4.5, 4.5, heliOutline) // the end of the boom, coming at the viewer
+		b.ellipse(32, 32, 3.5, 3.5, lo)
+		b.ellipse(32, 31, 2.5, 2.5, mid)
+		b.rect(31, 30, 1, 1, hi)
 	}
 	switch style {
 	case 1: // FBI
@@ -80,7 +134,16 @@ func genHeliView(body, trim uint32, style int, front bool) *pixBuf {
 		b.rect(18, 37, 28, 2, c(0xd02828))
 		b.rect(29, 39, 6, 5, c(0xd02828))
 		b.rect(27, 40, 10, 2, c(0xd02828))
+	case heliStylePolice: // police: a band of blue and white checks across the cabin
+		for x := 18; x < 46; x += 2 {
+			col := c(0xf0f0f6)
+			if (x/2)%2 == 0 {
+				col = c(0x1c2e6a)
+			}
+			b.rect(x, 38, 2, 2, col)
+		}
 	}
+	heliOutlineBuf(b)
 	return b
 }
 

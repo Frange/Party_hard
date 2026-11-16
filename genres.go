@@ -886,7 +886,7 @@ func (g *Game) levelGenreLabel() string {
 	if g.lvl == nil || g.djDead || g.ownStyleBand() {
 		return ""
 	}
-	gi := genreForTitle(g.lvl.Def.Title)
+	gi := g.partyGenre() // the style of today (partystyle.go) or the usual genre
 	if g.musicMode != "" && !strings.HasSuffix(g.musicMode, "-synth") {
 		// a real mp3 is playing: its style is only ours to say when its name says it is the style of the party
 		if genreFromFileName(g.songFile) == gi.id {
@@ -898,8 +898,10 @@ func (g *Game) levelGenreLabel() string {
 }
 
 // genrePlaylist: three songs of the genre for a party, each in its own key, speed and reading of the tune.
-func genrePlaylist(title string) []songSpec {
-	gi := genreForTitle(title)
+func genrePlaylist(title string) []songSpec { return genrePlaylistOf(title, genreForTitle(title)) }
+
+// genrePlaylistOf: the same, with the genre given (the style of the party of today, partystyle.go).
+func genrePlaylistOf(title string, gi genreInfo) []songSpec {
 	h := fnv.New32a()
 	h.Write([]byte(title))
 	r := rand.New(rand.NewSource(int64(h.Sum32())))
@@ -942,6 +944,9 @@ func genreSiblings(g *Game, title string) []songSpec {
 	next := afterDJPlaylist()[afterDJNext(g.rng)]
 	if g.ownStyleBand() {
 		return append(bandPlaylist(g.band.slug), next)
+	}
+	if g.lvl != nil && title == g.lvl.Def.Title {
+		return append(g.partyPlaylist(), next) // the genre of today (partystyle.go)
 	}
 	return append(playlistFor(title), next)
 }

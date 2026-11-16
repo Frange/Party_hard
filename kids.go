@@ -112,14 +112,18 @@ func (g *Game) kidPresent(slug string) bool {
 }
 
 // planKids decides which kids turn up after the party has started. Since 2026-11-11 (owner: "1 de cada 2
-// pantallas FIJO") no dice decide it: the skate park has the three from the start, every other party of the rule
-// (kids_street.go: 1, 3, 5... passing the turn on where they have no room) gets the three riding outside a few
-// seconds after the start, and the rest gets none.
+// pantallas FIJO") no dice decide WHICH parties: the skate park has the three from the start, every other party of
+// the rule (kids_street.go: 1, 3, 5... passing the turn on where they have no room) may have them riding outside,
+// and the rest gets none. Since v1.4.1 each of the three rolls his own dice there (whether he comes, already there
+// or riding in by one of the ways in: kidStreetRoll).
 func (g *Game) planKids() {
 	g.kidPlan = nil
 	g.kidStreetSetup()
 	skate := g.lvl != nil && len(g.lvl.bowls) > 0
 	street := g.kidStreetActive()
+	if street {
+		g.kidStreetPlanArrivals() // v1.4.1: each kid rolls whether he comes and how (kids_street.go)
+	}
 	for i, slug := range kidSlugs {
 		if skate { // the skate park: the three are always there from the start
 			g.skateKidAtStart(slug, i)
@@ -127,8 +131,13 @@ func (g *Game) planKids() {
 		}
 		if g.kidPresent(slug) {
 			if street { // already at the party (a famous guest of the start): he is the one, kept by the trims
+				_, rolled := kidStreet.arrive[slug]
 				for _, o := range g.guests {
 					if !o.out() && o.cs != nil && o.cs.Spec != nil && o.cs.Spec.Name == slug {
+						if !rolled { // v1.4.1: his dice said no: a plain guest, like in a party without them
+							g.kidToPlain(o)
+							break
+						}
 						o.keep = true
 						kidStreetOwn(o)
 						break
@@ -144,8 +153,12 @@ func (g *Game) planKids() {
 		} else if g.rng.Float64() < 0.35 {
 			g.rng.Float64()
 		}
-		if street {
-			g.kidPlan = append(g.kidPlan, kidPlan{slug: slug, at: 4 + float64(i)*3})
+		if a, ok := kidStreet.arrive[slug]; street && ok {
+			at := 4 + float64(i)*3
+			if a.start {
+				at = 0 // already riding there when the party starts
+			}
+			g.kidPlan = append(g.kidPlan, kidPlan{slug: slug, at: at})
 		}
 	}
 }
@@ -200,6 +213,12 @@ func (g *Game) skateKidDedupe(gu *Guest) {
 		}
 		return
 	}
+	if len(g.lvl.bowls) == 0 && kidStreet.arrive != nil && !kidStreet.own[gu] && len(g.dbgWith) == 0 {
+		if _, rolled := kidStreet.arrive[gu.cs.Spec.Name]; !rolled { // v1.4.1: his dice said no in this party
+			g.kidToPlain(gu)
+			return
+		}
+	}
 	for _, o := range g.guests {
 		if o == gu {
 			return // he is the first one: he stays
@@ -208,6 +227,11 @@ func (g *Game) skateKidDedupe(gu *Guest) {
 			break
 		}
 	}
+	g.kidToPlain(gu)
+}
+
+// kidToPlain: a guest dressed as one of the three becomes a plain guest.
+func (g *Game) kidToPlain(gu *Guest) {
 	delete(kidSessions, gu)
 	gu.cs, gu.name = g.plainGuestCS(), ""
 	gu.quirk, gu.quirkInit, gu.gaitInit = "", false, false
@@ -276,6 +300,9 @@ func (g *Game) kidArrive(slug string, idx int) {
 	name := autoDisplayName(slug)
 	if n, ok := displayNameOverrides[slug]; ok {
 		name = n
+	}
+	if g.kidStreetEnter(slug, name) { // a party of the rule: his own way in (kids_street.go)
+		return
 	}
 	switch {
 	case def.Transit != "":

@@ -13,11 +13,11 @@ import (
 // four guests stop to watch and toss him coins. If a player comes close he "speaks" with gestures: speech bubbles
 // that only have symbols. No points, nothing to pick up. He walks away when he is done.
 //
-// WHEN: open-air parties with a street or square feel (Paris, fair, festival, beach), 22 % of them, between 50 and
+// WHEN: open-air parties with a street or square feel (Paris, fair, precinct (icon festival), beach), 22 % of them, between 50 and
 // 210 s, up to twice. Group "street": never together with the juggler or the buskers.
 // ---------------------------------------------------------------------------
 
-var mimeIcons = map[string]bool{"eiffel": true, "funfair": true, "festival": true, "beach": true}
+var mimeIcons = map[string]bool{"eiffel": true, "funfair": true, "beach": true}
 
 const (
 	mimeActLen = 19.0

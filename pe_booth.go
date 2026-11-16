@@ -15,7 +15,7 @@ import (
 // The newspaper of the party may print one of the strips (newspaper_events.go: events["booth"]).
 //
 // Nothing is solid: the booth takes a clear spot against the edge of the walkable area, no prop is touched.
-// WHEN: parties made for it (house, club, neon, disco, birthday, festival, fair, casino, beach, cruise, hockey), 20 %,
+// WHEN: parties made for it (house, club, neon, disco, birthday, precinct (icon festival), fair, casino, beach, cruise, hockey), 20 %,
 // between 40 and 200 s, once. Group "booth".
 // ---------------------------------------------------------------------------
 

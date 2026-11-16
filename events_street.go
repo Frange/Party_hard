@@ -288,6 +288,9 @@ func averiaUpdate(g *Game, a *partyAct, dt float64) bool {
 	if s.phase < avDone {
 		s.honk.update(g, r, g.streetHold(s.car.x, s.car.y, s.dir, s.car.length))
 	}
+	if s.drv != nil && s.drv.dead { // the driver was stabbed (pe_killperf.go): the car stays stalled until the event's time is up
+		return false
+	}
 	if s.drv != nil && g.time < s.sayT {
 		g.bubble(s.drv, bubGuest, s.drv.pos, s.say, false, 0)
 	}
@@ -365,7 +368,7 @@ func averiaGoes(g *Game, s *averiaState, r *rand.Rand) {
 		s.car.v0, s.car.vx, s.car.wait = s.v0, s.v0, 0
 		g.amb = append(g.amb, s.car)
 	}
-	if s.drv != nil {
+	if s.drv != nil && !s.drv.dead {
 		g.bubbleAt(Vec{s.car.x, s.car.y}, pevPick(r, averiaGo), 1.8)
 		pevPuff(g, Vec{s.car.x - s.dir*34, s.car.y + 2}, 6, r)
 	}

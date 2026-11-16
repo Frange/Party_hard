@@ -407,7 +407,7 @@ func (g *Game) syncMusic() {
 		title = "band-" + g.band.slug
 		sp = pl[g.songIdx%len(pl)]
 	} else {
-		pl := playlistFor(title)
+		pl := g.partyPlaylist() // the genre of the party of today (partystyle.go)
 		sp = pl[g.songIdx%len(pl)]
 		if g.life.oops { // the DJ got the record wrong: a waltz (partylife.go)
 			sp, title = lifeOopsSpec(), "oops"

@@ -347,6 +347,7 @@ func (g *Game) updateSuit(dt float64) {
 		}
 		if p.suitT <= 0 {
 			p.suitT = 0
+			g.suitUndress(p) // his own look comes back (suitdress.go)
 			g.say("Se acabó el traje dorado")
 			g.snd.Play("alert")
 		}
