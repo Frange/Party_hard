@@ -21,7 +21,7 @@ import (
 //     paperSpecialBriefs), only when it really happened: sung to the end, or the honoree killed in the middle of it.
 //     The name is the one the game shows when you point at him (ensureNick, its own dice).
 //
-// WHEN: any party with room to walk and 14+ guests except the birthday party itself (it already has its own cake):
+// WHEN: any party with room to walk and 14+ guests (v1.5.x: the OKTOBERFEZT, icon "cake", too: the birthday party left):
 // 10 % of them, from minute 1 to 4, once; group "bday". All the dice are partyDice(); g.rng is never moved.
 // ---------------------------------------------------------------------------
 
@@ -75,7 +75,7 @@ var bdayBook struct {
 func init() {
 	registerPartyEvent(&partyEvent{ID: "cumple", Name: "Cumpleaños inesperado", Group: "bday",
 		Prob: 0.10, AtMin: 60, AtMax: 240, Dur: 30,
-		Eligible: func(g *Game, t partyTraits) bool { return t.roam && t.guests >= 14 && t.icon != "cake" },
+		Eligible: func(g *Game, t partyTraits) bool { return t.roam && t.guests >= 14 },
 		Start:    cumpleStart, Items: cumpleItems,
 		Update: pevGuard(cumpleUpdate, func(g *Game, a *partyAct) { s, _ := a.D.(*cumpleState); cumpleEnd(g, s) })})
 }

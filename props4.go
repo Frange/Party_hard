@@ -26,22 +26,42 @@ func init() {
 	}}
 
 	pk["rail"] = &PropKind{W: 70, H: 14, FW: 64, FH: 4, Draw: func(b *pixBuf, v int) {
+		// grind rail: shaded steel tube, yellow-striped posts and bolted base plates
+		b.rect(2, 5, 66, 1, c(0xe4e8ee))
 		b.rect(2, 6, 66, 2, c(0xb8bcc2))
-		b.rect(2, 7, 66, 1, c(0x6a6e74))
-		b.rect(4, 8, 2, 6, c(0x5a5e64))
-		b.rect(64, 8, 2, 6, c(0x5a5e64))
+		b.rect(2, 8, 66, 1, c(0x6a6e74))
+		for _, x := range []int{4, 20, 35, 50, 64} {
+			b.rect(x, 9, 2, 4, c(0x5a5e64))
+			b.rect(x, 9, 2, 1, c(0xe0b020))
+			b.rect(x-1, 13, 4, 1, c(0x3a3e44))
+		}
+		b.rect(0, 5, 2, 4, c(0x8a8e96))
+		b.rect(68, 5, 2, 4, c(0x8a8e96))
 	}}
 
 	pk["halfpipe"] = &PropKind{W: 96, H: 42, FW: 86, FH: 22, Draw: func(b *pixBuf, v int) {
+		// orange half-pipe: two-tone transitions, steel coping, concrete deck
 		b.rect(2, 20, 92, 4, c(0x7a8088))
+		b.rect(2, 24, 92, 1, c(0x4a4e54))
 		for x := 0; x < 46; x++ {
 			h := (46 - x) * 18 / 46
-			b.rect(x+2, 20-h, 1, h, c(0x9aa0a8))
+			col := c(0xe8782a)
+			if x%2 == 0 {
+				col = c(0xd0601c)
+			}
+			b.rect(x+2, 20-h, 1, h, col)
+			b.set(x+2, 20-h, c(0xc8ccd2))
 		}
 		for x := 0; x < 46; x++ {
 			h := x * 18 / 46
-			b.rect(x+48, 20-h, 1, h, c(0x9aa0a8))
+			col := c(0xe8782a)
+			if x%2 == 0 {
+				col = c(0xd0601c)
+			}
+			b.rect(x+48, 20-h, 1, h, col)
+			b.set(x+48, 20-h, c(0xc8ccd2))
 		}
+		b.rect(2, 19, 92, 1, c(0xa0502a))
 	}}
 
 	pk["lifebuoy"] = &PropKind{W: 12, H: 14, FW: 4, FH: 4, NoSolid: true, Draw: func(b *pixBuf, v int) {

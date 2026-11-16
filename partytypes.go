@@ -16,6 +16,7 @@ var partyTypeOfTitle = map[string]string{
 	"HOUSE PARTY":           "Botellón de salón",
 	"MIAMI BEACH":           "Chiringuito sin ley",
 	"GLOW NEON":             "Rave de neón",
+	"BANCO":                 "Aniversario del banco",
 	"PLAZA DE TOROS":        "Fiesta de capotes",
 	"PARÍS":                 "Cena de gala con vals",
 	"CRUCERO NOCTURNO":      "Fiesta del capitán",
@@ -26,10 +27,10 @@ var partyTypeOfTitle = map[string]string{
 	"SKATE PARK":            "Jam en el bowl",
 	"CEMENTERIO":            "Velatorio con riffs",
 	"CINE":                  "Sesión golfa",
-	"CIRCUITO":              "Carrera sin freno",
+	"CIRCUITO DE NASHCAR":   "Carrera sin freno",
 	"ESTACIÓN DE ESQUÍ":     "Après-ski con chocolate",
 	"ROOFTOP PARTY":         "Terraza con piscina",
-	"CASINO":                "Noche de corbata",
+	vegasTitle:              "Noche de corbata",
 	"AUTOPISTA":             "Atasco con altavoces",
 	"ESTACIÓN DE TREN":      "Fiesta sin billete",
 	"ESTACIÓN ESPACIAL":     "Rave de gravedad cero",
@@ -52,6 +53,9 @@ func partyTypeFor(title string) string { return partyTypeOfTitle[strings.ToUpper
 
 // genreName: the genre of a party in one word, translated.
 func genreName(title string) string {
+	if s := genreKeyShort[genreOfTitle[strings.ToUpper(title)]]; s != "" { // a style played by another synth (polka)
+		return tr(s)
+	}
 	return tr(genreShortName[genreForTitle(title).id])
 }
 

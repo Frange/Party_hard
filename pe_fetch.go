@@ -45,7 +45,7 @@ const (
 )
 
 // fetchIcons: the venues with a park, a garden or a square.
-var fetchIcons = map[string]bool{"house": true, "eiffel": true, "festival": true, "cake": true, "italy": true, "skate": true, "funfair": true}
+var fetchIcons = map[string]bool{"house": true, "eiffel": true, "festival": true, "italy": true, "skate": true, "funfair": true}
 
 var (
 	fetchThrow  = pevTexts("¡Busca!", "¡Ve a por ella!", "¡Tráela!", "¡Allá va!")

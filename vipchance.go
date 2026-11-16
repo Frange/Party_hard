@@ -105,6 +105,10 @@ func (g *Game) vipRoll(def *LevelDef) string {
 	if st, ok := vipDebugStyle(); ok {
 		vipStyleDecision = st
 	}
+	if bankLevel(def) && g.dc == nil { // the bank has its two VIPs in the vault instead (bank_vip.go)
+		vipStyleDecision = vipStyle{}
+		return ""
+	}
 	if g.objSP2Party(def, "casino") { // the CASINO medal party has its five VIPs instead (levelobjectives_sp2.go)
 		vipStyleDecision = vipStyle{}
 		return ""

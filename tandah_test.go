@@ -542,36 +542,37 @@ func TestSkiActsAndGiantSnowball(t *testing.T) {
 	}
 }
 
-// 5. the birthday party: a troupe of clowns juggling, making balloons, squirting water; a clown car drives about
+// 5. the birthday party left the campaign (v1.6.0): its place (icon "cake") is the OKTOBERFEZT, a Bavarian beer tent,
+// and the clown troupe went with the birthday on purpose (CHANGELOG: "fuera payasos, mago..."). The tent has no
+// venue act: no clowns among its guests and no clown car, however long the party runs.
 func TestBirthdayClowns(t *testing.T) {
+	if k := vaKindOf(levelDefsFor(t, "cake")); k != "" {
+		t.Fatalf("the OKTOBERFEZT (icon cake) has the venue act %q; the clowns left with the birthday", k)
+	}
 	g := vaLoad(t, "cake", 5)
-	played := vaWatch(t, g, 120, nil)
-	run := g.vaActive()
-	clowns := 0
-	for _, gu := range run.roles {
+	fastEv = true
+	for f := 0; f < 60*30; f++ {
+		vaStepG(g, 1.0/30)
+		if run := g.vaActive(); run != nil {
+			t.Fatalf("the OKTOBERFEZT runs venue acts (%s)", run.kind)
+		}
+	}
+	for _, gu := range g.guests {
 		if sp := gu.cs.Spec; sp != nil && sp.Hair2 == HairAfro && sp.Skin == hx(0xf8f4f0) {
-			clowns++
+			t.Errorf("a clown (white face, afro) among the guests of the OKTOBERFEZT at %v", gu.pos)
 		}
 	}
-	if clowns < 5 {
-		t.Errorf("%d clowns", clowns)
+}
+
+// levelDefsFor: the definition of the campaign party with this icon (after a game exists: levelDefs is complete).
+func levelDefsFor(t *testing.T, icon string) *LevelDef {
+	t.Helper()
+	layerGame(t, false)
+	i := campaignIdx(icon)
+	if i < 0 || i >= len(levelDefs) {
+		t.Fatalf("no campaign party %q", icon)
 	}
-	for _, k := range []int{vaJuggle, vaBalloon, vaSquirt} {
-		if played[k] == 0 {
-			t.Errorf("act %d never played in 120 s (played %v)", k, played)
-		}
-	}
-	if !run.car.on {
-		t.Fatal("no clown car")
-	}
-	for x := -run.car.span; x <= run.car.span; x += 4 {
-		if !g.lvl.Free(Vec{run.car.cx + x, run.car.cy}) {
-			t.Fatalf("the clown car drives through a solid at %v", run.car.cx+x)
-		}
-	}
-	if p1, _ := run.carAt(1); p1 == func() Vec { p, _ := run.carAt(4); return p }() {
-		t.Error("the clown car does not move")
-	}
+	return levelDefs[i]
 }
 
 // 6. the hockey rink: players with sticks pass the puck to each other and to guests, and slapshots hit guests; some die

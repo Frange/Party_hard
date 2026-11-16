@@ -25,7 +25,9 @@ type campaignEntry struct {
 var campaignLevels = []campaignEntry{
 	{level: level1, icon: "house"},
 	{level: level4, icon: "beach"},
-	{level: level3, icon: "neon"},
+	// BANCO (v1.5.0, bank.go) took the place of GLOW NEON: same index, same icon "neon", same won_N, medal and editor
+	// key, so the saves keep everything (nothing to migrate)
+	{kind: "bank", seed: 411, title: bankTitle, icon: "neon"},
 	// BARCELONA (v1.4.0, barcelona.go) took the place of the old ranch: same index, same icon "ranch", same won_N,
 	// medal and editor key, so the saves keep everything (nothing to migrate)
 	{kind: "barcelona", seed: 733, title: barcelonaTitle, icon: "ranch"},
@@ -48,15 +50,17 @@ var campaignLevels = []campaignEntry{
 	// GUADALAJARA (v1.4.0, guadalajara.go): the 14th row of the list (index 15, behind the retired CINE); saves of the
 	// 27-party layout are moved by progress_migrate.go (CampaignRev 6)
 	{kind: "guadalajara", seed: 691, title: guadalajaraTitle, icon: "guadalajara"},
-	{kind: "circuit", seed: 223, title: "CIRCUITO", icon: "circuit"},
+	{kind: "circuit", seed: 223, title: "CIRCUITO DE NASHCAR", icon: "circuit"},
 	{kind: "ski", seed: 353, title: "ESTACIÓN DE ESQUÍ", icon: "snow"},
 	{level: level2, icon: "roof"},
-	{kind: "casino", seed: 397, title: "CASINO", icon: "casino"},
+	{kind: "casino", seed: 397, title: vegasTitle, icon: "casino"},
 	{kind: "highway", seed: 131, title: "AUTOPISTA", icon: "highway"},
 	// ITALIA goes right after the highway (italy.go); saves of the 24-party layout are moved by progress_migrate.go
 	{kind: "italy", seed: 509, title: "ITALIA", icon: "italy"},
 	{kind: "trainstation", seed: 71, title: "ESTACIÓN DE TREN", icon: "train"},
-	{kind: "birthday", seed: 331, title: "FIESTA DE CUMPLEAÑOS", icon: "cake"},
+	// OKTOBERFEZT (v1.5.x, oktoberfest.go) took the place of the FIESTA DE CUMPLEAÑOS: same index, same icon "cake"
+	// (oktoIcon), same won_N, medal and editor key, so the saves keep everything (nothing to migrate)
+	{kind: "oktoberfest", seed: oktoberSeed, title: oktoberTitle, icon: oktoIcon},
 	{kind: "hockey", seed: 173, title: "PISTA DE HOCKEY", icon: "hockey"},
 	{kind: "disco70", seed: 257, title: "DISCO SETENTERA", icon: "disco70"},
 	// the BARCO PIRATA goes right before the space station (pirate.go); saves of the 25-party layout are moved by
@@ -180,7 +184,7 @@ func builtinLevels() []*LevelDef {
 				la = levelOverrides[legacyStationKey]
 			}
 			if la != nil && staleOverride(la, e.icon) {
-				la = nil // an editor correction of the old ranch / festival: not the layout of BARCELONA / the COMISARÍA
+				la = nil // an editor correction of the old ranch / festival / birthday: not the layout of the party that replaced it
 			}
 			if la != nil {
 				applyLevelOverride(d, la)

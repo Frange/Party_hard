@@ -43,7 +43,7 @@ type sleepGuard struct {
 var sleepGuards = map[*Guard]*sleepGuard{}
 
 // sleepIcons: indoor parties with doors (the guard sleeps beside one).
-var sleepIcons = map[string]bool{"house": true, "casino": true, "cinema": true, "disco": true, "train": true, "cake": true, "boat": true}
+var sleepIcons = map[string]bool{"house": true, "casino": true, "cinema": true, "disco": true, "train": true, "boat": true}
 
 func init() {
 	registerPartyEvent(&partyEvent{ID: "guardia", Name: "Guardia dormido", Group: "guard",

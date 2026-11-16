@@ -87,7 +87,7 @@ func TestTimeOfDayExcludedLevels(t *testing.T) {
 			t.Errorf("%q is not an open-air party with no painted sky (sky %q, indoor %.2f)", icon, d.Sky, indoorShare(d))
 		}
 	}
-	for _, no := range []string{"house", "beach", "neon", "eiffel", "boat", "disco", "grave", "cinema", "casino", "train", "cake",
+	for _, no := range []string{"house", "beach", "neon", "eiffel", "boat", "disco", "grave", "cinema", "casino", "train",
 		"hockey", "disco70", "roof", "pirate", "station", "jurassic"} {
 		if todLevels[no] {
 			t.Errorf("%q must keep its own time of day", no)

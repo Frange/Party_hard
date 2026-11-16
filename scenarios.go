@@ -13,7 +13,7 @@ import (
 
 func init() {
 	genKinds = append(genKinds, "graveyard", "casino", "ski")
-	genStyles["casino"] = &bldStyle{title: "CASINO", intro: "Luces doradas, fichas por el suelo y una fiesta en la que todos apuestan... su vida.",
+	genStyles["casino"] = &bldStyle{title: vegasTitle, intro: "Fuentes, neones y hoteles dorados: aquí todos apuestan... su vida.",
 		outer: WallClub, inner: WallClub, main: "casinomain", kinds: []string{"gamblers", "vip", "clubbar", "bath", "gamblers"},
 		floors: map[string]string{"casinomain": "carpet", "gamblers": "carpet", "vip": "marble", "clubbar": "parquet", "bath": "tile"},
 		tint:   color.RGBA{24, 4, 10, 95}, disco: true, guests: 44, depth: 3}
@@ -112,6 +112,13 @@ func genGraveyard(rng *rand.Rand) *LevelDef {
 	pl.at("speaker", 546, 196, 0)
 	d.Performers = []Perf{{Vec{480, 182}, "dj", DirDown}}
 	pl.avoid = append(pl.avoid, Vec{480, 154}, Vec{480, 220}, Vec{frontX, 300}, Vec{frontX, 400})
+	// v1.5.x decoration: altar with candles, stone angel, coffin, scarecrow and the gate posts at the entrance
+	pl.at("gy_altar", 200, 290, 0)
+	pl.at("gy_angel", 760, 290, 0)
+	pl.at("gy_coffin", 210, 410, 0)
+	pl.at("gy_scarecrow", 800, 410, 0)
+	pl.at("gy_post", frontX-86, 436, 0)
+	pl.at("gy_post", frontX+92, 436, 0)
 	// graves in rows on both sides of the path, a few pumpkins and lanterns
 	for _, side := range []Rect{R(50, 60, 280, 250), R(630, 60, 280, 250), R(50, 370, 330, 70), R(580, 370, 330, 70)} {
 		for i := 0; i < 8; i++ {
@@ -127,6 +134,7 @@ func genGraveyard(rng *rand.Rand) *LevelDef {
 	// firs, dead firs and dark or dry bushes (treeart.go)
 	pl.scatterTheme(R(40, 60, 880, 380), 4, 64, "tree")
 	pl.scatterTheme(R(40, 60, 880, 380), 5, 52, "bush")
+	pl.scatter(R(40, 60, 880, 380), 8, 40, "gy_bones")
 	genStreet(d, frontX)
 	d.Props = props
 	d.Roam = []Rect{R(40, 60, 880, 380), R(14, 410, 930, 36), R(300, 456, 400, 22)}
@@ -134,6 +142,7 @@ func genGraveyard(rng *rand.Rand) *LevelDef {
 	d.Glows = []Glow{
 		{Vec{450, 112}, color.RGBA{60, 230, 120, 130}, 80, true}, {Vec{512, 112}, color.RGBA{60, 230, 120, 130}, 80, true},
 		{Vec{480, 230}, color.RGBA{150, 60, 220, 110}, 110, true},
+		{Vec{200, 276}, color.RGBA{255, 170, 70, 120}, 70, true}, // the candles of the altar
 	}
 	d.Animals = []AnimalSpawn{{"cat", Vec{200, 330}, R(100, 300, 300, 100)}, {"dog", Vec{760, 330}, R(620, 300, 280, 100)}}
 	d.Guards = [][]Vec{{{140, 100}, {140, 400}}, {{820, 100}, {820, 400}}}

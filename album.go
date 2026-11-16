@@ -453,7 +453,7 @@ func (g *Game) updateAlbumTabs() bool {
 		}
 	}
 	if g.trophyTab == tabTrophies {
-		if actRight.just() {
+		if actRight.just() && (g.trophySel%trophyCols == trophyCols-1 || g.trophySel >= len(trophyList)-1) { // the grid takes the other arrows
 			g.goTab(tabChars)
 			return true
 		}

@@ -160,5 +160,6 @@ func drawBarcelonaFloor(bg *ebiten.Image, r Rect) {
 // walls and props over BARCELONA: it is ignored (the file stays on disk, untouched).
 func staleOverride(la *LevelAsset, icon string) bool {
 	return icon == "ranch" && la != nil && la.Meta.Title != "" && la.Meta.Title != barcelonaTitle ||
-		comisariaStale(la, icon) // ...and one saved for the old FESTIVAL over the COMISARÍA (comisaria.go)
+		bankStale(la, icon) || comisariaStale(la, icon) || // ...and one saved for the old FESTIVAL over the COMISARÍA (comisaria.go)
+		oktoberStale(la, icon) // ...and one saved for the old BIRTHDAY over the OKTOBERFEZT (oktoberfest.go)
 }

@@ -70,7 +70,7 @@ func TestVIPPicksOnlyMissingWhileAnyLeft(t *testing.T) {
 	}
 	album["vip:"+reg[2].id] = albumSeen
 	for i := 0; i < 300; i++ {
-		for _, title := range []string{"PLAZA DE TOROS", "CASINO", "XYZ"} {
+		for _, title := range []string{"PLAZA DE TOROS", vegasTitle, "XYZ"} {
 			id := vipPick(vipDice(), album, title)
 			if vipGot(album, id) {
 				t.Fatalf("picked %s, already got", id)

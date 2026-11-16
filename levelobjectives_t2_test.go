@@ -87,10 +87,23 @@ func TestObjT2LevelsHaveWhatTheyNeed(t *testing.T) {
 				if r != trainRails || !r.Has(crossing.X, crossing.Y) || !t1Reachable(g, crossing) {
 					t.Errorf("train: rails %v (want %v), crossing reachable %v", r, trainRails, t1Reachable(g, crossing))
 				}
-			case "cake":
-				cs := t2Props(g, "bombcake")
-				if len(cs) != 1 || cs[0].used || !t1Reachable(g, Vec{cs[0].X, cs[0].Y + 10}) {
-					t.Errorf("cake: %d cakes on the table", len(cs))
+			case "cake": // the OKTOBERFEZT: places to drink (bars, stalls, buffet, long tables) that can be reached
+				spots, tables := 0, 0
+				for _, p := range g.lvl.Props {
+					if p.K.UseKind != "drink" {
+						continue
+					}
+					for _, u := range p.K.Use {
+						if t1Reachable(g, Vec{p.X + u.X, p.Y + u.Y}) {
+							spots++
+							if p.Name == "okt_table" {
+								tables++
+							}
+						}
+					}
+				}
+				if spots < 16 || tables < 8 || len(t2Props(g, "bombcake")) != 0 {
+					t.Errorf("cake: %d reachable places to drink (%d at the long tables), want >= 16 (8); no exploding cake", spots, tables)
 				}
 			case "disco70":
 				if len(g.lvl.Def.Dance) == 0 || !t1Reachable(g, g.lvl.Def.Dance[0].Center()) {
@@ -126,7 +139,7 @@ func TestObjT2LevelsHaveWhatTheyNeed(t *testing.T) {
 			}
 		}
 	}
-	// without the objective nothing is forced: no cake brought at the start, the ball keeps its old dice
+	// without the objective nothing is forced: no exploding cake in the OKTOBERFEZT, the ball keeps its old dice
 	g.obj = nil
 	g.loadLevel(campaignIdx("cake"))
 	if n := len(t2Props(g, "bombcake")); n != 0 {
@@ -165,18 +178,19 @@ func TestObjT2Hooks(t *testing.T) {
 		t.Error("roof: the fuse box did not reload")
 	}
 
-	// CUMPLEAÑOS: the cake's dead count; it comes back
+	// OKTOBERFEZT (icon "cake"): the players' kills of drinking guests only
 	objArm(t, g, "cake")
-	cake := t2Props(g, "bombcake")[0]
-	t2Guest(t, g, trapCentre(cake))
-	g.triggerTrap(cake)
-	if g.objCount(objCakeK) < 1 || cake.Var != 1 {
-		t.Fatalf("cake: %d kills, var %d", g.objCount(objCakeK), cake.Var)
-	}
-	g.time += objReloadSecs + 1
-	g.objT2Tick()
-	if cake.used || cake.Var != 0 {
-		t.Error("cake: no new cake")
+	dr := t2Guest(t, g, g.p.pos)
+	dr.state = gDrink
+	g.killGuest(dr, true)
+	idle := t2Guest(t, g, g.p.pos)
+	idle.state = gIdle
+	g.killGuest(idle, true)
+	notMine := t2Guest(t, g, g.p.pos)
+	notMine.state = gDrink
+	g.killGuest(notMine, false)
+	if n := g.objCount(objDrinkK); n != 1 {
+		t.Errorf("cake: %d drinking kills, want 1 (the player's, of a drinker)", n)
 	}
 
 	// BARCO PIRATA: a cannon's dead count, the dynamite's do not

@@ -16,7 +16,7 @@ CONSÉRVALOS: no borres ni sustituyas la carpeta assets entera. Si instalas el j
 copia antes esos dos ficheros a la carpeta assets nueva. Una partida de una versión anterior se actualiza sola al
 cargarla, sin perder nada.
 
-Versión v.1.5.0 - Frange (abajo a la derecha del menú principal, con el homenaje a Party Hard; también en Créditos,
+Versión v.1.6.0 - Frange (abajo a la derecha del menú principal, con el homenaje a Party Hard; también en Créditos,
 en el título de la ventana y en VERSION.txt). Todo lo que trae cada versión está en CHANGELOG.md: cambio menor = x.y.Z,
 medio = x.Y.0, grande = X.0.0. Las teclas fijas (R, M, F11, Enter/Esc) ya no se rotulan en el menú: están en la ventana
 de ayuda, el botón "?" (o F1).
@@ -24,7 +24,7 @@ de ayuda, el botón "?" (o F1).
 ACTUALIZAR CON UN PARCHE
 ------------------------
 En vez del juego completo puede llegarte un parche, PartyHardy-Parche-<Mac|Windows>-1.0.0-a-<a>.zip (por ejemplo
-PartyHardy-Parche-Mac-1.0.0-a-1.5.0.zip), con SÓLO lo que cambia. Sólo hay UN parche por versión y siempre parte de la
+PartyHardy-Parche-Mac-1.0.0-a-1.6.0.zip), con SÓLO lo que cambia. Sólo hay UN parche por versión y siempre parte de la
 1.0.0 (no hay parches entre versiones intermedias): sirve únicamente sobre la 1.0.0 (mírala en VERSION.txt o abajo a la
 derecha del menú); si tienes otra versión, descarga el juego completo. Sigue su LEEME_ACTUALIZAR.txt.
 - Qué incluye: los ficheros nuevos y cambiados (ejecutables, .app, assets, música, LEEME, CHANGELOG, VERSION.txt) en
@@ -128,10 +128,10 @@ de frente, huyen; hay que pillarlos por la espalda. También están en la tienda
 
 26 FIESTAS
 ----------
-La campaña tiene 26 escenarios, siempre en este orden: House Party, Miami Beach, Glow Neon, BARCELONA,
+La campaña tiene 26 escenarios, siempre en este orden: House Party, Miami Beach, BANCO, BARCELONA,
 Plaza de Toros, PARÍS, ALCALÁ DE HENARES, Crucero Nocturno, Parque de Atracciones, Estadio, COMISARÍA,
-Skate Park, CEMENTERIO (noche de brujas), GUADALAJARA, Circuito, ESTACIÓN DE ESQUÍ, Rooftop Party, CASINO,
-Autopista, ITALIA, Estación de Tren, Fiesta de Cumpleaños, Pista de Hockey, Disco Setentera, BARCO PIRATA y,
+Skate Park, CEMENTERIO (noche de brujas), GUADALAJARA, CIRCUITO DE NASHCAR, ESTACIÓN DE ESQUÍ, Rooftop Party,
+LAS VEGAS, Autopista, ITALIA, Estación de Tren, OKTOBERFEZT, Pista de Hockey, Disco Setentera, BARCO PIRATA y,
 de colofón, la Estación Espacial (y después, la isla secreta). Pub, Plaza Europea, Centro Comercial y
 Supermercado salen en el modo aleatorio. Desde la v1.4.0 la Discoteca y el Cine ya no se juegan (tu partida
 conserva lo que ganaste en ellas; si la siguiente fiesta que te tocaba era una de las dos, se abre la siguiente).
@@ -229,6 +229,12 @@ Dos opciones más, solo aquí (apagadas por defecto):
 
 NOVEDADES DE LA ÚLTIMA VERSIÓN
 ------------------------------
+- v1.6.0: el Circuito es ahora el CIRCUITO DE NASHCAR, un óvalo con coches de carreras que no paran (4 carriles, 8
+  direcciones, atropellan); el nivel 3 es un BANCO (mármol, arcos detectores, cámara acorazada con guardias; medalla:
+  los 2 VIP de la caja fuerte) en lugar del Glow Neon; el Casino pasa a ser LAS VEGAS (neón, fuentes, hoteles dorados);
+  el OKTOBERFEZT (carpa bávara, polka) ocupa el sitio de la Fiesta de Cumpleaños; 10 estilos de pista de baile que se
+  mueven con la música; cementerio con más decoración, skate park redibujado y zombis más verdes; la lista de fiestas
+  enseña una miniatura de la fiesta elegida; cada trofeo tiene su propio icono. Tu partida conserva todo lo ganado.
 - v1.5.0: UNA sola MEDALLA por fiesta, que se gana venciendo la fiesta y cumpliendo su OBJETIVO propio (se ve en la
   lista de fiestas, al empezar, en el HUD como "OBJ" y en el periódico); los puntos ya no dan medallas. Tu partida se
   conserva: cualquier medalla vieja (bronce, plata u oro) pasa a ser la nueva. La COMISARÍA ocupa el sitio del FESTIVAL
@@ -441,14 +447,14 @@ Cada fiesta tiene su propio género. Si no has puesto un mp3 en la carpeta "musi
 música sintetizada en ese estilo (al empezar sale un letrero pequeño con el género). Tabla Nivel -> Género:
    1 Fiesta en casa: House                 15 Cine: Orquestal
    2 Miami Beach: Reggaetón                16 Guadalajara: Pasodoble
-   3 Neón brillante: Synthwave             17 Circuito: Electrónica
+   3 Banco: Jazz                           17 Circuito de Nashcar: Electrónica
    4 Barcelona: Reggaetón (rumba)          18 Estación de esquí: Pop
    5 Plaza de toros: Pasodoble             19 Fiesta en la azotea: Hip-hop (lo-fi)
-   6 París: Clásica (vals)                 20 Casino: Jazz (swing)
+   6 París: Clásica (vals)                 20 Las Vegas: Jazz (swing)
    7 Alcalá de Henares: Pasodoble          21 Autopista: Rock
    8 Crucero nocturno: Disco               22 Italia: Clásica (ópera)
    9 Parque de atracciones: Chiptune       23 Estación de tren: Rap (boom bap)
-  10 Estadio: Pop                          24 Cumpleaños: Pop · 25 Hockey: Rock · 26 Disco setentera: Disco
+  10 Estadio: Pop                          24 Oktoberfezt: Polka · 25 Hockey: Rock · 26 Disco setentera: Disco
   11 Discoteca: Techno                     27 Barco pirata: Épica · 28 Estación espacial: Electrónica
   12 Comisaría: Disco                      Isla Nublada (secreto): Orquestal épica
   13 Parque de skate: Punk                 (el número del mp3 cuenta también la Discoteca 11 y el Cine 15,

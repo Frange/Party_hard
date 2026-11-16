@@ -1,6 +1,45 @@
 # Registro de cambios de Party Hardy
 ---
 
+## [v1.6.0] - 2026-11-16 - medio
+
+### Añadido
+- **CIRCUITO DE NASHCAR**: el circuito pasa a ser un óvalo (pista en anillo con meta a cuadros, gradas con público,
+  boxes y pit lane; la fiesta es en el césped interior). Coches de carreras sin parar en 4 carriles (2 por sentido), a
+  distinta velocidad, que atropellan; cada coche se ve en 8 direcciones y hay 8 decoraciones (llamas, cuadros, franja,
+  calavera, rayos, estrella...). El giro de la afición usa la meta nueva.
+- **BANCO** (nivel 3, en lugar del GLOW NEON): fachada de mármol con columnas y reloj, arcos detectores en la entrada, la
+  sala de seguridad y la caja fuerte, ventanillas, cajeros, oficinas, sala de espera con pista, monitores de cámaras y
+  una cámara acorazada vigilada por siete rondas de guardias. Medalla: "Elimina a los 2 VIP de la caja fuerte". Música
+  jazz. Las victorias guardadas del nivel 3 se mantienen.
+- **OKTOBERFEZT** (fiesta 22, en lugar de la FIESTA DE CUMPLEAÑOS): carpa bávara con banda de tuba y bombo, barras con
+  barriles, mesas largas (a veces alguien se sube a bailar), banderines, noria y puestos; invitados y famosos vestidos de
+  bávaros, música polka, 34 noticias propias. Medalla "Última ronda": 6 bajas de invitados que estén bebiendo. Se
+  conservan victorias y medalla del cumpleaños.
+- **Pistas de baile variadas**: 10 estilos que se mueven al ritmo (ola, ecualizador, ondas, vinilo, corazones y
+  estrellas, flechas, bola de espejos, ajedrez, neón líquido y madera con focos); cada fiesta tiene el suyo y a veces
+  usa otro. La disco setentera mantiene su suelo.
+- **Selector de fiestas con miniatura**: la fiesta elegida se ve en una imagen de 320x180 con su título, descripción,
+  medalla y objetivo; debajo, la lista compacta. Las fiestas no alcanzadas siguen ocultas (caja gris con candado).
+- **Trofeos con icono propio**: cada uno de los 71 trofeos tiene su dibujo pixel art relacionado con su título; las
+  series llevan marco bronce/plata/oro/diamante. Bloqueados en silueta con candado; secretos con "?".
+
+### Cambiado
+- **LAS VEGAS** en lugar del CASINO (mismo nivel y guardado): cartel de neón con bombillas, fuentes animadas, hoteles
+  dorados con ventanas que se encienden, torre y globo; mesas redondas y tragaperras doradas con 777.
+- **CEMENTERIO** con más decoración (ángel de piedra, altar con velas, ataúd, espantapájaros, postes de entrada, huesos)
+  y 3 lápidas nuevas. **SKATE PARK** con raíl de acero y half-pipe redibujados. Zombis de un verde más vivo.
+- El pogo y el pintor de fachadas también salen en la COMISARÍA; el pogo ya no en el nivel 3 (ahora el banco, jazz) y la
+  ola ya no en el óvalo (sus gradas son parte del dibujo).
+
+### Arreglado
+- Las ventanas de los hoteles de Las Vegas cambian de verdad en cada fotograma.
+- Un objeto colocado automáticamente (una silla) podía tapar la entrada de la zona VIP del cementerio.
+- Tus mp3 terminados en "_polka" se reconocen como polka (solo suenan en el OKTOBERFEZT).
+- En el BANCO el objetivo de BAJAS podía empezar sin hueco para los que llegan después (muchos famosos y 7 guardias).
+- Pruebas automáticas al día con los niveles nuevos (atardecer del óvalo medido sobre su dibujo real, paredes de
+  grafiti, pogo) y herramienta de miniaturas que ya no copia los ajustes del jugador.
+
 ## [v1.5.0] - 2026-11-15 - medio
 
 ### Añadido

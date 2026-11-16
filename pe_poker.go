@@ -97,7 +97,7 @@ func (s *pkrState) pevHas(gu *Guest) bool {
 }
 
 var pokerIcons = map[string]bool{"house": true, "roof": true, "casino": true, "boat": true, "pirate": true,
-	"italy": true, "disco70": true, "train": true, "neon": true}
+	"italy": true, "disco70": true, "train": true}
 
 func init() {
 	propKinds["pokertable"] = &PropKind{W: 44, H: 26, FW: 32, FH: 9, Category: "furniture", Draw: drawPokerTable}

@@ -102,38 +102,7 @@ func init() {
 		plv("", "TESTIGOS", "Un testigo jura que el reloj de la estación iba hacia atrás. Fue un momento.", "A witness swears the station clock ran backwards. Only for a moment."),
 	}
 
-	paperLevelBank["cake"] = []paperLevelTpl{
-		plv("dead", "ESQUELAS", "{V} {C} antes de soplar las velas. El deseo queda pendiente.", "{V} {C} before blowing out the candles. The wish remains pending."),
-		plv("dead", "SUCESOS", "{V} {C} en el cumpleaños. Se pide a los niños que no lo cuenten en clase.", "{V} {C} at the birthday party. Children are asked not to tell their class."),
-		plv("dead:knife", "POLICÍA", "Apuñalan a {V} con el cuchillo de la tarta. La tarta queda sin cortar.", "{V} stabbed with the cake knife. The cake remains uncut."),
-		plv("dead:poison", "GASTRONOMÍA", "{V} repitió tarta. El segundo trozo era el del relleno sorpresa.", "{V} went back for more cake. The second slice had the surprise filling."),
-		plv("dead:blast", "SUCESOS", "{V} saltó por los aires junto a la tarta. Las velas, encendidas, siguen ahí.", "{V} was blown sky-high by the cake. The candles are still lit."),
-		plv("famousdead", "FAMOSOS", "{V} vino al cumpleaños sin regalo. Se fue sin todo lo demás.", "{V} came to the birthday with no present. Left without everything else."),
-		plv("famous", "FAMOSOS", "{F} cantó «Cumpleaños feliz» en otro tono. El homenajeado lloró de emoción.", "{F} sang \"Happy Birthday\" in another key. The birthday boy wept with joy."),
-		plv("famous", "SOCIEDAD", "{F} trajo de regalo una foto suya firmada. Está en la mesa de los regalos, sin abrir.", "{F} brought a signed photo as a present. It sits unopened on the gift table."),
-		plv("guest", "TESTIGOS", "{G} se comió las velas pensando que eran de chocolate. No lo eran.", "{G} ate the candles thinking they were chocolate. They weren't."),
-		plv("vip", "ESCÁNDALO", "{^I} exigió el primer trozo de tarta. Se lo dieron. Era la vela.", "{^I} demanded the first slice. Got it. It was the candle."),
-		plv("vipdead", "ESQUELAS", "{^I} murió en un cumpleaños ajeno. Su agenda decía «cinco minutos y me voy».", "{^I} died at a stranger's birthday. The diary said \"five minutes and I'm off\"."),
-		plv("police", "POLICÍA", "La policía llega al cumpleaños y se queda a la piñata. Rompe tres.", "The police arrive at the birthday and stay for the piñata. Break three."),
-		plv("calm", "SOCIEDAD", "Cumpleaños sin víctimas. Solo se reventaron doce globos y un tímpano.", "A birthday with no victims. Twelve balloons burst, and one eardrum."),
-		plv("", "GASTRONOMÍA", "La tarta tiene seis pisos y una escalera. Hay cola para subir.", "The cake has six tiers and a staircase. There's a queue to climb it."),
-		plv("", "SUCESOS", "Un globo del cumpleaños escapa con una tarjeta: «Felicidades, quien seas».", "A birthday balloon escapes with a card: \"Happy birthday, whoever you are\"."),
-		plv("", "MÚSICA", "«Cumpleaños feliz» suena once veces. La última, en bachata.", "\"Happy Birthday\" plays eleven times. The last in bachata."),
-		plv("", "TIEMPO", "Cielo despejado con lluvia de confeti a las doce. Hay confeti hasta en la sopa.", "Clear skies with a confetti shower at twelve. Confetti even in the soup."),
-		plv("", "ANUNCIOS", "Se venden doce regalos repetidos. Todos son la misma taza.", "Twelve duplicate presents for sale. All the same mug."),
-		plv("", "OBJETOS PERDIDOS", "En la mesa de los regalos: un calcetín envuelto y una tarjeta sin nombre.", "On the present table: a wrapped sock and an unsigned card."),
-		plv("", "DEPORTES", "Torneo de piñata: un invitado la rompe a la primera y le abuchean.", "Piñata tournament: a guest breaks it at the first swing and gets booed."),
-		plv("", "CULTURA", "El payaso del cumpleaños hace globoflexia. Todo le sale con forma de perro.", "The birthday clown does balloon animals. Every one comes out as a dog."),
-		plv("", "VECINOS", "La vecina oye cantar «Cumpleaños feliz» tantas veces que trae una tarta.", "The neighbour hears \"Happy Birthday\" so many times she brings a cake."),
-		plv("", "SALUD", "Los médicos desaconsejan el tercer trozo de tarta. Nadie les deja el teléfono.", "Doctors advise against a third slice. Nobody lends them a phone."),
-		plv("", "OPINIÓN", "¿Se sopla una vela por año? Columnista de 80 años pide un extintor.", "One candle per year? An 80-year-old columnist asks for an extinguisher."),
-		plv("", "MISTERIO", "Nadie sabe de quién es el cumpleaños. Todos cantan igualmente.", "Nobody knows whose birthday it is. Everyone sings anyway."),
-		plv("", "ÚLTIMA HORA", "Se acaban las velas. Encienden una linterna y piden el deseo igual.", "The candles run out. They switch on a torch and make the wish anyway."),
-		plv("", "ESCÁNDALO", "Alguien mete el dedo en la tarta antes de tiempo. Hay huellas.", "Someone poked the cake before it was time. There are fingerprints."),
-		plv("", "CARTAS", "«Pedí un poni por mi cumpleaños. Me regalaron un calendario de ponis.»", "\"I asked for a pony for my birthday. I got a pony calendar.\""),
-		plv("", "TESTIGOS", "Un testigo jura que el payaso no se quitó la nariz en toda la noche. Es su nariz.", "A witness swears the clown never took off his nose all night. It's his nose."),
-		plv("", "SOCIEDAD", "El homenajeado abre los regalos y finge sorpresa doce veces. Muy convincente.", "The birthday boy opens the presents and fakes surprise twelve times. Very convincing."),
-	}
+	// (v1.5.x: the birthday's news left with the birthday: "cake" is the OKTOBERFEZT, oktoberfest_text.go)
 
 	paperLevelBank["hockey"] = []paperLevelTpl{
 		plv("dead", "ESQUELAS", "{V} {C} sobre el hielo. Se conservará estupendamente.", "{V} {C} on the ice. Will keep beautifully."),

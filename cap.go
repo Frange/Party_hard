@@ -161,15 +161,19 @@ func (g *Game) goalLeft() int {
 }
 
 // trimStartTotal: the start never takes more than goalMax-goalStartRoom of the target; plain guests
-// (no name, no group, no performer, no VIP invitation) are dropped first, newest first.
+// (no name, no group, no performer, no VIP invitation) are dropped first, newest first. When none is left (with the
+// asset folder the famous faces of the crowd have a name; the BANCO adds 7 guards and its 2 VIPs), a famous face of
+// the crowd goes too, never a kept guest (groups, stars, VIPs), a performer, an invitation carrier or a player.
 func (g *Game) trimStartTotal() {
 	limit := g.goalMax() - g.startRoom()
 	for len(g.guests)+len(g.guards)-g.vipStaffN() > limit {
 		cut := -1
-		for i := len(g.guests) - 1; i >= 0; i-- {
-			if gu := g.guests[i]; !gu.keep && gu.perf == "" && gu.name == "" && !gu.vipCard && gu.py == nil && !gu.out() {
-				cut = i
-				break
+		for pass := 0; pass < 2 && cut < 0; pass++ {
+			for i := len(g.guests) - 1; i >= 0; i-- {
+				if gu := g.guests[i]; !gu.keep && gu.perf == "" && (gu.name == "" || pass == 1) && !gu.vipCard && gu.py == nil && !gu.out() {
+					cut = i
+					break
+				}
 			}
 		}
 		if cut < 0 {

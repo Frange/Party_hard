@@ -47,7 +47,7 @@ const (
 
 // mdVenues: the parties where the arches may come (by Def.Icon). v1.4.0: the club and the cinema were retired
 // (campaign_retired.go); the arches went to the ice hockey rink, the indoor venue whose doorway fits them every time.
-var mdVenues = map[string]bool{"casino": true, "hockey": true}
+var mdVenues = map[string]bool{"casino": true, "hockey": true, "neon": true}
 
 var (
 	mdRng     *rand.Rand
@@ -84,14 +84,21 @@ func mdFits(d *LevelDef) bool {
 }
 
 // mdRun: the arches of the level being played.
+// mdSideKey: a player and the door he is crossing.
+type mdSideKey struct {
+	p *Player
+	i int
+}
+
 type mdRun struct {
 	lvl        *Level
-	door       Rect // the gap of the door
-	n          int  // arches side by side
+	door       Rect   // the gap of the door
+	extra      []Rect // more doors with arches (the bank has three: the main door, the security room, the vault)
+	n          int    // arches side by side
 	coolUntil  float64
 	alarmUntil float64
 	greenUntil float64
-	side       map[*Player]float64 // the side of the door each player was on while in the box (0 = out of it)
+	side       map[mdSideKey]float64 // the side of the door each player was on while in the box (0 = out of it)
 	chaser     *Guard
 	cop        *Cop
 	target     *Player
@@ -119,6 +126,12 @@ func (g *Game) mdActive() *mdRun {
 	md = nil
 	roll := mdDice().Float64()
 	ok := !mdOff && mdFits(g.lvl.Def) && !g.stealth && g.levelIdx != specialJurassic
+	if ok && bankLevel(g.lvl.Def) && g.dc == nil && !g.fromEditor { // BANCO: its arches are part of the building, always
+		md = &mdRun{lvl: g.lvl, door: bankGate(bankEntrance, bankFrontY, 12), side: map[mdSideKey]float64{}}
+		md.extra = []Rect{bankGate(bankDoorB, bankDivY, 10), bankGate(bankDoorC, bankDivY, 10)}
+		md.n = mdArches(md.door.W)
+		return md
+	}
 	if ok && !mdDebug() {
 		switch {
 		case g.dc != nil:
@@ -132,7 +145,7 @@ func (g *Game) mdActive() *mdRun {
 	}
 	if ok {
 		if dr, found := g.lvl.mdFindDoor(mdDice()); found {
-			md = &mdRun{lvl: g.lvl, door: dr, n: mdArches(dr.W), side: map[*Player]float64{}}
+			md = &mdRun{lvl: g.lvl, door: dr, n: mdArches(dr.W), side: map[mdSideKey]float64{}}
 			if mdDebug() && !testing.Testing() {
 				fmt.Printf("metaldet: door %.0f,%.0f %.0fx%.0f\n", dr.X, dr.Y, dr.W, dr.H)
 			}
@@ -236,30 +249,36 @@ func (g *Game) updateMetalDet(dt float64) {
 		return
 	}
 	g.mdStage(run)
-	box := run.box()
-	mid := run.door.Y + run.door.H/2
-	for _, p := range g.players() {
-		if p == nil || p.dead || p.jail.held || p.hidden || !box.Has(p.pos.X, p.pos.Y) {
-			delete(run.side, p)
-			continue
+	main := run.door
+	for gi, dr := range append([]Rect{main}, run.extra...) {
+		run.door = dr // the gate being looked at (mdTrip answers at this door)
+		box := run.box()
+		mid := run.door.Y + run.door.H/2
+		for _, p := range g.players() {
+			key := mdSideKey{p, gi}
+			if p == nil || p.dead || p.jail.held || p.hidden || !box.Has(p.pos.X, p.pos.Y) {
+				delete(run.side, key)
+				continue
+			}
+			s := 1.0
+			if p.pos.Y < mid {
+				s = -1
+			}
+			prev := run.side[key]
+			run.side[key] = s
+			if prev != 0 && prev != s {
+				g.mdTrip(run, p)
+			}
 		}
-		s := 1.0
-		if p.pos.Y < mid {
-			s = -1
-		}
-		prev := run.side[p]
-		run.side[p] = s
-		if prev != 0 && prev != s {
-			g.mdTrip(run, p)
+		// a guest in the gap: the arches only blink green (they carry nothing)
+		for _, gu := range g.guests {
+			if !gu.out() && run.door.Has(gu.pos.X, gu.pos.Y) {
+				run.greenUntil = g.time + 0.35
+				break
+			}
 		}
 	}
-	// a guest in the gap: the arches only blink green (they carry nothing)
-	for _, gu := range g.guests {
-		if !gu.out() && run.door.Has(gu.pos.X, gu.pos.Y) {
-			run.greenUntil = g.time + 0.35
-			break
-		}
-	}
+	run.door = main
 	// the guard sent to look is done once he got there (or something else took him)
 	if gd := run.chaser; gd != nil && (gd.dead || gd.state != gdInvestigate) {
 		run.chaser = nil
@@ -404,7 +423,13 @@ func (g *Game) mdItems(dst *ebiten.Image, items []drawItem) []drawItem {
 	if run == nil {
 		return items
 	}
-	return append(items, drawItem{run.door.Y + run.door.H, func() { g.mdDraw(dst, run) }})
+	items = append(items, drawItem{run.door.Y + run.door.H, func() { g.mdDraw(dst, run) }})
+	for _, dr := range run.extra { // the other gates (the bank): the same arches, each sorted by its own door
+		r2 := *run
+		r2.door, r2.n, r2.extra = dr, mdArches(dr.W), nil
+		items = append(items, drawItem{dr.Y + dr.H, func() { g.mdDraw(dst, &r2) }})
+	}
+	return items
 }
 
 func (g *Game) mdDraw(dst *ebiten.Image, run *mdRun) {

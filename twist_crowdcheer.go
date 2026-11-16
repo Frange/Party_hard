@@ -108,13 +108,13 @@ type twistCheer struct {
 	score   [2]int // the scoreboard (home, visitors)
 	side    int    // the side that scored
 	armed   float64
-	prevX   map[*Ambient]float64
+	prevX   map[*ovalCar]float64
 	fansN   int  // fans of the last one (tests)
 	cheered bool // the euphoria of the one in course has begun
 }
 
 func newTwistCheer(g *Game, rng *rand.Rand, forced bool) *twistCheer {
-	c := &twistCheer{rng: rng, kind: ccrKind(g.lvl.Def), forced: forced, start: -1, armed: -1, prevX: map[*Ambient]float64{}}
+	c := &twistCheer{rng: rng, kind: ccrKind(g.lvl.Def), forced: forced, start: -1, armed: -1, prevX: map[*ovalCar]float64{}}
 	c.at = g.time + ccrFirstAt + rng.Float64()*ccrFirstV
 	if forced {
 		c.at = g.time + ccrDemoAt
@@ -231,27 +231,18 @@ func (c *twistCheer) watchCars(g *Game) {
 	if c.armed < 0 {
 		c.armed = g.time
 	}
-	y := g.lvl.Def.CarFrom.Y
+	y := ovalFinishMidY
 	var hit *Ambient
 	best := 0.0
-	for _, a := range g.amb {
-		if a.dead || a.kind != ambCar {
+	for _, oc := range g.ovalCars { // the oval cars (oval.go): the finish line is on the top straight
+		a := ovalAsAmbient(oc)
+		px, ok := c.prevX[oc]
+		c.prevX[oc] = oc.x
+		if !ok || oc.y > ovCY || oc.sp < raceSpeedMin*0.9 {
 			continue
 		}
-		px, ok := c.prevX[a]
-		c.prevX[a] = a.x
-		if !ok || math.Abs(a.vx) < raceSpeedMin*0.9 {
-			continue
-		}
-		if (px-ccrFinishX)*(a.x-ccrFinishX) <= 0 && math.Abs(a.vx) > best {
-			hit, best = a, math.Abs(a.vx)
-		}
-	}
-	if len(c.prevX) > 64 { // the cars that left
-		for a := range c.prevX {
-			if a.dead {
-				delete(c.prevX, a)
-			}
+		if (px-ccrFinishX)*(oc.x-ccrFinishX) <= 0 && oc.sp > best {
+			hit, best = a, oc.sp
 		}
 	}
 	if hit != nil {
@@ -261,7 +252,7 @@ func (c *twistCheer) watchCars(g *Game) {
 	}
 	c.armed = -1
 	c.flash = Vec{ccrFinishX, y}
-	c.target = Vec{ccrFinishX, g.lvl.Def.CarFrom.Y}
+	c.target = Vec{ccrFinishX, ovalFinishMidY}
 	c.start, c.burst, c.cheered = g.time, g.time, false
 	c.done++
 	g.say(ccrRaceMsg)
@@ -388,9 +379,8 @@ func (c *twistCheer) drawGoal(g *Game, dst *ebiten.Image, plot plotFn, e float64
 }
 
 func (c *twistCheer) drawRace(g *Game, dst *ebiten.Image, plot plotFn, e float64) {
-	def := g.lvl.Def
 	// the chequered finish line across the asphalt
-	y0, y1 := def.CarFrom.Y-raceTrackH, def.CarFrom.Y+raceTrackH
+	y0, y1 := ovalFinishY0, ovalFinishY1
 	for y := y0; y < y1; y += 4 {
 		for i := 0; i < 2; i++ {
 			col := rgb(0xf0f0f0)

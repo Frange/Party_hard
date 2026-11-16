@@ -79,7 +79,7 @@ func TestLevelTitleClearOfHUD(t *testing.T) {
 			}
 		}
 	}
-	for _, s := range []string{guadalajaraTitle, "CASINO", "ITALIA"} {
+	for _, s := range []string{guadalajaraTitle, vegasTitle, "ITALIA"} {
 		if g.levelTitleScale(s) != 4 {
 			t.Errorf("%q should keep the big size", s)
 		}

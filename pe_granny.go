@@ -20,7 +20,7 @@ import (
 
 // grannyIcons: parties where an old lady is not out of place (a home, a square, a casino, a birthday...).
 var grannyIcons = map[string]bool{"house": true, "beach": true, "eiffel": true, "festival": true, "cinema": true, "casino": true,
-	"cake": true, "ranch": true, "train": true, "bull": true}
+	"ranch": true, "train": true, "bull": true}
 
 const (
 	grannyDist   = 36.0 // two tiles away

@@ -19,7 +19,7 @@ import (
 // ---------------------------------------------------------------------------
 
 // chairsIcons: a game for a party at home, a fair, a ranch or the beach.
-var chairsIcons = map[string]bool{"house": true, "neon": true, "cake": true, "ranch": true, "beach": true, "disco70": true}
+var chairsIcons = map[string]bool{"house": true, "ranch": true, "beach": true, "disco70": true}
 
 const (
 	chRingSpeed = 0.85 // rad/s around the ring

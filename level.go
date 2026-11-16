@@ -315,6 +315,15 @@ func (l *Level) ensureBooth(name string, n int, match func(p *Prop) bool, seeds 
 						return
 					}
 				}
+				keep := vipKeepClear
+				if l.vip != nil {
+					keep = append(keep[:len(keep):len(keep)], l.vip.in, l.vip.trig, l.vip.gate)
+				}
+				for _, rc := range keep { // the VIP zone and its gate stay clear (vip.go)
+					if rc.Grow(26).Has(p.X, p.Y) {
+						return
+					}
+				}
 				if !reach[int(p.Y/navCell)*l.cw+int(p.X/navCell)] {
 					return
 				}

@@ -17,7 +17,7 @@ import (
 // ---------------------------------------------------------------------------
 
 // karaokeIcons: parties without a stage where a corner of the dance floor does as one.
-var karaokeIcons = map[string]bool{"house": true, "neon": true, "disco": true, "disco70": true}
+var karaokeIcons = map[string]bool{"house": true, "disco": true, "disco70": true}
 
 const (
 	kGather = iota

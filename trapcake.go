@@ -31,7 +31,7 @@ const (
 	cakeSlipDur   = 1.4  // seconds a guest who slips stays down
 )
 
-var cakeIcons = map[string]bool{"cake": true, "house": true, "roof": true, "disco70": true, "neon": true, "casino": true}
+var cakeIcons = map[string]bool{"house": true, "roof": true, "disco70": true, "neon": true, "casino": true}
 
 var cakeLines = pevTexts("¡NATA!", "¡Me ha entrado en el ojo!", "¡Mi traje!", "¡Ups!", "¡Resbala!", "¡Qué tarta más mala!")
 

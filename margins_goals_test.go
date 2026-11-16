@@ -51,9 +51,9 @@ func TestMarginsGoalsScreen(t *testing.T) {
 		title := mtext(g, "title", "OBJETIVOS", 244, 66, 1.6)
 		counter := mtext(g, "counter", "9999 / 9999", 770, 66, 1.6)
 		cards := mrect{"cards", albumX0, albumY0, 5*albumCardW + 4*albumGapX, albumRows*albumCardH + (albumRows-1)*albumGapY}
-		list := mrect{"list", 244, 123, 356, trophyRows*30 - 6}
-		detail := mrect{"detail", 640, 123, 270, 322}
-		hint := mtext(g, "hint", tr("Los premios se usan desde la TIENDA, en su lista (marcados con TROFEO)."), 244, 458, 1)
+		list := mrect{"list", trophyGridX, trophyGridY, trophyGridW, trophyGridH}
+		detail := mrect{"detail", trophyGridX, trophyInfoY, trophyGridW, 30}
+		hint := mtext(g, "hint", tr("Los premios se usan desde la TIENDA, en su lista (marcados con TROFEO)."), trophyGridX, trophyInfoY+40, 1)
 		selLine := mrect{"selected card line", 244, 459, 676, 10}
 		for i, r := range tabs {
 			tb := mrect{fmt.Sprintf("tab%d", i), r[0], r[1], r[2], r[3]}
@@ -79,7 +79,7 @@ func TestMarginsGoalsScreen(t *testing.T) {
 		mustInside(t, lang, selLine, panel, 6)
 		mustGap(t, lang, list, detail, 12)
 		mustGap(t, lang, list, hint, 12)
-		mustGap(t, lang, detail, hint, 12)
+		mustGap(t, lang, detail, hint, 8) // (the same text block: the name and how-to lines, then the shop note)
 		mustInside(t, lang, hint, panel, 6)
 		mustInside(t, lang, panel, screen, 16) // (the panel is the 700x440 frame of the screen, 16+ px from every edge)
 		// the escapes line (POLICÍAS) stays right of the last tab and inside the panel

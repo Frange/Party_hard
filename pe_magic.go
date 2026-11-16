@@ -22,7 +22,7 @@ import (
 // Group "street": never together with the mime, the juggler or the buskers.
 // ---------------------------------------------------------------------------
 
-var magicIcons = map[string]bool{"house": true, "neon": true, "club": true, "casino": true, "boat": true, "festival": true, "funfair": true, "cake": true}
+var magicIcons = map[string]bool{"house": true, "neon": true, "club": true, "casino": true, "boat": true, "festival": true, "funfair": true} // (v1.5.x: the birthday left)
 
 const (
 	magicActLen   = 27.0

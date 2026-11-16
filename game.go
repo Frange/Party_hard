@@ -661,6 +661,8 @@ type Game struct {
 	decals                []Decal
 	parts                 []Particle
 	amb                   []*Ambient
+	ovalCars              []*ovalCar // oval.go: the race cars of the CIRCUITO DE NASHCAR
+	ovalWarnT             float64
 	animals               []*Animal
 	ambT                  float64
 	towT                  float64
@@ -949,6 +951,7 @@ func (g *Game) loadLevel(i int) {
 	g.techCaller, g.techVan, g.techCrew, g.techWait, g.techScanT = nil, nil, nil, 0, 0
 	g.evManual, g.evManualAt = 0, -999
 	g.pwEvAt, g.pwFamAt = -999, -999
+	g.ovalCars, g.ovalWarnT = nil, 0
 	g.ambT = 6 + g.rng.Float64()*10
 	if g.lvl.Def.Highway || raceTrack(g.lvl.Def) { // the circuit's race cars start at once too (racetrack.go)
 		g.ambT = 0.5
@@ -1084,6 +1087,7 @@ func (g *Game) loadLevel(i int) {
 	g.uniqueFamous()
 	g.dressCostumes()  // themed costumes for some ordinary guests, own dice (costume.go)
 	g.spawnVIP()       // VIP zone staff and the invitation carriers (vip.go)
+	g.bankBegin(def)   // BANCO: two guests become the two VIPs of the vault (bank_vip.go)
 	g.trimStartTotal() // the kill target starts with room for the late arrivals (cap.go)
 	g.total = len(g.guests) + len(g.guards) - g.vipStaffN()
 	g.hud.reset(g) // HUD panel counters start from the real numbers (hud.go)
@@ -1583,6 +1587,7 @@ func (g *Game) updatePlay(dt float64) {
 	g.cdTick()       // the closing time of the party (countdown.go)
 	g.careerTick(dt) // seconds played, for the CARRERA page (goalstats.go)
 	g.updateStreaker()
+	g.bankTick()
 	g.updateMetalDet(dt) // the metal detector arches of some doors (metaldet.go)
 	g.updateBlackout(dt)
 	g.updateSmoke(dt)      // smoke grenades in the air and their clouds (smoke.go)
@@ -2089,6 +2094,7 @@ func (g *Game) killGuest(gu *Guest, byPlayer bool) {
 	if gu.out() {
 		return
 	}
+	g.bankKill(gu)                  // BANCO: the bonus of a VIP of the vault (bank_vip.go)
 	if g.objSP2Kill(gu, byPlayer) { // SKATE PARK: the pig king's first fall, he gets up (levelobjectives_sp2.go)
 		return
 	}
@@ -2888,9 +2894,9 @@ func (g *Game) guestPick(gu *Guest) {
 	case r < 0.28 && len(d.Dance) > 0:
 		target, ok = g.lvl.RandomIn(g.rng, d.Dance[g.rng.Intn(len(d.Dance))]), true
 		next, dur = gDance, 7+g.rng.Float64()*10
-	case r < 0.42:
+	case r < 0.42 || (r >= 0.67 && r < 0.84 && g.oktoDrinkMore()): // the OKTOBERFEZT: a beer instead of a seat or a wait
 		if target, ok = g.poiRandom("drink"); ok {
-			next, dur = gDrink, 3
+			next, dur = gDrink, g.drinkSecs() // 3 s; longer in the OKTOBERFEZT (oktoberfest.go)
 		}
 	case r < 0.58 || (r < 0.62):
 		if p := g.findPartner(gu); p != nil {
@@ -3173,6 +3179,7 @@ func (g *Game) updateGuest(gu *Guest, dt float64) {
 				gu.icon, gu.iconT = "BLEH", 2.4
 			}
 			gu.need += 0.18
+			g.oktoTableDance(gu) // OKTOBERFEZT: now and then he climbs on the long table to dance (oktoberfest.go)
 		}
 	case gToilet:
 		g.updateToilet(gu, dt)
@@ -4888,6 +4895,10 @@ func (g *Game) maybeTow(dt float64) {
 func (g *Game) updateAmbient(dt float64) {
 	if g.lvl.Def.Transit != "" {
 		return // open sea and outer space have no street traffic
+	}
+	if ovalLevel(g.lvl.Def) {
+		g.updateOval(dt) // oval.go: the race cars run round the track all the time
+		return
 	}
 	if g.forceAmb != "" {
 		// debug: -ambient NAME sends that vehicle down the right-moving lane at once

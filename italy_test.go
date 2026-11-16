@@ -3,10 +3,18 @@ package main
 import (
 	"encoding/json"
 	"fmt"
+	"image"
 	"image/color"
 	"math"
 	"testing"
 )
+
+// paintedLook: the levels whose floor is a picture painted by code (LevelDef.PaintBG: the game shows that picture
+// instead of the floor tiles; their Floors are only logical, e.g. the asphalt ring of the oval that keeps props off
+// the track). levelLook samples the very picture the player sees for them, by Def.Icon.
+var paintedLook = map[string]func() image.Image{
+	"circuit": func() image.Image { return paintOval() },
+}
 
 // ITALIA sits right after the AUTOPISTA; the last two parties are still the space station and the secret island.
 func TestItalyRightAfterHighway(t *testing.T) {
@@ -364,12 +372,21 @@ func levelLook(d *LevelDef) (lum, warm float64) {
 		floorCol[kind] = c
 		return c
 	}
+	var painted image.Image
+	if pf := paintedLook[d.Icon]; pf != nil && d.PaintBG != nil {
+		painted = pf()
+	}
 	for y := 0; y < H; y += step {
 		for x := 0; x < W; x += step {
 			c := [3]float64{10, 9, 18}
-			for _, f := range d.Floors {
-				if f.R.Has(float64(x), float64(y)) {
-					c = colOf(f.Kind)
+			if painted != nil { // the painted picture replaces the floor tiles (draw.go renderBG)
+				r, gg, b, _ := painted.At(x, y).RGBA()
+				c = [3]float64{float64(r >> 8), float64(gg >> 8), float64(b >> 8)}
+			} else {
+				for _, f := range d.Floors {
+					if f.R.Has(float64(x), float64(y)) {
+						c = colOf(f.Kind)
+					}
 				}
 			}
 			img[at(x, y)] = c

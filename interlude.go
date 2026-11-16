@@ -69,7 +69,7 @@ func interludePlaces(kind int) []int {
 	case interBoat, interBalloon:
 		return nil // their own scenes: no memories
 	case interRocket:
-		s := len(campaignLevels) - 1 // the last five parties before the space station (train station, birthday, rink, 70s disco, pirate ship)
+		s := len(campaignLevels) - 1 // the last five parties before the space station (train station, OKTOBERFEZT, rink, 70s disco, pirate ship)
 		return []int{s - 5, s - 4, s - 3, s - 2, s - 1}
 	}
 	return []int{0, 1, 2, 3, 4}

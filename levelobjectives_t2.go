@@ -8,7 +8,7 @@ import (
 
 // ---------------------------------------------------------------------------
 // LEVEL OBJECTIVES, TANDA 2 (v1.5.0): the counters and the helpers of the objectives of ESTACIÓN DE ESQUÍ, ROOFTOP
-// PARTY, AUTOPISTA, ITALIA, ESTACIÓN DE TREN, FIESTA DE CUMPLEAÑOS, DISCO SETENTERA, BARCO PIRATA and ESTACIÓN
+// PARTY, AUTOPISTA, ITALIA, ESTACIÓN DE TREN, OKTOBERFEZT (icon "cake"), DISCO SETENTERA, BARCO PIRATA and ESTACIÓN
 // ESPACIAL (their entries are in levelObjectives, levelobjectives.go, block "TANDA 2").
 //
 // Hooks (one line each): objBegin -> objT2Begin, objTick -> objT2Tick, objDeath (levelobjectives_t1.go) ->
@@ -21,9 +21,12 @@ import (
 //     slowly towards the most crowded column while no player is near; E within objBallReach pushes it. Its dead are the
 //     player's (like a trap's: g.credit, the owner in 2P). objBallNext s after one is gone the next one waits up there.
 //     (Without the objective the old dice of venueacts.go decide, as before.)
-//   - ROOFTOP (fuse box "electric" by the pool), CUMPLEAÑOS (the "bombcake") and BARCO PIRATA (the 3 "pcannon" of the
-//     north rail): those traps RELOAD objReloadSecs after going off (the cake is brought again). The cake is ALWAYS on
-//     the table in the birthday's medal party: objT2Begin places it like the party event does (ensureBooth, no dice).
+//   - ROOFTOP (fuse box "electric" by the pool) and BARCO PIRATA (the 3 "pcannon" of the north rail): those traps
+//     RELOAD objReloadSecs after going off. (v1.5.x: the birthday's exploding cake objective left with the birthday.)
+//   - OKTOBERFEZT (icon "cake", it took the birthday's place): the players' kills of guests who were DRINKING at that
+//     moment (objDrinking: gDrink, the state of a guest at a bar, a stall, the buffet, a long table, the waiter's tray
+//     or the drinking contest; or the host raising his glass in the toast). The long tables are places to drink in
+//     this party (oktoberfest_props.go) and a drink there lasts oktoDrinkSecs, so there are always people drinking.
 //     The pirate ship has usable cannons (3 trap cannons, pcannon, plus 4 decorative ones run out on the south rail):
 //     the objective counts the kills of the pcannon traps; the dynamite does not count.
 //   - AUTOPISTA: fails when the stars pass 1, or when the located kills would give 2 stars even if the police types
@@ -43,12 +46,13 @@ const (
 	objZapK    = "poolzap"  // ROOFTOP: the players' kills of the fuse box in the pool
 	objArenaK  = "arena"    // ITALIA: the players' kills inside the amphitheatre
 	objRailK   = "rails"    // TREN: bodies of the players' kills left on the tracks
-	objCakeK   = "cake"     // CUMPLEAÑOS: kills of the exploding cake
+	objDrinkK  = "drink"    // OKTOBERFEZT: the players' kills of guests who were drinking
 	objDanceK  = "dance"    // DISCO SETENTERA: the players' kills of dancing guests
 	objCannonK = "cannon"   // BARCO PIRATA: kills of the cannons
 	objZeroGK  = "zerog"    // ESTACIÓN ESPACIAL: the players' kills during the zero gravity
 
-	objReloadSecs = 30.0  // a fuse box, a cake or a cannon of the objective is ready again
+	objDrinkNeed  = 6     // OKTOBERFEZT: kills of drinking guests for the medal
+	objReloadSecs = 30.0  // a fuse box or a cannon of the objective is ready again
 	objBallY      = 50.0  // the snowball waits this high up the slope
 	objBallMinX   = 260.0 // ... between these x: clear of the HUD panel (top left) and the trophy box (top right)
 	objBallMaxX   = 780.0
@@ -68,7 +72,6 @@ var (
 // objReload: the trap props that reload in the party of each objective.
 var objReload = map[string]func(pr *Prop) bool{
 	"roof_poolzap":   func(pr *Prop) bool { return pr.K != nil && pr.K.Trap == "electric" },
-	"cake_surprise":  func(pr *Prop) bool { return pr.Name == "bombcake" },
 	"pirate_cannons": func(pr *Prop) bool { return pr.Name == objCannonProp },
 }
 
@@ -85,7 +88,6 @@ type objT2State struct {
 
 func init() {
 	for k, v := range map[string]string{
-		"Han traído otra tarta":                  "Another cake has arrived",
 		"El cuadro eléctrico vuelve a funcionar": "The fuse box works again",
 		"Un cañón está cargado otra vez":         "A cannon is loaded again",
 		"Otra bola de nieve espera en lo alto":   "Another snowball waits up the slope",
@@ -113,27 +115,8 @@ func (g *Game) objT2Begin() {
 		return
 	}
 	switch g.obj.o.id {
-	case "cake_surprise":
-		g.objPlaceCake()
 	case "station_zerog":
 		g.objZeroGAlways()
-	}
-}
-
-// objPlaceCake: the exploding cake on its little table, the way the party event "tarta" brings it (no dice).
-func (g *Game) objPlaceCake() {
-	l := g.lvl
-	if countKind(l, "bombcake") > 0 {
-		return
-	}
-	var seeds []Vec
-	for _, p := range l.Props {
-		if p.K.Trap != "" || p.K.Poison || p.K.Phone {
-			seeds = append(seeds, Vec{p.X, p.Y})
-		}
-	}
-	if l.ensureBooth("bombcake", 1, func(p *Prop) bool { return p.Name == "bombcake" }, seeds, 28) {
-		l.initNav()
 	}
 }
 
@@ -196,9 +179,9 @@ func (g *Game) objT2Death(pos Vec, mine bool) {
 		if st.trap != nil && st.trap.K != nil && st.trap.K.Trap == "electric" && g.lvl.InPool(pos) {
 			g.objBump(objZapK, 1)
 		}
-	case "cake_surprise":
-		if st.trap != nil && st.trap.Name == "bombcake" {
-			g.objBump(objCakeK, 1)
+	case "okto_lastround":
+		if vic != nil && g.objDrinking(vic) {
+			g.objBump(objDrinkK, 1)
 		}
 	case "pirate_cannons":
 		if st.trap != nil && st.trap.Name == objCannonProp {
@@ -219,6 +202,20 @@ func (g *Game) objT2Death(pos Vec, mine bool) {
 	case "train_tracks":
 		st.pend = append(st.pend, pos)
 	}
+}
+
+// objDrinking: the guest is drinking right now (OKTOBERFEZT objective): at a place to drink, on the waiter's tray,
+// in the drinking contest (all gDrink), or the host raising his glass in the toast (partyevents_demo.go).
+func (g *Game) objDrinking(gu *Guest) bool {
+	if gu.state == gDrink {
+		return true
+	}
+	for _, a := range g.pev.act {
+		if ts, ok := a.D.(*toastState); ok && ts.sp == gu {
+			return true
+		}
+	}
+	return false
 }
 
 // inItalyArena: inside the ring of the amphitheatre of ITALIA (the sand and the arena).
@@ -262,9 +259,6 @@ func (g *Game) objT2Tick() {
 		}
 		pr.used, pr.armed, pr.armT, pr.armWait = false, false, 0, false
 		switch r.o.id {
-		case "cake_surprise":
-			pr.Var = 0
-			g.say("Han traído otra tarta")
 		case "roof_poolzap":
 			g.say("El cuadro eléctrico vuelve a funcionar")
 		case "pirate_cannons":

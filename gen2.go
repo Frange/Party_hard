@@ -192,6 +192,11 @@ func genBuilding(rng *rand.Rand, style string) *LevelDef {
 		case "club":
 			pl.scatter(g, 2, 80, "bench", "lamp", "bush")
 		case "casino":
+			if g.X < 100 { // LAS VEGAS decoration (vegas.go), once per yard
+				vegasYard(pl, left, Rect{})
+			} else {
+				vegasYard(pl, Rect{}, right)
+			}
 			pl.scatter(g, 3, 80, "palm", "lamp", "planter", "bench")
 		default:
 			pl.scatter(g, 3+rng.Intn(3), 76, "tree", "bush", "lamp", "bbq", "table", "dumpster", "plant", "bush")
@@ -782,7 +787,7 @@ func genByKind(rng *rand.Rand, kind string) *LevelDef {
 var wallHuggers = map[string]bool{"stands": true, "lifebuoy": true, "dj": true, "performer": true}
 
 // freeStanding scenery must not touch a wall at all.
-var freeStanding = map[string]bool{"tombstone": true, "pine": true, "snowman": true, "pumpkin": true, "deadtree": true, "tree": true,
+var freeStanding = map[string]bool{"tombstone": true, "gy_altar": true, "gy_angel": true, "gy_coffin": true, "gy_scarecrow": true, "gy_post": true, "pine": true, "snowman": true, "pumpkin": true, "deadtree": true, "tree": true,
 	"palm": true, "bush": true, "planter": true, "bench": true, "shelf": true, "roulette": true, "slot": true, "table": true, "fountain": true}
 
 // pruneWallProps removes scenery that would be planted on top of a wall (more than a third of
@@ -854,7 +859,7 @@ func genByKind0(rng *rand.Rand, kind string) *LevelDef {
 	case "trainstation":
 		return genTrainStation(rng)
 	case "birthday":
-		return genBirthday(rng)
+		return genBirthday(rng) // gen_venues.go: the old FIESTA DE CUMPLEAÑOS, no longer in the campaign (OKTOBERFEZT)
 	case "hockey":
 		return genHockey(rng)
 	case "disco70":
@@ -871,6 +876,10 @@ func genByKind0(rng *rand.Rand, kind string) *LevelDef {
 		return genBarcelona(rng) // barcelona.go
 	case "comisaria":
 		return genComisaria(rng) // comisaria.go
+	case "bank":
+		return genBank(rng) // bank.go
+	case "oktoberfest":
+		return genOktober(rng) // oktoberfest.go (the 22nd party, icon "cake": it took the place of the birthday)
 	}
 	return genBeach(rng)
 }
@@ -966,58 +975,6 @@ func genSkatepark(rng *rand.Rand) *LevelDef {
 	d.Dance = []Rect{R(80, 330, 120, 50)}
 	d.Animals = []AnimalSpawn{{"dog", Vec{700, 400}, R(600, 350, 300, 90)}}
 	d.Guards = [][]Vec{{{140, 150}, {140, 380}}, {{820, 150}, {820, 380}}}
-	d.Doors = append(d.Doors, doorLog...)
-	return d
-}
-
-// genCircuit: the street runs across the middle of the scenario instead of
-// along one edge, with grandstands to the north and a gap in the track fences to
-// cross on foot (FastTraffic + racetrack.go: fast race cars, often, with a warning).
-func genCircuit(rng *rand.Rand) *LevelDef {
-	doorLog = nil
-	d := &LevelDef{
-		Title: "CIRCUITO", Intro: "Un circuito de carreras convertido en pista de baile. Los coches no van a parar.",
-		W: 960, H: 540, Sky: "none", Police: "car", FastTraffic: true,
-		Tint:    color.RGBA{4, 4, 16, 80},
-		Start:   Vec{480, 110},
-		CarFrom: Vec{1040, 285}, CarTo: Vec{740, 285},
-		Guests: 40 + rng.Intn(6), CellSize: 16,
-	}
-	// The dashed center line sits at CarFrom.Y: the asphalt band straddles
-	// it symmetrically so both one-way lanes (see laneOffset) land cleanly
-	// on asphalt, one on each side of the line.
-	d.Floors = []Floor{
-		F(0, 20, 960, 224, "grass"),
-		F(0, 326, 960, 180, "grass"),
-		F(0, 244, 960, 82, "asphalt"),
-		F(0, 283, 960, 4, "dash"),
-	}
-	d.Walls = walls(
-		hw(0, 960, 20, 14, WallFence),
-		hw(0, 960, 506, 14, WallFence),
-		vw(0, 20, 486, 10, WallFence),
-		vw(950, 20, 486, 10, WallFence),
-		hw(0, 960, 236, 8, WallFence, [2]float64{410, 530}),
-		hw(0, 960, 326, 8, WallFence, [2]float64{410, 530}),
-	)
-	var props []PropInst
-	pl := &genPlacer{rng: rng, out: &props}
-	// v1.4.0 (user): no grey bridge over the middle of the track and no stands at the bottom (they only got in the
-	// way); people cross the track on foot through the gap in the fences, and the race cars (racetrack.go) warn first.
-	for i := 0; i < 4; i++ {
-		pl.at("stands", 70+float64(i)*220, 60, i%2)
-	}
-	pl.at("dj", 480, 90, 0)
-	pl.at("speaker", 420, 86, 0)
-	pl.at("speaker", 540, 86, 0)
-	d.Performers = []Perf{{Vec{480, 72}, "dj", DirDown}}
-	pl.scatter(R(40, 40, 880, 160), 6, 80, "bench", "plant", "lamp")
-	pl.scatter(R(40, 350, 880, 140), 6, 80, "bench", "plant", "lamp")
-	pl.at("phone", 920, 100, 0)
-	d.Props = props
-	d.Roam = []Rect{R(40, 40, 880, 170), R(40, 340, 880, 150)}
-	d.Dance = []Rect{R(380, 60, 200, 80)}
-	d.Guards = [][]Vec{{{140, 80}, {800, 80}}, {{140, 440}, {800, 440}}}
 	d.Doors = append(d.Doors, doorLog...)
 	return d
 }

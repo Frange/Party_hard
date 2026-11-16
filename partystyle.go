@@ -35,7 +35,7 @@ const partyStyleChance = 0.45 // chance per party (with options) of playing a cl
 var partyStyleOptions = map[string][]string{
 	"house":       {"electro", "disco", "pop"},   // HOUSE PARTY (house)
 	"beach":       {"pop", "house"},              // MIAMI BEACH (reggaeton)
-	"neon":        {"electro", "techno"},         // GLOW NEON (synthwave)
+	"neon":        {"pop", "house"},              // BANCO (jazz)
 	"ranch":       {"pop", "house"},              // BARCELONA (reggaeton)
 	"eiffel":      {"jazz"},                      // PARÍS (clásica)
 	"alcala":      {"pop"},                       // ALCALÁ DE HENARES (pasodoble)
@@ -51,7 +51,7 @@ var partyStyleOptions = map[string][]string{
 	"casino":      {"disco", "clasica"},          // CASINO (jazz)
 	"highway":     {"punk", "metal"},             // AUTOPISTA (rock)
 	"italy":       {"pop", "jazz"},               // ITALIA (clásica)
-	"cake":        {"disco", "chiptune"},         // FIESTA DE CUMPLEAÑOS (pop)
+	"cake":        {"rock", "pop"},               // OKTOBERFEZT (polka)
 	"hockey":      {"punk", "pop"},               // PISTA DE HOCKEY (rock)
 }
 

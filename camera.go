@@ -62,7 +62,7 @@ var cameraPlanNormal = map[string]int{
 	"HOUSE PARTY":       1,
 	"DISCOTECA":         1,
 	"CINE":              2,
-	"CASINO":            2,
+	vegasTitle:          2,
 	"ESTACIÓN DE TREN":  2,
 	"ESTACIÓN ESPACIAL": 2,
 	"CENTRO COMERCIAL":  3, // random mode only

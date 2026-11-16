@@ -214,19 +214,21 @@ func TestTwistCheerGoalStealthWindow(t *testing.T) {
 func TestTwistCheerCircuitFinishLine(t *testing.T) {
 	g := ccqLoad(t, "circuit", "cheer")
 	c := g.twistNow().(*twistCheer)
-	prev := g.amb
-	t.Cleanup(func() { g.amb = prev })
+	prev := g.ovalCars
+	t.Cleanup(func() { g.ovalCars = prev })
+	g.ovalCars = []*ovalCar{{lane: 2, col: 1, sp: ovalLaneSpeed[2], s: 1}} // somewhere harmless: crosses nothing yet
 	fbRun(g, ccrDemoAt+0.2)
 	if c.done != 0 {
 		t.Fatal("it went off with no car")
 	}
-	y := g.lvl.Def.CarFrom.Y + 12
-	car := &Ambient{kind: ambCar, x: ccrFinishX + 30, y: y, vx: -(raceSpeedMin + 20)}
-	g.amb = append(g.amb, car)
+	car := &ovalCar{lane: 2, col: 1, sp: ovalLaneSpeed[2], s: ccrFinishX - ovX0 - 8}
+	g.ovalCars = []*ovalCar{car}
+	car.place()
 	fbRun(g, 1.0/60)
-	car.x = ccrFinishX - 5
+	car.s += 16 // (fbRun does not move the cars)
+	car.place()
 	fbRun(g, 1.0/60)
-	if c.done != 1 || c.flash.Y != y || c.fansN == 0 {
+	if c.done != 1 || c.flash.Y > ovCY || c.fansN == 0 {
 		t.Fatalf("the race car crossed the line: done %d flash %v fans %d", c.done, c.flash, c.fansN)
 	}
 	fbRun(g, ccrShow+0.1)
@@ -234,8 +236,8 @@ func TestTwistCheerCircuitFinishLine(t *testing.T) {
 		t.Error("the euphoria did not end")
 	}
 	// with no race car it is called anyway after ccrCarWait
-	g.amb = prev
-	c2 := &twistCheer{rng: c.rng, kind: "race", start: -1, armed: -1, prevX: map[*Ambient]float64{}, at: g.time}
+	g.ovalCars = []*ovalCar{{lane: 2, col: 1, sp: ovalLaneSpeed[2], s: 1}}
+	c2 := &twistCheer{rng: c.rng, kind: "race", start: -1, armed: -1, prevX: map[*ovalCar]float64{}, at: g.time}
 	twistCur.im = c2
 	fbRun(g, ccrCarWait+0.2)
 	if c2.done != 1 {

@@ -118,6 +118,19 @@ func TestPedScenesFrequency(t *testing.T) {
 func pedRun(t *testing.T, idx int, id string, seed int64, check func(g *Game, pl sscnPlay)) (*Game, float64, float64) {
 	t.Helper()
 	g := sscnLoad(t, idx, id, seed)
+	// a player standing by the kerb is part of the scene (the skater flees from him, by design): the BANCO starts on
+	// the street, in front of its steps, so there the idle player waits on the floor of the party, off the street
+	if w, ok := g.pedWayOf(); ok && len(g.lvl.Def.Roam) > 0 {
+		strip := g.sscnStrip(w.l)
+		for _, pl := range g.players() {
+			if pl != nil && math.Abs(pl.pos.Y-strip) < 70 {
+				r := g.lvl.Def.Roam[0]
+				if c := (Vec{r.X + r.W/2, r.Y + r.H/2}); g.lvl.Free(c) {
+					pl.pos = c
+				}
+			}
+		}
+	}
 	started, endT := -1.0, -1.0
 	for f := 0; f < 30*(int(sscnMaxDur)+20); f++ {
 		sscnStep(g, 1.0/30)

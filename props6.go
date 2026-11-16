@@ -8,7 +8,7 @@ import "image/color"
 
 func init() {
 	pk := propKinds
-	pk["tombstone"] = &PropKind{W: 20, H: 28, FW: 14, FH: 6, Vars: 3, Draw: func(b *pixBuf, v int) {
+	pk["tombstone"] = &PropKind{W: 20, H: 28, FW: 14, FH: 6, Vars: 6, Draw: func(b *pixBuf, v int) {
 		st, lt, dk, moss := c(0x8a8e9a), c(0xb8bcc8), c(0x565a68), c(0x4a7a4a)
 		b.ellipse(10, 25, 9, 2.6, color.RGBA{0, 0, 0, 90})
 		switch v {
@@ -28,6 +28,39 @@ func init() {
 			b.rect(11, 2, 1, 23, dk)
 			b.rect(2, 8, 16, 1, lt)
 			b.rect(7, 22, 6, 3, moss)
+		case 3: // cracked round slab with a small cross
+			b.rect(3, 8, 14, 17, st)
+			b.ellipse(10, 9, 7, 6, st)
+			b.rect(3, 8, 2, 17, lt)
+			b.rect(15, 8, 2, 17, dk)
+			b.rect(9, 6, 2, 6, dk)
+			b.rect(7, 8, 6, 2, dk)
+			b.line(11, 13, 8, 17, dk) // crack
+			b.line(8, 17, 10, 21, dk)
+			b.rect(3, 22, 14, 3, moss)
+		case 4: // broken cross
+			b.rect(8, 10, 4, 15, st)
+			b.rect(2, 12, 16, 4, st)
+			b.rect(8, 10, 1, 15, lt)
+			b.rect(11, 10, 1, 15, dk)
+			b.rect(8, 8, 2, 2, st)
+			b.rect(2, 12, 16, 1, lt)
+			b.rect(14, 12, 4, 1, dk)
+			b.rect(6, 22, 8, 3, moss)
+			b.rect(15, 23, 3, 2, st) // fallen piece
+		case 5: // wide slab with RIP
+			b.rect(2, 10, 16, 15, st)
+			b.rect(4, 8, 12, 3, st)
+			b.rect(6, 7, 8, 2, st)
+			b.rect(2, 10, 2, 15, lt)
+			b.rect(16, 10, 2, 15, dk)
+			b.rect(5, 13, 1, 4, dk) // R
+			b.rect(6, 13, 2, 1, dk)
+			b.rect(9, 13, 1, 4, dk)  // I
+			b.rect(12, 13, 1, 4, dk) // P
+			b.rect(13, 13, 2, 1, dk)
+			b.rect(13, 15, 2, 1, dk)
+			b.rect(2, 22, 16, 3, moss)
 		default: // pointed obelisk on a plinth
 			b.rect(5, 20, 10, 5, dk)
 			b.rect(7, 6, 6, 15, st)
@@ -117,46 +150,10 @@ func init() {
 		}
 	}}
 	pk["slot"] = &PropKind{W: 24, H: 42, FW: 18, FH: 8, Vars: 2, Light: false, Draw: func(b *pixBuf, v int) {
-		body := []color.RGBA{c(0xb02030), c(0x2a50b8)}[v%2]
-		b.ellipse(12, 39, 11, 2.4, color.RGBA{0, 0, 0, 80})
-		b.rect(2, 4, 18, 36, body)
-		b.rect(2, 4, 18, 2, shade(body, 1.35))
-		b.rect(2, 6, 2, 34, shade(body, 1.2))
-		b.rect(18, 6, 2, 34, shade(body, 0.7))
-		b.rect(4, 8, 14, 5, c(0xf0d040)) // marquee
-		for x := 5; x < 17; x += 3 {
-			b.set(x, 10, c(0xe03030))
-		}
-		b.rect(4, 15, 14, 10, c(0x101018)) // reels
-		for i, col := range []uint32{0xf04040, 0xf0e040, 0x40d060} {
-			b.rect(5+i*4, 16, 3, 8, c(0xf4f4f0))
-			b.rect(6+i*4, 18, 1, 3, c(col))
-		}
-		b.rect(4, 27, 14, 3, c(0x2a2a34)) // coin slot
-		b.rect(8, 28, 6, 1, c(0xf0d040))
-		b.rect(4, 34, 14, 4, c(0x14141c))  // payout tray
-		b.rect(21, 12, 2, 12, c(0x9a9aa6)) // lever
-		b.ellipse(22, 11, 2, 2, c(0xe03030))
+		drawSlotFrame(b, nil, v, 0) // the same drawing as the animation (propanim.go), at rest
 	}}
 	pk["roulette"] = &PropKind{W: 70, H: 44, FW: 62, FH: 18, Draw: func(b *pixBuf, v int) {
-		b.ellipse(35, 40, 33, 4, color.RGBA{0, 0, 0, 80})
-		b.rect(4, 30, 62, 10, c(0x5a3a22)) // wooden edge
-		b.ellipse(35, 28, 33, 14, c(0x7a4a28))
-		b.ellipse(35, 26, 31, 12, c(0x1e7a3e)) // green felt
-		b.ellipse(22, 25, 10, 7, c(0x2a1a10))  // wheel
-		b.ellipse(22, 25, 8, 5.4, c(0xd02828))
-		b.ellipse(22, 25, 5.5, 3.6, c(0x14141a))
-		b.ellipse(22, 25, 2.5, 1.6, c(0xe8c040))
-		for i := 0; i < 8; i++ {
-			b.set(14+i*2, 25+(i%3)-1, c(0xf4f4f0))
-		}
-		for x := 40; x < 62; x += 6 { // number grid
-			b.rect(x, 21, 5, 3, c(0xf4f4f0))
-			b.rect(x, 25, 5, 3, c(0xd02828))
-		}
-		for _, p := range [][3]int{{44, 31, 0xe83030}, {47, 30, 0x3050e0}, {52, 32, 0xf0f0f0}, {56, 30, 0x20b050}} {
-			b.ellipse(float64(p[0]), float64(p[1]), 2.4, 1.4, c(uint32(p[2])))
-		}
+		drawRouletteFrame(b, nil, v, 0)
 	}}
 	pk["pine"] = &PropKind{W: 44, H: 76, FW: 10, FH: 6, Draw: func(b *pixBuf, v int) {
 		b.ellipse(22, 73, 12, 2.5, color.RGBA{0, 0, 0, 70})

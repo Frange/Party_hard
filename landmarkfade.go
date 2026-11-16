@@ -23,6 +23,8 @@ func landmarkFadeAmp(name string) (float64, bool) {
 		return 0.4, true
 	case name == "bcn_fountain", name == "bcn_pavilion": // the fountains and the park's pavilion of BARCELONA
 		return 0.4, true
+	case strings.HasPrefix(name, "vegas") && len(name) > 5: // the sign, fountain, hotels, tower and balloon of LAS VEGAS: never see-through
+		return 0, true
 	case name == "alc_kiosk", name == "bcn_mosaic": // flat ground under everybody: never see-through
 		return 0, true
 	}

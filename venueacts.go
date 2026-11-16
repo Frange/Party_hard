@@ -146,7 +146,7 @@ func vaKindOf(def *LevelDef) string {
 		return ""
 	}
 	switch def.Icon {
-	case "pirate", "snow", "cake", "hockey", "disco70":
+	case "pirate", "snow", "hockey", "disco70": // (v1.5.x: the birthday clowns left with the birthday; "cake" is the OKTOBERFEZT)
 		return def.Icon
 	}
 	if pirateBay(def) {

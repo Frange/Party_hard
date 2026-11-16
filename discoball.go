@@ -19,7 +19,7 @@ import (
 // ---------------------------------------------------------------------------
 
 // mirrorBallIcons: the dance parties under a roof (or a party boat) that get a mirror ball if they have none.
-var mirrorBallIcons = map[string]bool{"house": true, "neon": true, "disco": true, "casino": true, "cake": true, "boat": true}
+var mirrorBallIcons = map[string]bool{"house": true, "disco": true, "casino": true, "boat": true}
 
 const (
 	glintN    = 14   // specks per ball

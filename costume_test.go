@@ -117,7 +117,7 @@ func TestCostumeExclusions(t *testing.T) {
 			}
 		}
 	}
-	if costumeKindOf(&LevelDef{Icon: "station", Title: "CASINO"}) != "" || costumeKindOf(&LevelDef{Title: "CASINO"}) != "casino" {
+	if costumeKindOf(&LevelDef{Icon: "station", Title: vegasTitle}) != "" || costumeKindOf(&LevelDef{Title: vegasTitle}) != "casino" {
 		t.Error("theme lookup by icon / title is wrong")
 	}
 	if costumeKindOf(&LevelDef{Title: "ISLA NUBLAR"}) != "" {

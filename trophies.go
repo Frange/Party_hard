@@ -2,6 +2,7 @@ package main
 
 import (
 	"fmt"
+	"image/color"
 	"math"
 	"strings"
 
@@ -392,7 +393,37 @@ func (g *Game) trophyCount() int {
 
 // ---- screen ---------------------------------------------------------------
 
-const trophyRows = 9
+// v1.5.0: the trophies are a grid of icons (trophyicons.go): trophyCols per row, trophyGridRows rows in view.
+// trophyScroll is the index of the first item in view (always a multiple of trophyCols).
+const (
+	trophyCols     = 7
+	trophyGridRows = 4
+	trophyRows     = trophyCols * trophyGridRows // items in view
+	trophyCellW    = 88.0
+	trophyCellH    = 70.0
+	trophyCellGap  = 8.0
+	trophyGridX    = 246.0
+	trophyGridY    = 123.0
+	trophyGridW    = trophyCols*trophyCellW + (trophyCols-1)*trophyCellGap
+	trophyGridH    = trophyGridRows*trophyCellH + (trophyGridRows-1)*trophyCellGap
+	trophyInfoY    = trophyGridY + trophyGridH + 12
+)
+
+func trophyCellXY(i int) (float64, float64) {
+	return trophyGridX + float64(i%trophyCols)*(trophyCellW+trophyCellGap), trophyGridY + float64(i/trophyCols)*(trophyCellH+trophyCellGap)
+}
+
+// trophyKeepVisible scrolls the grid by whole rows so that the selection is in view.
+func (g *Game) trophyKeepVisible() {
+	row, first := g.trophySel/trophyCols, g.trophyScroll/trophyCols
+	if row < first {
+		first = row
+	}
+	if row >= first+trophyGridRows {
+		first = row - trophyGridRows + 1
+	}
+	g.trophyScroll = first * trophyCols
+}
 
 func (g *Game) updateTrophies() {
 	g.time += 1.0 / 60
@@ -405,18 +436,17 @@ func (g *Game) updateTrophies() {
 	}
 }
 
-// updateTrophyList moves the selection (keys, wheel, mouse); shared by the screen and the in-game window.
+// updateTrophyList moves the selection over the grid (keys, wheel, mouse); shared by the screen and the in-game window.
 func (g *Game) updateTrophyList() {
 	if g.updateAlbumTabs() { // the album page has its own cursor (album.go)
 		return
 	}
 	n := len(trophyList)
-	// the mouse resting on the top or bottom strip of the list scrolls it (listscroll.go)
-	g.trophySel, g.trophyScroll = edgeListScroll("trophies", g.trophySel, g.trophyScroll, trophyRows, 1, n, [4]float64{244, 123, 356, trophyRows * 30}, 6)
 	click := g.mouseMenu(func(mx, my float64) int {
 		for i := 0; i < trophyRows; i++ {
-			if mx >= 244 && mx <= 600 && my >= 126+float64(i)*30 && my <= 126+float64(i)*30+28 {
-				return g.trophyScroll + i
+			x, y := trophyCellXY(i)
+			if idx := g.trophyScroll + i; idx < n && mx >= x && mx <= x+trophyCellW && my >= y && my <= y+trophyCellH {
+				return idx
 			}
 		}
 		return -1
@@ -427,7 +457,7 @@ func (g *Game) updateTrophyList() {
 		}
 	}()
 	if _, wy := ebiten.Wheel(); wy != 0 {
-		g.trophySel = clampI(g.trophySel-int(wy)*3, 0, n-1)
+		g.trophySel = clampI(g.trophySel-int(wy)*trophyCols, 0, n-1)
 	}
 	if inpututil.IsKeyJustPressed(ebiten.KeyPageDown) {
 		g.trophySel = clampI(g.trophySel+trophyRows, 0, n-1)
@@ -436,17 +466,28 @@ func (g *Game) updateTrophyList() {
 		g.trophySel = clampI(g.trophySel-trophyRows, 0, n-1)
 	}
 	if actDown.just() {
-		g.trophySel = (g.trophySel + 1) % n
+		if g.trophySel+trophyCols < n {
+			g.trophySel += trophyCols
+		} else {
+			g.trophySel %= trophyCols
+		}
 	}
 	if actUp.just() {
-		g.trophySel = (g.trophySel + n - 1) % n
+		if g.trophySel >= trophyCols {
+			g.trophySel -= trophyCols
+		} else if last := (n-1)/trophyCols*trophyCols + g.trophySel; last < n {
+			g.trophySel = last
+		} else {
+			g.trophySel = last - trophyCols
+		}
 	}
-	if g.trophySel < g.trophyScroll {
-		g.trophyScroll = g.trophySel
+	if actLeft.just() && g.trophySel > 0 {
+		g.trophySel--
 	}
-	if g.trophySel >= g.trophyScroll+trophyRows {
-		g.trophyScroll = g.trophySel - trophyRows + 1
+	if actRight.just() && g.trophySel < n-1 { // (the last column of a row does not get here: album.go changes the tab)
+		g.trophySel++
 	}
+	g.trophyKeepVisible()
 }
 
 // trophyView: the trophies in the order of the list: the ones still to win first, the won ones at the bottom
@@ -493,60 +534,47 @@ func (g *Game) drawTrophyPanel(dst *ebiten.Image) {
 			break
 		}
 		t := view[idx]
-		y := 126 + float64(i)*30
-		col := rgb(0x3fb59a)
-		pre := "  "
+		x, y := trophyCellXY(i)
+		bg := rgba(0x120c24, 220)
 		if idx == g.trophySel {
-			col, pre = rgb(0xff6a8a), "> "
-			fillRect(dst, 244, y-3, 356, 26, rgba(0x2a1a4a, 160))
+			bg = rgba(0x3a2a6a, 235)
 		}
-		done := g.trophyDone(t)
-		if !done && idx != g.trophySel {
-			col = rgb(0x6a7280)
+		fillRect(dst, x, y, trophyCellW, trophyCellH, bg)
+		if idx == g.trophySel {
+			fillRect(dst, x, y, trophyCellW, 2, rgb(0xff6a8a))
+			fillRect(dst, x, y+trophyCellH-2, trophyCellW, 2, rgb(0xff6a8a))
+			fillRect(dst, x, y, 2, trophyCellH, rgb(0xff6a8a))
+			fillRect(dst, x+trophyCellW-2, y, 2, trophyCellH, rgb(0xff6a8a))
 		}
-		shown := t.name
-		if g.secretHidden(t) {
-			shown = "???  Trofeo secreto"
+		g.drawTrophyIcon(dst, t, x+(trophyCellW-2*trophyIconSize)/2, y+6, 2)
+		if tag, tc := g.trophyTag(t); tag != "" {
+			g.drawTextC(dst, tag, x+trophyCellW/2, y+trophyCellH-15, tc, 1)
 		}
-		g.drawText(dst, pre+shown, 250, y, col, 1.3)
-		tag, tc := "", rgb(0x6a6680)
-		if done {
-			tag, tc = "CONSEGUIDO", rgb(0x70e090)
-		} else if t.need > 1 && !secretTrophy[t.id] {
-			tag = fmt.Sprintf("%d/%d", minI(progressStat(&g.progress, t.stat), t.need), t.need)
-		}
-		g.drawText(dst, tag, 600-g.textW(tag, 1.1), y+2, tc, 1.1)
 	}
-	g.drawText(dst, fmt.Sprintf("%d/%d", g.trophySel+1, len(trophyList)), 244, 402, rgb(0x6a6680), 1)
+	// the selected trophy: name, how to win it and the prize
 	t := view[clampI(g.trophySel, 0, len(view)-1)]
-	fillRect(dst, 640, 123, 270, 322, rgba(0x120c24, 220))
-	cup := rgb(0x5a5668)
-	if g.trophyDone(t) {
-		cup = rgb(0xe8c040)
-	}
-	// a little cup
-	filledEllipse(dst, 775, 173, 26, 22, cup)
-	fillRect(dst, 749, 149, 52, 24, cup)
-	fillRect(dst, 770, 191, 10, 16, cup)
-	fillRect(dst, 756, 207, 38, 8, cup)
-	fillRect(dst, 740, 155, 8, 14, cup)
-	fillRect(dst, 802, 155, 8, 14, cup)
+	tag, tc := g.trophyTag(t)
+	g.drawText(dst, fmt.Sprintf("%d/%d", g.trophySel+1, len(trophyList)), 910-g.textW(fmt.Sprintf("%d/%d", g.trophySel+1, len(trophyList)), 1), trophyInfoY+4, rgb(0x6a6680), 1)
 	if g.secretHidden(t) {
-		g.drawTextC(dst, "???", 775, 227, rgb(0xf4f0ff), 1.3)
-		g.drawWrapped(dst, "Trofeo secreto: se descubre jugando.", 650, 255, 250, rgb(0xb8b0d0))
-		g.drawWrapped(dst, "Premio: ???", 650, 323, 250, rgb(0xf0e060))
-		g.drawText(dst, "Los premios se usan desde la TIENDA, en su lista (marcados con TROFEO).", 244, 458, rgb(0x8a86a0), 1)
-		return
+		g.drawText(dst, "???  Trofeo secreto", trophyGridX, trophyInfoY, rgb(0xf4f0ff), 1.3)
+		g.drawText(dst, "Trofeo secreto: se descubre jugando.", trophyGridX, trophyInfoY+22, rgb(0xb8b0d0), 1)
+	} else {
+		g.drawText(dst, t.name, trophyGridX, trophyInfoY, rgb(0xf4f0ff), 1.3)
+		g.drawText(dst, tag, trophyGridX+g.textW(t.name, 1.3)+16, trophyInfoY+2, tc, 1)
+		g.drawText(dst, tr("Cómo conseguirlo: ")+tr(howHint(t.how)), trophyGridX, trophyInfoY+22, rgb(0xb8b0d0), 1)
 	}
-	g.drawTextC(dst, t.name, 775, 227, rgb(0xf4f0ff), 1.3)
-	g.drawWrapped(dst, tr("Cómo conseguirlo: ")+tr(howHint(t.how)), 650, 255, 250, rgb(0xb8b0d0))
-	status := "Premio (aún bloqueado): "
-	scol := rgb(0xf0e060)
-	if g.trophyDone(t) {
-		status, scol = "Premio desbloqueado: ", rgb(0x70e090)
+	g.drawText(dst, "Los premios se usan desde la TIENDA, en su lista (marcados con TROFEO).", trophyGridX, trophyInfoY+40, rgb(0x8a86a0), 1)
+}
+
+// trophyTag: the small state text of a trophy (CONSEGUIDO / progress), "" for a secret one still hidden.
+func (g *Game) trophyTag(t Trophy) (string, color.RGBA) {
+	switch {
+	case g.trophyDone(t):
+		return "CONSEGUIDO", rgb(0x70e090)
+	case t.need > 1 && !secretTrophy[t.id]:
+		return fmt.Sprintf("%d/%d", minI(progressStat(&g.progress, t.stat), t.need), t.need), rgb(0x6a6680)
 	}
-	g.drawWrapped(dst, status+t.reward.name+". "+t.reward.desc, 650, 323, 250, scol)
-	g.drawText(dst, "Los premios se usan desde la TIENDA, en su lista (marcados con TROFEO).", 244, 458, rgb(0x8a86a0), 1)
+	return "", rgb(0x6a6680)
 }
 
 var _ = strings.ToLower

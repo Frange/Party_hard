@@ -534,7 +534,8 @@ func auditShots() []auditShot {
 			auditReset(g)
 			g.mode = ModeTrophies
 			g.trophySel = minI(sel, len(trophyList)-1)
-			g.trophyScroll = maxI(0, g.trophySel-trophyRows+1) // the list follows the cursor (the update does this; the audit only draws)
+			g.trophyScroll = 0
+			g.trophyKeepVisible() // the list follows the cursor (the update does this; the audit only draws)
 		})
 	}
 	for _, demo := range []int{0, 1, 2} { // the card album (album.go): empty, a few cards, every card
@@ -574,7 +575,8 @@ func auditShots() []auditShot {
 		for i, t := range trophyList {
 			if t.id == "s_mine" {
 				g.trophySel = i
-				g.trophyScroll = maxI(0, i-trophyRows+1)
+				g.trophyScroll = 0
+				g.trophyKeepVisible()
 			}
 		}
 	})

@@ -173,7 +173,7 @@ func TestGenreSongsRenderClean(t *testing.T) {
 
 // the styles of the old sequencer still work and every playlist has three different songs
 func TestGenrePlaylists(t *testing.T) {
-	for _, title := range []string{"HOUSE PARTY", "MIAMI BEACH", "SKATE PARK", "DISCOTECA", "ESTADIO", "CASINO", "un nivel del usuario"} {
+	for _, title := range []string{"HOUSE PARTY", "MIAMI BEACH", "SKATE PARK", "DISCOTECA", "ESTADIO", vegasTitle, "un nivel del usuario"} {
 		pl := playlistFor(title)
 		if len(pl) != 3 {
 			t.Fatalf("%s: %d songs", title, len(pl))

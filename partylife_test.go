@@ -417,7 +417,7 @@ func TestMascot(t *testing.T) {
 		t.Fatal("dead mascot: no points, no bonus, the guests are still 20")
 	}
 	// the kinds
-	for title, want := range map[string]string{"PLAYA": "crab", "ESTACIÓN DE ESQUÍ": "penguin", "PARQUE DE ATRACCIONES": "duck", "CASINO": "cat", "": "cat"} {
+	for title, want := range map[string]string{"PLAYA": "crab", "ESTACIÓN DE ESQUÍ": "penguin", "PARQUE DE ATRACCIONES": "duck", vegasTitle: "cat", "": "cat"} {
 		if mascotKindFor(title) != want {
 			t.Errorf("%q -> %q, want %q", title, mascotKindFor(title), want)
 		}

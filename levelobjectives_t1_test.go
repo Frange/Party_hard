@@ -1,7 +1,6 @@
 package main
 
 import (
-	"math"
 	"testing"
 )
 
@@ -115,16 +114,6 @@ func TestObjT1LevelsHaveWhatTheyNeed(t *testing.T) {
 // objDeath: only the players' kills count, and only where / when the objective says.
 func TestObjT1DeathHook(t *testing.T) {
 	g := medalGame(t)
-	objArm(t, g, "neon")
-	g.objDeath(Vec{100, 100}, true) // light on
-	g.blk.t = 5
-	g.objDeath(Vec{100, 100}, false) // not the player's
-	g.objDeath(Vec{100, 100}, true)
-	if n := g.objCount(objBlackK); n != 1 {
-		t.Errorf("neon: %d kills during the blackout, want 1", n)
-	}
-	g.blk.t = 0
-
 	objArm(t, g, "alcala")
 	in := alcTerraceRect.Center()
 	g.objDeath(in, true)
@@ -182,42 +171,5 @@ func TestObjT1DeathHook(t *testing.T) {
 	t1KillDJ(g)
 	if g.aliveCount() != 0 || g.objBroken() || !g.objMet() {
 		t.Errorf("guadalajara: DJ last -> alive %d broken %v met %v", g.aliveCount(), g.objBroken(), g.objMet())
-	}
-}
-
-// GLOW NEON: in its campaign medal party the blackout ALWAYS comes, objBlackN times, without touching g.rng's place
-// in the party plan or g.total; with no objective armed (random mode, RETO DE HOY...) nothing is forced.
-func TestObjT1NeonBlackoutsAlways(t *testing.T) {
-	g := medalGame(t)
-	objArm(t, g, "neon")
-	total := g.total
-	starts, dark := 0, 0.0
-	was := false
-	for g.time = 0; g.time < 600; g.time += 0.1 {
-		g.updateBlackout(0.1)
-		if g.blackoutOn() {
-			dark += 0.1
-			if !was {
-				starts++
-			}
-		}
-		was = g.blackoutOn()
-	}
-	if starts != objBlackN || math.Abs(dark-objBlackN*objBlackDur) > 1 {
-		t.Errorf("neon: %d blackouts, %.1f s of darkness; want %d and %.0f s", starts, dark, objBlackN, objBlackN*objBlackDur)
-	}
-	if g.total != total {
-		t.Errorf("g.total moved %d -> %d", total, g.total)
-	}
-	// the same level with no objective: only the usual dice (1 in 16), never the forced series
-	g.obj = nil
-	g.loadLevel(campaignIdx("neon"))
-	g.mode = ModePlay
-	g.blk = blackoutState{}
-	for g.time = 0; g.time < 600; g.time += 0.5 {
-		g.updateBlackout(0.5)
-	}
-	if g.blk.obj || g.blk.planned {
-		t.Error("blackouts forced without the objective")
 	}
 }

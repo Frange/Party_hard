@@ -72,7 +72,7 @@ func init() {
 	}
 	twistRegister(&twistDef{
 		id: "casino", chance: casChance,
-		match: func(d *LevelDef) bool { return twistIs(d, "casino", "CASINO") },
+		match: func(d *LevelDef) bool { return twistIs(d, "casino", vegasTitle) },
 		start: func(g *Game, rng *rand.Rand, forced bool) twistImpl { return newTwistCasino(g, rng, forced) },
 	})
 }

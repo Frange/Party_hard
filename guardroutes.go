@@ -45,7 +45,7 @@ func guardReseed(seed int64) { guardSeed, guardRng = seed, nil }
 
 // guardFixedIcons: parties whose guards have rules of their own (the police station's officers, by another
 // package) and keep their routes.
-var guardFixedIcons = map[string]bool{"festival": true, "comisaria": true}
+var guardFixedIcons = map[string]bool{"festival": true, "comisaria": true, "neon": true, "bank": true}
 
 const (
 	guardExtraFar   = 90.0  // an extra point is "new ground" when no route passes this close

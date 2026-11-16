@@ -490,7 +490,7 @@ var costumeLevels = map[string][]string{
 // costumeTitles: the random-mode rolls of those parties carry no icon: they are found by their title.
 var costumeTitles = map[string]string{
 	"MIAMI BEACH": "beach", "PARQUE DE ATRACCIONES": "funfair", "CEMENTERIO": "grave",
-	"ESTACIÓN DE ESQUÍ": "snow", "CASINO": "casino", "PARÍS": "eiffel",
+	"ESTACIÓN DE ESQUÍ": "snow", vegasTitle: "casino", "PARÍS": "eiffel",
 }
 
 func costumeLookIdx(id string) int {
@@ -506,6 +506,9 @@ func costumeLookIdx(id string) int {
 func costumeKindOf(def *LevelDef) string {
 	if def == nil {
 		return ""
+	}
+	if def.Icon == oktoIcon {
+		return oktoIcon // outside the campaign: not in costumeLevels (oktoberfest_dress.go)
 	}
 	if _, ok := costumeLevels[def.Icon]; ok {
 		return def.Icon
@@ -556,6 +559,9 @@ func (cp *costumeParty) start(kind string, seed int64) {
 	}
 	cp.r = rand.New(rand.NewSource(seed))
 	cp.frac = costumeMin + (costumeMax-costumeMin)*cp.r.Float64()
+	if kind == oktoIcon {
+		cp.frac = 1 // the OKTOBERFEZT: every ordinary guest wears the Bavarian dress (oktoberfest_dress.go)
+	}
 	cp.sets = map[costumeSetKey]*CharSet{}
 }
 
@@ -564,11 +570,13 @@ func (g *Game) costumeEligible(gu *Guest) bool {
 	if gu == nil || gu.cs == nil || gu.cs.Spec == nil || gu.cs.dress.look != 0 {
 		return false
 	}
-	if gu.out() || gu.name != "" || gu.perf != "" || gu.keep || gu.quirk != "" || gu.py != nil || gu.famousOK {
+	// (the OKTOBERFEZT also dresses the guests that carry a plain preset name: famous faces are excluded below)
+	if gu.out() || (gu.name != "" && g.costume.kind != oktoIcon) || gu.perf != "" || gu.keep || gu.quirk != "" || gu.py != nil || gu.famousOK {
 		return false
 	}
 	n := gu.cs.Spec.Name
-	return !isKidSlug(n) && !g.isFamous(n) && len(costumeFits(g.costume.kind, gu.cs)) > 0
+	famous := g.isFamous(n) && !(g.costume.kind == oktoIcon && oktoDressFamous)
+	return !isKidSlug(n) && !famous && len(costumeFits(g.costume.kind, gu.cs)) > 0
 }
 
 // tallHead: the character already wears a hat or a big hairdo (the head part is taller than a plain head).
@@ -586,7 +594,11 @@ func tallHead(cs *CharSet) bool {
 func costumeFits(kind string, cs *CharSet) []int {
 	tall := tallHead(cs)
 	var out []int
-	for _, id := range costumeLevels[kind] {
+	ids := costumeLevels[kind]
+	if kind == oktoIcon {
+		ids = oktoLooks
+	}
+	for _, id := range ids {
 		li := costumeLookIdx(id)
 		if li == 0 || (tall && (costumeLooks[li].hat || costumeLooks[li].face)) {
 			continue
@@ -646,6 +658,9 @@ func (g *Game) dressGuest(gu *Guest) {
 		return
 	}
 	li := looks[cp.r.Intn(len(looks))]
+	if cp.kind == oktoIcon {
+		li = looks[0] // the outfit with head piece whenever it fits (the last look is the body-only one)
+	}
 	v := cp.r.Intn(4)
 	gu.cs = cp.dressedSet(gu.cs, dressKey{uint8(li), uint8(v)})
 	cp.dressed++

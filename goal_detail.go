@@ -106,12 +106,7 @@ func (g *Game) goalDetailSel() int {
 func (g *Game) goalDetailSet(i int) {
 	if g.trophyTab == tabTrophies {
 		g.trophySel = clampI(i, 0, len(trophyList)-1)
-		if g.trophySel < g.trophyScroll {
-			g.trophyScroll = g.trophySel
-		}
-		if g.trophySel >= g.trophyScroll+trophyRows {
-			g.trophyScroll = g.trophySel - trophyRows + 1
-		}
+		g.trophyKeepVisible()
 		return
 	}
 	g.albumSel = i
@@ -509,33 +504,22 @@ func goalDetailPose(slug string, t float64) (int, float64) {
 // drawGoalDetailCup: the trophy as a big cup. Won: gold, it floats and sparkles. Not won: grey and still.
 func (g *Game) drawGoalDetailCup(dst *ebiten.Image, c gdContent) {
 	fillRect(dst, gdPicX, gdPicY, gdPicW, gdPicH, rgb(0x120c24))
-	cx, cy := gdPicX+gdPicW/2, gdPicY+130.0
-	cup, dark := rgb(0x5a5668), rgb(0x3a3648)
+	cx, cy := gdPicX+gdPicW/2, gdPicY+120.0
 	if c.ok {
-		cup, dark = rgb(0xe8c040), rgb(0xa07a18)
 		cy += math.Round(math.Sin(goalDet.t*2.5) * 6)
 	}
-	filledEllipse(dst, cx, gdPicY+gdPicH-40, 60, 8, rgba(0x000000, 110))
-	filledEllipse(dst, cx, cy, 52, 44, cup)
-	fillRect(dst, cx-52, cy-48, 104, 48, cup)
-	fillRect(dst, cx-10, cy+36, 20, 32, dark)
-	fillRect(dst, cx-38, cy+68, 76, 16, cup)
-	fillRect(dst, cx-70, cy-36, 16, 28, cup)
-	fillRect(dst, cx+54, cy-36, 16, 28, cup)
+	filledEllipse(dst, cx, gdPicY+gdPicH-70, 70, 8, rgba(0x000000, 110))
+	g.drawTrophyIcon(dst, c.tr, cx-4*trophyIconSize, cy-4*trophyIconSize, 8) // the icon at x8 (192 px), still when not won
 	if !c.ok {
 		return
 	}
-	// a shine sliding over the bowl and four twinkles around it
-	sx := cx - 44 + math.Round(math.Mod(goalDet.t*40, 88))
-	fillRect(dst, sx, cy-44, 6, 40, rgba(0xffffff, 120))
-	for i, p := range [][2]float64{{-84, -70}, {80, -56}, {-76, 40}, {88, 30}} {
-		on := int(goalDet.t*4+float64(i)*1.7)%4 < 2
-		if !on {
-			continue
+	// four twinkles around it
+	for i, p := range [][2]float64{{-104, -90}, {100, -76}, {-96, 70}, {104, 60}} {
+		if int(goalDet.t*4+float64(i)*1.7)%4 < 2 {
+			x, y := cx+p[0], cy+p[1]
+			fillRect(dst, x-1, y-6, 2, 12, rgb(0xfff4c0))
+			fillRect(dst, x-6, y-1, 12, 2, rgb(0xfff4c0))
 		}
-		x, y := cx+p[0], cy+p[1]
-		fillRect(dst, x-1, y-6, 2, 12, rgb(0xfff4c0))
-		fillRect(dst, x-6, y-1, 12, 2, rgb(0xfff4c0))
 	}
 }
 

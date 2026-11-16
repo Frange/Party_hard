@@ -38,7 +38,7 @@ func mdLoad(t *testing.T, idx int, two bool, seed int64) (*Game, *mdRun) {
 func mdVenueIdx(t *testing.T) []int {
 	t.Helper()
 	var out []int
-	for _, ic := range []string{"casino", "hockey"} { // v1.4.0: the club and the cinema are retired
+	for _, ic := range []string{"casino", "hockey", "neon"} { // v1.4.0: the club and the cinema are retired
 		i := campaignIdx(ic)
 		if i < 0 {
 			t.Fatalf("no campaign party %q", ic)
@@ -117,7 +117,7 @@ func TestMetalDetVenuesGeometry(t *testing.T) {
 		if dr.W < mdMinW || dr.W > mdMaxW || run.n < 1 || float64(run.n)*mdArchW > dr.W+0.5 {
 			t.Errorf("%s: door %v with %d arches", l.Def.Title, dr, run.n)
 		}
-		if dist(dr.Center(), l.Def.Start) < 140 {
+		if dist(dr.Center(), l.Def.Start) < 140 && !bankLevel(l.Def) { // (the main door of the bank is part of the building)
 			t.Errorf("%s: arches by the start", l.Def.Title)
 		}
 		arch := mdArchRect(dr)

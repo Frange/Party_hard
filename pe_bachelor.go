@@ -19,7 +19,7 @@ import (
 // chairs). The honoree walks with the normal guest walking, so ice, props and doors behave as always.
 // ---------------------------------------------------------------------------
 
-var bachelorIcons = map[string]bool{"house": true, "neon": true, "disco": true, "disco70": true, "club": true, "beach": true,
+var bachelorIcons = map[string]bool{"house": true, "disco": true, "disco70": true, "club": true, "beach": true,
 	"boat": true, "eiffel": true, "funfair": true, "casino": true}
 
 const (

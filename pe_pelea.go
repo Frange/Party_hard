@@ -15,7 +15,7 @@ import (
 // next to them: both calm down and he gets points.
 //
 // WHEN: it is a MINOR event (partyevents.go): it does not take one of the three places of the party and is not kept out
-// by the memory. In almost every level (not at the kids' birthday), every ~2-2.5 minutes: the first one at 35-120 s,
+// by the memory. In almost every level (nor in the OKTOBERFEZT, icon "cake", the birthday's place: its fights would push the mean of party events per party over the limit of TestPartyEventsFrequencyPerParty), every ~2-2.5 minutes: the first one at 35-120 s,
 // then again 90-140 s after the previous one ends, up to 3 per party. Not in the RETO DE HOY, never in STEALTH or Jurassic.
 // ---------------------------------------------------------------------------
 
@@ -70,7 +70,7 @@ func (s *peleaState) pevHas(gu *Guest) bool {
 func init() {
 	registerPartyEvent(&partyEvent{ID: "pelea", Name: "Pelea a puñetazos", Group: "fight", Minor: true,
 		Prob: peleaChance, AtMin: 35, AtMax: 120, Dur: 25, Cooldown: peleaCooldown, MaxRuns: peleaMaxRuns,
-		Eligible: func(g *Game, t partyTraits) bool { return t.roam && t.guests >= 15 && t.icon != "cake" },
+		Eligible: func(g *Game, t partyTraits) bool { return t.roam && t.guests >= 15 && t.icon != oktoIcon },
 		Start:    peleaStart, Items: peleaItems,
 		Update: pevGuard(peleaUpdate, func(g *Game, a *partyAct) { peleaEnd(g, a.D.(*peleaState)) })})
 }

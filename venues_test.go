@@ -18,7 +18,7 @@ func TestCampaignHasTheThreeNewParties(t *testing.T) {
 		t.Fatalf("the campaign has %d parties, want 28", len(campaignLevels))
 	}
 	want := map[int][2]string{6: {"alcala", "alcala"}, 15: {"guadalajara", "guadalajara"}, 20: {"highway", "highway"},
-		21: {"italy", "italy"}, 22: {"trainstation", "train"}, 23: {"birthday", "cake"}, 24: {"hockey", "hockey"},
+		21: {"italy", "italy"}, 22: {"trainstation", "train"}, 23: {"oktoberfest", "cake"}, 24: {"hockey", "hockey"},
 		25: {"disco70", "disco70"}, 26: {"pirate", "pirate"}, 27: {"station", "station"}}
 	for i, w := range want {
 		e := campaignLevels[i]
@@ -33,7 +33,7 @@ func TestCampaignHasTheThreeNewParties(t *testing.T) {
 	if campaignN != 28 {
 		t.Fatalf("campaignN = %d, want 28 (some party did not build)", campaignN)
 	}
-	for i, w := range map[int]string{6: "ALCALÁ DE HENARES", 15: "GUADALAJARA", 21: "ITALIA", 23: "FIESTA DE CUMPLEAÑOS",
+	for i, w := range map[int]string{6: "ALCALÁ DE HENARES", 15: "GUADALAJARA", 21: "ITALIA", 23: oktoberTitle, // v1.5.x: the OKTOBERFEZT in the birthday's place
 		24: "PISTA DE HOCKEY", 25: "DISCO SETENTERA", 26: "BARCO PIRATA", 27: "ESTACIÓN ESPACIAL"} {
 		if defs[i].Title != w {
 			t.Errorf("party %d is %q, want %q", i+1, defs[i].Title, w)
@@ -262,11 +262,8 @@ func TestPartyListHasRoomForEverything(t *testing.T) {
 		t.Fatalf("%d rows do not fit in %d columns of %d", rows, len(levelColX), levelRowsPerCol)
 	}
 	const textH = 8.0
-	if gap := levelRowDY - (levelSubDY + textH); gap < 10 {
-		t.Errorf("only %.0f px between the small line of a row and the name of the next (the player asked for MORE air)", gap)
-	}
-	if levelRowDY < 40 {
-		t.Errorf("rows %.0f px apart: the player asked for more vertical room between parties (was 37)", levelRowDY)
+	if gap := levelRowDY - (levelSubDY + textH); gap < 12 {
+		t.Errorf("only %.0f px between the rows of the list", gap) // v1.5.0: one line per party, the card is above
 	}
 	lastBottom := levelRowY0 + float64(levelRowsPerCol-1)*levelRowDY + levelSubDY + textH
 	if lastBottom > levelFreeY {
@@ -275,8 +272,8 @@ func TestPartyListHasRoomForEverything(t *testing.T) {
 	if 525-levelFreeY < 20 {
 		t.Errorf("only %.0f px free under the list", 525-levelFreeY)
 	}
-	if levelRowY0 < dailyBtnY+dailyBtnH+8 {
-		t.Errorf("the first row (%.0f) touches the RETO DE HOY button (ends %.0f)", levelRowY0, dailyBtnY+dailyBtnH)
+	if levelRowY0 < levelThumbY+thumbH+12 {
+		t.Errorf("the first row (%.0f) is too near the thumbnail (ends %.0f)", levelRowY0, levelThumbY+thumbH)
 	}
 }
 
@@ -930,7 +927,7 @@ func TestNewPartiesMusicIsDifferentFromTheirNeighbours(t *testing.T) {
 	if seq[guadalajaraIdx] == seq[guadalajaraIdx-2] {
 		t.Errorf("GUADALAJARA sounds like the CEMENTERIO above it in the list")
 	}
-	if seq[alcalaIdx] != "flamenco" || seq[guadalajaraIdx] != "flamenco" || seq[21] != "clasica" || seq[23] != "pop" ||
+	if seq[alcalaIdx] != "flamenco" || seq[guadalajaraIdx] != "flamenco" || seq[21] != "clasica" || seq[23] != "country" || // 23: the OKTOBERFEZT's polka (country synth)
 		seq[24] != "rock" || seq[25] != "disco" {
 		t.Errorf("genres %v", seq[20:26])
 	}

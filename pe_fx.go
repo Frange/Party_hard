@@ -27,6 +27,7 @@ type pevFx struct {
 	hid    *Prop   // the table he hides under
 	hidX   float64 // his place under it (world x)
 	granny bool    // the gossiping granny (a stat is counted if she dies)
+	lift   float64 // drawn this many px higher while he dances (on a long table of the OKTOBERFEZT, oktoberfest.go)
 }
 
 var pevFxs = map[*Guest]*pevFx{}
@@ -44,7 +45,7 @@ func pevFxOf(gu *Guest) *pevFx {
 func pevFxDrop(gu *Guest) {
 	if f := pevFxs[gu]; f != nil {
 		if f.granny {
-			f.sway, f.trip, f.hid = 0, 0, nil
+			f.sway, f.trip, f.hid, f.lift = 0, 0, nil, 0
 			return
 		}
 		delete(pevFxs, gu)
@@ -95,6 +96,13 @@ func (g *Game) pevGuestDraw(dst *ebiten.Image, gu *Guest, pos *Vec) bool {
 	case g.time < f.trip:
 		g.drawLying(dst, gu.cs, true, *pos)
 		return true
+	case f.lift > 0 && g.oktoLifted(gu):
+		pos.Y -= f.lift
+	case f.lift > 0: // the table dance is over (or he was scared off): back on the floor
+		f.lift = 0
+		if f.sway == 0 && f.trip == 0 && f.hid == nil && !f.granny {
+			delete(pevFxs, gu)
+		}
 	case f.sway > 0 && gu.moving:
 		pos.X += pevSwayX(gu, g.time, f.sway)
 	}

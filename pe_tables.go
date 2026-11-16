@@ -18,7 +18,7 @@ import (
 // ---------------------------------------------------------------------------
 
 // tablesIcons: how many sets each venue gets (the venue icon of the campaign).
-var tablesIcons = map[string]int{"house": 1, "casino": 2, "cake": 2, "disco70": 1}
+var tablesIcons = map[string]int{"house": 1, "casino": 2, "disco70": 1} // (v1.5.x: the birthday left; the OKTOBERFEZT has its long tables)
 
 // tablesOff: tests switch the sets off to look at a bare level.
 var tablesOff bool

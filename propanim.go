@@ -462,19 +462,20 @@ func slotFrame(t, ph float64, busy bool) int {
 
 // drawSlotFrame: the slot machine with its chasing lights and, in the playing frames, the reels spinning.
 func drawSlotFrame(b *pixBuf, k *PropKind, v, f int) {
-	body := []color.RGBA{c(0xb02030), c(0x2a50b8)}[v%2]
+	body := []color.RGBA{c(0xe8b820), c(0xc88a18)}[v%2] // gold slot machines (vegas.go)
 	b.ellipse(12, 39, 11, 2.4, color.RGBA{0, 0, 0, 80})
 	b.rect(2, 4, 18, 36, body)
 	b.rect(2, 4, 18, 2, shade(body, 1.35))
 	b.rect(2, 6, 2, 34, shade(body, 1.2))
 	b.rect(18, 6, 2, 34, shade(body, 0.7))
-	b.rect(4, 8, 14, 5, c(0xf0d040)) // marquee
+	b.rect(4, 8, 14, 5, c(0xfff0b0)) // marquee with its 777
+	vegasSevens(b, 5, 9)
 	for i, x := 0, 5; x < 17; i, x = i+1, x+3 {
 		cc := c(0xa02020)
 		if (i+f)%2 == 0 {
 			cc = c(0xff5050)
 		}
-		b.set(x, 10, cc)
+		b.set(x, 5, cc)
 	}
 	b.rect(4, 15, 14, 10, c(0x101018)) // reels
 	spin := f >= 4
@@ -507,9 +508,7 @@ func drawSlotFrame(b *pixBuf, k *PropKind, v, f int) {
 // runs round the other way (16 frames: the ball goes once round, the wheel a quarter of a turn).
 func drawRouletteFrame(b *pixBuf, k *PropKind, v, f int) {
 	b.ellipse(35, 40, 33, 4, color.RGBA{0, 0, 0, 80})
-	b.rect(4, 30, 62, 10, c(0x5a3a22)) // wooden edge
-	b.ellipse(35, 28, 33, 14, c(0x7a4a28))
-	b.ellipse(35, 26, 31, 12, c(0x1e7a3e)) // green felt
+	vegasTableRim(b) // red and cream striped rim, green felt (vegas.go)
 	const wx, wy = 22.0, 25.0
 	b.ellipse(wx, wy, 10, 7, c(0x2a1a10)) // the bowl
 	rot := float64(f) / 16 * (math.Pi / 2)
@@ -549,4 +548,5 @@ func drawRouletteFrame(b *pixBuf, k *PropKind, v, f int) {
 	for _, p := range [][3]int{{44, 31, 0xe83030}, {47, 30, 0x3050e0}, {52, 32, 0xf0f0f0}, {56, 30, 0x20b050}} {
 		b.ellipse(float64(p[0]), float64(p[1]), 2.4, 1.4, c(uint32(p[2])))
 	}
+	vegasTableCards(b) // two cards and a stack of chips
 }

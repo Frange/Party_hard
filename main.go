@@ -168,7 +168,16 @@ func main() {
 	flag.Bool("visible", false, "force a normal visible window even with debug flags (quiet mode off)")
 	flag.IntVar(&secretForce, "secretguest", 0, "force the secret guest on the party of -level (1; 2 = also eliminate him at once; with -leveldonedemo: found) (debug)")
 	flag.IntVar(&retoForce, "reto", 0, "force the RETO N (1..12, reto.go retoBank) on the party of -level (debug)")
+	kindF := flag.String("kind", "", "start a level by its generator, appended for this run: oktoberfest (debug; it is also the 22nd party)")
+	levelSelRowF := flag.Int("levelselrow", 0, "with -levelselect: select this row of the list, 1-based (debug)")
+	thumbF := flag.Bool("thumb", false, "with -level N -shot file.png: save the 320x180 thumbnail of the party (no HUD), see tools/mkthumbs.sh (debug)")
+	thumbListF := flag.Bool("thumblist", false, "print \"N icon\" for every listed campaign party and exit (debug)")
 	flag.Parse()
+	if *thumbListF {
+		fmt.Print(thumbList())
+		return
+	}
+	thumbMode = *thumbF
 	quiet := quietMode(flag.CommandLine, os.Getenv("PH_QUIET"))
 	if debugFlagsActive(flag.CommandLine) {
 		progressFrozen = true // any debug/capture/benchmark flag: freeze the progress BEFORE any level or save
@@ -305,6 +314,13 @@ func main() {
 		g.baseN = len(levelDefs)
 		levelDefs = append(levelDefs, def)
 		*level = len(levelDefs)
+	}
+	if *kindF != "" { // a level by its generator (oktoberfest.go; also in the campaign since v1.5.x): appended for this run only
+		if def := devKindLevel(*kindF); def != nil {
+			g.baseN = len(levelDefs)
+			levelDefs = append(levelDefs, def)
+			*level = len(levelDefs)
+		}
 	}
 	dbgTimeOfDay = *todF // before the party loads: the torch guard and the dawn read it (timeofday.go)
 	fastEv = *fastEvents
@@ -500,8 +516,10 @@ func main() {
 	if *trophyF {
 		g.mode = ModeTrophies
 		g.trophySel = *edtab
-		g.progress.Trophies = map[string]bool{"t_first": true}
-		g.toasts = []trophyToast{{name: "Primera sangre", reward: "Gorro de novato", t: 0.2}}
+		if !*allTrF { // with -alltrophies the grid shows every icon won (in colour)
+			g.progress.Trophies = map[string]bool{"t_first": true}
+			g.toasts = []trophyToast{{name: "Primera sangre", reward: "Gorro de novato", t: 0.2}}
+		}
 	}
 	if *albumDemoF > 0 {
 		progressFrozen = true
@@ -575,6 +593,10 @@ func main() {
 		g.mode = ModeLevelSelect
 		if *partiesOpenF > 0 { // as when it opens from the menu: the newest open party is selected
 			g.menuSel = g.campaignMenuSel()
+		}
+		if *levelSelRowF > 0 { // the row to select (1-based), to photograph the card of any party
+			g.menuSel = *levelSelRowF - 1
+			levelSelPin = *levelSelRowF
 		}
 	}
 	// medals.go / streak.go (progress frozen by debugFlagsActive)

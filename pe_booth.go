@@ -19,7 +19,7 @@ import (
 // between 40 and 200 s, once. Group "booth".
 // ---------------------------------------------------------------------------
 
-var boothIcons = map[string]bool{"house": true, "neon": true, "club": true, "disco": true, "disco70": true, "cake": true, "festival": true,
+var boothIcons = map[string]bool{"house": true, "club": true, "disco": true, "disco70": true, "festival": true,
 	"funfair": true, "casino": true, "beach": true, "boat": true, "hockey": true}
 
 const (

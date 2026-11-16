@@ -33,8 +33,8 @@ func TestPevFightAndShootingRegistered(t *testing.T) {
 		}
 	}
 	for _, i := range inP {
-		if levelDefs[i].Icon == "cake" {
-			t.Error("no fights at the kids' birthday")
+		if levelDefs[i].Icon == oktoIcon { // the kids' birthday, and since v1.5.x the OKTOBERFEZT in its place
+			t.Error("no fights in the OKTOBERFEZT (the birthday's place)")
 		}
 	}
 	// the fights are never kept out by the three planned events nor by the memory: a fitting party almost always has one

@@ -1,7 +1,6 @@
 package main
 
 import (
-	"math"
 	"math/rand"
 )
 
@@ -29,11 +28,6 @@ func raceTrack(d *LevelDef) bool {
 // raceSpeed: the cruising speed of one race car.
 func raceSpeed(r *rand.Rand) float64 {
 	return raceSpeedMin + r.Float64()*raceSpeedVar
-}
-
-// onRaceTrack: p stands on the asphalt of the circuit.
-func (g *Game) onRaceTrack(p Vec) bool {
-	return math.Abs(p.Y-g.lvl.Def.CarFrom.Y) < raceTrackH
 }
 
 // raceWarn: a race car has just come in; warn the players on the track.

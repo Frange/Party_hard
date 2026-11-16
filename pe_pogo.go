@@ -25,8 +25,9 @@ import (
 // Never in STEALTH, the RETO DE HOY or the island (the frame). Capture: -pevent pogo (or pogo:fall, pogo:kill).
 // ---------------------------------------------------------------------------
 
-// pogoIcons: the fast-music parties (club, neon, precinct (icon festival), stadium, the 70s disco, the skate park).
-var pogoIcons = map[string]bool{"disco": true, "neon": true, "stadium": true, "disco70": true, "skate": true}
+// pogoIcons: the fast-music parties (club, precinct (icon festival: its disco music; listed here since 1.5.0 but it
+// was missing from the map), stadium, the 70s disco, the skate park). v1.6.0: "neon" left (level 3 is now the BANK, jazz).
+var pogoIcons = map[string]bool{"disco": true, "festival": true, "stadium": true, "disco70": true, "skate": true}
 
 var (
 	pogoStart = pevTexts("¡POGO, POGO!", "¡Que empiece el pogo!", "¡A saltar todos!")

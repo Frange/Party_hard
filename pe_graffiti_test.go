@@ -27,7 +27,10 @@ func gfGame(t *testing.T, idx int, two bool, seed int64) *Game {
 }
 
 // gfExpected: the campaign parties with a free street-facing house wall (measured from the walls, see gfSegments).
-var gfExpected = []string{"house", "neon", "roof", "eiffel", "disco", "cinema", "casino", "cake", "disco70", "skate"} // skate: its graffiti walls (v1.4.0, skategraffiti.go)
+// (v1.5.x: "cake" left: the birthday house is now the OKTOBERFEZT tent on a fairground, with no house wall)
+// (v1.6.0: "neon" left: level 3 is now the BANK, a marble hall with no street-facing wall; "circuit" came in: the
+// NASHCAR oval has the long brick wall of the garages over the infield lawn, a fair wall for a tagger at a track)
+var gfExpected = []string{"house", "circuit", "roof", "eiffel", "disco", "cinema", "casino", "disco70", "skate"} // skate: its graffiti walls (v1.4.0, skategraffiti.go)
 
 func TestGraffitiWallsOnlyInTheExpectedLevels(t *testing.T) {
 	g := partyGame(t)

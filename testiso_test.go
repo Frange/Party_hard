@@ -129,7 +129,7 @@ func pinDice(t *testing.T, seed int64) {
 	t.Helper()
 	hard := []**rand.Rand{&wildRng, &costumeRng, &excuseRng, &guardRng, &gyRng, &killerRng, &layoutRng,
 		&pstyleRng, &personaDice, &badDice, &retoDice, &reactDice, &rivalDice, &secretDice, &todRng, &tcDice,
-		&trainRng, &twistRng, &venueRng, &vaRng, &weatherRng, &blameRng}
+		&trainRng, &twistRng, &floorRng, &venueRng, &vaRng, &weatherRng, &blameRng}
 	type soft struct {
 		r  **rand.Rand
 		sd *int64
@@ -179,7 +179,10 @@ func pinDice(t *testing.T, seed int64) {
 	}
 	lastKiller := killerLastCame
 	killerLastCame = false
+	oktoPrev := oktoDanceRng // the table dance of the OKTOBERFEZT (oktoberfest.go): pinned last, so no other dice moves
+	oktoDanceRng = rand.New(rand.NewSource(seed*1000003 + 97))
 	t.Cleanup(func() {
+		oktoDanceRng = oktoPrev
 		for i, p := range misses {
 			*p = savedM[i]
 		}

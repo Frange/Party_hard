@@ -34,7 +34,7 @@ var genLabels = map[string]string{
 	"house": "Casa", "club": "Discoteca", "pub": "Pub", "cinema": "Cine", "mall": "Centro comercial", "market": "Supermercado",
 	"plaza": "Plaza", "paris": "París", "bullring": "Plaza de toros", "stadium": "Estadio", "festival": "Festival", "funfair": "Feria",
 	"roof": "Azotea", "beach": "Playa", "skatepark": "Skate park", "circuit": "Circuito", "station": "Estación espacial", "highway": "Autopista",
-	"trainstation": "Estación de tren", "graveyard": "Cementerio", "casino": "Casino", "ski": "Estación de esquí", "yacht": "Crucero",
+	"trainstation": "Estación de tren", "graveyard": "Cementerio", "casino": "Las Vegas", "ski": "Estación de esquí", "yacht": "Crucero",
 }
 
 func (l *LevEd) fitZoom() {

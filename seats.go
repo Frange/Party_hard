@@ -50,7 +50,7 @@ type seatTheme struct {
 var seatThemes = map[string]seatTheme{
 	"house":   {0, [kitN]int{1, 0, 0, 0, 1, 0}, false},
 	"beach":   {2, [kitN]int{2, 0, 1, 2, 0, 0}, false},
-	"neon":    {5, [kitN]int{1, 0, 0, 0, 2, 0}, false},
+	"neon":    {0, [kitN]int{1, 0, 1, 0, 0, 1}, false}, // BANCO: a café table, a bench, a row of waiting seats
 	"bull":    {0, [kitN]int{1, 0, 2, 0, 0, 0}, true},
 	"eiffel":  {1, [kitN]int{3, 0, 1, 0, 0, 0}, false},
 	"boat":    {2, [kitN]int{1, 0, 0, 2, 0, 0}, false},
@@ -67,7 +67,6 @@ var seatThemes = map[string]seatTheme{
 	"highway": {2, [kitN]int{1, 0, 1, 0, 0, 0}, false},
 	"italy":   {1, [kitN]int{3, 1, 1, 0, 0, 0}, false},
 	"train":   {0, [kitN]int{1, 0, 2, 0, 0, 1}, false},
-	"cake":    {0, [kitN]int{1, 1, 0, 0, 1, 0}, false},
 	"hockey":  {6, [kitN]int{1, 0, 2, 0, 0, 0}, false},
 	"disco70": {5, [kitN]int{1, 0, 0, 0, 2, 0}, false},
 	"pirate":  {4, [kitN]int{0, 1, 2, 1, 0, 0}, false},

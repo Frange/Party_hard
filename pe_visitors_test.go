@@ -82,15 +82,23 @@ func TestPevVisitRegisteredAndSometimes(t *testing.T) {
 			t.Errorf("%s fits no party", id)
 		}
 	}
-	// the crew needs a dance floor; the birthday is never in the birthday party (it has its own cake)
+	// the crew needs a dance floor; the surprise birthday also comes to the OKTOBERFEZT (icon "cake": the birthday party
+	// that had its own cake left the campaign in v1.5.x)
+	okto := false
 	for i := range campaignLevels {
+		if tr := partyTraitsOf(levelDefs[i], i); tr.icon == oktoIcon && partyByID("cumple").Eligible(g, tr) {
+			okto = true
+		}
 		tr := partyTraitsOf(levelDefs[i], i)
 		if visitEligible("visita_baile", tr) && !tr.dance {
 			t.Errorf("level %d: a dance crew without a dance floor", i)
 		}
-		if partyByID("cumple").Eligible(g, tr) && tr.icon == "cake" {
-			t.Errorf("level %d: a surprise birthday in the birthday party", i)
+		if levelDefs[i].Title == "FIESTA DE CUMPLEAÑOS" {
+			t.Errorf("level %d: the birthday party is still in the campaign", i)
 		}
+	}
+	if !okto {
+		t.Error("the surprise birthday never comes to the OKTOBERFEZT")
 	}
 	// the texts: short, and in English
 	for _, s := range pevTextES {

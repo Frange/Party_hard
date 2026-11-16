@@ -274,8 +274,8 @@ var paperTpls = []paperTpl{
 		"On the rooftop, {P} swore {P.he} could see the whole city. It was a poster."},
 	{"lvl_ranch_milk", "level:ranch", "FAUNA", "En Barcelona, {P} quiso ordeñar {A.al} en la Rambla. {^A} pidió abogado.",
 		"In Barcelona, {P} tried to milk the {A.n} on the Rambla. It asked for a lawyer."},
-	{"lvl_cake_candles", "level:cake", "SOCIEDAD", "Cumpleaños: {P} sopló las velas tan fuerte que apagó también {O}.",
-		"Birthday party: {P} blew out the candles so hard {P.he} blew out the {O.n} too."},
+	{"lvl_okto_toast", "level:cake", "SOCIEDAD", "En el Oktoberfezt, {P} brindó tan fuerte que rompió también {O}.", // "cake": the OKTOBERFEZT
+		"At the Oktoberfezt, {P} toasted so hard {P.he} broke the {O.n} too."},
 	{"lvl_comisaria_dance", "level:festival", "SOCIEDAD", "Comisaría: {P} bailó con {A}. {^A} ya tiene placa de honor.",
 		"At the precinct, {P} danced with the {A.n}. The {A.n} got a badge."},
 	{"lvl_skate_style", "level:skate", "DEPORTES", "En el skate park, {P} estrenó un truco: caerse con estilo. {N} puntos del jurado.",

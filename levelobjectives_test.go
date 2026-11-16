@@ -89,7 +89,7 @@ var objCases = []objCase{
 	// ---- TANDA 1 (helpers in levelobjectives_t1_test.go) ----
 	{key: "beach", met: func(g *Game) { t1KillLifeguards(g, 3); g.run.kills[0][kcKnife] = 5 },
 		fail: func(g *Game) { t1KillLifeguards(g, 2); g.run.kills[0][kcKnife] = 5 }, failsNow: true},
-	{key: "neon", met: func(g *Game) { g.objBump(objBlackK, 6) }, fail: func(g *Game) { g.objBump(objBlackK, 5) }},
+	{key: "neon", met: func(g *Game) { bankKillVIPs(g, 2) }, fail: func(g *Game) { bankKillVIPs(g, 1) }},
 	{key: "ranch", met: func(g *Game) { g.run.kills[0][kcPoison] = 4 }, fail: func(g *Game) { g.run.kills[0][kcPoison] = 3; g.run.kills[0][kcKnife] = 40 }},
 	{key: "alcala", met: func(g *Game) { g.objBump(objTerraceK, 5) }, fail: func(g *Game) { g.objBump(objTerraceK, 4) }},
 	{key: "boat", met: func(g *Game) { g.run.seen[0] = 2 }, fail: func(g *Game) { g.run.seen[0] = 3 }, failsNow: true},
@@ -104,7 +104,7 @@ var objCases = []objCase{
 	{key: "highway", met: func(g *Game) { g.stars, g.starFloor = 1, 1 }, fail: func(g *Game) { g.stars = 2 }, failsNow: true},
 	{key: "italy", met: func(g *Game) { g.objBump(objArenaK, 6) }, fail: func(g *Game) { g.objBump(objArenaK, 5) }},
 	{key: "train", met: func(g *Game) { g.objBump(objRailK, 4) }, fail: func(g *Game) { g.objBump(objRailK, 3) }},
-	{key: "cake", met: func(g *Game) { g.objBump(objCakeK, 4) }, fail: func(g *Game) { g.objBump(objCakeK, 3) }},
+	{key: "cake", met: func(g *Game) { g.objBump(objDrinkK, 6) }, fail: func(g *Game) { g.objBump(objDrinkK, 5) }}, // the OKTOBERFEZT
 	{key: "disco70", met: func(g *Game) { g.objBump(objDanceK, 8) }, fail: func(g *Game) { g.objBump(objDanceK, 7) }},
 	{key: "pirate", met: func(g *Game) { g.objBump(objCannonK, 5) }, fail: func(g *Game) { g.objBump(objCannonK, 4) }},
 	{key: "station", met: func(g *Game) { g.objBump(objZeroGK, 5) }, fail: func(g *Game) { g.objBump(objZeroGK, 4) }},
@@ -126,6 +126,8 @@ var objCases = []objCase{
 
 // Every example objective: met -> green chip, toast, medal when the party is won (once); failed -> no medal.
 func TestLevelObjectiveExamples(t *testing.T) {
+	t.Cleanup(func() { vipEliminated = map[string]bool{} })
+	t.Cleanup(func() { vipEliminated = map[string]bool{} })
 	g := medalGame(t)
 	for _, c := range objCases {
 		g.objTries = nil

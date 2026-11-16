@@ -1,8 +1,9 @@
 package main
 
 // ---------------------------------------------------------------------------
-// Texts and per-party tables of the three parties that come before the space station (campaign.go): the BIRTHDAY
-// party ("cake"), the HOCKEY rink ("hockey") and the 70s DISCO ("disco70"). They are merged from init() so that the
+// Texts and per-party tables of the HOCKEY rink ("hockey") and the 70s DISCO ("disco70"). (v1.5.x: the BIRTHDAY party
+// left the campaign; its icon "cake" is now the OKTOBERFEZT's, whose tables are in oktoberfest_text.go. The birthday's
+// title stays here for its generator, which no party uses.) They are merged from init() so that the
 // shared tables (genres, kinds of party, hints, venue lines) keep their own files untouched. Generic parody only.
 // ---------------------------------------------------------------------------
 
@@ -20,22 +21,13 @@ func init() {
 		partyTypeOfTitle[t] = s
 	}
 	// indoors for the party events (partyevents.go): the living room, the rink and the disco hall
-	for _, id := range []string{"cake", "hockey", "disco70"} {
+	for _, id := range []string{"hockey", "disco70"} {
 		partyIndoorIcons[id] = true
 	}
 	// the goal and the tip of the title card (levelhint.go)
-	hintThemes["cake"] = hintTheme{"Cumpleaños: que nadie sople las velas", "Entre globos y regalos hay rincones ciegos"}
 	hintThemes["hockey"] = hintTheme{"Hockey: la pista es tuya, el hielo no", "En el hielo se patina: frena antes de la banda"}
 	hintThemes["disco70"] = hintTheme{"Disco setentera: aquí el que baila, cae", "Las baldosas brillan: mézclate con la gente"}
 	// what the guests say about the place (venuelines.go): 6 lines each
-	venueLines["cake"] = []venueLine{
-		{"¡Que sople, que sople la vela grande!", "Let them blow out the big candle!"},
-		{"Yo vine solo por la tarta. Y por la tarta", "I only came for the cake. And the cake"},
-		{"Este gorro me aprieta, pero me veo genial", "This hat pinches, but I look great"},
-		{"¿Alguien ha visto el regalo del cumpleañero?", "Has anyone seen the birthday gift?"},
-		{"Los globos ya van por el segundo pinchazo", "The balloons are on their second pop"},
-		{"Cumplo treinta y tantos... otra vez", "I turn thirty-something... again"},
-	}
 	venueLines["hockey"] = []venueLine{
 		{"¡Ese árbitro necesita gafas!", "That referee needs glasses!"},
 		{"Patino fatal, pero con mucha dignidad", "I skate badly, but with great dignity"},
@@ -66,8 +58,6 @@ func init() {
 		"Prórroga sin árbitro":       "Overtime without a referee",
 		"Fiebre de pata de elefante": "Bell-bottom fever",
 
-		"Cumpleaños: que nadie sople las velas":          "Birthday: let nobody blow out the candles",
-		"Entre globos y regalos hay rincones ciegos":     "Balloons and presents make blind corners",
 		"Hockey: la pista es tuya, el hielo no":          "Hockey: the rink is yours, the ice is not",
 		"En el hielo se patina: frena antes de la banda": "You skate on ice: brake before the boards",
 		"Disco setentera: aquí el que baila, cae":        "70s disco: whoever dances, falls",
@@ -77,7 +67,7 @@ func init() {
 			langDataEN[k] = v
 		}
 	}
-	for _, id := range []string{"cake", "hockey", "disco70"} {
+	for _, id := range []string{"hockey", "disco70"} {
 		for _, l := range venueLines[id] {
 			if _, ok := langDataEN[l.es]; !ok {
 				langDataEN[l.es] = l.en
@@ -88,13 +78,6 @@ func init() {
 
 // pVenue: one brief of the newspaper that only the parties of the three new venues can print (newspaper.go).
 var pVenue = map[string][]paperTxt{
-	"cake": {
-		tx("La tarta gigante duró once minutos. La fiesta, bastante menos.", "The giant cake lasted eleven minutes. The party, quite a bit less."),
-		tx("El cumpleañero no sopló las velas: se las apagaron por él.", "The birthday guest never blew out the candles: someone did it for him."),
-		tx("El mago del cumpleaños dice que el truco era hacer desaparecer invitados.", "The birthday magician says the trick was making guests disappear."),
-		tx("Los globos sobrevivieron. Los gorros de cono, no tanto.", "The balloons survived. The cone hats, not so much."),
-		tx("Entre los regalos había una tarta y una sorpresa bastante peor.", "Among the presents there was a cake and a much worse surprise."),
-	},
 	"hockey": {
 		tx("El partido se suspendió por una pelea. Nadie sabe quién empezó, todos saben quién acabó.", "The match was stopped by a brawl. Nobody knows who started it, everybody knows who finished it."),
 		tx("Un invitado patinó diez metros sin querer. Dice que fue su mejor actuación.", "A guest skated ten meters by accident. He says it was his best performance."),

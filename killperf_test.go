@@ -160,18 +160,27 @@ func TestKillPerfCarDriverDies(t *testing.T) {
 	t.Skip("no stalled car with its driver out in the street levels tried")
 }
 
+// oldBirthdayIdx: v1.5.x took the FIESTA DE CUMPLEAÑOS out of the campaign (the OKTOBERFEZT has its place and its
+// icon "cake"); its generator stays, so the tests of its decorative entertainers load it appended to levelDefs (with
+// the icon it always had) and keep checking that code.
+func oldBirthdayIdx(t *testing.T) int {
+	t.Helper()
+	partyGame(t)
+	d := genNamed("birthday", 331, "FIESTA DE CUMPLEAÑOS")
+	if d == nil {
+		t.Fatal("no birthday generator")
+	}
+	d.Icon = "cake"
+	n := len(levelDefs)
+	levelDefs = append(levelDefs, d)
+	t.Cleanup(func() { levelDefs = levelDefs[:n] })
+	return n
+}
+
 // The two decorative entertainers of the birthday party (clown and magician props): the prop goes and a body stays,
 // and that party has no magic show any more.
 func TestKillPerfBirthdayEntertainers(t *testing.T) {
-	idx := -1
-	for i := range campaignLevels {
-		if i < len(levelDefs) && levelDefs[i].Icon == "cake" && !campaignRetired(i) {
-			idx = i
-		}
-	}
-	if idx < 0 {
-		t.Fatal("no birthday party in the campaign")
-	}
+	idx := oldBirthdayIdx(t)
 	g := peLoad(t, idx, false)
 	var ents []*Prop
 	for _, pr := range g.lvl.Props {
@@ -203,12 +212,7 @@ func TestKillPerfBirthdayEntertainers(t *testing.T) {
 
 // The magician of the birthday party stabbed in the middle of his show (the show runs at the prop).
 func TestKillPerfBirthdayMagicianMidShow(t *testing.T) {
-	idx := -1
-	for i := range campaignLevels {
-		if i < len(levelDefs) && levelDefs[i].Icon == "cake" && !campaignRetired(i) {
-			idx = i
-		}
-	}
+	idx := oldBirthdayIdx(t)
 	for seed := int64(1); seed <= 6; seed++ {
 		peLoadSeed = seed
 		g := peLoad(t, idx, false)

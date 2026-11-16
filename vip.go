@@ -258,7 +258,7 @@ var vipPlan = map[string]string{
 
 // suitPlan: gold suits lying around outside the VIP zone, by title (the zone itself always has one).
 var suitPlan = map[string]int{
-	"HOUSE PARTY": 1, "DISCOTECA": 1, "CASINO": 1, "CRUCERO NOCTURNO": 1, "ESTADIO": 1, "FESTIVAL": 1,
+	"HOUSE PARTY": 1, "DISCOTECA": 1, vegasTitle: 1, "CRUCERO NOCTURNO": 1, "ESTADIO": 1, "FESTIVAL": 1,
 	"PARQUE DE ATRACCIONES": 1, "CINE": 1, "ESTACIÓN ESPACIAL": 1,
 }
 
@@ -457,12 +457,19 @@ var vipCache = map[vipCacheKey]*vipPlaced{}
 // before buildLevel and clears it after; every other buildLevel call (tests, generators, flashbacks) gets a bare level.
 var vipDecision string
 
+// vipKeepClear: while buildLevel builds a level with a VIP zone, the rectangles of the zone (carpet, trigger, gate)
+// that ensureBooth must not fill (a chair of ensureItems right in front of the gate closed it: CEMENTERIO, v1.6.0).
+var vipKeepClear []Rect
+
 // buildLevel: the level of a definition; when vipDecision names a VIP it gets its zone (the definition is copied
 // with the small decoration under the carpet removed and the cordon added; levels.go is never touched).
 func buildLevel(def *LevelDef) *Level {
 	if id := vipDecision; id != "" && !vipOff && !vipBuilding && def.Title != "" {
 		if nd, z := vipPlace(def, id); nd != nil {
+			// the placers of buildLevelRaw (ensureItems, phones...) keep off the carpet, its cordon and the gate
+			vipKeepClear = []Rect{z.in, z.trig, z.gate}
 			l := buildLevelRaw(nd)
+			vipKeepClear = nil
 			zc := *z
 			zc.id = id // the cache is per style, not per VIP
 			zc.extra = nil

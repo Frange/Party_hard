@@ -345,12 +345,11 @@ func TestPevMagicianFailsSometimesAndBirthdayHasNoSecondOne(t *testing.T) {
 	// (vipForce + several dice): the carpet once swept the decorative magician away and a second one came.
 	prevForce, prevLS := vipForce, peLoadSeed
 	t.Cleanup(func() { vipForce, peLoadSeed = prevForce, prevLS })
+	// (v1.5.x: the birthday is out of the campaign, its generator is loaded on its own: oldBirthdayIdx, killperf_test.go)
+	bIdx := oldBirthdayIdx(t)
 	for run := 0; run < 7; run++ {
 		vipForce, peLoadSeed = run > 0, int64(run)
-		for _, idx := range peEligible(g, "magician") {
-			if levelDefs[idx].Icon != "cake" {
-				continue
-			}
+		for _, idx := range []int{bIdx} {
 			g3 := peLoad(t, idx, false)
 			deco := false
 			for _, p := range g3.lvl.Props {

@@ -26,7 +26,7 @@ import (
 // the cemetery, the cinema, the stations, the circuit, the snow, the indoor ice rink or the retired disco). v1.4.1: the
 // disco (retired) and the hockey rink (indoor) were taken out so the crew stays at most at 2/3 of the levels.
 var tvIcons = map[string]bool{"house": true, "beach": true, "neon": true, "eiffel": true, "funfair": true, "festival": true,
-	"skate": true, "roof": true, "casino": true, "highway": true, "cake": true, "disco70": true}
+	"skate": true, "roof": true, "casino": true, "highway": true, "disco70": true}
 
 const (
 	tvActLen    = 24.0

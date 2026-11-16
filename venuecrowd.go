@@ -35,14 +35,14 @@ func crowdKind(def *LevelDef) string {
 		return ""
 	}
 	switch def.Icon {
-	case "cake", "hockey", "disco70", "italy", "pirate":
+	case "hockey", "disco70", "italy", "pirate": // (v1.5.x: the birthday left; "cake" is the OKTOBERFEZT: costume.go dresses it)
 		return def.Icon
 	}
 	return ""
 }
 
 // crowdChance: share of the guests that arrive dressed for the party.
-var crowdChance = map[string]float64{"cake": 0.5, "hockey": 0.45, "disco70": 0.92, "italy": 0.45, "pirate": 0.9}
+var crowdChance = map[string]float64{"hockey": 0.45, "disco70": 0.92, "italy": 0.45, "pirate": 0.9}
 
 // crowdSpec dresses one guest.
 func crowdSpec(kind string, r *rand.Rand) CharSpec {

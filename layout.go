@@ -39,13 +39,6 @@ var layoutPlans = map[string][][]layoutMove{
 		{{"bed", 0, Vec{660, 346}}, {"table", 3, Vec{790, 343}}, {"table", 2, Vec{710, 140}}},
 		{{"bbq", 1, Vec{70, 190}}, {"bench", 0, Vec{250, 395}}, {"tv", 0, Vec{470, 262}}},
 	},
-	// GLOW NEON (level3): the buffet crosses the roof, the lounge table, a sofa, the umbrellas and a palm.
-	// The bar and its stools, the DJ, the ropes of the dance floor and the helipads stay.
-	"neon": {
-		{{"buffet", 0, Vec{700, 330}}, {"table", 0, Vec{240, 300}}},
-		{{"sofa", 1, Vec{880, 400}}, {"table", 0, Vec{800, 330}}, {"umbrella", 1, Vec{72, 410}}},
-		{{"table", 0, Vec{700, 300}}, {"palm", 1, Vec{740, 250}}, {"umbrella", 0, Vec{72, 120}}},
-	},
 	// ROOFTOP PARTY (level2): sunbeds, the lounge table, a sofa and the dumpster. Pool, minibar, DJ, buffet stay.
 	"roof": {
 		{{"sunbed", 0, Vec{240, 200}}, {"table", 0, Vec{720, 330}}},

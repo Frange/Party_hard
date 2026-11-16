@@ -67,7 +67,7 @@ func paperPhotoScene(f paperFacts) int {
 	if f.kills > 0 || f.cuffed > 0 {
 		cand = append(cand, sceneHouse, sceneHouse)
 	}
-	if f.poison > 0 || f.venue == "cake" {
+	if f.poison > 0 {
 		cand = append(cand, sceneCake, sceneCake)
 	} else {
 		cand = append(cand, sceneCake)

@@ -51,8 +51,6 @@ type blackoutState struct {
 	spark   float64 // seconds of the next spark flash
 	flash   float64 // seconds left of the visible spark
 	panel   Vec     // the fuse box
-	left    int     // blackouts still to come after this one (GLOW NEON objective, levelobjectives_t1.go)
-	obj     bool    // planned by the objective of the level, not by the dice
 }
 
 // dbgBlackout: -blackout forces the event in every party (debug).
@@ -114,7 +112,6 @@ func (g *Game) blackoutSight() float64 {
 }
 
 func (g *Game) updateBlackout(dt float64) {
-	g.objBlackoutPlan() // GLOW NEON: the blackouts of its objective, always (levelobjectives_t1.go)
 	b := &g.blk
 	if !b.planned || b.done || g.stealth || g.lvl == nil {
 		return
@@ -140,10 +137,6 @@ func (g *Game) updateBlackout(dt float64) {
 		b.t, b.done, b.flash = 0, true, 0
 		g.snd.Play("clac")
 		g.say(blackoutBack[g.rng.Intn(len(blackoutBack))])
-		if b.left > 0 { // another one later (GLOW NEON objective)
-			b.left--
-			b.started, b.done, b.at = false, false, g.time+objBlackGap
-		}
 	}
 }
 
