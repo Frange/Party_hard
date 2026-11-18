@@ -11,7 +11,7 @@ import (
 //
 // Before: EVERY level had one 28-68 s after the start and, after each one was caught, up to two more 70-130 s later.
 // Now (killerRegulation):
-//   - a level has a killer with probability killerChance (0.42 since v1.4.1, owner: "voy por la 12 y no he visto
+//   - a level has a killer with probability killerChance (0.85 now, 0.42 since v1.4.1, owner: "voy por la 12 y no he visto
 //     ninguno"; 0.30 before, 0.22 until 2026-11-12), at a random moment (killerAtMin..killerAtMax, 30 s - 2:00); never
 //     two parties in a row where one CAME: on average about 1 party in 3-4 (0.30). The old slow-player accelerator
 //     (3:30, one comes anyway) was REMOVED: it gave a killer to almost every long party;
@@ -27,7 +27,7 @@ import (
 
 const (
 	killerRegulation  = true
-	killerChance      = 0.42 // per party; with no back-to-back parties the real rate is p/(1+p) = ~0.30 (about 1 in 3-4)
+	killerChance      = 0.85 // per party (v1.8.x, 0.42 before: only 3 cards after 25 parties); with no back-to-back parties the real rate is p/(1+p) = ~0.46 (about 1 in 2)
 	killerAtMin       = 30.0
 	killerAtMax       = 120.0
 	killerSecondAfter = 300.0 // 5:00

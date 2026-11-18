@@ -46,8 +46,10 @@ func floorAvg(kind string) (color.RGBA, bool) {
 		return rgb(0x15121f), true
 	case "disco70":
 		return rgb(0x0e0a14), true
-	case "dash", "rug", "rink", "water", "helipad", "barcelona", "paris": // (the painted backdrops: nobody stands on them)
+	case "dash", "rug", "rink", "water", "helipad", "barcelona", "paris", "vegas": // (the painted backdrops: nobody stands on them)
 		return color.RGBA{}, false
+	case "vgstrip": // the boulevard of LAS VEGAS, painted by code (vegas_backdrop.go): its dark asphalt
+		return rgb(0x2c2a36), true
 	}
 	b := stylizeFloor(kind, genFloor(kind, 0))
 	var r, g, bl, n float64

@@ -6,7 +6,7 @@ import (
 	"testing"
 )
 
-// PLAZA DE TOROS: the wild bull (bullwild.go) and its objective "No mates: que lo haga el toro" (levelobjectives.go).
+// PLAZA DE TOROS: the wild bull (bullwild.go) and its objective "No mates a nadie con el cuchillo" (levelobjectives.go).
 
 // bwParty: the campaign bullring armed as a medal party, the wild bull loose, the RNG pinned by seed.
 func bwParty(t *testing.T, seed int64) *Game {
@@ -40,7 +40,7 @@ func bwGuest(g *Game) *Guest {
 func TestBullWildOnlyInTheCampaignBullring(t *testing.T) {
 	g := bwParty(t, 1)
 	if d := dist(g.bw.bull.pos, g.lvl.NearestFree(bwToril)); d > 1 {
-		t.Errorf("the bull starts at %v, not in the toriles", g.bw.bull.pos)
+		t.Errorf("the bull starts at %v, not at its start point", g.bw.bull.pos)
 	}
 	bulls := 0
 	for _, a := range g.animals {
@@ -100,14 +100,14 @@ func TestBullWildKillsAGuestNotThePlayers(t *testing.T) {
 			}
 		}
 	}
-	b.state, b.timer, g.bw.lookT = aIdle, 5, 0
+	b.state, b.timer, g.bw.lookT, b.face = aIdle, 5, 0, 1
 	bodies, total, stars, points := len(g.bodies), g.total, g.stars, g.points
-	for i := 0; i < 60*6 && !gu.dead; i++ {
+	for i := 0; i < 60*40 && g.objCount(objBullK) == 0; i++ {
 		g.updateAnimals(1.0 / 60)
 		g.time += 1.0 / 60
 	}
-	if !gu.dead {
-		t.Fatalf("the bull did not kill the guest (bull %v state %d, guest %v)", b.pos, b.state, gu.pos)
+	if g.objCount(objBullK) == 0 {
+		t.Fatalf("the bull did not kill anybody (bull %v state %d, guest %v)", b.pos, b.state, gu.pos)
 	}
 	if len(g.bodies) != bodies+1 || !g.bodies[len(g.bodies)-1].reported || g.bodies[len(g.bodies)-1].byPlayer {
 		t.Error("no body, or a body the police would come for")
@@ -129,7 +129,7 @@ func TestBullWildKillsAGuestNotThePlayers(t *testing.T) {
 	}
 }
 
-// A guest who runs goes to one of the 4 gates (they never move: bullring_test.go) and leaves the party there: gone,
+// A guest who runs goes to one of the 4 gates (documented in bullring_test.go) and leaves the party there: gone,
 // out of the kill target, the HUD figures stay right.
 func TestBullWildGuestsLeaveByTheGates(t *testing.T) {
 	g := bwParty(t, 3)
@@ -137,7 +137,8 @@ func TestBullWildGuestsLeaveByTheGates(t *testing.T) {
 	g.bw.bull.state, g.bw.bull.timer = aIdle, 1e9
 	g.bw.armT = 1e9
 	gates := map[int]bool{}
-	for k, start := range []Vec{{bullCX + 60, bullCY}, {bullCX, bullCY + 60}, {bullCX - 60, bullCY}, {bullCX, bullCY - 60}} {
+	// v1.6.1: the ruedo is an oval much wider than tall, so the starts sit near each gate (bullring_geo.go)
+	for k, start := range []Vec{{bullCX + 190, bullCY}, {bullCX, bullCY + 70}, {bullCX - 190, bullCY}, {bullCX, bullCY - 70}} {
 		gu := bwGuest(g)
 		gu.pos, gu.state, gu.path = g.lvl.NearestFree(start), gIdle, nil
 		g.bwStartFlee(gu, -1)
@@ -198,29 +199,72 @@ func TestBullWildPlayerTwoHits(t *testing.T) {
 	}
 }
 
-// The objective: any kill of the player breaks it at once (by hand, with his poison, with his trap); the bull's do not.
+// The objective (v1.7.0): only a kill of the knife / hands breaks it (guests, guards, cops); poison, traps, blasts, a
+// contraption with no cause, and the bull's kills do not. No time limit: still met long after 2 minutes.
 func TestBullWildObjectiveYourKills(t *testing.T) {
-	for _, how := range []string{"hand", "poison", "trap"} {
+	for _, how := range []string{"hand", "guard", "cop", "poison", "trap", "blast", "credit", "zombie"} {
 		g := bwParty(t, 5)
-		if s, _ := g.objChip(); s != "OBJ BAJAS TUYAS 0" {
+		if s, _ := g.objChip(); s != "OBJ SIN CUCHILLO" {
 			t.Errorf("chip at the start %q", s)
 		}
 		gu := bwGuest(g)
+		knife := true
 		switch how {
 		case "hand":
 			g.killGuest(gu, true)
+		case "guard":
+			if len(g.guards) == 0 {
+				t.Fatal("no guard")
+			}
+			g.killGuard(g.guards[0])
+		case "cop":
+			c := &Cop{pos: gu.pos}
+			g.cops = append(g.cops, c)
+			g.stabCop(c)
+		case "zombie": // the zombie the player stabs (credit, no heat): still his knife
+			g.credit, g.noHeat, g.killCause = true, true, kcKnife
+			g.killGuest(gu, false)
+			g.credit, g.noHeat = false, false
 		case "poison": // the way poison.go kills
+			knife = false
 			g.credit, g.killCause = true, kcPoison
 			g.killGuest(gu, false)
 			g.credit = false
 		case "trap": // the way a trap the player set kills (credit, kcTrap)
-			g.credit, g.killCause = true, kcTrap
+			knife = false
+			g.credit = true
+			g.trapKill(gu)
+			g.credit = false
+		case "blast":
+			knife = false
+			g.credit, g.killCause = true, kcBlast
+			g.killGuest(gu, false)
+			g.credit = false
+		case "credit": // a credited contraption that names no cause: never the knife
+			knife = false
+			g.credit = true
 			g.killGuest(gu, false)
 			g.credit = false
 		}
+		g.time = 200 // well past 2 minutes: no clock of any kind
 		g.objTick()
-		if s, _ := g.objChip(); s != "OBJ FALLADO" || g.objMet() {
-			t.Errorf("%s: chip %q, met %v", how, s, g.objMet())
+		s, _ := g.objChip()
+		if knife && (s != "OBJ FALLADO" || g.objMet()) {
+			t.Errorf("%s: chip %q, met %v (a knife kill must break it)", how, s, g.objMet())
+		}
+		if !knife && (s == "OBJ FALLADO" || !g.objMet() || g.run.killsOf(0) == 0) {
+			t.Errorf("%s: chip %q, met %v, kills %d (only the knife breaks it)", how, s, g.objMet(), g.run.killsOf(0))
+		}
+	}
+	// the RETO never draws a 2-minute clock (or the same rule) in the bullring
+	o := objectiveFor("bull")
+	for _, id := range []string{"calma", "sincuchillo"} {
+		found := false
+		for _, c := range o.clash {
+			found = found || c == id
+		}
+		if !found {
+			t.Errorf("RETO %q can be drawn in the bullring", id)
 		}
 	}
 	g := bwParty(t, 6)
@@ -317,5 +361,109 @@ func TestBullWildTexts(t *testing.T) {
 		if len(s) > 48 || len(langDataEN[s]) > 48 || langDataEN[s] == "" {
 			t.Errorf("%q -> %q", s, langDataEN[s])
 		}
+	}
+}
+
+// v1.8.0: the bull starts INSIDE the ruedo (the sand) whatever the seed, and the bullring has no horse.
+func TestBullStartsInsideRuedoNoHorse(t *testing.T) {
+	for seed := int64(1); seed <= 8; seed++ {
+		g := bwParty(t, seed)
+		p := g.bw.bull.pos
+		if !bullEll(p.X, p.Y, bullCX, bullCY, bullSandRX-8, bullSandRY-8) {
+			t.Errorf("seed %d: the bull starts at %v, outside the ruedo", seed, p)
+		}
+		for _, a := range g.animals {
+			if a.kind == animHorse {
+				t.Errorf("seed %d: a horse in the bullring", seed)
+			}
+		}
+		for _, a := range g.lvl.Def.Animals {
+			if a.Kind == "horse" {
+				t.Errorf("seed %d: a horse spawn in the bullring def", seed)
+			}
+		}
+	}
+}
+
+// v1.8.0: no radar. The bull only picks what it can see (range, cone in front, sight line); a policeman in range is a
+// valid target and its horns daze him; the pick is not always the nearest.
+func TestBullPicksOnlyWhatItSees(t *testing.T) {
+	g := bwParty(t, 3)
+	a := g.bw.bull
+	a.pos, a.face = Vec{bullCX, bullCY}, 1
+	g.bw.calmT = 0
+	for _, gu := range g.guests {
+		gu.moving = false
+	}
+	// a still guest behind the bull, beyond the sense radius, and one far ahead: never seen
+	if _, ok := g.bwSees(a, Vec{a.pos.X - 90, a.pos.Y}, false); ok {
+		t.Error("sees a guest behind it")
+	}
+	if _, ok := g.bwSees(a, Vec{a.pos.X + bwSee + 20, a.pos.Y}, false); ok {
+		t.Error("sees a still guest beyond its range")
+	}
+	if _, ok := g.bwSees(a, Vec{a.pos.X + bwSee + 20, a.pos.Y}, true); !ok {
+		t.Error("does not see a runner in front just beyond the still range")
+	}
+	if _, ok := g.bwSees(a, Vec{a.pos.X + bwSeeMove + 20, a.pos.Y}, true); ok {
+		t.Error("sees a runner beyond the moving range")
+	}
+	if _, ok := g.bwSees(a, Vec{a.pos.X - 20, a.pos.Y}, false); !ok {
+		t.Error("does not feel what is touching it")
+	}
+	for i := 0; i < 200; i++ {
+		if v := g.bwPick(a); v != nil {
+			pos := g.bwTargetPos(v)
+			if _, ok := g.bwSees(a, pos, true); !ok {
+				t.Fatalf("picked %T at %v that it cannot see", v, pos)
+			}
+		}
+	}
+}
+
+func TestBullChargesPoliceInRange(t *testing.T) {
+	g := bwParty(t, 5)
+	a := g.bw.bull
+	a.pos, a.face = Vec{bullCX - 40, bullCY}, 1
+	g.bw.calmT = 0
+	g.bw.cool, g.bw.lookT = 0, 0
+	for _, gu := range g.guests { // nobody else around
+		gu.pos = Vec{40, 40}
+	}
+	g.p.pos = Vec{40, 500}
+	c := &Cop{pos: Vec{bullCX + 30, bullCY}, kind: unitPolice}
+	g.cops = append(g.cops, c)
+	t.Cleanup(func() {
+		for i, o := range g.cops {
+			if o == c {
+				g.cops = append(g.cops[:i], g.cops[i+1:]...)
+				break
+			}
+		}
+	})
+	got := false
+	for i := 0; i < 60 && !got; i++ {
+		if v := g.bwPick(a); v == c {
+			got = true
+		}
+	}
+	if !got {
+		t.Fatal("never picks the policeman in range and in front")
+	}
+	c.smogT = 0
+	g.bwHit(a, c)
+	if c.smogT <= 0 {
+		t.Error("the horns do not daze the policeman")
+	}
+	// the pick is not always the nearest: with two visible, both get chosen over many looks
+	d := &Cop{pos: Vec{bullCX + 70, bullCY + 10}, kind: unitPolice}
+	g.cops = append(g.cops, d)
+	seen := map[any]bool{}
+	for i := 0; i < 200; i++ {
+		seen[g.bwPick(a)] = true
+	}
+	g.cops = g.cops[:len(g.cops)-1]
+	if !seen[c] || !seen[d] {
+		t.Errorf("only %d different picks among two visible", len(seen))
 	}
 }

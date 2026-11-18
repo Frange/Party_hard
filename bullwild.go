@@ -4,6 +4,7 @@ import (
 	"flag"
 	"math"
 	"math/rand"
+	"sort"
 )
 
 // ---------------------------------------------------------------------------
@@ -29,20 +30,27 @@ import (
 const (
 	bwWalk       = 42.0  // wandering speed
 	bwCharge     = 150.0 // charging speed (a running guest makes ~55)
-	bwSee        = 210.0 // how far it sees a guest
-	bwRageSee    = 320.0 // ...when it has not charged for bwRageAfter seconds
-	bwRageAfter  = 30.0
+	bwSee        = 150.0 // how far it sees a still guest, straight ahead (v1.8.0: no radar)
+	bwSeeMove    = 210.0 // ...one that moves or runs in front of it
+	bwSense      = 36.0  // anything this close is felt even behind it
+	bwConeCos    = 0.35  // cone of sight: cos of the half angle (about 70 degrees each side of where it faces)
+	bwRageSee    = 320.0 // ...when it has not charged for bwRageAfter seconds (then it sees all around)
+	bwRageAfter  = 20.0
+	bwAttention  = 0.6   // chance that a look finds a target at all (the rest of the time it is distracted)
+	bwMissP      = 0.25  // chance that a charge goes wide and passes by
+	bwPickAmong  = 3     // it picks at random among this many of the nearest visible ones
 	bwPlayerSee  = 110.0 // it charges a player only this close (and only if he is the nearest)
 	bwPlayerRest = 12.0  // seconds it leaves a player alone after hitting him
 	bwRest       = 7.0   // pause after a charge
 	bwWarn       = 0.9   // "MUUU!" before the charge
-	bwChargeMax  = 3.0   // a charge gives up after this
+	bwChargeMax  = 2.2   // a charge gives up after this
 	bwWitness    = 140.0 // guests this close who see the kill run away
 	bwWitnessP   = 0.6   // ...each one with this chance (the rest freeze and stay)
 	bwScare      = 70.0  // guests this close to the "MUUU!" run away
 	bwFleeMax    = 40.0  // a guest who could not reach his gate in this time slips out anyway
 	bwRumour     = 1     // guests anywhere who hear of each kill and leave too
-	bwStartT     = 2.5   // the bull waits in the toriles a moment at the start
+	bwCopDaze    = 4.0   // seconds a policeman or guard stays dazed after the horns
+	bwStartT     = 2.5   // the bull waits in the ruedo a moment at the start
 )
 
 // objective counters of the bullring (g.objBump / g.objCount, levelobjectives.go)
@@ -51,13 +59,13 @@ const (
 	objBullFled = "bullfled"  // people who left through the gates
 )
 
-// bwGateR: the distance from the centre of the ruedo of the exit point of each gate (east, south, west, north):
-// in the passage of the gate, beyond the barrier and the callejón (the gates themselves are not touched).
+// bwGateDeg: the direction of each gate from the centre of the ruedo (east, south, west, north). The exit point of
+// each one is bullGateExit (bullring_geo.go): in the esplanade, just outside the stands, at the end of its passage.
 var bwGateDeg = [4]float64{0, 90, 180, 270}
-var bwGateR = [4]float64{228, 205, 228, 205}
 
-// bwToril: where the bull comes out (the west gate, the toriles), inside its passage.
-var bwToril = Vec{bullCX - 186, bullCY}
+// bwToril: where the bull starts: INSIDE the ruedo (the sand), a bit west of the centre (v1.8.0, asked by the user: it
+// used to wait in the toriles passage). Fixed, so every seed starts it in the ring.
+var bwToril = Vec{bullCX - 90, bullCY + 10}
 
 type bullWild struct {
 	lvl      *Level
@@ -112,13 +120,12 @@ func (g *Game) bwActive() bool {
 	return g.bw != nil && g.bw.lvl == g.lvl && g.bullWildOn()
 }
 
-// bullWildArm: the bull of the level becomes the wild one and goes to the toriles.
+// bullWildArm: the bull of the level becomes the wild one and starts inside the ruedo.
 func (g *Game) bullWildArm() {
 	w := &bullWild{lvl: g.lvl, armT: g.time, rng: rand.New(rand.NewSource(g.rng.Int63())),
 		flee: map[*Guest]*bwFlee{}, hits: map[*Player]int{}, restP: map[*Player]float64{}}
 	for i := range w.exits {
-		a := bwGateDeg[i] * math.Pi / 180
-		w.exits[i] = g.lvl.NearestFree(Vec{bullCX + math.Cos(a)*bwGateR[i], bullCY + math.Sin(a)*bwGateR[i]})
+		w.exits[i] = g.lvl.NearestFree(bullGateExit(i))
 	}
 	for _, a := range g.animals {
 		if a.kind == animBull && !a.dead {
@@ -237,7 +244,11 @@ func (g *Game) updateBullWild(a *Animal, dt float64) {
 		if int(a.anim*8) != int((a.anim-dt)*8) {
 			g.burst(Vec{a.pos.X - a.face*10, a.pos.Y - 1}, 2, 28, rgb(0xb8a888), 0.45, 2, -20)
 		}
-		if dist(a.pos, t) < 16 {
+		if dist(a.pos, t) < 16 && w.rng.Float64() < bwMissP { // it goes wide and passes by
+			a.state, a.timer, a.path, a.victim = aIdle, 1.5, nil, nil
+			w.cool = bwRest
+			a.icon, a.iconT = "...", 1
+		} else if dist(a.pos, t) < 16 {
 			g.bwHit(a, a.victim)
 			// whoever stands right in its way falls too (one at most)
 			for _, gu := range g.guests {
@@ -273,7 +284,7 @@ func (g *Game) updateBullWild(a *Animal, dt float64) {
 		if w.lookT > 0 || w.cool > 0 {
 			return
 		}
-		w.lookT = 0.25
+		w.lookT = 0.6
 		if v := g.bwPick(a); v != nil {
 			a.state, a.timer, a.victim, a.path = aWarn, bwWarn, v, nil
 			a.icon, a.iconT = "MUUU!", 1.2
@@ -300,34 +311,97 @@ func (g *Game) bwTargetPos(v any) Vec {
 			return Vec{}
 		}
 		return t.pos
+	case *Cop:
+		for _, c := range g.cops {
+			if c == t {
+				return t.pos
+			}
+		}
+	case *Guard:
+		if !t.dead {
+			return t.pos
+		}
 	}
 	return Vec{}
 }
 
-// bwPick: the nearest guest it sees (in range, in sight); a player only when he is the nearest and close.
-func (g *Game) bwPick(a *Animal) any {
+// bwCand is something the bull may charge: a guest, the player, a policeman or a guard.
+type bwCand struct {
+	v any
+	d float64
+}
+
+// bwSees: can the bull notice a thing at pos (moving or not)? Limited range, a cone in front of it (it faces left or
+// right), line of sight; the moving or running ones are seen further; whatever is very close is felt anyway.
+func (g *Game) bwSees(a *Animal, pos Vec, moving bool) (float64, bool) {
 	w := g.bw
-	see := bwSee
-	if w.calmT > bwRageAfter {
-		see = bwRageSee
+	d := dist(pos, a.pos)
+	rage := w.calmT > bwRageAfter
+	rng := bwSee
+	if moving {
+		rng = bwSeeMove
 	}
-	var best any
-	bd := see
+	if rage {
+		rng = bwRageSee
+	}
+	if d >= rng {
+		return d, false
+	}
+	if !rage && d >= bwSense {
+		if d < 1 || (pos.X-a.pos.X)*a.face/d < bwConeCos {
+			return d, false
+		}
+	}
+	return d, g.lvl.LOS(a.pos, pos)
+}
+
+// bwCandidates: everything it can see now, nearest first.
+func (g *Game) bwCandidates(a *Animal) []bwCand {
+	w := g.bw
+	var out []bwCand
+	add := func(v any, pos Vec, moving bool) {
+		if d, ok := g.bwSees(a, pos, moving); ok {
+			out = append(out, bwCand{v, d})
+		}
+	}
 	for _, gu := range g.guests {
 		if gu.out() || gu.py != nil || gu.state == gKiller || gu.state == gLift || gu.inside != nil {
 			continue
 		}
-		if d := dist(gu.pos, a.pos); d < bd && g.lvl.LOS(a.pos, gu.pos) {
-			best, bd = gu, d
+		_, fleeing := w.flee[gu]
+		add(gu, gu.pos, gu.moving || fleeing)
+	}
+	for _, c := range g.cops { // the police on the scene are valid targets too (v1.8.0)
+		if c.medic || c.veh != nil || c.climb > 0 {
+			continue
+		}
+		add(c, c.pos, c.moving)
+	}
+	for _, gd := range g.guards {
+		if gd.dead || gd.vip != 0 || g.guardAsleep(gd) {
+			continue
+		}
+		add(gd, gd.pos, gd.moving)
+	}
+	if p := g.p; p != nil && !p.dead && !p.hidden && g.time >= w.restP[p] {
+		if d, ok := g.bwSees(a, p.pos, p.moving); ok && d < bwPlayerSee {
+			out = append(out, bwCand{p, d})
 		}
 	}
-	p := g.p
-	if p != nil && !p.dead && !p.hidden && g.time >= w.restP[p] {
-		if d := dist(p.pos, a.pos); d < bwPlayerSee && d < bd && g.lvl.LOS(a.pos, p.pos) {
-			best = p
-		}
+	sort.SliceStable(out, func(i, j int) bool { return out[i].d < out[j].d })
+	return out
+}
+
+// bwPick: distracted a good part of the time; otherwise one of the nearest few it sees (at random, not always the
+// closest), or nothing.
+func (g *Game) bwPick(a *Animal) any {
+	w := g.bw
+	c := g.bwCandidates(a)
+	if len(c) == 0 || w.rng.Float64() > bwAttention {
+		return nil
 	}
-	return best
+	n := minI(len(c), bwPickAmong)
+	return c[w.rng.Intn(n)].v
 }
 
 // bwHit: the horns reach someone.
@@ -353,6 +427,18 @@ func (g *Game) bwHit(a *Animal, v any) {
 		}
 		g.burst(Vec{t.pos.X, t.pos.Y - 20}, 8, 60, rgb(0xffe060), 0.4, 2, 100)
 		g.say("¡Revolcón! Otra cornada y no lo cuentas")
+	case *Cop, *Guard: // the police are knocked silly: dazed and coughing for a while (smogT), no stars for the player
+		var pos Vec
+		switch c := t.(type) {
+		case *Cop:
+			c.smogT, pos = math.Max(c.smogT, bwCopDaze), c.pos
+			c.icon, c.iconT = "!", 1
+		case *Guard:
+			c.smogT, pos = math.Max(c.smogT, bwCopDaze), c.pos
+		}
+		a.sprayT = 0.7
+		g.snd.Play("thud")
+		g.burst(Vec{pos.X, pos.Y - 18}, 8, 60, rgb(0xffe060), 0.4, 2, 100)
 	case *Guest:
 		if t.out() {
 			return

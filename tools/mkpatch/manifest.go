@@ -65,12 +65,12 @@ func forbiddenReason(rel string) string {
 	return ""
 }
 
-// readVersionTxt: "Party Hardy v1.0.0" -> "1.0.0".
+// readVersionTxt: "Party Hardy v1.0.0" (up to 1.7.x) or "Party Rock! v1.8.0" -> version.
 func readVersionTxt(b []byte) (string, error) {
 	s := strings.TrimSpace(string(b))
 	i := strings.LastIndex(s, " v")
-	if !strings.HasPrefix(s, "Party Hardy v") || i < 0 {
-		return "", fmt.Errorf("VERSION.txt no tiene el formato 'Party Hardy vX.Y.Z': %q", s)
+	if !(strings.HasPrefix(s, "Party Hardy v") || strings.HasPrefix(s, "Party Rock! v")) || i < 0 {
+		return "", fmt.Errorf("VERSION.txt no tiene el formato 'Party Rock! vX.Y.Z': %q", s)
 	}
 	v := s[i+2:]
 	if _, ok := parseSemver(v); !ok {
@@ -101,7 +101,7 @@ func openRelease(zipPath, platform string) (*zipContent, error) {
 	}
 	c := &zipContent{Files: map[string]*zip.File{}, Reader: r}
 	m := &c.Manifest
-	m.Game, m.Platform, m.ZipPrefix = "Party Hardy", platform, prefix
+	m.Game, m.Platform, m.ZipPrefix = "Party Rock!", platform, prefix
 	dirs := map[string]bool{}
 	parentOfFile := map[string]bool{}
 	for _, f := range r.File {

@@ -301,7 +301,7 @@ func TestStashRatioAndKinds(t *testing.T) {
 			}
 		}
 	}
-	if tot < 40*20 {
+	if tot < 40*18 { // v1.7.0: booths, closets... keep a minimum distance between them (a few less per party)
 		t.Fatalf("only %d containers in the whole campaign", tot)
 	}
 	if r := float64(with) / float64(tot); r < 0.10 || r > 0.28 {

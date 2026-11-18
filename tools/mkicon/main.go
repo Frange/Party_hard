@@ -1,4 +1,4 @@
-// mkicon regenerates the icon of Party Hardy (window, .exe, .app) from code.
+// mkicon regenerates the icon of Party Rock! (window, .exe, .app) from code.
 //
 //	go run ./tools/mkicon            (from the project root)
 //
@@ -29,16 +29,16 @@ var (
 	bg     = color.RGBA{10, 9, 18, 255}
 	ring   = color.RGBA{34, 22, 66, 255}
 	shadow = color.RGBA{50, 0, 82, 255}
-	cyan   = color.RGBA{99, 215, 248, 255}
+	yellow = color.RGBA{255, 208, 48, 255}
 )
 
-// 10 wide x 14 high letters, strokes 3 px thick.
-var hardy = map[byte][]string{
-	'H': {"###....###", "###....###", "###....###", "###....###", "###....###", "###....###", "##########", "##########", "###....###", "###....###", "###....###", "###....###", "###....###", "###....###"},
-	'A': {"...####...", "..######..", ".###..###.", ".###..###.", "###....###", "###....###", "###....###", "##########", "##########", "###....###", "###....###", "###....###", "###....###", "###....###"},
+// 10 wide x 14 high letters of ROCK (strokes 3 px thick); the "!" is 3 wide.
+var rock = map[byte][]string{
 	'R': {"########..", "#########.", "###...###.", "###....###", "###....###", "###...###.", "#########.", "########..", "###..###..", "###...###.", "###....###", "###....###", "###....###", "###....###"},
-	'D': {"########..", "#########.", "###...###.", "###....###", "###....###", "###....###", "###....###", "###....###", "###....###", "###....###", "###....###", "###...###.", "#########.", "########.."},
-	'Y': {"###....###", "###....###", ".###..###.", ".###..###.", "..######..", "..######..", "...####...", "...####...", "...####...", "...####...", "...####...", "...####...", "...####...", "...####..."},
+	'O': {"..######..", ".########.", "###....###", "###....###", "###....###", "###....###", "###....###", "###....###", "###....###", "###....###", "###....###", "###....###", ".########.", "..######.."},
+	'C': {"..########", ".#########", "###.......", "###.......", "###.......", "###.......", "###.......", "###.......", "###.......", "###.......", "###.......", "###.......", ".#########", "..########"},
+	'K': {"###....###", "###...###.", "###..###..", "###.###...", "#######...", "######....", "#####.....", "######....", "#######...", "###.###...", "###..###..", "###...###.", "###....###", "###....###"},
+	'!': {"###", "###", "###", "###", "###", "###", "###", "###", "###", "...", "...", "###", "###", "###"},
 }
 
 // 5x7 letters of PARTY.
@@ -91,21 +91,29 @@ func master() *image.RGBA {
 						if pass == 0 {
 							px(ax+1, ay+1, shadow, pu)
 						} else {
-							px(ax, ay, cyan, pu)
+							px(ax, ay, yellow, pu)
 						}
 					}
 				}
 			}
 		}
 	}
-	// HARDY: 5 letters x 10 + 4 gaps of 1 = 54 wide (art pixels of 8 px)
-	left, top := (grid-54-1)/2, 28
-	pink, violet := color.RGBA{255, 40, 110, 255}, color.RGBA{145, 62, 225, 255}
-	for i, ch := range []byte("HARDY") {
-		for r, row := range hardy[ch] {
+	// ROCK!: R O C K (10 wide) + "!" (3 wide), gaps of 1 = 47 wide (art pixels of 8 px), centred like PARTY
+	word := []byte("ROCK!")
+	xs := make([]int, len(word))
+	total := 0
+	for i, ch := range word {
+		xs[i] = total
+		total += len(rock[ch][0]) + 1
+	}
+	total--
+	left, top := (grid-total)/2, 28
+	red, violet := color.RGBA{255, 42, 58, 255}, color.RGBA{145, 62, 225, 255}
+	for i, ch := range word {
+		for r, row := range rock[ch] {
 			for c, v := range row {
 				if v == '#' {
-					ax, ay := left+i*11+c, top+r
+					ax, ay := left+xs[i]+c, top+r
 					px(ax+1, ay+1, shadow, unit) // drop shadow
 					px(ax-1, ay, shadow, unit)   // outline pieces
 					px(ax+1, ay, shadow, unit)
@@ -115,12 +123,12 @@ func master() *image.RGBA {
 			}
 		}
 	}
-	for i, ch := range []byte("HARDY") {
-		col := lerp(pink, violet, float64(i)/4)
-		for r, row := range hardy[ch] {
+	for i, ch := range word {
+		col := lerp(red, violet, float64(i)/float64(len(word)-1))
+		for r, row := range rock[ch] {
 			for c, v := range row {
 				if v == '#' {
-					px(left+i*11+c, top+r, col, unit)
+					px(left+xs[i]+c, top+r, col, unit)
 				}
 			}
 		}

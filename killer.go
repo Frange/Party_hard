@@ -166,6 +166,7 @@ func (g *Game) updateSlasher(dt float64) {
 		s.timer -= dt
 		if s.timer <= 0 {
 			s.state = slGone
+			g.killerDefeated(s.name) // caught by the police: his card unlocks too
 			g.points += 250
 			g.sayNews("killer_catch", nil)
 			g.snd.Play("win")
@@ -655,10 +656,7 @@ func (g *Game) removeCop(c *Cop) {
 // unitForStars maps a criminality level to the responder tier that handles it.
 func unitForStars(stars int) int {
 	u := unitForStarsRaw(stars)
-	for u > unitPolice && !policeTierOpen(u) { // strictly in order (goalcops.go)
-		u--
-	}
-	return u
+	return minI(u, len(policeGroups())-1) // only the types that have come, strictly in order (police_groups.go, goalcops.go)
 }
 
 func unitForStarsRaw(stars int) int {
@@ -720,7 +718,12 @@ func (g *Game) starsTarget() int {
 // current tier keeps searching, so there is never a gap with nobody
 // investigating.
 func (g *Game) escalateTo(kind int) {
-	if kind == g.respKind || kind == g.pendingUnit {
+	if kind == g.respKind || kind == g.pendingUnit || g.comisariaNow() { // COMISARÍA: no car ever comes
+		return
+	}
+	// v1.8.0: a tier is never sent below the one already committed in this case (on scene, on the way or the floor
+	// reached before an escape): the rating only goes up until a capture
+	if kind < g.respKind || kind < g.pendingUnit || kind < g.floorUnit() {
 		return
 	}
 	g.pendingUnit = kind
@@ -753,20 +756,22 @@ func (g *Game) updateStars(dt float64) {
 		return
 	}
 	// which group handles the case follows the share of the party the player has
-	// killed, not the stars (police_groups.go)
+	// killed (police_groups.go); the stars follow the group (v1.7.1, syncStars)
 	g.updatePoliceGroup()
-	if !g.playerHeat() && g.stars <= 1 && g.starFloor == 0 {
+	committed := maxI(g.respKind, g.pendingUnit)
+	if !g.playerHeat() && g.stars <= 1 && g.starFloor == 0 && committed <= unitPolice {
 		g.stars = 0
 		return
 	}
-	// stars only go up: they are the criminality rating (HUD, trophies, newspaper)
+	// the criminality rating asks for a tier (located kills, the VIP, the countdown) and never goes down
 	if target := g.starsTarget(); target > g.stars {
 		g.stars = target
-		g.statMax("stars", target)
 		if g.stars > g.starFloor {
 			g.starFloor = g.stars
 		}
 	}
+	g.syncStars()
+	g.statMax("stars", g.stars)
 	g.clampStars() // the countdown or the VIP may have pushed them past the types that have come
 }
 
@@ -826,7 +831,7 @@ func (g *Game) drawSlasher(dst *ebiten.Image, s *Slasher) {
 	}
 	pos := s.pos
 	swim := g.lvl.InPool(pos)
-	g.glowAt(dst, Vec{pos.X, pos.Y - 20}, 18, color.RGBA{220, 20, 20, 48})
+	g.glowChar(dst, pos, color.RGBA{220, 20, 20, 48})
 	g.drawActor(dst, s.cs, anim, phase, pos, s.dir, 0, swim)
 	g.termDraw(dst, s)
 	if s.state == slCuffed || (s.state == slHunt && g.lastKiller.kind == suspSlasher && g.policeCalled) {
@@ -853,10 +858,8 @@ func (g *Game) unitFor(medic bool) int {
 	if medic {
 		return 0
 	}
-	if g.pendingUnit >= 0 {
-		return g.pendingUnit
-	}
-	return g.respKind
+	// v1.8.0: never below the tier committed in the case (on scene, pending or the floor kept after an escape)
+	return maxI(maxI(g.pendingUnit, g.respKind), g.floorUnit())
 }
 
 // drawUnitCar: the patrol car of the FBI, the army, SWAT or the Pawer Rangers (pi, painted per
@@ -1021,6 +1024,7 @@ func (g *Game) vehicleDestroyed(v *Vehicle) {
 	case 4:
 		if !v.spawned && g.slasher != nil && g.slasher.state == slArrive {
 			g.slasher.state = slGone
+			g.killerDefeated(g.slasher.name) // crushed by the tank: his card unlocks too
 			g.say("¡El tanque ha aplastado el coche fúnebre con el asesino dentro!")
 		}
 	case 6:

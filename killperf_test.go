@@ -248,7 +248,8 @@ func TestKillPerfBirthdayMagicianMidShow(t *testing.T) {
 // The stage: the band and the DJ are guests and die to the knife like any guest (they count for the party: one alive
 // less, the total of the party does not change), and the DJ's death is noted (the music changes, game.go).
 func TestKillPerfStageBandAndDJ(t *testing.T) {
-	want := map[string]bool{"HOUSE PARTY": true, "MIAMI BEACH": true, "PLAZA DE TOROS": true, comisariaTitle: true}
+	// (v1.7.0: MIAMI BEACH was rebuilt with a DJ only; the band of the OKTOBERFEZT stands in for its old concert)
+	want := map[string]bool{"HOUSE PARTY": true, "MIAMI BEACH": true, "PLAZA DE TOROS": true, comisariaTitle: true, oktoberTitle: true}
 	seen := map[string]bool{}
 	for i := range campaignLevels {
 		if i >= len(levelDefs) || !want[levelDefs[i].Title] || campaignRetired(i) {

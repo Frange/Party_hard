@@ -504,15 +504,15 @@ func TestPaperTitleLettersAndBanner(t *testing.T) {
 // "Press to continue" on the newspaper goes STRAIGHT on to what the old results page led to (no extra screen).
 func TestPaperContinueGoesStraightOn(t *testing.T) {
 	defer flowReset()
-	g := flowGame(2, false)
+	g := flowGame(campaignAtSlot(1), false) // row 2 (v1.7.0 order: the cruise) -> row 3 (BARCELONA)
 	if g.mode != ModeLevelDone {
 		t.Fatal("setup")
 	}
 	g.levelDoneContinue()
-	if g.mode == ModeLevelDone || g.mode != ModePlay || g.levelIdx != 3 {
+	if g.mode == ModeLevelDone || g.mode != ModePlay || g.levelIdx != campaignAtSlot(2) {
 		t.Fatalf("after the newspaper: mode %v level %d, want the next party", g.mode, g.levelIdx)
 	}
-	g = flowGame(4, false) // the car interlude comes next, not another results page
+	g = flowGame(campaignAtSlot(4), false) // row 5: the car interlude comes next, not another results page
 	g.levelDoneContinue()
 	if g.mode != ModeInterlude {
 		t.Fatalf("after party 5: mode %v, want the interlude", g.mode)

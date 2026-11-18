@@ -104,17 +104,18 @@ func TestHeroForcedEachKind(t *testing.T) {
 	for _, c := range cases {
 		lv := append([]int(nil), c.lv...)
 		r.Shuffle(len(lv), func(i, j int) { lv[i], lv[j] = lv[j], lv[i] })
-		ok, last := false, ""
-		for i, idx := range lv {
-			if i >= 8 {
+		ok, last, tries := false, "", 0
+		for _, idx := range lv {
+			if tries >= 8 {
 				break
 			}
 			g := peLoad(t, idx, c.two)
 			heroLv = heroLevel{}
-			if c.kind == hkWater && !heroAddPool(g) {
-				last = "no room for a pool"
+			if c.kind == hkWater && !heroAddPool(g) { // a party with no room for the test pool is not a try (v1.7.0: the
+				last = "no room for a pool" // clock-seeded shuffle drew 8 crowded ones in a row)
 				continue
 			}
+			tries++
 			dbgPartyEvent = c.flag
 			s, starts, why := heroWatch(t, g, 40)
 			dbgPartyEvent = ""
@@ -417,7 +418,8 @@ func TestUmbrellasOnlyInTheRainAndOnlySome(t *testing.T) {
 // never drawn over a player.
 func TestUmbrellaInsideTheGuestAndNeverOverThePlayer(t *testing.T) {
 	for _, idx := range umbStormLevels() {
-		if cs := levelDefs[idx].CharScale; cs != 0 && cs != 1 {
+		// the people of a rainy level may be a little smaller (the circuit, v1.8.0: 0.9, umbMinScale) but not much
+		if cs := levelDefs[idx].CharScale; cs != 0 && cs != 1 && cs < umbMinScale {
 			t.Errorf("level %d has rain and small people (%.2f): the umbrella would be too big", idx, cs)
 		}
 	}

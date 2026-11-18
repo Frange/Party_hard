@@ -41,9 +41,8 @@ func init() {
 	dogNoIcons["pirate"] = true
 	levelIconColors["pirate"] = 0x8a3a3a // rum red: the menu swatch of the party
 	genLabels["pirate"] = "Barco pirata" // the editor's name of the generator
-	// no entry in ambientPlan (it keeps 10-14 levels, ambient_test.go): since v1.4.0 the bay animates on its own
-	// (pirate_sea.go: wave crests, a dolphin, a shark's fin);
-	// the sky animates on its own (seasky.go: the ship on the horizon, the passing pirate ship)
+	// no entry in ambientPlan (it keeps 10-14 levels, ambient_test.go): the stormy night animates on its own
+	// (pirate_sea.go: whitecaps, a dolphin, a shark's fin; pirate_night.go: lightning, the ghost ship, fog, the kraken)
 
 	for k, v := range map[string]string{
 		title: "PIRATE SHIP",
@@ -55,6 +54,27 @@ func init() {
 		"tesoro":                                "treasure",
 		"¡Un tesoro! Doblones para el bolsillo": "Treasure! Doubloons for your pocket",
 		"Barco pirata":                          "Pirate ship",
+		// the acts of the galleon (pirate_acts.go)
+		"Girar la ruleta":                   "Spin the wheel",
+		"Tirar por la plancha":              "Throw it off the plank",
+		"ruleta":                            "wheel",
+		"¡Doblones!":                        "Doubloons!",
+		"¡Un cofre de oro!":                 "A chest of gold!",
+		"¡El gran tesoro!":                  "The big treasure!",
+		"¡Calavera! Mala suerte, grumete":   "Skull! Bad luck, cabin boy",
+		"¡A ver mi suerte!":                 "Let's try my luck!",
+		"¡Socorro!":                         "Help!",
+		"¡Un monstruo!":                     "A monster!",
+		"¡El KRAKEN! ¡Lejos de la borda!":   "The KRAKEN! Keep away from the rail!",
+		pirParrotBody:                       "Body on board! Body on board!",
+		"¡Rrrron! ¡Más rrron!":              "Rrrum! More rrrum!",
+		"¡Doblones! ¡Doblones!":             "Doubloons! Doubloons!",
+		"¡Al abordaje! ¡Rrraaak!":           "Board her! Rrraaak!",
+		"¡El capitán no sabe nadar!":        "The captain can't swim!",
+		"¡Grumete guapo! ¡Grumete guapo!":   "Pretty cabin boy! Pretty cabin boy!",
+		"¡Cuidado con el krrraken!":         "Beware the krrraken!",
+		"¡Galleta! ¡Quiero galleta!":        "Cracker! Want a cracker!",
+		"¡Por la plancha! ¡Por la plancha!": "Walk the plank! Walk the plank!",
 	} {
 		if _, ok := langDataEN[k]; !ok {
 			langDataEN[k] = v

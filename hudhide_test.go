@@ -1,6 +1,7 @@
 package main
 
 import (
+	"regexp"
 	"strings"
 	"testing"
 
@@ -130,7 +131,7 @@ func TestHUDHideAmbulanceFollows(t *testing.T) {
 		g.drawReviveHud(img)
 		n := 0
 		for _, tx := range textRec.texts {
-			if !strings.Contains(tx.s, "AMBULANCIA") && !strings.Contains(tx.s, "[") { // the label over the phone belongs to the map
+			if !strings.Contains(tx.s, "AMBULANCIA") && !strings.Contains(tx.s, "[") && !regexp.MustCompile(`^\d+:\d\d$`).MatchString(tx.s) { // the label over the phone and the clock over the hurt one belong to the map
 				n++
 			}
 		}

@@ -22,7 +22,7 @@ func init() {
 	const title = comisariaTitle
 	genreOfTitle[title] = "disco"
 	partyTypeOfTitle[title] = "Jubilación del comisario"
-	hintThemes[comIcon] = hintTheme{"Comisaría: la jubilación más corta del cuerpo", "Diez agentes de guardia: que no te vean actuar"}
+	hintThemes[comIcon] = hintTheme{hintComKill, hintComPhones} // v1.7.0: the officers can be killed here; no phones (levelhint.go)
 	venueLines[comIcon] = []venueLine{
 		{"¡Por el comisario y su pensión!", "To the chief and his pension!"},
 		{"Treinta años de servicio y ni una multa", "Thirty years on duty and not one ticket"},
@@ -52,10 +52,8 @@ func init() {
 	for k, v := range map[string]string{
 		title: "PRECINCT",
 		"Jubilación del comisario: tarta, discursos y diez agentes de guardia.": "The chief retires: cake, speeches and ten officers on duty.",
-		"Jubilación del comisario":                       "The chief's farewell",
-		"Comisaría: la jubilación más corta del cuerpo":  "Precinct: the shortest retirement on the force",
-		"Diez agentes de guardia: que no te vean actuar": "Ten officers on duty: do not let them see you",
-		"Comisaría": "Precinct",
+		"Jubilación del comisario": "The chief's farewell",
+		"Comisaría":                "Precinct",
 	} {
 		if _, ok := langDataEN[k]; !ok {
 			langDataEN[k] = v

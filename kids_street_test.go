@@ -22,10 +22,10 @@ func TestKidStreetFitMatchesTheLevels(t *testing.T) {
 	}
 }
 
-// kidStreetWant: the campaign parties (1-based) where the three ride outside today (12, the skate park, has its
-// bowls instead).
-var kidStreetWant = map[int]bool{1: true, 3: true, 5: true, 7: true, 9: true, 11: true, 14: true, 16: true, 18: true,
-	20: true, 22: true, 24: true, 26: true} // (v1.4.0: ALCALÁ DE HENARES is party 7 and GUADALAJARA 16: the ones after them moved)
+// kidStreetWant: the ROWS of the party list (1-based, v1.7.0 order) where the three ride outside today (15, the skate
+// park, has its bowls instead; 18 the train station has no open ground; 21 the pirate ship and 25 the station never).
+var kidStreetWant = map[int]bool{1: true, 3: true, 5: true, 7: true, 9: true, 11: true, 13: true, 16: true, 19: true,
+	22: true, 24: true}
 
 var kidStreetDebug func(string, ...any)
 
@@ -108,11 +108,12 @@ func TestKidStreetExactlyEveryOtherParty(t *testing.T) {
 	kidStreetAllThree(t) // v1.4.1: each kid rolls whether he comes; here the three come to check the rule
 	got := map[int]bool{}
 	tricksAll := 0
-	for idx := range campaignLevels {
+	for row := 0; row < campaignShown(); row++ { // the rows of the list (v1.7.0 order; the retired ones are never played)
+		idx := campaignAtSlot(row)
 		g := peLoad(t, idx, false)
 		kidStreetDebug = t.Logf
 		t.Cleanup(func() { kidStreetDebug = nil })
-		n := idx + 1
+		n := row + 1
 		icon := campaignLevels[idx].icon
 		if g.kidStreetActive() {
 			got[n] = true
@@ -162,14 +163,14 @@ func TestKidStreetExactlyEveryOtherParty(t *testing.T) {
 	if tricksAll < 12 {
 		t.Errorf("only %d tricks on the flat in %d parties", tricksAll, len(kidStreetWant))
 	}
-	for n := 1; n <= len(campaignLevels); n++ {
+	for n := 1; n <= campaignShown(); n++ {
 		if got[n] != kidStreetWant[n] {
 			t.Errorf("party %d: street kids %v, want %v", n, got[n], kidStreetWant[n])
 		}
 	}
 	// every other party: never two parties of the rule in a row, never three without (the skate park apart)
 	gap := 0
-	for n := 1; n <= len(campaignLevels); n++ {
+	for n := 1; n <= campaignShown(); n++ {
 		if got[n] {
 			gap = 0
 			if got[n+1] {
@@ -186,7 +187,7 @@ func TestKidStreetExactlyEveryOtherParty(t *testing.T) {
 // Two players: the kids come all the same, the 2P caps hold; a dead kid never comes back.
 func TestKidStreetTwoPlayersCapsAndNoRespawn(t *testing.T) {
 	kidStreetAllThree(t)
-	for _, idx := range []int{0, 2, 10} {
+	for _, idx := range []int{campaignAtSlot(0), campaignAtSlot(2), campaignAtSlot(10)} { // rows 1, 3 and 11
 		g := peLoad(t, idx, true)
 		kidStreetRun(g, 20)
 		kids := kidStreetAlive(g)

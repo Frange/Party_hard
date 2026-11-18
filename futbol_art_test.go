@@ -229,8 +229,8 @@ func TestFootballersCardsAndDetail(t *testing.T) {
 				t.Errorf("%s %s: tr(%q) = %q", lg, slug, m.name, got)
 			}
 			for _, s := range []string{m.name, tr(m.team)} {
-				if w := g.textW(s, 1); w > albumCardW-12 {
-					t.Errorf("%s %s: %q is %.0f px wide on a %.0f px card", lg, slug, s, w, albumCardW)
+				if w := g.textW(s, 1); w > albumNameW-4 {
+					t.Errorf("%s %s: %q is %.0f px wide on a %.0f px card", lg, slug, s, w, albumNameW+8)
 				}
 			}
 		}

@@ -285,7 +285,7 @@ func TestVIPSuitLetsYouIn(t *testing.T) {
 }
 
 func TestVIPAttackWakesTheStaff(t *testing.T) {
-	g := vipGame(t, "PARQUE DE ATRACCIONES", false)
+	g := vipGame(t, vegasTitle, false)
 	g.p.pos = g.lvl.Def.Start
 	door := vipStaff(g, vipDoor)[0]
 	g.p.pos = Vec{door.pos.X + 10, door.pos.Y}
@@ -445,7 +445,7 @@ func TestVIPGuardShiftOpensAWindow(t *testing.T) {
 }
 
 func TestVIPKillBonusPoliceAndGoal(t *testing.T) {
-	g := vipGame(t, "PARQUE DE ATRACCIONES", false)
+	g := vipGame(t, vegasTitle, false)
 	boss := vipStaff(g, vipBoss)[0]
 	d := vipByID(boss.vipID)
 	g.p.pos = Vec{boss.pos.X + 8, boss.pos.Y}
@@ -464,7 +464,7 @@ func TestVIPKillBonusPoliceAndGoal(t *testing.T) {
 		t.Error("snapshot must export the mark")
 	}
 	// with the suit nobody cuffs him, but the police still come
-	g2 := vipGame(t, "PARQUE DE ATRACCIONES", false)
+	g2 := vipGame(t, vegasTitle, false)
 	g2.p.suitT = 5
 	b2 := vipStaff(g2, vipBoss)[0]
 	g2.p.pos = Vec{b2.pos.X + 8, b2.pos.Y}
@@ -490,12 +490,12 @@ func TestVIPBehaviours(t *testing.T) {
 		t.Errorf("tough VIP died after %d blows, want %d", hits, vipByID("boxer").hp)
 	}
 	// flee: the rock star runs away from the intruder (v1.5.0: the FESTIVAL, his party, became the COMISARÍA; he is
-	// tried at the funfair)
-	oldPlan := vipPlan["PARQUE DE ATRACCIONES"]
-	t.Cleanup(func() { vipPlan["PARQUE DE ATRACCIONES"] = oldPlan })
-	vipPlan["PARQUE DE ATRACCIONES"] = "rockstar"
-	g = vipGame(t, "PARQUE DE ATRACCIONES", false)
-	vipPlan["PARQUE DE ATRACCIONES"] = oldPlan
+	// tried at LAS VEGAS since v1.7.0, the funfair left the campaign)
+	oldPlan := vipPlan[vegasTitle]
+	t.Cleanup(func() { vipPlan[vegasTitle] = oldPlan })
+	vipPlan[vegasTitle] = "rockstar"
+	g = vipGame(t, vegasTitle, false)
+	vipPlan[vegasTitle] = oldPlan
 	boss = vipStaff(g, vipBoss)[0]
 	start := boss.pos
 	g.p.pos = Vec{boss.pos.X - 18, boss.pos.Y}

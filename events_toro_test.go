@@ -350,11 +350,11 @@ func TestToroDebugFlag(t *testing.T) {
 	}
 	// peLoad starts a new party game (and clears the flag): the bull is forced there and the flag set again
 	toroForce = true
-	g = peLoad(t, campaignIdx("funfair"), false) // (v1.4.0: the ranch became BARCELONA; v1.5.0: the festival the COMISARÍA)
+	g = peLoad(t, campaignIdx("cake"), false) // (v1.4.0: the ranch became BARCELONA; v1.5.0: the festival the COMISARÍA; v1.7.0: the funfair left, the OKTOBERFEZT)
 	dbgPartyEvent = "toro:fall"
 	toroLvl = nil // the first session starts 3 s into the party (toroDue with the flag)
 	if g.lvl.bullRide() == nil {
-		t.Fatal("no bull in the funfair")
+		t.Fatal("no bull in the OKTOBERFEZT")
 	}
 	fell := false
 	for f := 0; f < 30*40 && !fell; f++ {

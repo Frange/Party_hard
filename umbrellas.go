@@ -96,6 +96,11 @@ func (g *Game) umbRaining() float64 {
 	return w.k
 }
 
+// umbMinScale: below this size of the people there is no umbrella (the umbrella is drawn at a fixed size and would
+// stick out of their sprite box): the island (0.7). The people of the circuit (0.9, v1.8.0; it has storms) keep it: it
+// sticks out of their box by 1 px at most.
+const umbMinScale = 0.9
+
 // umbrellaOf: the umbrella the guest holds open now (false = none).
 func (g *Game) umbrellaOf(gu *Guest) (umbLook, bool) {
 	k := g.umbRaining()
@@ -110,7 +115,7 @@ func (g *Game) umbrellaOf(gu *Guest) (umbLook, bool) {
 	case gToilet, gSleep, gLift, gZombie, gFlee, gScared, gSwim, gKiss, gPunch, gVomit:
 		return l, false
 	}
-	if g.lifeScale() < 0.9 { // the small people of some levels (none of them has a storm): no umbrella too big for them
+	if g.lifeScale() < umbMinScale { // the smaller people (the island: no storm there): no umbrella too big for them
 		return l, false
 	}
 	if gu.perf != "" || gu.inside != nil || gu.seat != nil || kidRiding(gu) || g.lvl.InPool(gu.pos) || !outdoorAt(g.lvl.Def, gu.pos) {

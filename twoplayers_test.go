@@ -105,7 +105,8 @@ func TestPunchBetweenPlayersNeverKills(t *testing.T) {
 	a, b := g.p, g.p2
 	a.pos, b.pos = Vec{300, 300}, Vec{312, 300}
 	a.dir = DirRight
-	g.stab()
+	a.cooldown = 0
+	g.hitPlayer(a, b) // v1.8.0: no player input reaches it any more (TestStabNeverHitsThePartner); traps may still knock down
 	if b.dead || b.knockT < hitDownT-0.01 || b.immT < hitDownT+hitSafeT-0.01 {
 		t.Fatalf("the punch must knock him down for %.0fs and protect him %.0fs more: dead=%v knock=%.2f imm=%.2f", hitDownT, hitSafeT, b.dead, b.knockT, b.immT)
 	}
@@ -114,7 +115,7 @@ func TestPunchBetweenPlayersNeverKills(t *testing.T) {
 	}
 	// a second punch right away does nothing
 	a.cooldown = 0
-	g.stab()
+	g.hitPlayer(a, b) // v1.8.0: no player input reaches it any more (TestStabNeverHitsThePartner); traps may still knock down
 	if b.knockT > hitDownT+0.01 || b.immT > hitDownT+hitSafeT+0.01 {
 		t.Fatal("the protection must not be extended or restarted by another punch")
 	}
@@ -130,7 +131,7 @@ func TestPunchBetweenPlayersNeverKills(t *testing.T) {
 		t.Error("he should be on his feet after 3 s")
 	}
 	a.cooldown = 0
-	g.stab()
+	g.hitPlayer(a, b) // v1.8.0: no player input reaches it any more (TestStabNeverHitsThePartner); traps may still knock down
 	if b.knockT > 0 {
 		t.Error("he cannot be punched again during the 5 s after getting up")
 	}
@@ -139,7 +140,7 @@ func TestPunchBetweenPlayersNeverKills(t *testing.T) {
 		t.Errorf("the protection should be over after 8 s, left %.2f", b.immT)
 	}
 	a.cooldown = 0
-	g.stab()
+	g.hitPlayer(a, b) // v1.8.0: no player input reaches it any more (TestStabNeverHitsThePartner); traps may still knock down
 	if b.knockT <= 0 {
 		t.Error("after the 5 s he can be punched again")
 	}
@@ -276,6 +277,24 @@ func TestTwoBotsDoNotStayStuck(t *testing.T) {
 					t.Fatalf("%s: player %d stuck for %.1f s at %.0f,%.0f", def.Title, i+1, still[i], pl.pos.X, pl.pos.Y)
 				}
 			}
+		}
+	}
+}
+
+// v1.8.0: a player can never hit the partner: no knock-down, no duplicated body, whether he stands or lies hurt.
+func TestStabNeverHitsThePartner(t *testing.T) {
+	for _, hurt := range []bool{false, true} {
+		g := twoGame(true)
+		g.guests, g.guards, g.cops = nil, nil, nil
+		g.p2.pos = Vec{g.p.pos.X + 8, g.p.pos.Y}
+		if hurt {
+			g.p2.dead, g.p2.deathWhy = true, "x"
+		}
+		bodies := len(g.bodies)
+		g.p.cooldown = 0
+		g.stab()
+		if g.p2.knockT != 0 || g.p2.immT != 0 || g.p2.dead != hurt || len(g.bodies) != bodies {
+			t.Fatalf("hurt=%v: the partner changed (knock %.1f dead %v bodies %d->%d)", hurt, g.p2.knockT, g.p2.dead, bodies, len(g.bodies))
 		}
 	}
 }

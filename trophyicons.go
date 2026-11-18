@@ -1127,8 +1127,8 @@ var trophyIcons = map[string]tIcon{
 	"t_w1":   {[]tLayer{tl("confetti", 4, 3), tl("partyhat", 8, 9)}, "1", 1},
 	"t_w5":   {[]tLayer{tl("bottle", 4, 5), tl("glass", 13, 11), tl("confetti", 5, 2)}, "5", 1},
 	"t_w15":  {[]tLayer{tl("face", 7, 9), tl("tophat", 7, 3), tl("bmoustache", 8, 16), tl("bowtie", 9, 19)}, "15", 2},
-	"t_w40":  {[]tLayer{tl("oldface", 7, 7), tl("eyepatch", 7, 10), tl("moustache", 8, 13), tl("partyhat", 9, 1)}, "40", 3},
-	"t_w100": {[]tLayer{tl("cup", 5, 7), tl("shades", 7, 8), tl("sparkle", 2, 3), tl("sparkle", 19, 4)}, "100", 4},
+	"t_w40":  {[]tLayer{tl("oldface", 7, 7), tl("eyepatch", 7, 10), tl("moustache", 8, 13), tl("partyhat", 9, 1)}, "25", 3},
+	"t_w100": {[]tLayer{tl("cup", 5, 7), tl("shades", 7, 8), tl("sparkle", 2, 3), tl("sparkle", 19, 4)}, "26", 4},
 	// police and stars
 	"t_nopolice": {[]tLayer{tl("copcap", 3, 11), tl("zzz", 13, 3)}, "", 0},
 	"t_fast":     {[]tLayer{tl("stopwatch", 9, 5), tl("speed", 3, 9), tl("cdrop", 19, 4)}, "", 0},
@@ -1136,9 +1136,8 @@ var trophyIcons = map[string]tIcon{
 	"t_s4":       {[]tLayer{tl("starxs", 3, 3), tl("starxs", 8, 3), tl("starxs", 13, 3), tl("starxs", 18, 3), tl("patrol", 4, 11)}, "", 0},
 	"t_s5":       {[]tLayer{tl("starxs", 2, 2), tl("starxs", 6, 2), tl("starxs", 10, 2), tl("starxs", 14, 2), tl("starxs", 18, 2), tl("heli", 3, 9)}, "", 0},
 	// special killers
-	"t_ki1":  {[]tLayer{tl("hockey", 7, 6), tl("xeyes", 7, 9), tl("bandage", 14, 6)}, "1", 1},
-	"t_ki5":  {[]tLayer{tl("zombie", 7, 7), tl("bandage", 8, 8), tl("bandage", 13, 14)}, "5", 2},
-	"t_ki15": {[]tLayer{tl("spray", 4, 6), tl("bug", 15, 9), tl("skullxs", 15, 15)}, "15", 3},
+	"t_ki1": {[]tLayer{tl("hockey", 7, 6), tl("xeyes", 7, 9), tl("bandage", 14, 6)}, "1", 1},
+	"t_ki5": {[]tLayer{tl("zombie", 7, 7), tl("bandage", 8, 8), tl("bandage", 13, 14)}, "5", 2},
 	// the law grows
 	"t_cop1": {[]tLayer{tl("fbi", 7, 3), tl("cuffs", 3, 17)}, "", 0},
 	"t_cop2": {[]tLayer{tl("soldier", 6, 6), tl("starxs", 3, 3), tl("starxs", 18, 3)}, "", 0},
@@ -1180,10 +1179,11 @@ var trophyIcons = map[string]tIcon{
 	"t_dog":  {[]tLayer{tl("dog", 7, 10), tl("cone", 6, 13), tl("bone", 2, 4)}, "30", 2},
 	"t_bird": {[]tLayer{tl("target", 5, 5), tl("duck", 7, 8)}, "40", 3},
 	// phones, ambulance, fire
-	"t_cut10": {[]tLayer{tl("phone", 3, 12), tl("cord", 14, 8), tl("scissors", 15, 2)}, "10", 1},
-	"t_medic": {[]tLayer{tl("ambulance", 4, 8), tl("heart", 15, 2)}, "3", 1},
-	"t_pyro":  {[]tLayer{tl("extinguisher", 4, 8), tl("flame", 13, 13), tl("cdrop", 13, 6)}, "", 0},
-	"t_tech3": {[]tLayer{tl("phone", 4, 10), tl("bandage", 9, 11), tl("wrench", 15, 4)}, "3", 1},
+	"t_cut10":    {[]tLayer{tl("phone", 3, 12), tl("cord", 14, 8), tl("scissors", 15, 2)}, "10", 1},
+	"t_medic":    {[]tLayer{tl("ambulance", 4, 8), tl("heart", 15, 2)}, "2", 1},
+	"t_jailhelp": {[]tLayer{tl("cuffs", 3, 12), tl("chain", 5, 3)}, "2", 1},
+	"t_pyro":     {[]tLayer{tl("extinguisher", 4, 8), tl("flame", 13, 13), tl("cdrop", 13, 6)}, "", 0},
+	"t_tech3":    {[]tLayer{tl("phone", 4, 10), tl("bandage", 9, 11), tl("wrench", 15, 4)}, "3", 1},
 	// secrets
 	"s_vipdance":  {[]tLayer{tl("crown", 4, 5), tl("note", 14, 3), tl("sneaker", 6, 13)}, "", 0},
 	"s_vip3":      {[]tLayer{tl("crown", 7, 11), tl("knife", 6, 2), tl("drop", 15, 17)}, "3", 1},
@@ -1235,7 +1235,7 @@ func trophyTile(t Trophy) uint32 {
 	switch t.stat {
 	case "kills":
 		return 0x5a1418
-	case "wins", "distinct", "best", "played":
+	case "wins", "distinct", "best", "played", "rows25", "rows26":
 		return 0x4a3a10
 	case "nopolice", "stars", "guards", "fast", "long":
 		return 0x142a4a

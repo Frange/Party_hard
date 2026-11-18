@@ -267,6 +267,10 @@ func TestStarsCappedByPoliceTypes(t *testing.T) {
 	for _, n := range []int{1, 3, 5} {
 		dbgPoliceGroups = n
 		g.stars, g.starFloor = 0, 5
+		// v1.7.1: the stars are the tier of the unit sent, so an officer must be on the case for the rating asked
+		// by the floor to send its unit (and the HUD to show it)
+		g.respKind, g.pendingUnit, g.swatKills = unitPolice, -1, 0
+		g.cops = []*Cop{{kind: unitPolice, state: cSweep}}
 		g.updateStars(1.0 / 60)
 		if g.stars != n || g.starFloor > n {
 			t.Errorf("%d types: %d stars (floor %d), want %d", n, g.stars, g.starFloor, n)

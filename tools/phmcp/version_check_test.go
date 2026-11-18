@@ -26,10 +26,10 @@ func TestVersionCheck(t *testing.T) {
 	os.WriteFile(filepath.Join(root, "version.go"), []byte("package main\n\nconst gameVersion = \"1.2.3\"\n"), 0o644)
 	os.WriteFile(filepath.Join(root, "CHANGELOG.md"), []byte("# x\n\n## [v1.2.3] - 2026-11-10 - menor\n\n## [v1.2.2] - 2026-11-09 - menor\n"), 0o644)
 	mac, win := filepath.Join(root, "m.zip"), filepath.Join(root, "w.zip")
-	zipWithVersion(t, mac, "mac/VERSION.txt", "Party Hardy v1.2.3\n")
-	zipWithVersion(t, win, "VERSION.txt", "Party Hardy v1.2.3\n")
+	zipWithVersion(t, mac, "mac/VERSION.txt", "Party Rock! v1.2.3\n")
+	zipWithVersion(t, win, "VERSION.txt", "Party Rock! v1.2.3\n")
 	reps := []*zipReport{verifyZip(mac, nil), verifyZip(win, nil)}
-	if reps[0].version != "Party Hardy v1.2.3" {
+	if reps[0].version != "Party Rock! v1.2.3" {
 		t.Fatalf("read %q", reps[0].version)
 	}
 	if line, ok := versionCheck(root, reps); !ok {

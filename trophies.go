@@ -62,8 +62,8 @@ var trophyList = []Trophy{
 		s.Top, s.Shirt, s.Shirt2, s.Pants, s.Accent = TopSuit, hx(0x0e0e12), hx(0xf4f4f8), hx(0x0e0e12), hx(0xd02828)
 	}, "Elegante para recibir a quien llega... y despedirlo.")},
 	{"t_w15", "Anfitrión", "Completa 15 fiestas.", "wins", 15, chr("tr_rey_fiesta", "El Rey de la Fiesta", "Corona dorada, capa roja y una copa siempre llena. Dice que la fiesta es suya.")},
-	{"t_w40", "Veterano", "Completa 40 fiestas.", "wins", 40, wep("katana", "Katana de leyenda", HoldMachete, "Una hoja con historia: ha cortado más fiestas que cebollas.")},
-	{"t_w100", "Imbatible", "Completa 100 fiestas.", "wins", 100, wr(shopOutfits, "out:tr_campeon", "Armadura de campeón", "outfit", func(s *CharSpec) {
+	{"t_w40", "Veterano", "Completa 25 fiestas distintas.", "rows25", 25, wep("katana", "Katana de leyenda", HoldMachete, "Una hoja con historia: ha cortado más fiestas que cebollas.")},
+	{"t_w100", "Imbatible", "Completa las 26 fiestas.", "rows26", 26, wr(shopOutfits, "out:tr_campeon", "Armadura de campeón", "outfit", func(s *CharSpec) {
 		s.Top, s.Shirt, s.Shirt2, s.Pants = TopArmor, hx(0xe8c040), hx(0xe8c040), hx(0x8a6a20)
 	}, "Dorada, pesada y totalmente innecesaria. Perfecta.")},
 	{"t_nopolice", "Sin testigos", "Completa una fiesta sin que nadie llame a la policía.", "nopolice", 1, wr(shopAccess, "hat:tr_seda", "Capucha de seda", "hat", func(s *CharSpec) { s.Hat, s.HatCol = HatNinja, hx(0x2a2a3a) }, "Tan silenciosa que ni tú te oyes.")},
@@ -77,7 +77,6 @@ var trophyList = []Trophy{
 	}, "El mejor uniforme para sorprender a la Interpol.")},
 	{"t_ki1", "Cazador de asesinos", "Derrota a un asesino especial.", "killers", 1, kil("tr_k_sombra", "La Sombra", "Un asesino que solo se ve cuando ya es tarde. Muy discreto.")},
 	{"t_ki5", "Matamonstruos", "Derrota a 5 asesinos especiales.", "killers", 5, wep("guadana", "Guadaña", HoldMachete, "Una hoja curva de la que huyen hasta los asesinos más duros.")},
-	{"t_ki15", "Exterminador", "Derrota a 15 asesinos especiales.", "killers", 15, kil("tr_k_rey_calavera", "El Rey Calavera", "Corona, capa y un reino de huesos. Los demás asesinos le hacen reverencias.")},
 	// police types: not bought any more, they arrive as the body count grows (see policeUnlocks)
 	{"t_cop1", "Llamada al FBI", "Mata a 500 personas en total: llega el FBI.", "kills", 500, evr("police:1", "Policía: FBI", "Molder y Skully acuden con 2 estrellas.")},
 	{"t_cop2", "El ejército toma la calle", "Mata a 1000 personas en total: llegan los militares.", "kills", 1000, evr("police:2", "Policía: Ejército", "Soldados con casco y fusiles, con 3 estrellas.")},
@@ -125,9 +124,10 @@ var trophyList = []Trophy{
 	{"t_cut10", "Cortacables", "Corta el cable de 10 teléfonos.", "cuts", 10, wr(shopOutfits, "out:tr_tecnico", "Mono de técnico", "outfit", func(s *CharSpec) {
 		s.Top, s.Shirt, s.Shirt2, s.Pants = TopLong, hx(0xf0c820), hx(0xf08a20), hx(0x2a3a5a)
 	}, "Amarillo y con muchos bolsillos. Con él nadie te pregunta qué haces junto al teléfono.")},
-	{"t_medic", "Equipo médico", "Revive 3 veces a tu compañero con la ambulancia.", "revives", 3, wr(shopOutfits, "out:tr_medico", "Bata de médico", "outfit", func(s *CharSpec) {
+	{"t_medic", "Equipo médico", "Cura 2 veces a tu compañero llamando a la ambulancia desde la cabina amarilla.", "revives", 2, wr(shopOutfits, "out:tr_medico", "Bata de médico", "outfit", func(s *CharSpec) {
 		s.Top, s.Shirt, s.Shirt2, s.Pants = TopLong, hx(0xf4f4f8), hx(0xf4f4f8), hx(0x3a8ab0)
 	}, "Blanca y con estetoscopio imaginario. Confía en mí, soy casi médico.")},
+	{"t_jailhelp", "Cómplice de fuga", "Ayuda 2 veces a tu compañero a escapar de la policía.", "jail_helps", 2, wr(shopAccess, "hat:tr_complice", "Gorra de cómplice", "hat", func(s *CharSpec) { s.Hat, s.HatCol = HatCap, hx(0x3a3a46) }, "Gris cárcel y con ganzúa en el ala. Nadie sospecha de quien lleva gorra.")},
 	{"t_pyro", "Bombero honorario", "Mata a un pirómano.", "pyros", 1, wr(shopAccess, "hat:tr_bombero", "Casco de bombero honorario", "hat", func(s *CharSpec) { s.Hat, s.HatCol = HatHardhat, hx(0xd02a2a) }, "Rojo brillante. Apaga lo que quieras, menos tu ego.")},
 	{"t_tech3", "Servicio técnico", "Consigue que los técnicos arreglen 3 teléfonos que tú cortaste.", "techs", 3, wr(shopAccess, "hat:tr_casco_tec", "Casco de técnico", "hat", func(s *CharSpec) { s.Hat, s.HatCol = HatHardhat, hx(0xf0c820) }, "Un casco amarillo de la furgoneta. Todavía huele a cable quemado.")},
 }
@@ -308,17 +308,29 @@ func (g *Game) updateToasts(dt float64) {
 		}
 		return
 	}
-	g.toasts[0].t += dt
+	if !(g.mode == ModePlay && g.bar.kind == barToast && g.barPaused()) { // a player under the bar (msgbar.go)
+		g.toasts[0].t += dt
+	}
 	if g.toasts[0].t > toastLife {
 		g.toasts = g.toasts[1:]
 	}
 }
+
+// trophyPill: a toast that is a trophy (not an objective / RETO / secret guest card): it drops from the top of the screen.
+func trophyPill(tt trophyToast) bool { return tt.medal == 0 && tt.reto == 0 && tt.secretGuest == 0 }
 
 func (g *Game) drawToast(dst *ebiten.Image) {
 	if len(g.toasts) == 0 || g.toastHeld() {
 		return
 	}
 	tt := g.toasts[0]
+	if g.mode == ModePlay && !trophyPill(tt) { // in a party the cards go to the message bar at the bottom (msgbar.go); the TROPHY slides from the top again (2026-11-18)
+		return
+	}
+	if trophyPill(tt) && (g.mode == ModeTrophies || g.trophyOv) { // over the OBJETIVOS panel the pill would hide its header: it goes to the free left column
+		g.drawToastSide(dst, tt)
+		return
+	}
 	w, h := 400.0, 64.0
 	if tt.medal > 0 { // the objective toast is not a trophy: the medal pill, as wide as its text needs
 		w, h = g.objToastW(tt), medalToastH
@@ -557,7 +569,11 @@ func (g *Game) drawTrophyPanel(dst *ebiten.Image) {
 	g.drawText(dst, fmt.Sprintf("%d/%d", g.trophySel+1, len(trophyList)), 910-g.textW(fmt.Sprintf("%d/%d", g.trophySel+1, len(trophyList)), 1), trophyInfoY+4, rgb(0x6a6680), 1)
 	if g.secretHidden(t) {
 		g.drawText(dst, "???  Trofeo secreto", trophyGridX, trophyInfoY, rgb(0xf4f0ff), 1.3)
-		g.drawText(dst, "Trofeo secreto: se descubre jugando.", trophyGridX, trophyInfoY+22, rgb(0xb8b0d0), 1)
+		if h := g.secretHintFor(t.id); h != "" { // a hint that does not give the condition away (trophies_hints.go)
+			g.drawText(dst, h, trophyGridX, trophyInfoY+22, rgb(0xb8b0d0), 1)
+		} else {
+			g.drawText(dst, "Trofeo secreto: se descubre jugando.", trophyGridX, trophyInfoY+22, rgb(0xb8b0d0), 1)
+		}
 	} else {
 		g.drawText(dst, t.name, trophyGridX, trophyInfoY, rgb(0xf4f0ff), 1.3)
 		g.drawText(dst, tag, trophyGridX+g.textW(t.name, 1.3)+16, trophyInfoY+2, tc, 1)
@@ -597,4 +613,55 @@ func policeNeed(id string) int {
 		}
 	}
 	return 0
+}
+
+// Toast beside the OBJETIVOS panel (the trophies screen and the in-game window): the left column, under the logo and
+// above the ATRÁS button, 16 px from the screen edge and from the panel (which starts at x = 230). It slides in from the
+// left and stacks its lines: the cup and the heading, the name, the prize (all fitted to the width).
+const (
+	toastSideX = 16.0
+	toastSideY = 140.0
+	toastSideW = 198.0
+	toastSideH = 106.0
+)
+
+func (g *Game) drawToastSide(dst *ebiten.Image, tt trophyToast) {
+	slide := 1.0
+	switch {
+	case tt.t < 0.45:
+		slide = tt.t / 0.45
+	case tt.t > toastLife-0.45:
+		slide = (toastLife - tt.t) / 0.45
+	}
+	slide = slide * slide * (3 - 2*slide)
+	w, h := toastSideW, toastSideH
+	x := math.Round(toastSideX - (w+toastSideX+6)*(1-slide))
+	y := toastSideY
+	fillRect(dst, x-2, y-2, w+4, h+4, rgba(0xffffff, 40))
+	fillRect(dst, x+8, y, w-16, h, rgb(0x14161e))
+	fillRect(dst, x, y+8, w, h-16, rgb(0x14161e))
+	filledEllipse(dst, x+10, y+10, 10, 10, rgb(0x14161e))
+	filledEllipse(dst, x+w-10, y+10, 10, 10, rgb(0x14161e))
+	filledEllipse(dst, x+10, y+h-10, 10, 10, rgb(0x14161e))
+	filledEllipse(dst, x+w-10, y+h-10, 10, 10, rgb(0x14161e))
+	cx, cy := x+34, y+34
+	filledEllipse(dst, cx, cy, 24, 24, rgb(0x2a2c3a))
+	filledEllipse(dst, cx, cy, 20, 20, rgb(0xe8c040))
+	cup := rgb(0x6a4a10)
+	fillRect(dst, cx-9, cy-11, 18, 10, cup)
+	filledEllipse(dst, cx, cy-1, 9, 8, cup)
+	fillRect(dst, cx-2, cy+5, 4, 5, cup)
+	fillRect(dst, cx-7, cy+9, 14, 3, cup)
+	fillRect(dst, cx-13, cy-10, 4, 6, cup)
+	fillRect(dst, cx+9, cy-10, 4, 6, cup)
+	head := "¡Trofeo desbloqueado!"
+	if tt.secret {
+		head = "¡Trofeo secreto desbloqueado!"
+	}
+	lines := g.wrapLines(tr(head), w-72, 2)
+	for i, l := range lines {
+		g.drawText(dst, l, x+66, y+20+float64(i)*14, rgb(0x9aa0b4), 1)
+	}
+	g.drawText(dst, g.fitText(tt.name, 1.6, w-24), x+12, y+66, rgb(0xf4f6ff), 1.6)
+	g.drawText(dst, g.fitText("Premio: "+tt.reward, 1, w-24), x+12, y+88, rgb(0xe8c040), 1)
 }

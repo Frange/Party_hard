@@ -31,6 +31,26 @@ var (
 
 const bkBackW = int(bankX1 - bankX0)
 
+// The 5x5 letters of the station's painted signs (comGlyphs) had no B, N or K: the sign read "A CO" / "A" instead of
+// BANCO / BANK (2026-11-17). The bank adds the ones it needs (only if missing: never redraws a letter of the station).
+func init() {
+	for r, g := range map[rune][5]string{
+		'B': {"####.", "#...#", "####.", "#...#", "####."},
+		'N': {"#...#", "##..#", "#.#.#", "#..##", "#...#"},
+		'K': {"#...#", "#..#.", "###..", "#..#.", "#...#"},
+	} {
+		if _, ok := comGlyphs[r]; !ok {
+			comGlyphs[r] = g
+		}
+	}
+}
+
+// bankClock: the centre of the big clock of the facade (world px) and the radius of its dial.
+var bankClock = struct {
+	c Vec
+	r float64
+}{Vec{bankX0 + float64(bkBackW/2), 24}, 14}
+
 func bankBackdrop(lang string) *pixBuf {
 	b := newPix(bkBackW, int(bankBackH))
 	b.rect(0, 0, bkBackW, int(bankBackH), bkMarble)
@@ -73,9 +93,7 @@ func bankBackdrop(lang string) *pixBuf {
 			b.rect(x, y-1, 1, 3, bkInk)
 		}
 	}
-	b.rect(cx, 14, 1, 11, bkInk) // the hands: ten past twelve... a quarter to three
-	b.rect(cx, 24, 8, 1, bkInk)
-	b.rect(cx-1, 23, 3, 3, bkGoldD)
+	// the hands are not painted here: they tell the real time of the computer, drawn every frame (bankClockHands)
 	// the sign plate
 	word := "BANCO"
 	if lang == "en" {

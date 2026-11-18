@@ -241,7 +241,7 @@ func TestPetCatStillRunsFromThePlayer(t *testing.T) {
 func paFetch(t *testing.T, two bool, body func(g *Game, s *fetchState) string) {
 	t.Helper()
 	last := ""
-	for _, idx := range []int{0, 5, campaignIdx("festival"), campaignIdx("cake"), campaignIdx("funfair")} {
+	for _, idx := range []int{0, 5, campaignIdx("festival"), campaignIdx("italy"), campaignIdx("skate")} { // v1.7.0: the park venues still played (fetchIcons; the funfair retired, the OKTOBERFEZT is none)
 		paGlobals(t)
 		g, _ := paLoad(t, idx, animDog, two)
 		if g == nil {

@@ -296,9 +296,17 @@ type paperLevelPick struct {
 // paperLevelPicks: up to two news about what happened in this party and one about the place (all with different
 // section heads); what the last parties of the session printed goes to the back of the line.
 func paperLevelPicks(f paperFacts) []paperLevelPick {
-	bank := paperLevelBank[f.levelKey]
-	if len(bank) == 0 {
+	own := paperLevelBank[f.levelKey]
+	if len(own) == 0 {
 		return nil
+	}
+	// the party's own bank, then the shared news about its results (the place is named through {W}: newspaper_front.go)
+	bank := append(append([]paperLevelTpl{}, own...), paperLevelResults...)
+	idOf := func(i int) string {
+		if i >= len(own) {
+			return paperLevelID("*", i-len(own))
+		}
+		return paperLevelID(f.levelKey, i)
 	}
 	type kv struct {
 		k uint64
@@ -306,15 +314,20 @@ func paperLevelPicks(f paperFacts) []paperLevelPick {
 	}
 	var facts, place []kv
 	for i, t := range bank {
-		if !paperLevelNeedOK(f, t.need) {
+		if !paperFrontNeedOK(f, t.need) {
 			continue
 		}
-		id := paperLevelID(f.levelKey, i)
-		h := paperTplHash(f.seed, id, 11)
-		if f.tplAvoid[id] {
+		id := idOf(i)
+		// order: fresh first; then the ones of older parties; the very last party's ones go last of all (never twice
+		// in a row while anything else is left); a shared result news never beats one of the party's own
+		h := paperTplHash(f.seed, id, 11) >> 3
+		if f.tplLast[id] {
 			h |= 1 << 63
-		} else {
-			h &^= 1 << 63
+		} else if f.tplAvoid[id] {
+			h |= 1 << 62
+		}
+		if i >= len(own) {
+			h |= 1 << 61
 		}
 		if t.need == "" {
 			place = append(place, kv{h, i})
@@ -325,7 +338,9 @@ func paperLevelPicks(f paperFacts) []paperLevelPick {
 	sort.SliceStable(facts, func(a, b int) bool { return facts[a].k < facts[b].k })
 	sort.SliceStable(place, func(a, b int) bool { return place[a].k < place[b].k })
 	heads := map[string]bool{}
-	deathTold := false
+	// one death per page: when the headline already tells one, the small news tell none (newspaper_front.go)
+	fp := paperFrontChoose(f)
+	deathTold := fp.ok && (strings.HasPrefix(fp.tpl.need, "dead") || fp.tpl.need == "famousdead")
 	var out []paperLevelPick
 	take := func(list []kv, n int, freshOnly bool) {
 		got := 0
@@ -333,7 +348,7 @@ func paperLevelPicks(f paperFacts) []paperLevelPick {
 			if got >= n {
 				return
 			}
-			if freshOnly && e.k&(1<<63) != 0 { // printed by one of the last parties: the place gets the room instead
+			if freshOnly && e.k&(3<<62) != 0 { // printed by one of the last parties: the place gets the room instead
 				continue
 			}
 			t := bank[e.i]
@@ -343,49 +358,26 @@ func paperLevelPicks(f paperFacts) []paperLevelPick {
 			}
 			heads[t.head] = true
 			deathTold = deathTold || death
-			id := paperLevelID(f.levelKey, e.i)
+			id := idOf(e.i)
 			es, en := paperLevelFill(f, t, id)
 			out = append(out, paperLevelPick{id, t.head, es, en, t.need != ""})
 			got++
 		}
 	}
-	room := 3 - len(paperSpecialBriefs(f)) // the special news (secret guest, night's winner) take a place's room
-	take(facts, minI(2, room), true)
+	// v1.6.x: the page is mostly about THIS party (the owner): up to three news of what happened, then its place
+	room := paperLevelRoom - len(paperSpecialBriefs(f)) // the special news (secret guest, night's winner) take a place's room
+	take(facts, minI(3, room), true)
 	take(place, room-len(out), false) // with no facts the party gets more of its place
 	return out
 }
 
+// paperLevelRoom: how many news of the party a page asks for (the layout prints the ones that fit, these first).
+const paperLevelRoom = 7
+
 // paperLevelFill fills one news of the bank with the facts of the party (deterministic from the seed and its id).
 func paperLevelFill(f paperFacts, t paperLevelTpl, id string) (es, en string) {
-	h := func(salt uint64) int { return int(paperTplHash(f.seed, id, salt) >> 1) }
-	v := paperTplValues(f, paperTpl{id: id, ctx: "level:" + f.theme})
-	// the victim: one with the cause the news asks for, a famous one for "famousdead", else any
-	var cand []paperDeath
-	for _, d := range f.deaths {
-		switch {
-		case strings.HasPrefix(t.need, "dead:") && d.cause != t.need[5:]:
-		case t.need == "famousdead" && !d.famous:
-		default:
-			cand = append(cand, d)
-		}
-	}
-	if len(cand) > 0 {
-		d := cand[h(21)%len(cand)]
-		v.V, v.C = d.who, d.cause
-	} else {
-		v.V, v.C = ptPerson{name: "un invitado", en: "a guest"}, "other"
-	}
-	if len(f.guests) > 0 {
-		v.G = f.guests[h(22)%len(f.guests)]
-	} else {
-		v.G = ptPerson{name: "un invitado", en: "a guest"}
-	}
-	if f.vipHere {
-		v.I = f.vip
-	} else {
-		v.I = ptPerson{name: "el VIP", en: "the VIP"}
-	}
-	return ptExpand(t.es, "es", &v), ptExpand(t.en, "en", &v)
+	v := paperFrontVals(f, id, t.need)
+	return paperFrontExpand(t.es, "es", f, &v), paperFrontExpand(t.en, "en", f, &v)
 }
 
 // paperLevelBriefs: the picks as small news.

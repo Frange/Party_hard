@@ -141,7 +141,7 @@ func (g *Game) startStealthN(i int, two bool) {
 func (g *Game) stealthExit() {
 	g.stealthNext, g.stealth2Next = false, false
 	g.loadLevel(0) // stealthBegin puts the mode off
-	if g.debugMenu {
+	if g.debugAvail() {
 		g.mode = ModeDebug
 	} else {
 		g.mode = ModeMenu

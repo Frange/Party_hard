@@ -27,10 +27,16 @@ import (
 //     partner can still be saved (drawReviveNotice), with "AMBULANCIA" over the nearest working phone.
 //   - from the moment the paramedics reach the body to the partner getting up there are revWorkT (10) seconds.
 //   - the call needs a working phone: a phone whose line was cut cannot be used (pr.used).
-//   - deaths that leave nothing to revive: the T-Rex, fire, explosions, zombie bites and the police
+//   - deaths that leave nothing to revive: the T-Rex, fire, zombie bites and the police (v1.8.0: the blast or the rocket of
+//     his OWN trap leave him hurt and savable, like the gas or the cake)
 //     (reviveBlocked). Anything else (killers, traps, cars, a piano, electricity...) can be revived.
 //   - calling the ambulance does not call the police and the paramedics are not witnesses.
 //   - if the caller dies too before the paramedics arrive, the party is lost as always.
+//
+// Redefined (2026-11-18, the owner): the call is made from the YELLOW booth (the technicians' one, TechPhone), the
+// red phones only cut lines. The yellow booth shows a soft glow and a badge ONLY while a dead partner can still be
+// saved. The hurt one holds revHurtT (60) seconds: the time left shows over him and in the HUD, and when it runs
+// out he is dead for good (g.rev.lost). The clock stops once the paramedics reach the body.
 // ---------------------------------------------------------------------------
 
 const (
@@ -45,6 +51,8 @@ const (
 	revCharge2T = 2.0 // charge again
 	revShock2T  = 1.5 // second shock: he breathes
 	revWorkT    = revCheckT + revChargeT + revShock1T + revCharge2T + revShock2T
+
+	revHurtT = 60.0 // seconds the hurt partner holds on until the ambulance is at his side
 )
 
 // phases of a rescue
@@ -63,8 +71,10 @@ const (
 )
 
 type reviveState struct {
-	spent  [2]bool // by player index: the ambulance already came (or is coming) for him in this party
-	done   int     // revivals in this party
+	spent  [2]bool    // by player index: the ambulance already came (or is coming) for him in this party
+	since  [2]float64 // seconds he has been hurt (dead and still savable)
+	lost   [2]bool    // he did not hold on revHurtT seconds: dead for good in this party
+	done   int        // revivals in this party
 	job    *reviveJob
 	retryT float64 // no free pad yet: try again
 }
@@ -103,7 +113,7 @@ var dbgTwoDead int
 
 // reviveBlocked: deaths that cannot be undone by the paramedics.
 func reviveBlocked(why string) bool {
-	for _, w := range []string{"T-Rex", "achicharrado", "por los aires", "cohete", "zombi", "atrapado"} {
+	for _, w := range []string{"T-Rex", "achicharrado", "zombi", "atrapado", "disparado"} {
 		if strings.Contains(why, w) {
 			return true
 		}
@@ -122,13 +132,27 @@ func (g *Game) reviveLeft(p *Player) int {
 	return 1
 }
 
+// hasYellowBooth: does this party have a yellow booth to call from? (the COMISARÍA has no phones at all: a hurt
+// player there is final, with no notice and no clock)
+func (g *Game) hasYellowBooth() bool {
+	if g.lvl == nil {
+		return false
+	}
+	for _, pr := range g.lvl.Props {
+		if pr.K.TechPhone && !pr.gone {
+			return true
+		}
+	}
+	return false
+}
+
 // reviveTarget is the dead partner that the ambulance could bring back (nil if none).
 func (g *Game) reviveTarget() *Player {
-	if !g.is2P() {
+	if !g.is2P() || !g.hasYellowBooth() {
 		return nil
 	}
 	for _, pl := range g.players() {
-		if pl.dead && !reviveBlocked(pl.deathWhy) && !g.reviveSpent(pl) {
+		if pl.dead && !reviveBlocked(pl.deathWhy) && !g.reviveSpent(pl) && !g.rev.lost[pl.idx&1] {
 			return pl
 		}
 	}
@@ -244,6 +268,7 @@ func (g *Game) updateRevive(dt float64) {
 		return
 	}
 	g.reviveDebugTick()
+	g.reviveHurtTick(dt)
 	job := g.rev.job
 	if job == nil {
 		return
@@ -372,6 +397,44 @@ func (g *Game) updateRevive(dt float64) {
 				g.snd.Play("flatline")
 				job.beepT = 1.1
 			}
+		}
+	}
+}
+
+// reviveHurtLeft: seconds the hurt player still holds on (0 when he is not hurt and savable, or when the
+// paramedics are already at his body).
+func (g *Game) reviveHurtLeft(pl *Player) float64 {
+	if pl == nil || !pl.dead || reviveBlocked(pl.deathWhy) || g.rev.lost[pl.idx&1] || !g.hasYellowBooth() {
+		return 0
+	}
+	if g.reviveSpent(pl) && !(g.rev.job != nil && g.rev.job.target == pl && g.rev.job.phase < rvWalk) {
+		return 0
+	}
+	return math.Max(0, revHurtT-g.rev.since[pl.idx&1])
+}
+
+// reviveHurtTick runs the 60 s of every hurt player; when they run out he is dead for good.
+func (g *Game) reviveHurtTick(dt float64) {
+	for _, pl := range g.players() {
+		i := pl.idx & 1
+		if !pl.dead {
+			g.rev.since[i] = 0
+			continue
+		}
+		if g.reviveHurtLeft(pl) <= 0 {
+			continue
+		}
+		if g.rev.since[i] += dt; g.rev.since[i] < revHurtT || g.safeFrom(pl) { // under immunity nothing finishes him for good
+			continue
+		}
+		g.rev.lost[i] = true
+		g.snd.Play("lose")
+		g.say(g.playerName(pl) + " no ha aguantado: ya no hay vuelta atrás")
+		if job := g.rev.job; job != nil && job.target == pl {
+			g.reviveEnd(job, false)
+		}
+		if g.allPlayersDead() && !g.safeFrom(pl) { // case H: his partner is still in custody (or gone too): nobody is left outside, both lose
+			g.lose("Nadie lo liberó a tiempo")
 		}
 	}
 }
@@ -508,6 +571,7 @@ func (g *Game) drawReviveHud(dst *ebiten.Image) {
 	if g.mode != ModePlay || !g.is2P() {
 		return
 	}
+	defer g.drawHurtClocks(dst) // after the notice box (the box is the first panel drawn)
 	_, ry, _ := g.hudSide()
 	if b, ok := g.reviveNoticeBox(ry); ok {
 		// the box follows the fade of the HUD panel (hudhide.go); the label over the phone belongs to the map
@@ -529,11 +593,17 @@ func (g *Game) reviveHudLine() string {
 		return fmt.Sprintf("Reanimando a %s...", g.playerName(job.target))
 	}
 	for _, pl := range g.players() {
+		if pl.jail.held && !pl.dead { // v1.8.0: in custody, NOT hurt: he is freed with the picks, whatever his ambulance
+			return fmt.Sprintf("%s detenido: ¡libéralo!", g.playerName(pl))
+		}
 		if !pl.dead {
 			continue
 		}
-		if reviveBlocked(pl.deathWhy) { // the T-Rex, fire, an explosion, a zombie, the police
+		if reviveBlocked(pl.deathWhy) || !g.hasYellowBooth() { // the T-Rex, fire, an explosion, a zombie, the police
 			return fmt.Sprintf("%s no se puede reanimar", g.playerName(pl))
+		}
+		if g.rev.lost[pl.idx&1] { // he did not hold on for 60 s
+			return fmt.Sprintf("%s no aguantó", g.playerName(pl))
 		}
 		if g.reviveSpent(pl) { // he already had his ambulance in this party
 			return fmt.Sprintf("%s ya gastó su ambulancia", g.playerName(pl))
@@ -593,8 +663,9 @@ const (
 
 type reviveNote struct {
 	x, y, w, h     float64
-	l1, l2         string
+	l1, l2, l3     string
 	tx1, ty1, ty2  float64 // where the lines are written (the second one starts at x+pad)
+	ty3            float64 // the third line: the time he has left
 	dead, caller   *Player
 	lineH, markGap float64
 }
@@ -607,24 +678,110 @@ func (g *Game) reviveNoticeBox(y float64) (b reviveNote, ok bool) {
 		return b, false
 	}
 	b.dead, b.caller = dead, caller
-	b.l1 = fmt.Sprintf("Tu compañero %s ha muerto", g.playerName(dead))
-	b.l2 = fmt.Sprintf("Llama a la ambulancia en un teléfono [%s]", actionHintFor(actInteract, caller.idx))
+	b.l1 = fmt.Sprintf("Tu compañero %s está herido", g.playerName(dead))
+	b.l2 = fmt.Sprintf("Llama a la ambulancia en la cabina amarilla [%s]", actionHintFor(actInteract, caller.idx))
+	b.l3 = fmt.Sprintf("Le quedan %s", reviveClock(g.reviveHurtLeft(dead)))
 	_, lh := textMeasure(g, tr(b.l1))
 	b.lineH = math.Ceil(lh)
 	b.markGap = revNoteMark + 4
 	w1 := math.Ceil(g.textW(b.l1, 1)) + b.markGap
 	w2 := math.Ceil(g.textW(b.l2, 1))
+	w3 := math.Ceil(g.textW("Le quedan 0:00", 1)) // fixed width: the box does not jitter as the seconds go
 	b.x, b.y = hudX, math.Round(y)
-	b.w = math.Max(w1, w2) + 2*revNotePad
-	b.h = 2*revNotePad + 2*b.lineH + revNoteGap
+	b.w = math.Max(math.Max(w1, w2), w3) + 2*revNotePad
+	b.h = 2*revNotePad + 2*b.lineH + revNoteGap // two lines (v1.8.0): the clock already shows over the hurt player
 	b.tx1 = b.x + revNotePad + b.markGap
 	b.ty1 = b.y + revNotePad
 	b.ty2 = b.ty1 + b.lineH + revNoteGap
+	b.ty3 = b.ty2 + b.lineH + revNoteGap
 	return b, true
 }
 
+// reviveNoteClear: the notice, moved to the first free place when a player stands under it (v1.8.0): the HUD column
+// first, then the bottom-left, the bottom-right and the top-right corner (v1.8.0: and the sides under the top-right
+// pills), 12 px clear of every player and of what the party draws there (the big title with its music line, the
+// message bar, the minimap, the key strips of the start, the "?" and the trophy counter) and 16 px of the edges.
+// When nothing is free it stays in the HUD column.
+func (g *Game) reviveNoteClear(b reviveNote) reviveNote {
+	box := func(x, y float64) Rect { return Rect{x, y, b.w, b.h} }
+	if !g.reviveNoteBlocked(box(b.x, b.y), false) {
+		return b
+	}
+	pillsBottom := 16.0 + 28 + revNoteClear // under the "?" and the trophy counter
+	for _, c := range [][2]float64{
+		{16, screenH - 16 - b.h},
+		{screenW - 16 - b.w, screenH - 16 - b.h},
+		{screenW - 16 - b.w, pillsBottom},
+		{16, screenH/2 + 12},
+		{screenW - 16 - b.w, screenH/2 + 12},
+		{16, screenH - 16 - b.h - 64}, // above the key strips of the start
+		{screenW - 16 - b.w, screenH - 16 - b.h - 64},
+	} {
+		if !g.reviveNoteBlocked(box(c[0], c[1]), true) {
+			dx, dy := c[0]-b.x, c[1]-b.y
+			b.x, b.y = c[0], c[1]
+			b.tx1, b.ty1, b.ty2, b.ty3 = b.tx1+dx, b.ty1+dy, b.ty2+dy, b.ty3+dy
+			return b
+		}
+	}
+	return b
+}
+
+const revNoteClear = 12.0
+
+// reviveNoteBlocked: the box r covers (or is within 12 px of) a player or, for a moved box (moved), something else the
+// party draws; the box in the HUD column only has to clear the players.
+func (g *Game) reviveNoteBlocked(r Rect, moved bool) bool {
+	grow := func(x, y, w, h float64) Rect {
+		return Rect{x - revNoteClear, y - revNoteClear, w + 2*revNoteClear, h + 2*revNoteClear}
+	}
+	for _, pl := range g.players() {
+		if pl == nil {
+			continue
+		}
+		px, py := g.wx(pl.pos.X), g.wy(pl.pos.Y)
+		if r.Hits(Rect{px - 16 - 12, py - 56 - 12, 32 + 24, 62 + 24}) {
+			return true
+		}
+	}
+	if !moved {
+		return false
+	}
+	for _, o := range g.reviveNoteReserved() {
+		if r.Hits(grow(o.X, o.Y, o.W, o.H)) {
+			return true
+		}
+	}
+	return false
+}
+
+// reviveNoteReserved: what else the party draws in the corners.
+func (g *Game) reviveNoteReserved() []Rect {
+	out := []Rect{{screenW - 16 - 150, 16, 150, 28}} // the "?" and the trophy counter, top right
+	if g.titleT > 0 && g.lvl != nil {                // the big title and its music line, top centre
+		room := levelTitleRoom()
+		out = append(out, Rect{(screenW - room) / 2, levelTitleY, room, g.levelTitleBottom() - levelTitleY})
+	}
+	if g.bar.drawn { // the message bar, bottom centre
+		out = append(out, Rect{g.bar.rect[0], g.bar.rect[1], g.bar.rect[2], g.bar.rect[3]})
+	}
+	if g.minimapShown() {
+		x, y, w, h := mmRect()
+		out = append(out, Rect{x, y, w, h})
+	}
+	if g.mode == ModePlay && g.time <= controlsHelpTime {
+		out = append(out, Rect{0, screenH - 64, screenW, 64})
+	}
+	return out
+}
+
 func (g *Game) drawReviveNotice(dst *ebiten.Image, b reviveNote) {
-	g.panel(dst, b.x, b.y, b.w, b.h)
+	b = g.reviveNoteClear(b)
+	// lighter than the other panels: it must not hide the action under it
+	fillRect(dst, b.x, b.y, b.w, b.h, rgba(0x0a0812, 120))
+	fillRect(dst, b.x, b.y, b.w, 1, rgba(0x6a5a9a, 160))
+	fillRect(dst, b.x, b.y+b.h-1, b.w, 1, rgba(0x6a5a9a, 160))
+	g.recPanel(b.x, b.y, b.w, b.h)
 	// a green edge that breathes, so that the eye goes there without a flashing banner
 	a := uint8(150 + 100*math.Abs(math.Sin(g.time*3)))
 	fillRect(dst, b.x, b.y, 2, b.h, color.RGBA{96, 255, 160, a})
@@ -634,7 +791,45 @@ func (g *Game) drawReviveNotice(dst *ebiten.Image, b reviveNote) {
 	g.drawText(dst, b.l2, b.x+revNotePad, b.ty2, rgb(0x60ffa0), 1)
 }
 
-// nearestAmbulancePhone: the working phone booth (the red one, "phone") closest to p, nil if none.
+// reviveClock: "0:47" (whole seconds, rounded up so that 0:00 only shows when he is gone).
+func reviveClock(left float64) string {
+	n := int(math.Ceil(left))
+	return fmt.Sprintf("%d:%02d", n/60, n%60)
+}
+
+// reviveClockColor: calm yellow, red in the last 15 seconds.
+func reviveClockColor(left float64) color.RGBA {
+	if left <= 15 {
+		return rgb(0xff6060)
+	}
+	return rgb(0xffe060)
+}
+
+// drawHurtClocks: the time he has left in a small box over every hurt player (one per body), 12 px clear of
+// the screen edge; it follows the fade of the HUD only through its own panel (it belongs to the map).
+func (g *Game) drawHurtClocks(dst *ebiten.Image) {
+	for _, pl := range g.players() {
+		left := g.reviveHurtLeft(pl)
+		if left <= 0 || g.face == nil {
+			continue
+		}
+		s := reviveClock(left)
+		w := math.Ceil(g.textW(s, 1)) + 2*revNotePad + revNoteMark + 4
+		_, lh := textMeasure(g, tr(s))
+		h := math.Ceil(lh) + 2*revNotePad
+		x := math.Round(clampF(g.wx(pl.pos.X)-w/2, 16, screenW-16-w))
+		y := math.Round(clampF(g.wy(pl.pos.Y)-34-h, 16, screenH-16-h))
+		if rw, rh := g.revHudReserved(); x < rw && y < rh { // never on the HUD column: 12 px under it
+			y = math.Round(clampF(rh, 16, screenH-16-h))
+		}
+		g.panel(dst, x, y, w, h)
+		c := ringColor(pl)
+		fillRect(dst, x+revNotePad, math.Round(y+h/2-revNoteMark/2), revNoteMark, revNoteMark, color.RGBA{c[0], c[1], c[2], 255})
+		g.drawText(dst, s, x+revNotePad+revNoteMark+4, y+revNotePad, reviveClockColor(left), 1)
+	}
+}
+
+// nearestAmbulancePhone: the yellow booth ("techphone", the only one that calls the ambulance) closest to p, nil if none.
 func (g *Game) nearestAmbulancePhone(p *Player) *Prop {
 	if g.lvl == nil || p == nil {
 		return nil
@@ -642,7 +837,7 @@ func (g *Game) nearestAmbulancePhone(p *Player) *Prop {
 	var best *Prop
 	bd := math.Inf(1)
 	for _, pr := range g.lvl.Props {
-		if !pr.K.Phone || pr.used || pr.gone {
+		if !pr.K.TechPhone || pr.gone {
 			continue
 		}
 		if d := distRect(p.pos, pr.Foot); d < bd {

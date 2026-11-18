@@ -22,9 +22,10 @@ const (
 	objPitchK   = "pitch"    // ESTADIO: kills of the players on the pitch
 	objOffK     = "offpitch" // ESTADIO: a kill of the players off the pitch before the 8th on it
 	objLifeNeed = 3          // MIAMI BEACH: the lifeguards
-	objLifeIn   = 5          // ... among the first 5 kills of the players
-	objPitchN   = 8          // ESTADIO: the first 8 kills, on the pitch
-	objFastSecs = 6 * 60.0   // CIRCUITO: win the party before 6:00
+	objLifeIn   = 8          // ... among the first 8 kills of the players
+	objPitchN   = 5          // ESTADIO: the first 5 kills, on the pitch
+	objFastSecs = 8 * 60.0   // CIRCUITO: win the party before 8:00
+	objDJLastN  = 2          // GUADALAJARA: the DJ may fall when 2 or fewer are left (among the last 3)
 )
 
 // the terraces under the arcade of ALCALÁ (the "cobble" floor of genAlcala) and the pitch of the ESTADIO (genStadium):
@@ -96,7 +97,7 @@ func (g *Game) objFarm() (n, dead int) {
 	for _, a := range g.animals {
 		if a.home && a.area == funFarmPen {
 			n++
-			if a.dead {
+			if a.dead && !a.squashed { // one run over by a vehicle is not the player's (runover.go)
 				dead++
 			}
 		}

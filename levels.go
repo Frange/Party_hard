@@ -95,7 +95,7 @@ func level1() *LevelDef {
 		Start:   Vec{500, 468},
 		CarFrom: Vec{1040, 510}, CarTo: Vec{740, 510},
 		Guests: 30, CellSize: 16,
-		Sign:    "PARTY HARDY",
+		Sign:    "PARTY ROCK!",
 		SignPos: Vec{440, 112},
 	}
 	// The house is shallower than it used to be so the back garden (between
@@ -276,61 +276,6 @@ func level3() *LevelDef {
 }
 
 // ---------------------------------------------------------------------------
-// 4. Miami beach concert
+// 4. MIAMI BEACH (v1.7.0: rebuilt from scratch as Ocean Drive at dusk, miami.go; the old beach concert is gone)
 // ---------------------------------------------------------------------------
-func level4() *LevelDef {
-	doorLog = nil
-	d := &LevelDef{
-		Title: "MIAMI BEACH",
-		Intro: "Concierto en la playa. Mucha gente, mucho ruido, muchas oportunidades.",
-		W:     960, H: 540, Sky: "sea", Police: "car", Swim: false, Disco: true,
-		Tint:    color.RGBA{18, 4, 30, 80},
-		Start:   Vec{130, 500},
-		CarFrom: Vec{1040, 512}, CarTo: Vec{640, 512},
-		Guests: 44, CellSize: 16,
-		Sign:    "MIAMI",
-		SignPos: Vec{160, 68},
-	}
-	d.Floors = []Floor{
-		F(0, 90, 960, 340, "sand"),
-		F(0, 430, 960, 36, "boardwalk"),
-		F(0, 468, 960, 20, "pave"),
-		F(0, 488, 960, 52, "asphalt"),
-		F(0, 514, 960, 4, "dash"),
-	}
-	d.Walls = walls(
-		hw(0, 960, 464, 8, WallFence, [2]float64{420, 560}),
-		vw(0, 90, 464, 8, WallFence),
-		vw(952, 90, 464, 8, WallFence),
-	)
-	addSeaShore(d) // the sea above the sand is solid: nobody walks into the water (water.go)
-	d.Props = []PropInst{
-		P("stage", 480, 214), P("speaker", 280, 204), P("speaker", 690, 204),
-		P("bungalow", 160, 180), P("palm", 280, 130), P("palm", 80, 300),
-		PV("portapotty", 870, 160, 0), PV("portapotty", 902, 160, 1), // light: the booths and the long toilet row hid the DJ
-		P("lifeguard", 110, 360), PV("surfboard", 200, 340, 0), PV("surfboard", 218, 340, 1), PV("surfboard", 236, 340, 2),
-		P("crate", 260, 280), P("crate", 700, 280), P("barrel", 150, 260),
-		P("palm", 60, 450), P("palm", 200, 452), P("palm", 340, 452), P("palm", 620, 452), P("palm", 740, 452), P("palm", 900, 452),
-		P("lamp", 400, 450), P("lamp", 580, 450), P("sign", 520, 300), P("bush", 440, 330),
-		PV("car", 200, 534, 1), PV("motorbike", 880, 530, 0),
-		P("truss", 800, 196), P("screen", 760, 158), // the screen stands clear of the stage: its right side is a passage
-		PV("sunbed", 130, 438, 0), P("umbrella", 130, 410),
-		PV("sunbed", 470, 438, 1), P("umbrella", 470, 410),
-		PV("sunbed", 850, 438, 0), P("umbrella", 850, 410),
-	}
-	d.Performers = []Perf{
-		{Vec{480, 186}, "drum", DirDown}, {Vec{410, 196}, "guitar", DirDown}, {Vec{550, 196}, "guitar", DirDown}, {Vec{480, 204}, "sing", DirDown},
-		{Vec{800, 232}, "dj", DirDown},
-	}
-	d.Props = append(d.Props, P("dj", 800, 250), P("speaker", 746, 246), P("speaker", 854, 246))
-	d.Roam = []Rect{R(250, 230, 450, 190), R(20, 230, 220, 190), R(710, 230, 80, 190), R(20, 100, 240, 90), R(300, 100, 100, 50), R(10, 432, 930, 32), R(100, 470, 800, 16)}
-	d.Dance = []Rect{R(300, 240, 340, 130)}
-	d.Animals = []AnimalSpawn{{"dog", Vec{140, 300}, R(20, 230, 220, 190)}, {"dog", Vec{700, 380}, R(250, 300, 450, 120)}, {"cat", Vec{100, 380}, R(20, 230, 220, 190)}}
-	d.Guards = [][]Vec{{{240, 300}, {240, 410}}, {{700, 300}, {700, 410}}, {{60, 220}, {60, 300}}}
-	d.Glows = []Glow{
-		{Vec{300, 120}, color.RGBA{120, 40, 190, 200}, 80, true}, {Vec{660, 120}, color.RGBA{40, 80, 200, 200}, 80, true},
-		{Vec{480, 220}, color.RGBA{90, 30, 110, 130}, 110, true},
-	}
-	d.Doors = append(d.Doors, doorLog...)
-	return d
-}
+func level4() *LevelDef { return miamiLevel() }

@@ -128,7 +128,7 @@ var finMurrayLines = [][2]string{
 	{"Like y suscríbete. Ah, que esto no es un vídeo.", "Like and subscribe. Oh wait, not a video."},
 	{"Sal a tocar hierba. Yo no puedo, toco tierra.", "Go touch grass. I can't, I touch dirt."},
 	{"Todo bien. Todo perfectamente bien.", "This is fine. Everything is fine."},
-	{"¿Secuela? Party Hardy 2: la calavera se baja.", "Sequel? Party Hardy 2: the skull gets down."},
+	{"¿Secuela? Party Rock! 2: la calavera se baja.", "Sequel? Party Rock! 2: the skull gets down."},
 	{"¿Aún aquí? Qué constancia. Yo no tengo opción.", "Still here? Impressive. I have no choice."},
 	{"Una frase cada 7 segundos. Me cronometré.", "One line every 7 seconds. I timed it."},
 	{"¿Todos los trofeos? Ahora, la vida real. Suerte.", "All trophies? Now try real life. Good luck."},

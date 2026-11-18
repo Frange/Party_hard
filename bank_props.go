@@ -12,7 +12,7 @@ import "math"
 //   bank_monitors the CCTV wall of the security room, with its console
 //   bank_vault    the big round steel door of the vault with its wheel and its locking bolts
 //   bank_boxes    a wall of safe deposit boxes
-//   bank_gold     a stack of gold bars
+//   bank_gold     a stack of gold bars (it can be taken: bank_gold.go)
 // ---------------------------------------------------------------------------
 
 func sin(a float64) float64 { return math.Sin(a) }
@@ -28,7 +28,8 @@ func init() {
 	pk["bank_monitors"] = &PropKind{W: 120, H: 52, FW: 116, FH: 10, Draw: drawBankMonitors}
 	pk["bank_vault"] = &PropKind{W: 96, H: 68, FW: 92, FH: 8, Draw: drawBankVault}
 	pk["bank_boxes"] = &PropKind{W: 56, H: 54, FW: 52, FH: 10, Vars: 2, Draw: drawBankBoxes}
-	pk["bank_gold"] = &PropKind{W: 36, H: 22, FW: 30, FH: 10, Vars: 2, Draw: drawBankGold}
+	// the gold can be TAKEN (bank_gold.go: points, and the guards come for the thief): flat like the pirates' treasure
+	pk["bank_gold"] = &PropKind{W: 36, H: 22, FW: 30, FH: 10, Vars: 2, NoSolid: true, Item: "bankgold", Draw: drawBankGold}
 	overlayKinds["bank_steps"] = true
 }
 

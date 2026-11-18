@@ -1,34 +1,243 @@
 package main
 
 import (
+	"image"
 	"image/color"
 	"math"
+	"math/rand"
+
+	"github.com/hajimehoshi/ebiten/v2"
 )
 
 // ---------------------------------------------------------------------------
-// LAS VEGAS (v1.5.x): the old CASINO (icon "casino", key c20_casino: nothing is renamed inside) is now the strip of
-// Las Vegas at night. The inside keeps every room, prop and footprint; what is new is mostly decoration in the two
-// yards of the building: a big neon SIGN with bulbs, a lit FOUNTAIN, golden HOTEL fronts with windows that light up,
-// a small EIFFEL-like tower and a BALLOON. All of them are NoSolid decoration (nobody walks into them), drawn through
-// the same pipeline as every prop and animated by propanim.go (frames drawn once). The tables and the slot machines
-// (props6.go / propanim.go) are drawn with the look of the references: a round table with a red and cream striped
-// rim, green felt, cards and chips; gold slot machines with 777 and a red lever.
-// No real hotel, brand or registered phrase is named: the sign says LAS VEGAS and FABULOZO (one letter changed).
+// LAS VEGAS (v1.6.x, rebuilt from scratch after the user's photos): the old CASINO keeps its index, its icon "casino"
+// and its key c20_casino (nothing is renamed inside); the kind "casino" now builds THE STRIP AT NIGHT seen in 3/4.
+//
+// The map (960x540):
+//   - top (y 0..vgBackH): the painted skyline, nobody walks into it (floor "vegas", vegas_backdrop.go): a purple night
+//     sky over the mountains, the golden hotels and the needle tower on the left, the big cream BELLAGIA with its
+//     central tower and dome in the middle, the Eiffel tower of the PARIZ hotel, and two animated props over it: the
+//     big observation WHEEL (vg_wheel) and the SPHERE whose screen changes picture (vg_sphere).
+//   - the row of the ground floors: the CASINO hall on the left (slots, roulette, blackjack, the bar), the LAKE of the
+//     Bellagia in the middle with its golden fountain show (vg_lake, solid, animated) and the WEDDING CHAPEL on the right
+//     (the heart arch, pews, couches: weddings with Elvis, the guests come dressed as him, venuecrowd.go).
+//   - the STRIP: the upper pavement with palms, lamps and slot machines; the wide boulevard (floor "vgstrip": lanes,
+//     crosswalks, the reflections of the neon) jammed with taxis and limousines, with the DJ and the dance floor in the
+//     middle of the road; the lower pavement with the WELCOME sign, the neon pole signs, roulettes and slots in the
+//     street (guests come and play them now and then, propplay.go), the punch and the benches.
+//   - the usual small street along the bottom (genStreet: cars, police, ambulance; the start is there).
+// Names of real hotels and brands have one letter changed (BELLAGIA, PARIZ, FABULOUZ); the city keeps its name.
 // ---------------------------------------------------------------------------
 
-const vegasTitle = "LAS VEGAS"
+const (
+	vegasTitle = "LAS VEGAS"
+	vgBackH    = 170.0 // the painted skyline (void)
+	vgHallY    = 170.0 // the back wall of the ground floors
+	vgFrontY   = 300.0 // their front wall (14 px)
+	vgStripY0  = 340.0 // the boulevard
+	vgStripY1  = 400.0
+	vgFrontX   = 300.0 // the gate of the street fence and the start
+)
 
-// vegasGlyph: a 3x5 pixel font with only the letters of the sign.
+// landmarks (the tests use them too)
+var (
+	vgCasino    = R(8, vgHallY, 282, vgFrontY+14-vgHallY)   // the casino hall (walls included)
+	vgChapel    = R(670, vgHallY, 282, vgFrontY+14-vgHallY) // the wedding chapel
+	vgCasDoors  = [][2]float64{{30, 90}, {226, 280}}
+	vgChapDoors = [][2]float64{{684, 740}, {880, 936}} // (v1.6.1: the right door 4 px in, its corner closed it)
+	vgLake      = Vec{480, 298}                        // the anchor of the lake (bottom centre of its foot)
+	vgDance     = R(384, 350, 192, 46)
+)
+
+func genVegas(rng *rand.Rand) *LevelDef {
+	doorLog = nil
+	d := &LevelDef{
+		Title: vegasTitle, Intro: "Fuentes, neones y hoteles dorados: aquí todos apuestan... su vida.",
+		W: 960, H: 540, Sky: "none", Police: "car", Tint: color.RGBA{14, 4, 30, 46}, // (v1.6.1: a touch darker so the casino walls stand out from the pavement)
+		Guests: 46 + rng.Intn(6), CellSize: 16,
+	}
+	d.Floors = []Floor{
+		F(0, vgBackH, 960, 452-vgBackH, "sand"),
+		F(0, 0, 960, vgBackH, "vegas"), // the painted skyline (vegas_backdrop.go)
+		F(18, vgHallY+12, 262, vgFrontY-vgHallY-12, "carpet"),
+		F(680, vgHallY+12, 262, vgFrontY-vgHallY-12, "marble"),
+		F(0, vgStripY0, 960, vgStripY1-vgStripY0, "vgstrip"), // the boulevard (painted by code)
+	}
+	cas, chap := vgCasino, vgChapel
+	d.Walls = walls(
+		[]Wall{{R(0, 0, 960, vgBackH), WallVoid}},
+		// the casino hall: two doors to the Strip
+		hw(cas.X, cas.X+cas.W, vgHallY, 12, WallClub),
+		vw(cas.X, vgHallY, vgFrontY+14, 10, WallClub),
+		vw(cas.X+cas.W-10, vgHallY, vgFrontY+14, 10, WallClub),
+		hw(cas.X, cas.X+cas.W, vgFrontY, 14, WallClub, vgCasDoors[0], vgCasDoors[1]),
+		// the wedding chapel: white walls, two doors
+		hw(chap.X, chap.X+chap.W, vgHallY, 12, WallPlaster),
+		vw(chap.X, vgHallY, vgFrontY+14, 10, WallPlaster),
+		vw(chap.X+chap.W-10, vgHallY, vgFrontY+14, 10, WallPlaster),
+		hw(chap.X, chap.X+chap.W, vgFrontY, 14, WallPlaster, vgChapDoors[0], vgChapDoors[1]),
+		vw(0, vgFrontY+14, 452, 6, WallFence), vw(954, vgFrontY+14, 452, 6, WallFence),
+	)
+	genStreet(d, vgFrontX)
+	var props []PropInst
+	pl := &genPlacer{rng: rng, out: &props}
+	pl.avoid = append(pl.avoid, Vec{vgFrontX, 420}, Vec{vgFrontX, 380})
+
+	// ---- over the skyline: the wheel and the sphere (animated scenery, never in the way)
+	// (v1.7.0: smaller and lower, clear of the "?" and the trophy counter of the HUD, top right)
+	pl.at("vg_wheel", 790, vgBackH, 0)
+	pl.at("vg_sphere", 900, vgBackH, 0)
+
+	// ---- the lake of the Bellagia with its fountain show
+	pl.at("vg_lake", vgLake.X, vgLake.Y, 0)
+
+	// ---- the casino hall: a row of slots and the bar at the back, the roulette and the blackjack between the doors
+	for i, x := range []float64{34, 58, 82, 106, 130} {
+		pl.at("slot", x, 224, i%2)
+	}
+	pl.at("bar", 222, 222, 1)
+	pl.at("toilet", 151, 222, 0) // the casino's toilets, so that no portable one is dropped on the narrow pavements
+	pl.at("toilet", 171, 222, 0)
+	pl.at("roulette", 116, 270, 0)
+	pl.at("vg_blackjack", 180, 270, 0)
+
+	// ---- the wedding chapel: the heart arch at the back, the pews, couches in the corners
+	pl.at("vg_altar", 811, 222, 0)
+	pl.at("bench", 790, 262, 0)
+	pl.at("bench", 850, 262, 0)
+	pl.at("couch", 710, 222, 1)
+	pl.at("couch", 912, 222, 2)
+
+	// ---- the upper pavement: palms and lamps
+	for i, x := range []float64{14, 946} {
+		pl.at("palm", x, 334, i%4)
+	}
+	pl.at("lamp", 314, 330, 0) // the lamps at the corners of the lake's promenade
+	pl.at("lamp", 646, 330, 0)
+
+	// ---- the boulevard: the jam of taxis and limousines, the DJ and the dance floor in the middle of the road, slot
+	// machines on an island by the dance floor
+	pl.at("vg_limo", 160, 362, 0)
+	pl.at("vg_taxi", 290, 398, 1)
+	pl.at("vg_taxi", 700, 362, 0)
+	pl.at("vg_limo", 800, 398, 0)
+	pl.at("vg_limo", 880, 362, 1)
+	for i, x := range []float64{600, 624} {
+		pl.at("slot", x, 398, i%2)
+	}
+	cx := vgDance.X + vgDance.W/2
+	pl.at("dj", cx, vgDance.Y-2, 0)
+	pl.at("speaker", cx-58, vgDance.Y-2, 0)
+	pl.at("speaker", cx+58, vgDance.Y-2, 0)
+	d.Performers = []Perf{{Vec{cx, vgDance.Y - 18}, "dj", DirDown}}
+	d.Dance = []Rect{vgDance}
+	d.Floors = append(d.Floors, F(vgDance.X, vgDance.Y, vgDance.W, vgDance.H, "dance"))
+
+	// ---- the lower pavement: the WELCOME sign, the neon pole signs, roulettes and slots in the street, the punch
+	// (v1.7.0: the signs are small and drawn BEHIND everybody, so they never hide a player or a guest)
+	pl.at("vg_welcome", 70, 440, 0)
+	pl.at("vg_marquee", 164, 440, 0)
+	pl.at("vg_marquee", 930, 440, 1)
+	pl.at("punch", 350, 380, rng.Intn(2)) // by the dance floor, on the closed boulevard
+	pl.at("roulette", 470, 440, 0)
+	pl.at("roulette", 600, 440, 0)
+	pl.at("phone", 660, 440, 0)
+	for i, x := range []float64{704, 728, 752} {
+		pl.at("slot", x, 440, i%2)
+	}
+	pl.at("palm", 126, 440, 3) // a palm by the WELCOME sign, like in the photos
+	pl.at("palm", 404, 440, 1)
+	pl.at("palm", 806, 440, 2)
+
+	d.Props = props
+	d.Roam = []Rect{
+		R(24, 230, 240, 14),  // the casino, between the slots and the tables
+		R(690, 276, 240, 16), // the chapel, behind the pews
+		R(20, 316, 920, 14),  // the upper pavement
+		R(20, 406, 920, 14),  // the lower pavement
+		R(20, 368, 300, 12),  // the boulevard, between the cars
+		R(640, 368, 300, 12),
+	}
+	d.Animals = []AnimalSpawn{{"cat", Vec{620, 420}, R(580, 412, 340, 20)}}
+	d.Guards = [][]Vec{
+		{{30, 240}, {270, 240}},  // the casino
+		{{700, 284}, {930, 284}}, // the chapel
+		{{30, 326}, {930, 326}},  // the upper pavement
+		{{20, 424}, {900, 424}},  // the lower pavement
+	}
+	// (v1.7.0, the user: "demasiada luz, molesta"): soft, steady lights; the fountain and the casino no longer blind
+	// the players, the night stays.
+	d.Glows = []Glow{
+		{Vec{400, 240}, color.RGBA{255, 190, 90, 34}, 100, false}, // the fountain show, all along the lake
+		{Vec{560, 240}, color.RGBA{255, 190, 90, 34}, 100, false},
+		{Vec{790, 110}, color.RGBA{255, 80, 190, 40}, 70, true},   // the wheel
+		{Vec{900, 90}, color.RGBA{80, 180, 255, 40}, 60, false},   // the sphere
+		{Vec{140, 240}, color.RGBA{255, 90, 160, 36}, 100, false}, // the casino
+		{Vec{811, 230}, color.RGBA{255, 140, 200, 50}, 90, false},
+		{Vec{cx, 380}, color.RGBA{120, 90, 255, 60}, 110, true},
+	}
+	d.Doors = append(d.Doors, doorLog...)
+	return d
+}
+
+// vegasLevel: is def the LAS VEGAS party?
+func vegasLevel(def *LevelDef) bool {
+	return def != nil && (def.Title == vegasTitle || def.Icon == "casino")
+}
+
+// ---- the painted skyline and the boulevard (draw.go renderBG) ----------------------------------------------------
+
+var (
+	vgBackImg  *ebiten.Image
+	vgStripImg *ebiten.Image
+)
+
+func vgSub(bg, img *ebiten.Image, r Rect, x0, y0, x1, y1 float64) {
+	ax, ay := int(math.Max(x0, r.X)), int(math.Max(y0, r.Y))
+	bx, by := int(math.Min(x1, r.X+r.W)), int(math.Min(y1, r.Y+r.H))
+	if bx <= ax || by <= ay {
+		return
+	}
+	sub := img.SubImage(image.Rect(ax-int(x0), ay-int(y0), bx-int(x0), by-int(y0))).(*ebiten.Image)
+	op := &ebiten.DrawImageOptions{}
+	op.GeoM.Translate(float64(ax), float64(ay))
+	bg.DrawImage(sub, op)
+}
+
+// drawVegasFloor paints the part r of the skyline.
+func drawVegasFloor(bg *ebiten.Image, r Rect) {
+	if vgBackImg == nil {
+		vgBackImg = vegasBackdrop().img()
+	}
+	vgSub(bg, vgBackImg, r, 0, 0, 960, vgBackH)
+}
+
+// drawVegasStripFloor paints the part r of the boulevard.
+func drawVegasStripFloor(bg *ebiten.Image, r Rect) {
+	if vgStripImg == nil {
+		vgStripImg = vegasStrip().img()
+	}
+	vgSub(bg, vgStripImg, r, 0, vgStripY0, 960, vgStripY1)
+}
+
+// ---- small pixel fonts and the bits the slot machines and the roulette reuse (propanim.go) ----------------------
+
+// vegasGlyph: a 3x5 pixel font.
 var vegasGlyph = map[rune][5]string{
 	'A': {".#.", "#.#", "###", "#.#", "#.#"}, 'B': {"##.", "#.#", "##.", "#.#", "##."},
 	'C': {".##", "#..", "#..", "#..", ".##"}, 'D': {"##.", "#.#", "#.#", "#.#", "##."},
 	'E': {"###", "#..", "##.", "#..", "###"}, 'F': {"###", "#..", "##.", "#..", "#.."},
-	'G': {".##", "#..", "#.#", "#.#", ".##"}, 'I': {"###", ".#.", ".#.", ".#.", "###"},
-	'L': {"#..", "#..", "#..", "#..", "###"}, 'M': {"#.#", "###", "###", "#.#", "#.#"},
-	'N': {"##.", "#.#", "#.#", "#.#", "#.#"}, 'O': {".#.", "#.#", "#.#", "#.#", ".#."},
-	'S': {".##", "#..", ".#.", "..#", "##."}, 'U': {"#.#", "#.#", "#.#", "#.#", "###"},
+	'G': {".##", "#..", "#.#", "#.#", ".##"}, 'H': {"#.#", "#.#", "###", "#.#", "#.#"},
+	'I': {"###", ".#.", ".#.", ".#.", "###"}, 'J': {"..#", "..#", "..#", "#.#", ".#."},
+	'K': {"#.#", "#.#", "##.", "#.#", "#.#"}, 'L': {"#..", "#..", "#..", "#..", "###"},
+	'M': {"#.#", "###", "###", "#.#", "#.#"}, 'N': {"##.", "#.#", "#.#", "#.#", "#.#"},
+	'O': {".#.", "#.#", "#.#", "#.#", ".#."}, 'P': {"##.", "#.#", "##.", "#..", "#.."},
+	'R': {"##.", "#.#", "##.", "#.#", "#.#"}, 'S': {".##", "#..", ".#.", "..#", "##."},
+	'T': {"###", ".#.", ".#.", ".#.", ".#."}, 'U': {"#.#", "#.#", "#.#", "#.#", "###"},
 	'V': {"#.#", "#.#", "#.#", "#.#", ".#."}, 'W': {"#.#", "#.#", "###", "###", "#.#"},
-	'Z': {"###", "..#", ".#.", "#..", "###"}, 'T': {"###", ".#.", ".#.", ".#.", ".#."},
+	'Y': {"#.#", "#.#", ".#.", ".#.", ".#."}, 'Z': {"###", "..#", ".#.", "#..", "###"},
+	'2': {"##.", "..#", ".#.", "#..", "###"}, '4': {"#.#", "#.#", "###", "..#", "..#"},
+	'X': {"#.#", "#.#", ".#.", "#.#", "#.#"}, '7': {"###", "..#", ".#.", ".#.", ".#."},
 }
 
 // vegasText draws s with the 3x5 font at scale k from (x, y); returns the width drawn.
@@ -51,6 +260,14 @@ func vegasText(b *pixBuf, s string, x, y, k int, col color.RGBA) int {
 
 func vegasTextW(s string, k int) int { return len([]rune(s))*4*k - k }
 
+// vegasNeon: a neon word: a dark halo one pixel round the letters, then the bright tube.
+func vegasNeon(b *pixBuf, s string, x, y, k int, tube, halo color.RGBA) {
+	for _, o := range [][2]int{{-1, 0}, {1, 0}, {0, -1}, {0, 1}} {
+		vegasText(b, s, x+o[0], y+o[1], k, halo)
+	}
+	vegasText(b, s, x, y, k, tube)
+}
+
 // vegasSevens: the red "777" of the marquee of a slot machine (3 sevens of 3x3 from (x, y)).
 func vegasSevens(b *pixBuf, x, y int) {
 	red := c(0xd01818)
@@ -63,7 +280,7 @@ func vegasSevens(b *pixBuf, x, y int) {
 	}
 }
 
-// vegasTableRim: the round table: a red and cream striped rim all round and a green felt (the same 70x44 footprint).
+// vegasTableRim: the round table: a red and cream striped rim all round and a green felt (the 70x44 roulette).
 func vegasTableRim(b *pixBuf) {
 	red, cream := c(0xc83030), c(0xf2e6c4)
 	for x := 4; x < 66; x++ { // the front of the rim, in stripes
@@ -100,213 +317,5 @@ func vegasTableCards(b *pixBuf) {
 	b.set(36, 32, c(0x181818))
 	for i := 0; i < 3; i++ {
 		b.rect(60, 29-i, 4, 1, c([]uint32{0xe03030, 0x2050d0, 0xf0f0f0}[i]))
-	}
-}
-
-func vegasBulbs(b *pixBuf, f, n int, cx, cy, rx, ry float64) {
-	for i := 0; i < n; i++ {
-		a := float64(i) / float64(n) * 2 * math.Pi
-		cc := c(0x8a6a18)
-		if (i+f)%2 == 0 {
-			cc = c(0xffe840)
-		}
-		x, y := int(math.Round(cx+math.Cos(a)*rx)), int(math.Round(cy+math.Sin(a)*ry))
-		b.rect(x-1, y-1, 2, 2, cc)
-	}
-}
-
-// drawVegasSign: the big neon sign: a red star over a white oval ringed with flashing yellow bulbs.
-func drawVegasSign(b *pixBuf, v, f int) {
-	b.ellipse(44, 114, 30, 3, color.RGBA{0, 0, 0, 80})
-	b.rect(40, 84, 8, 30, c(0x6a6a78))
-	b.rect(40, 84, 2, 30, c(0x9a9aa8))
-	b.rect(34, 108, 20, 6, c(0x4a4a58))
-	for _, p := range [][2]int{{-2, 0}, {2, 0}} { // the star (red, pointed)
-		_ = p
-	}
-	star := c(0xe02020)
-	for y := 0; y < 14; y++ {
-		w := 1 + y/2
-		if y > 8 {
-			w = 7 - (y-8)/1
-			if w < 2 {
-				w = 2
-			}
-		}
-		b.rect(44-w, 2+y, 2*w, 1, star)
-	}
-	b.rect(30, 8, 28, 3, star)
-	b.ellipse(44, 52, 43, 36, c(0xd8c060))
-	b.ellipse(44, 52, 41, 34, c(0xf6f2e2))
-	vegasBulbs(b, f, 36, 44, 52, 40, 33)
-	ink, red := c(0x203080), c(0xc02828)
-	l1, l3 := "BIENVENIDOS", "FABULOZO"
-	if tr("BIENVENIDOS") != "BIENVENIDOS" {
-		l1 = "WELCOME"
-	}
-	vegasText(b, l1, 44-vegasTextW(l1, 1)/2, 31, 1, ink)
-	vegasText(b, "LAS VEGAS", 44-vegasTextW("LAS VEGAS", 2)/2, 42, 2, red)
-	vegasText(b, l3, 44-vegasTextW(l3, 1)/2, 63, 1, ink)
-	b.rect(24, 72, 40, 1, c(0xe0b030))
-}
-
-// drawVegasFountain: a lit fountain: jets that rise and fall, coloured lights in the basin.
-func drawVegasFountain(b *pixBuf, v, f int) {
-	stone, stoneD, stoneL := c(0xb8b4aa), c(0x7a766e), c(0xdcd8cc)
-	b.ellipse(48, 52, 47, 11, stoneD)
-	b.ellipse(48, 49, 47, 11, stone)
-	b.ellipse(48, 48, 43, 9, stoneL)
-	b.ellipse(48, 49, 40, 8, c(0x3a78b8))
-	b.ellipse(48, 49, 34, 6, c(0x58a0d8))
-	lights := []uint32{0xff4060, 0xffe040, 0x40ff90, 0x40c0ff, 0xc060ff}
-	for i := 0; i < 5; i++ { // the lights under the water, running round
-		x := 14 + i*17
-		cc := c(lights[(i+f/2)%5])
-		b.rect(x, 49, 3, 2, cc)
-	}
-	for j := 0; j < 5; j++ { // five jets, each with its own height going up and down
-		x := 20 + j*14
-		ph := float64(f)/8*2*math.Pi + float64(j)*1.3
-		h := 14 + int(math.Round((math.Sin(ph)+1)*8)) // 14..30
-		top := 47 - h
-		cc := c(0xcfeeff)
-		for y := 47; y > top; y-- {
-			b.set(x, y, cc)
-			if (47-y)%3 == 0 {
-				b.set(x+1, y, c(0x9ad0f0))
-			}
-		}
-		b.set(x-1, top+1, c(0xf4fcff))
-		b.set(x+1, top+1, c(0xf4fcff))
-		b.set(x-2, top+3, c(0xcfeeff))
-		b.set(x+2, top+3, c(0xcfeeff))
-		b.set(x, top-1, c(lights[(j+f/2)%5])) // the light on the top of the jet
-	}
-}
-
-// drawVegasHotel: a golden hotel front (a skyline silhouette) with windows that light up here and there.
-func drawVegasHotel(b *pixBuf, v, f int) {
-	gold, goldL, goldD := c(0xd8a838), c(0xf0cc60), c(0x8a6418)
-	b.ellipse(46, 108, 42, 3, color.RGBA{0, 0, 0, 80})
-	top := 14
-	if v%2 == 1 {
-		top = 26
-	}
-	b.rect(14, top, 64, 106-top, gold)
-	b.rect(14, top, 4, 106-top, goldL)
-	b.rect(74, top, 4, 106-top, goldD)
-	b.rect(8, top+30, 76, 76-top-30+0, gold) // the wings
-	b.rect(8, top+30, 4, 76-top-30, goldL)
-	b.rect(80, top+30, 4, 76-top-30, goldD)
-	b.rect(8, 106, 76, 2, goldD)
-	if v%2 == 0 { // spire
-		b.rect(45, 0, 2, 14, c(0xe8e0c0))
-		b.rect(38, 8, 16, 6, goldL)
-	} else {
-		b.rect(26, top-8, 40, 8, goldL)
-		b.rect(36, top-14, 20, 6, gold)
-	}
-	for r := 0; r < 9; r++ {
-		for k := 0; k < 8; k++ {
-			x, y := 21+k*7, top+4+r*8
-			if y > 98 {
-				continue
-			}
-			if k >= 8 {
-				continue
-			}
-			// a base pattern, and each frame a different twelfth of the windows switches (7 is coprime with 12,
-			// so every frame picks another set: consecutive frames always differ)
-			lit := (k*5+r*11+v*3)%4 != 0
-			if ((r*8+k)*7+f*13)%12 == 0 {
-				lit = !lit
-			}
-			cc := c(0x403818)
-			if lit {
-				cc = c(0xfff2a0)
-			}
-			b.rect(x, y, 4, 5, cc)
-		}
-	}
-	for r := 0; r < 2; r++ { // the lit lobby at the foot
-		b.rect(34, 96+r, 24, 1, goldL)
-	}
-	b.rect(40, 92, 12, 14, c(0xfff2a0))
-	b.rect(46, 92, 1, 14, goldD)
-}
-
-// drawVegasTower: a small lattice tower in the shape of an Eiffel tower, with its lights.
-func drawVegasTower(b *pixBuf, v, f int) {
-	iron := c(0x5a5448)
-	b.ellipse(18, 96, 15, 2.5, color.RGBA{0, 0, 0, 80})
-	for y := 6; y < 94; y++ {
-		t := float64(y-6) / 88
-		hw := 2 + int(math.Round(14*math.Pow(t, 1.6)))
-		b.set(18-hw, y, iron)
-		b.set(18+hw, y, iron)
-		b.set(18-hw+1, y, shade(iron, 1.4))
-		if y%6 == 0 {
-			b.rect(18-hw, y, 2*hw+1, 1, iron)
-		}
-	}
-	b.rect(6, 52, 24, 2, c(0x8a8070)) // the platform
-	b.rect(10, 78, 16, 2, c(0x8a8070))
-	b.rect(17, 0, 2, 8, c(0x8a8070))
-	b.set(17, 0, c(0xff3030))
-	for i := 0; i < 4; i++ {
-		b.set(8+i*7, 52, c(0xffe040))
-	}
-}
-
-// drawVegasBalloon: a hot-air balloon with stripes and a basket.
-func drawVegasBalloon(b *pixBuf, v, f int) {
-	cols := [][2]uint32{{0xe03030, 0xf4ecd0}, {0x2a70d0, 0xf0c030}}[v%2]
-	for y := 0; y < 42; y++ {
-		dy := (float64(y) - 21) / 21
-		w := 18 * math.Sqrt(1-dy*dy)
-		if y > 30 {
-			w = 18*math.Sqrt(1-dy*dy)*0.9 - float64(y-30)*0.2
-		}
-		for x := 20 - int(w); x <= 20+int(w); x++ {
-			cc := c(cols[0])
-			if ((x-20+40)/5)%2 == 1 {
-				cc = c(cols[1])
-			}
-			b.set(x, y, cc)
-		}
-	}
-	b.line(14, 40, 17, 56, c(0x6a4a2a))
-	b.line(26, 40, 23, 56, c(0x6a4a2a))
-	b.rect(15, 56, 10, 7, c(0x8a5a30))
-	b.rect(15, 56, 10, 1, c(0xb88050))
-	b.rect(18, 36, 4, 3, c(0xffb030)) // the burner flame
-}
-
-func init() {
-	pk := propKinds
-	pk["vegassign"] = &PropKind{W: 88, H: 118, FW: 12, FH: 6, NoSolid: true, Draw: func(b *pixBuf, v int) { drawVegasSign(b, v, 0) }}
-	pk["vegasfount"] = &PropKind{W: 96, H: 64, FW: 84, FH: 18, NoSolid: true, Draw: func(b *pixBuf, v int) { drawVegasFountain(b, v, 0) }}
-	pk["vegashotel"] = &PropKind{W: 92, H: 110, FW: 70, FH: 8, Vars: 2, NoSolid: true, Draw: func(b *pixBuf, v int) { drawVegasHotel(b, v, 0) }}
-	pk["vegastower"] = &PropKind{W: 36, H: 100, FW: 20, FH: 6, NoSolid: true, Draw: func(b *pixBuf, v int) { drawVegasTower(b, v, 0) }}
-	pk["vegasballoon"] = &PropKind{W: 40, H: 64, FW: 12, FH: 6, Vars: 2, NoSolid: true, Draw: func(b *pixBuf, v int) { drawVegasBalloon(b, v, 0) }}
-	propAnims["vegassign"] = &propAnim{n: 4, fps: 3, draw: func(b *pixBuf, k *PropKind, v, f int) { drawVegasSign(b, v, f) }}
-	propAnims["vegasfount"] = &propAnim{n: 8, fps: 6, draw: func(b *pixBuf, k *PropKind, v, f int) { drawVegasFountain(b, v, f) }}
-	propAnims["vegashotel"] = &propAnim{n: 12, fps: 1.5, draw: func(b *pixBuf, k *PropKind, v, f int) { drawVegasHotel(b, v, f) }}
-}
-
-// vegasYard: the decoration of the two yards of the building (called by genBuilding for the casino style): the left
-// yard gets two hotel fronts and the fountain, the right one the sign, the balloon and the tower; the palms and lamps
-// of the old yard are scattered after it. Yards too narrow or too short get only what fits.
-func vegasYard(pl *genPlacer, left, right Rect) {
-	cx := func(r Rect) float64 { return r.X + r.W/2 }
-	if left.W >= 90 {
-		pl.at("vegashotel", cx(left), left.Y+130, 0)
-		pl.at("vegasfount", cx(left), left.Y+210, 0)
-		pl.at("vegashotel", cx(left), left.Y+332, 1)
-	}
-	if right.W >= 80 {
-		pl.at("vegassign", cx(right), right.Y+160, 0)
-		pl.at("vegasballoon", cx(right), right.Y+228, 0)
-		pl.at("vegastower", cx(right), right.Y+336, 0)
 	}
 }

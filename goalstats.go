@@ -71,14 +71,12 @@ func careerTime(secs int) string {
 	return fmt.Sprintf("%d min %02d s", secs/60, secs%60)
 }
 
-// careerLevelsDone: campaign parties finished at least once.
+// careerLevelsDone: parties of the LIST (the rows the party selector shows, campaignSlots; never a retired party nor the
+// island, which is outside the list) finished at least once. It is the same set as medalLevels (medals.go): 25 / 25.
 func (g *Game) careerLevelsDone() int {
 	n := 0
-	for i := 0; i < campaignN; i++ {
-		if campaignRetired(i) { // a retired party (campaign_retired.go) keeps its won_N but no longer counts
-			continue
-		}
-		if g.progress.Stats[fmt.Sprintf("won_%d", i)] > 0 {
+	for _, i := range campaignSlots() {
+		if i < campaignN && g.progress.Stats[fmt.Sprintf("won_%d", i)] > 0 {
 			n++
 		}
 	}
@@ -170,4 +168,27 @@ func (g *Game) drawCareer(dst *ebiten.Image) {
 	col(left, careerLX0, careerLX1)
 	col(right, careerRX0, careerRX1)
 	g.drawText(dst, careerSinceLine(g.progress.Started), 244, 452, rgb(0x8a86a0), 1)
+}
+
+// levelRowsWon: distinct parties of the list (campaignSlots, 25 rows) won at least once; with island, +1 for the secret
+// island (stat won_island, or its ending already seen in older saves). Reads only the progress, so the trophy grid can show n/25.
+func levelRowsWon(p *Progress, island bool) int {
+	n := 0
+	for _, i := range campaignSlots() {
+		if i < campaignN && p.Stats[fmt.Sprintf("won_%d", i)] > 0 {
+			n++
+		}
+	}
+	if island && (p.Stats["won_island"] > 0 || p.Stats["seen_end2"] > 0) {
+		n++
+	}
+	return n
+}
+
+// syncRowStats writes the two counters of the trophies "Veterano" (rows25) and "Imbatible" (rows26) from the parties won
+// (won_N, won_island / seen_end2): at the boot (so a save that already reached them is granted, quietly) and when a party
+// is won. statMax: they never go down.
+func (g *Game) syncRowStats() {
+	g.statMax("rows25", levelRowsWon(&g.progress, false))
+	g.statMax("rows26", levelRowsWon(&g.progress, true))
 }

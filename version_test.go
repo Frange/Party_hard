@@ -25,7 +25,7 @@ func TestVersionIsSemver(t *testing.T) {
 		t.Errorf("label %q", versionLabel())
 	}
 	for _, s := range []string{gameWindowTitle(), editorWindowTitle()} {
-		if !strings.HasSuffix(s, versionLabel()) || !strings.HasPrefix(s, "Party Hardy - ") {
+		if !strings.HasSuffix(s, versionLabel()) || !strings.HasPrefix(s, "Party Rock! - ") {
 			t.Errorf("window title %q does not end with the version", s)
 		}
 	}
@@ -113,7 +113,7 @@ func TestVersionMatchesChangelog(t *testing.T) {
 		t.Errorf("LEEME.txt does not say %s", versionLabel())
 	}
 	sh, _ := os.ReadFile("build.sh")
-	for _, w := range []string{"version.go", "CHANGELOG.md", "VERSION.txt", "PartyHardy-Mac.zip", "PartyHardy-Windows.zip"} {
+	for _, w := range []string{"version.go", "CHANGELOG.md", "VERSION.txt", "PartyRock-Mac.zip", "PartyRock-Windows.zip"} {
 		if !strings.Contains(string(sh), w) {
 			t.Errorf("build.sh lost %q", w)
 		}
@@ -175,7 +175,7 @@ func TestVersionShownOnScreen(t *testing.T) {
 				// the lines of the same block (the homage under the version, the game name over it in the credits)
 				// sit at their line pitch; any other text keeps >= 12 px away
 				min := 12.0
-				if o.s == tr(menuHomageLine) || o.s == tr("Party Hardy · Fiesta Nocturna") {
+				if o.s == tr(menuHomageLine) || o.s == tr("Party Rock! · Fiesta Nocturna") {
 					min = -3 // line boxes of one block may share the 2 px of padding under the glyphs
 				}
 				if g := rectGap(ver, o); g < min {

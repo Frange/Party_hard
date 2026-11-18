@@ -31,8 +31,8 @@ func TestAlbumListsVIPAndSpecials(t *testing.T) {
 		}
 		keys[c.key] = true
 	}
-	if len(vipRegistry()) != 50 {
-		t.Fatalf("expected 50 VIPs, got %d", len(vipRegistry()))
+	if len(vipRegistry()) != 51 {
+		t.Fatalf("expected 51 VIPs, got %d", len(vipRegistry()))
 	}
 	for _, d := range vipRegistry() {
 		if !keys["vip:"+d.id] {
@@ -52,7 +52,7 @@ func TestAlbumListsVIPAndSpecials(t *testing.T) {
 	for _, c := range cards {
 		n[c.kind()]++
 	}
-	if n[cardVIP] != 50 || n[cardKiller] != len(killerCatalog)+len(killerTrophy) || n[cardChar] < 282 {
+	if n[cardVIP] != 51 || n[cardKiller] != len(killerCatalog)+len(killerTrophy) || n[cardChar] < 282 {
 		t.Errorf("cards by kind: %v", n)
 	}
 }
@@ -378,10 +378,10 @@ func TestAlbumCardNamesFit(t *testing.T) {
 				if s == "" {
 					continue
 				}
-				if w := g.textW(tr(s), 1); w > albumCardW-8 {
-					t.Errorf("%s card %s: %q is %.0f px wide (max %.0f)", lg, c.key, tr(s), w, albumCardW-8)
+				if w := g.textW(tr(s), 1); w > albumNameW {
+					t.Errorf("%s card %s: %q is %.0f px wide (max %.0f)", lg, c.key, tr(s), w, albumNameW)
 				}
-				if got := g.fitText(s, 1, albumCardW-8); got != tr(s) {
+				if got := g.fitText(s, 1, albumNameW); got != tr(s) {
 					t.Errorf("%s card %s: %q would be cut to %q", lg, c.key, tr(s), got)
 				}
 			}

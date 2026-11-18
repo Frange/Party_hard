@@ -332,6 +332,9 @@ func (g *Game) updateVenueActs(dt float64) {
 		g.vaSpawn(run, r)
 	}
 	g.vaBallStep(run, dt)
+	if run.kind == "pirate" {
+		g.pirStep(dt) // the treasure wheel, the talking parrot and the kraken of the galleon (pirate_acts.go)
+	}
 }
 
 func (run *vaRun) count(kind int) int {

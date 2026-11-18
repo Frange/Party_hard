@@ -8,6 +8,7 @@ import (
 	_ "image/png"
 	"os"
 	"path/filepath"
+	"strings"
 
 	"github.com/hajimehoshi/ebiten/v2"
 )
@@ -135,48 +136,188 @@ func thumbList() string {
 
 var _ = color.RGBA{}
 
-// the card of the selected party: the picture on the left, name, kind of party, medal and objective on the right
+// the card of the selected party (v1.7.0: bigger, brighter text): a dark box beside the picture with the name at 2x,
+// the kind of party and its music, the medal with the objective and the special line. Everything wraps inside the
+// box (8 px of padding) and the box keeps 14 px from the picture, 16 px from the panel edge and 16 px above the list.
 const (
-	levelCardX = levelThumbX + thumbW + 16 // 582
-	levelCardW = 914.0 - levelCardX
+	levelCardX   = levelThumbX + thumbW + 16 // 582: 14 px right of the purple frame of the picture
+	levelCardW   = 914.0 - levelCardX        // to 16 px from the right edge of the panel (930)
+	levelCardY   = levelThumbY - 2           // the box lines up with the frame of the picture
+	levelCardH   = thumbH + 4
+	levelCardPad = 8.0
+	selCardGap   = 8.0 // between two blocks of the card (title, subtitle, objective, special line)
 )
+
+// cardLine: one line of text of the card, already translated and wrapped.
+type cardLine struct {
+	s     string
+	x, y  float64
+	scale float64
+	col   color.RGBA
+}
+
+// cardLayout: the lines of the card and where the medal goes (medalY < 0: no medal).
+type cardLayout struct {
+	lines          []cardLine
+	medalX, medalY float64
+	medalS         float64
+	cut            bool // something did not fit and was cut with "…" (tests)
+}
+
+// cardPitch: the line pitch of the card text at scale s (the font is 16 px high, the ink of a line ~10 px).
+func cardPitch(s float64) float64 { return 15 * s }
+
+// wrapScaled breaks an already translated text into lines that fit width w at scale s; max > 0 cuts the last one.
+func (g *Game) wrapScaled(s string, scale, w float64, max int) (lines []string, cut bool) {
+	line := ""
+	for _, wd := range strings.Fields(s) {
+		t := wd
+		if line != "" {
+			t = line + " " + wd
+		}
+		if g.textW(t, scale) > w && line != "" {
+			lines = append(lines, line)
+			line = wd
+		} else {
+			line = t
+		}
+	}
+	if line != "" {
+		lines = append(lines, line)
+	}
+	if max > 0 && len(lines) > max {
+		lines = lines[:max]
+		lines[max-1] = g.fitText(lines[max-1]+" …", scale, w)
+		cut = true
+	}
+	for i := range lines {
+		if g.textW(lines[i], scale) > w {
+			lines[i] = g.fitText(lines[i], scale, w)
+			cut = true
+		}
+	}
+	return lines, cut
+}
+
+// levelCardLayout lays the card out: the title always at 2x; the objective at 2x when it takes at most 2 lines and
+// the special line still fits under it, otherwise at 1x; the special line at 2x only when everything still fits.
+func (g *Game) levelCardLayout(title, sub string, titleCol, subCol color.RGBA, medal bool, goal, special string) cardLayout {
+	x0 := levelCardX + levelCardPad
+	w := levelCardW - 2*levelCardPad
+	top, bottom := levelCardY+levelCardPad, levelCardY+levelCardH-levelCardPad
+	try := func(goalS, specS float64, final bool) (cardLayout, bool) {
+		var L cardLayout
+		L.medalY = -1
+		y := top
+		add := func(s string, scale, x, w float64, max int, col color.RGBA) {
+			if s == "" {
+				return
+			}
+			ls, cut := g.wrapScaled(s, scale, w, max)
+			L.cut = L.cut || cut
+			for _, l := range ls {
+				L.lines = append(L.lines, cardLine{l, x, y, scale, col})
+				y += cardPitch(scale)
+			}
+			y += selCardGap
+		}
+		add(title, 2, x0, w, 2, titleCol)
+		add(sub, 1, x0, w, 2, subCol)
+		if medal {
+			L.medalX, L.medalY, L.medalS = x0, y, 2
+			gx := x0 + 2*medalIconW + 8
+			maxGoal := 2
+			if goalS == 1 {
+				maxGoal = 3
+			}
+			add(goal, goalS, gx, x0+w-gx, maxGoal, rgb(0xffd27a))
+			if y < L.medalY+2*medalIconH+selCardGap {
+				y = L.medalY + 2*medalIconH + selCardGap
+			}
+			// the special line uses the whole width, under the medal
+			free := int((bottom - y + cardPitch(specS) - 16*specS) / cardPitch(specS))
+			if free < 1 {
+				free = 1
+			}
+			add(special, specS, x0, w, free, rgb(0xe6dcc0))
+		}
+		end := y - selCardGap
+		ok := !L.cut && end <= bottom
+		return L, ok || final
+	}
+	for _, c := range [][2]float64{{2, 2}, {2, 1}, {1, 1}} {
+		if L, ok := try(c[0], c[1], false); ok {
+			return L
+		}
+	}
+	L, _ := try(1, 1, true)
+	return L
+}
+
+func (g *Game) drawLevelCardBox(dst *ebiten.Image) {
+	fillRect(dst, levelCardX, levelCardY, levelCardW, levelCardH, rgba(0x120c24, 235))
+	fillRect(dst, levelCardX, levelCardY, levelCardW, 1, rgb(0x6a4ab0))
+	fillRect(dst, levelCardX, levelCardY+levelCardH-1, levelCardW, 1, rgb(0x6a4ab0))
+	fillRect(dst, levelCardX, levelCardY, 1, levelCardH, rgb(0x6a4ab0))
+	fillRect(dst, levelCardX+levelCardW-1, levelCardY, 1, levelCardH, rgb(0x6a4ab0))
+}
+
+func (g *Game) drawCardLayout(dst *ebiten.Image, L cardLayout, medalState int) {
+	g.drawLevelCardBox(dst)
+	if L.medalY >= 0 {
+		if medalState == medalGold {
+			drawMedalS(dst, L.medalX, L.medalY, medalGold, L.medalS)
+		} else {
+			drawMedalEmpty(dst, L.medalX, L.medalY, L.medalS)
+		}
+	}
+	for _, l := range L.lines {
+		g.drawText(dst, l.s, l.x, l.y, l.col, l.scale)
+	}
+}
+
+// levelCardFor: the layout of the card of the row sel (ok = false: a hidden party, no text).
+func (g *Game) levelCardFor(sel, shown int) (L cardLayout, medalState int, ok bool) {
+	switch {
+	case sel == shown: // ALEATORIO
+		return g.levelCardLayout(tr("ALEATORIO"), tr("Fiesta sorpresa · estilo al azar"), rgb(0xff6a8a), rgb(0xc8d0e0), false, "", ""), 0, true
+	case sel == shown+1 && g.jpListed(): // the island
+		return g.levelCardLayout(tr("ISLA NUBLADA"), partySubtitle("ISLA NUBLADA"), rgb(0xf0c030), rgb(0xe0d080), false, "", ""), 0, true
+	}
+	idx := campaignAtSlot(sel)
+	if idx < 0 || idx >= len(levelDefs) || !g.partyReached(idx) {
+		return L, 0, false
+	}
+	d := levelDefs[idx]
+	special := ""
+	if o := objectiveFor(d.Icon); o != nil {
+		special = objLang(o.special)
+	}
+	m := medalLevel(d.Icon)
+	return g.levelCardLayout(fmt.Sprintf("%d %s", sel+1, tr(d.Title)), partySubtitle(d.Title), rgb(0xff7a96), rgb(0xc8d0e0),
+		m, objGoalLine(d.Icon), special), g.medalOf(d.Icon), true
+}
 
 func (g *Game) drawLevelCard(dst *ebiten.Image, shown int) {
 	x, y := levelThumbX, levelThumbY
 	sel := g.menuSel
 	switch {
-	case sel == shown: // ALEATORIO
+	case sel == shown:
 		g.drawThumbBox(dst, x, y, nil, "", true)
-		g.drawText(dst, "ALEATORIO", levelCardX, y+4, rgb(0xff6a8a), 1.8)
-		g.drawWrapped(dst, "Fiesta sorpresa · estilo al azar", levelCardX, y+34, levelCardW, rgb(0x7f8ca0))
-		return
-	case sel == shown+1 && g.jpListed(): // the island
+	case sel == shown+1 && g.jpListed():
 		g.drawThumbBox(dst, x, y, thumbImage("jurassic"), "jurassic", false)
-		g.drawText(dst, "ISLA NUBLADA", levelCardX, y+4, rgb(0xf0c030), 1.8)
-		g.drawWrapped(dst, partySubtitle("ISLA NUBLADA"), levelCardX, y+34, levelCardW, rgb(0x9a8a40))
-		return
-	}
-	idx := campaignAtSlot(sel)
-	if idx < 0 || idx >= len(levelDefs) {
-		return
-	}
-	if !g.partyReached(idx) { // hidden: grey box and lock, no name, no picture
-		g.drawThumbBox(dst, x, y, nil, "", true)
-		return
-	}
-	d := levelDefs[idx]
-	g.drawThumbBox(dst, x, y, g.thumbOf(idx), d.Icon, false)
-	g.drawText(dst, fmt.Sprintf("%d %s", sel+1, tr(d.Title)), levelCardX, y+4, rgb(0xff6a8a), 1.8)
-	g.drawWrapped(dst, partySubtitle(d.Title), levelCardX, y+34, levelCardW, rgb(0x7f8ca0))
-	if medalLevel(d.Icon) {
-		if g.medalOf(d.Icon) == medalGold {
-			drawMedal(dst, levelCardX, y+70, medalGold)
-		} else {
-			drawMedalEmpty(dst, levelCardX, y+70, 1)
+	default:
+		idx := campaignAtSlot(sel)
+		if idx < 0 || idx >= len(levelDefs) {
+			return
 		}
-		g.drawWrapped(dst, objGoalLine(d.Icon), levelCardX+medalIconW+10, y+72, levelCardW-medalIconW-10, rgb(0xe8b860))
-		if o := objectiveFor(d.Icon); o != nil {
-			g.drawWrapped(dst, objLang(o.special), levelCardX+medalIconW+10, y+112, levelCardW-medalIconW-10, rgb(0x9a8a60))
+		if !g.partyReached(idx) { // hidden: grey box and lock, no name, no picture
+			g.drawThumbBox(dst, x, y, nil, "", true)
+			return
 		}
+		g.drawThumbBox(dst, x, y, g.thumbOf(idx), levelDefs[idx].Icon, false)
+	}
+	if L, m, ok := g.levelCardFor(sel, shown); ok {
+		g.drawCardLayout(dst, L, m)
 	}
 }

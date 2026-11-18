@@ -1,8 +1,6 @@
 package main
 
 import (
-	"math"
-
 	"github.com/hajimehoshi/ebiten/v2"
 )
 
@@ -14,16 +12,14 @@ import (
 //
 //   - It closes with any action key (hit / use / dance, either player) or by time. Never in STEALTH, never in the
 //     endings, interludes or menus (those are other game modes; the plate is drawn from drawHUD in ModePlay only).
-//   - It sits above the control strips of the first seconds (y = screenH-70 bottom) and in the middle, so it does not
-//     touch the HUD panel (top left), the "?" button (top right), the cameras of the level or the minimap (bottom right).
+//   - v1.7.0: it is shown in the message bar at the bottom (msgbar.go): over the key strips of the first seconds, clear
+//     of the minimap, and the news of the party wait for it (the objective of the level goes first).
 //   - levelHintOn=false (flag -nohint) turns it off. There is no DEBUG menu row: that menu is full (27 rows).
 // ---------------------------------------------------------------------------
 
 const (
 	lhDur      = 4.8 // seconds on screen, counted from the end of the start marker
 	lhObjExtra = 2.4 // ...plus this with the objective of the level (levelobjectives.go): the objective has time too
-	lhBottom   = 70.0
-	lhLineH    = 12.0
 )
 
 // lhActionFn: an action key was just pressed (hit, use or dance, either player); the tests replace it.
@@ -50,7 +46,7 @@ var hintThemes = map[string]hintTheme{
 	"house":   {"Fiesta en casa: que no quede ni uno en pie", "Los armarios y arbustos son buenos escondites"},
 	"beach":   {"Fiesta en la playa: la arena no cuenta nada", "Cuidado con los socorristas, siempre miran"},
 	"neon":    {"Banco: dos VIP duermen en la caja fuerte", "Arcos y guardias: la cámara tiene dos puertas"},
-	"bull":    {"Plaza de toros: hoy el toro eres tú", "Deja trabajar al toro: tú no mates a nadie"},
+	"bull":    {"Plaza de toros: hoy el toro eres tú", "Sin cuchillo: trampas, veneno y el toro valen"},
 	"eiffel":  {"París de noche: sin testigos ni baguettes", "Los mimos callan, pero los gendarmes no"},
 	"boat":    {"Crucero nocturno: aquí nadie oye nada", "Los guardias hacen ronda: vigila la cubierta"},
 	"funfair": {"Feria: ni noria ni algodón, solo tú y ellos", "Entre atracciones hay buenos rincones ciegos"},
@@ -71,6 +67,14 @@ var hintThemes = map[string]hintTheme{
 	"market":  {"Mercado: aquí todo está a buen precio", "Los puestos tapan la vista: úsalos"},
 	"mall":    {"Centro comercial: liquidación de invitados", "Muchas cámaras y mucha gente: mide bien"},
 }
+
+// The two lines of the COMISARÍA's start plate (v1.7.0, owner point 7: the plate of the start warns that the officers
+// can be killed here; the tip says nobody phones, comisaria_police.go, unless the data of the level has a better one).
+// The theme itself is set in comisaria_text.go.
+const (
+	hintComKill   = "Comisaría: aquí SÍ puedes matar a los policías"
+	hintComPhones = "Sin cabinas: solo avisan los agentes que te ven"
+)
 
 // hintGeneric: for a level without an entry in the table.
 var hintGeneric = hintTheme{"Acaba con todos los invitados de la fiesta", "Que nadie te vea y no habrá policía"}
@@ -137,8 +141,7 @@ func (g *Game) levelHintLines() []string {
 		}
 	}
 	if hintThemeOf(g.lvl.Def) == "bull" {
-		// the medal of the bullring is won with NO kill of yours, and traps and poison count as yours
-		// (levelobjectives.go): its own tip, never "arm a trap and wait"
+		// the medal of the bullring is won with no kill of the knife (levelobjectives.go): its own tip
 		traps, poison = false, false
 	}
 	switch {
@@ -190,7 +193,9 @@ func (g *Game) updateLevelHint(dt float64) {
 	if h.closed || g.stealth || !levelHintOn || g.sb.active() {
 		return
 	}
-	h.t += dt
+	if !(g.bar.kind == barHint && g.barPaused()) { // a player under the bar: the plate waits a little (msgbar.go)
+		h.t += dt
+	}
 	if lhActionFn() {
 		h.closed = true
 	}
@@ -213,55 +218,27 @@ func (g *Game) levelHintShown() []string {
 	return []string{h.lines[0], h.lines[2]}
 }
 
-// drawLevelHint paints the plate. Called from drawHUD (ModePlay only).
+// drawLevelHint paints the plate: since v1.7.0 it is the message bar at the bottom (msgbar.go), which has it while it
+// is on. Called by the tests; drawHUD calls drawMsgBar.
 func (g *Game) drawLevelHint(dst *ebiten.Image) {
-	h := &g.lh
-	h.drawn = false
-	if !g.levelHintActive() {
-		return
+	g.lh.drawn = false
+	if g.levelHintActive() {
+		g.drawMsgBar(dst)
 	}
-	// it slides in and out by whole pixels
-	slide := 0.0
-	if h.t < 0.25 {
-		slide = math.Round((0.25 - h.t) / 0.25 * 24)
-	} else if left := h.dur() - h.t; left < 0.25 {
-		slide = math.Round((0.25 - left) / 0.25 * 24)
-	}
-	w := 0.0
-	for _, l := range h.lines {
-		w = math.Max(w, g.textW(l, 1))
-	}
-	w = math.Round(w) + 24 // the widest of ALL the lines: the plate keeps its size when line 2 changes
-	shown := g.levelHintShown()
-	ph := lhLineH*float64(len(shown)) + 8
-	x, y := math.Round(screenW/2-w/2), screenH-lhBottom-ph+slide
-	g.panel(dst, x, y, w, ph)
-	for i, l := range shown {
-		col := rgb(0xf0e060)
-		if i > 0 {
-			col = rgb(0xe8e4f4)
-		}
-		if len(h.lines) > 3 && h.t >= lhDur/2 { // the objective of the level: the goal in gold, the special line under it
-			col = rgb(0xf0c030)
-			if i > 0 {
-				col = rgb(0xe8b860)
-			}
-		}
-		g.drawTextC(dst, l, screenW/2, y+4+lhLineH*float64(i), col, 1)
-	}
-	h.drawn, h.rect = true, [4]float64{x, y, w, ph}
 }
 
 func init() {
 	for es, en := range map[string]string{
-		"Fiesta en casa: que no quede ni uno en pie":     "House party: leave nobody standing",
+		"Fiesta en casa: que no quede ni uno en pie": "House party: leave nobody standing",
+		hintComKill:   "Precinct: here you CAN kill the cops",
+		hintComPhones: "No phones: only the cops who see you warn",
 		"Los armarios y arbustos son buenos escondites":  "Wardrobes and bushes make good hiding spots",
 		"Fiesta en la playa: la arena no cuenta nada":    "Beach party: sand tells no tales",
 		"Cuidado con los socorristas, siempre miran":     "Mind the lifeguards, they always watch",
 		"Noche de neón: apaga a todos los invitados":     "Neon night: switch every guest off",
 		"Con tanta luz, mejor ve por las sombras":        "With so much light, stick to the shadows",
 		"Plaza de toros: hoy el toro eres tú":            "Bullring: today you are the bull",
-		"Deja trabajar al toro: tú no mates a nadie":     "Let the bull do the work: don't kill anyone",
+		"Sin cuchillo: trampas, veneno y el toro valen":  "No knife: traps, poison and the bull are fine",
 		"París de noche: sin testigos ni baguettes":      "Paris by night: no witnesses, no baguettes",
 		"Los mimos callan, pero los gendarmes no":        "Mimes keep quiet, gendarmes do not",
 		"Crucero nocturno: aquí nadie oye nada":          "Night cruise: nobody hears a thing out here",

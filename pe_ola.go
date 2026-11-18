@@ -9,7 +9,7 @@ import (
 )
 
 // ---------------------------------------------------------------------------
-// EVENT "ola" (idea 289): THE STADIUM WAVE. In the parties with stands (stadium, bullring, hockey rink)
+// EVENT "ola" (idea 289): THE STADIUM WAVE. In the parties with stands (stadium, hockey rink)
 // the stands now and then do the wave: the painted crowd of every "stands" prop rises with its arms up, column after
 // column, from one end to the other (the top stands left to right, then the bottom ones right to left), once or twice
 // round (10-20 s), and sits down again. A row of 12 to 16 real guests lines up in front of the stands (sitting, a crouch)
@@ -28,7 +28,8 @@ import (
 // The row is made of any free guest of the party (named ones too: with the asset folder most guests have a name).
 // waveIcons: the campaign parties whose generator puts "stands" (gen2.go, gen_venues.go). v1.6.0: "circuit" left:
 // the NASHCAR oval (oval.go) paints its stands in the background, there is no "stands" prop to rise with the wave.
-var waveIcons = map[string]bool{"stadium": true, "bull": true, "hockey": true}
+// v1.6.1: "bull" left too: the rebuilt PLAZA DE TOROS paints its solid stands (bullring_look.go), no "stands" prop.
+var waveIcons = map[string]bool{"stadium": true, "hockey": true}
 
 var (
 	waveCall  = pevTexts("¡LA OLA!", "¡Todos a la vez!", "¡Ahí viene la ola!")

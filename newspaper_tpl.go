@@ -197,7 +197,7 @@ func paperTplIDs(f paperFacts) []string {
 	for _, p := range paperLevelPicks(f) { // the news of the party (newspaper_party.go)
 		out = append(out, p.id)
 	}
-	return out
+	return append(out, paperFrontIDs(f)...) // the front page of the party (newspaper_front.go)
 }
 
 // paperTplBriefs: the picks as small news (es and en already filled; newPaperData shows the one of the language).

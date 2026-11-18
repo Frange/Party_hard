@@ -255,6 +255,9 @@ func (g *Game) goalDetailContent() gdContent {
 		if g.secretHidden(t) {
 			out.name = "???"
 			out.paras = []gdPara{{tr("Trofeo secreto: se descubre jugando."), rgb(0xb8b0d0)}, {tr("Premio: ") + "???", rgb(0xf0e060)}}
+			if h := g.secretHintFor(t.id); h != "" { // trophies_hints.go
+				out.paras = []gdPara{{tr("Trofeo secreto: se descubre jugando."), rgb(0xb8b0d0)}, {h, rgb(0xe8e4f4)}, {tr("Premio: ") + "???", rgb(0xf0e060)}}
+			}
 			return out
 		}
 		out.name = tr(t.name)

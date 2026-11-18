@@ -284,16 +284,16 @@ func TestObjT2Hooks(t *testing.T) {
 		t.Errorf("train: %d after dropping the body on the tracks, want 2", g.objCount(objRailK))
 	}
 
-	// AUTOPISTA: 2 stars, or the located kills of 2 stars under a cap of 1, fail it
+	// AUTOPISTA: 3 stars, or the located kills of 3 stars, fail it (2 stars are fine since v1.8.0)
 	objArm(t, g, "highway")
-	g.stars, g.starFloor, g.policeCalled = 1, 1, true
+	g.stars, g.starFloor, g.policeCalled = 2, 2, true
 	if g.objStarsOver() {
-		t.Error("highway: 1 star fails it")
+		t.Error("highway: 2 stars fail it")
 	}
-	g.locatedN = 2 * g.starStep()
+	g.locatedN = 3 * g.starStep()
 	g.objTick()
 	if g.obj.state != rsFailed {
-		t.Error("highway: located kills of 2 stars do not fail it")
+		t.Error("highway: located kills of 3 stars do not fail it")
 	}
 	g.locatedN, g.stars, g.starFloor, g.policeCalled = 0, 0, 0, false
 

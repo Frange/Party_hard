@@ -17,15 +17,15 @@ func TestAlcalaSeventhOfTheList(t *testing.T) {
 	if ai != alcalaIdx || alcalaIdx != 6 || campaignLevels[ai-1].icon != "eiffel" || campaignLevels[ai+1].icon != "boat" {
 		t.Fatalf("ALCALÁ at %d (alcalaIdx %d): it must come right after PARÍS", ai, alcalaIdx)
 	}
-	if campaignSlotOf(ai) != 6 || campaignNumber(ai) != 7 || campaignAtSlot(6) != ai {
-		t.Fatalf("ALCALÁ is row %d of the list, want 7", campaignSlotOf(ai)+1)
+	if campaignSlotOf(ai) != 11 || campaignNumber(ai) != 12 || campaignAtSlot(11) != ai { // (v1.7.0 order: row 12)
+		t.Fatalf("ALCALÁ is row %d of the list, want 12", campaignSlotOf(ai)+1)
 	}
-	if len(campaignLevels) != 28 || campaignN != 28 || campaignShown() != 26 { // (GUADALAJARA joined in v1.4.0 too)
-		t.Fatalf("%d parties, %d built, %d shown: want 28 / 28 / 26", len(campaignLevels), campaignN, campaignShown())
+	if len(campaignLevels) != 28 || campaignN != 28 || campaignShown() != 25 { // (GUADALAJARA joined in v1.4.0 too; the funfair left in v1.7.0)
+		t.Fatalf("%d parties, %d built, %d shown: want 28 / 28 / 25", len(campaignLevels), campaignN, campaignShown())
 	}
 	slots := campaignSlots()
-	if campaignLevels[slots[len(slots)-1]].icon != "station" || campaignLevels[slots[len(slots)-2]].icon != "pirate" {
-		t.Error("the last two rows must be the BARCO PIRATA and the ESTACIÓN ESPACIAL")
+	if campaignLevels[slots[len(slots)-1]].icon != "station" || campaignLevels[slots[len(slots)-2]].icon != "festival" {
+		t.Error("the last two rows must be the COMISARÍA and the ESTACIÓN ESPACIAL (v1.7.0)")
 	}
 	for _, e := range campaignLevels {
 		if e.icon == "jurassic" {
@@ -277,8 +277,8 @@ func TestAlcalaMigrationRev4(t *testing.T) {
 	for _, c := range cases {
 		before := cloneProgress(c.p)
 		p := c.p
-		migrateProgress(&p)
-		if p.CampaignRev != campaignRev || campaignRev != 6 {
+		migrateProgressTo(&p, 6) // (rev 7, v1.7.0, has its own test: campaign_order_test.go)
+		if p.CampaignRev != 6 {
 			t.Errorf("%s: rev %d", c.name, p.CampaignRev)
 		}
 		if p.Unlocked != c.unlocked {
@@ -310,7 +310,7 @@ func TestAlcalaMigrationRev4(t *testing.T) {
 			t.Errorf("%s: wins %d -> %d, or distinct / medals touched", c.name, bw, wins)
 		}
 		again := cloneProgress(p)
-		migrateProgress(&again)
+		migrateProgressTo(&again, 6)
 		if again.Unlocked != p.Unlocked || fmt.Sprint(again.Stats) != fmt.Sprint(p.Stats) {
 			t.Errorf("%s: not idempotent", c.name)
 		}
@@ -361,12 +361,13 @@ func TestAlcalaMigrationTesterSaves(t *testing.T) {
 		if old.Unlocked >= 1 {
 			was := titles[minI(old.Unlocked, len(titles))-1]
 			open := false
-			for j := 0; j < p.Unlocked; j++ {
-				if levelDefs[j].Title == was {
+			g := &Game{progress: p} // (CampaignRev 7: Unlocked counts rows of the list)
+			for j := range campaignLevels {
+				if g.partyReached(j) && levelDefs[j].Title == was {
 					open = true
 				}
 			}
-			if !open {
+			if !open && was != "PARQUE DE ATRACCIONES" { // (retired in v1.7.0: never open again)
 				t.Errorf("%s: %s was open and is locked now", filepath.Base(f), was)
 			}
 		}
@@ -382,7 +383,7 @@ func TestAlcalaMigrationTesterSaves(t *testing.T) {
 			t.Errorf("%s: medals, album, wallet or trophies touched", filepath.Base(f))
 		}
 		t.Logf("%s: rev %d unlocked %d -> rev %d unlocked %d (%s)", filepath.Base(f), old.CampaignRev, old.Unlocked,
-			p.CampaignRev, p.Unlocked, levelDefs[campaignFrontier(p.Unlocked)-1].Title)
+			p.CampaignRev, p.Unlocked, levelDefs[campaignAtSlot(campaignFrontier(p.Unlocked)-1)].Title)
 	}
 }
 

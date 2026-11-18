@@ -29,8 +29,12 @@ func TestSkateParkThreeKidsAndBowlTurns(t *testing.T) {
 	for _, two := range []bool{false, true} {
 		for _, seed := range []int64{1, 2, 3, 4} {
 			g := playGame(t, skateParkIdx, seed)
+			pinSession(t, g, seed) // the party dice (kid visits, events...) and session state an earlier test left:
+			pinDice(t, seed)       // the same party and the same visits whatever test ran before (it failed 1 run in ~10)
 			if two {
 				twoPlayerMode, dbgTwoPlayers = true, true
+				pinSession(t, g, seed)
+				pinDice(t, seed)
 				g.rng = rand.New(rand.NewSource(seed))
 				g.loadLevel(skateParkIdx)
 				g.mode, g.god, g.time = ModePlay, true, 30

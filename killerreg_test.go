@@ -50,10 +50,10 @@ func TestKillerChanceAboutOneInThree(t *testing.T) {
 			}
 		}
 	}
-	if hits < 100 || hits > 152 { // 0.42 of 300 = 126 (v1.4.1)
-		t.Errorf("%d of %d levels have a killer, want about 42%%", hits, n)
+	if hits < 225 || hits > 285 { // 0.85 of 300 = 255
+		t.Errorf("%d of %d levels have a killer, want about 85%%", hits, n)
 	}
-	if killerChance != 0.42 || killerSecondAfter != 300 {
+	if killerChance != 0.85 || killerSecondAfter != 300 {
 		t.Errorf("constants changed: %v %v", killerChance, killerSecondAfter)
 	}
 }
@@ -137,7 +137,7 @@ func TestKillerRateAndNeverBackToBack(t *testing.T) {
 		prev = p.planned
 	}
 	rate := float64(hits) / float64(n)
-	if rate < 0.26 || rate > 0.34 {
+	if rate < 0.42 || rate > 0.50 { // 0.85/1.85 = 0.46
 		t.Errorf("rate %.3f, want about 1 in 3-4", rate)
 	}
 }
@@ -297,7 +297,7 @@ func TestKillerCampaignFrequencyFromParty3(t *testing.T) {
 	}
 	rate := float64(came) / float64(parties)
 	t.Logf("killers in %d of %d campaign parties from the 3rd: %.0f %%", came, parties, rate*100)
-	if rate < 0.24 || rate > 0.38 {
+	if rate < 0.38 || rate > 0.56 {
 		t.Errorf("killer rate %.2f, want about 1 in 3-4", rate)
 	}
 }

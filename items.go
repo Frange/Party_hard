@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"image/color"
 	"math"
+	"math/rand"
 
 	"github.com/hajimehoshi/ebiten/v2"
 )
@@ -16,14 +17,20 @@ import (
 
 func init() {
 	pk := propKinds
-	pk["bowl"] = &PropKind{W: 30, H: 20, FW: 26, FH: 8, Poison: true, UseKind: "drink", Use: []Vec{{0, 12}}, Vars: 2, Draw: func(b *pixBuf, v int) {
-		liq := c([]uint32{0xe03a60, 0x40c060}[v%2])
-		b.ellipse(15, 18, 13, 2.5, color.RGBA{0, 0, 0, 80})
-		b.ellipse(15, 12, 13, 7, c(0xc8ccd8))
-		b.ellipse(15, 11, 11, 5.4, c(0x8a8e9c))
-		b.ellipse(15, 11, 10, 4.6, liq)
-		b.ellipse(12, 10, 3, 1.4, shade(liq, 1.3))
-		b.rect(2, 12, 26, 1, c(0xe8ecf4))
+	pk["bowl"] = &PropKind{W: 30, H: 28, FW: 26, FH: 8, Poison: true, UseKind: "drink", Use: []Vec{{0, 12}}, Vars: 2, Draw: func(b *pixBuf, v int) {
+		// a punch bowl on a little pedestal, bright rim and ladle: it reads as "drinks" from afar (v1.7.0)
+		liq := c([]uint32{0xff4f7d, 0x5ae86a}[v%2])
+		b.ellipse(15, 26, 13, 2.5, color.RGBA{0, 0, 0, 90})
+		b.ellipse(15, 25, 7, 2, c(0xb89a50))
+		b.rect(12, 17, 6, 8, c(0xd8b860))
+		b.rect(12, 17, 2, 8, c(0xf4dc90))
+		b.ellipse(15, 14, 14, 7, c(0xf2f6fc))
+		b.ellipse(15, 13, 12, 5.4, c(0x9aa2b4))
+		b.ellipse(15, 13, 11, 4.6, liq)
+		b.ellipse(11, 12, 3.4, 1.5, shade(liq, 1.35))
+		b.rect(2, 14, 26, 1, c(0xffffff))
+		b.rect(21, 4, 2, 9, c(0xe4e8f0)) // the ladle
+		b.rect(20, 3, 4, 2, c(0xffffff))
 	}}
 	pk["chair"] = &PropKind{W: 18, H: 26, FW: 14, FH: 6, UseKind: "lounge", Use: []Vec{{0, 12}}, Vars: 2, Draw: drawChairArt}
 	pk["poisonbottle"] = &PropKind{W: 12, H: 22, FW: 8, FH: 4, NoSolid: true, Item: "poison", Draw: func(b *pixBuf, v int) {
@@ -143,15 +150,19 @@ func (g *Game) useLabel(pr *Prop) (string, color.RGBA) {
 		return g.painterLabel(pr)
 	case pr.Name == craneName: // the crane of the roadworks (crane.go)
 		return g.craneLabel(pr)
+	case pr.Name == pirWheelName || pr.Name == pirPlankName: // the treasure wheel and the plank (pirate_acts.go)
+		return g.pirLabel(pr)
 	case k.Hide:
 		if p.carrying != nil {
 			return "Esconder cuerpo", rgb(0x70e0ff)
 		}
 		return "Esconderse", rgb(0x70e0ff)
-	case k.Phone && !pr.used:
+	case k.TechPhone: // the yellow booth: only while a hurt partner can still be saved (revive.go)
 		if g.canCallAmbulance(p) {
 			return "Llamar a la ambulancia", rgb(0x60ffa0)
 		}
+		return "", color.RGBA{}
+	case k.Phone && !pr.used:
 		return "Cortar cable", rgb(0xff6060)
 	case k.Item != "" && !canTake(p, k.Item):
 		return "", color.RGBA{}
@@ -165,6 +176,8 @@ func (g *Game) useLabel(pr *Prop) (string, color.RGBA) {
 		return "Ponerte el traje dorado", rgb(0xffd860)
 	case k.Item == "treasure":
 		return "Coger el tesoro", rgb(0xffd860)
+	case k.Item == "bankgold": // the gold of the BANCO's vault (bank_gold.go)
+		return "Coger el oro", rgb(0xffd860)
 	case k.Poison && pr.armT <= 0:
 		if p.item == "poison" {
 			return "Envenenar", rgb(0x60ff80)
@@ -381,7 +394,7 @@ func canTake(p *Player, kind string) bool {
 	switch {
 	case kind == "suit":
 		return p.suitT <= 0
-	case kind == "treasure": // the treasure of the BARCO PIRATA is points, not a slot (pirate_props.go)
+	case kind == "treasure", kind == "bankgold": // the treasure of the BARCO PIRATA and the gold of the BANCO are points, not a slot
 		return true
 	case p.item == kind:
 		return kind == "poison" && p.doses < poisonDoses
@@ -437,6 +450,10 @@ func (g *Game) pickItem(pr *Prop) {
 		g.putOnSuit(p) // worn at once, one use (vip.go)
 		return
 	}
+	if kind == "bankgold" { // the gold of the BANCO's vault: points, and the guards come (bank_gold.go)
+		g.bankGoldTake(p, pr)
+		return
+	}
 	if kind == "treasure" { // the treasure of the BARCO PIRATA: points at once (pirate_props.go)
 		g.award(Vec{pr.X, pr.Y}, pirateTreasurePts, "tesoro")
 		g.say("¡Un tesoro! Doblones para el bolsillo")
@@ -479,6 +496,36 @@ func (p *Player) promoteSpare() {
 	}
 }
 
+// autoDisguise: each player puts his disguise on as soon as the police are after him, from the first slot or from
+// the second one (v1.7.0, owner: holding poison or a smoke grenade, the disguise picked up while cuffed waited in the
+// second slot and nothing happened: the cuffs stayed and the look did not change).
+func (g *Game) autoDisguise() {
+	g.eachPlayer(func(pl *Player) {
+		if (pl.item == "disguise" || pl.spare == "disguise") && g.playerWantedNow(pl) && !pl.dead {
+			g.useDisguise()
+		}
+	})
+}
+
+// changeLook: p gets new clothes from head to toe, keeping his build so it still feels like the same person. Its
+// own dice (the shared g.rng never moves for it). A gold suit worn at the moment gives back this new look when it
+// ends.
+func (g *Game) changeLook(p *Player) {
+	if p == nil {
+		return
+	}
+	seed := int64(p.idx*7919+1) + int64(g.time*1000) + int64(p.pos.X)*31 + int64(p.pos.Y)*17
+	spec := genericSpec(rand.New(rand.NewSource(seed)))
+	if p.cs != nil && p.cs.Spec != nil {
+		spec.Body = p.cs.Spec.Body
+		spec.Stature = p.cs.Spec.Stature
+	}
+	p.cs = newCharSet(&spec)
+	if p.suit.cs != nil { // under the gold suit: the change is what comes back when the suit ends
+		p.suit.prev, p.suit.cs = p.cs, nil
+	}
+}
+
 // useDisguise: a new look from head to toe; the police lose the trail and the
 // stars go away.
 func (g *Game) useDisguise() {
@@ -489,8 +536,12 @@ func (g *Game) useDisguise() {
 		spec.Stature = g.p.cs.Spec.Stature
 	}
 	g.p.cs = newCharSet(&spec)
-	g.p.item = ""
-	g.p.promoteSpare()
+	if g.p.item == "disguise" {
+		g.p.item = ""
+		g.p.promoteSpare()
+	} else if g.p.spare == "disguise" {
+		g.p.spare, g.p.spareDoses = "", 0
+	}
 	g.p.disguised = true
 	g.p.jail.sus = false // the cuffs mark leaves him (two players, twojail.go)
 	// the police lose the trail when nobody is left that they could still be after
@@ -771,7 +822,14 @@ func (l *Level) ensureItems() bool {
 			}
 		}
 	}
-	place("bowl", 1)
+	if l.ensurePoisonSpots() { // the two places to poison: one by the DJ, one far away (poisonspots.go)
+		added = true
+	}
+	for _, p := range l.Props {
+		if p.K.Poison {
+			seeds = append(seeds, Vec{p.X, p.Y})
+		}
+	}
 	place("poisonbottle", 2)
 	place("disguisebag", 1)
 	place("chair", 2)

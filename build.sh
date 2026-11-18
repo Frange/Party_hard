@@ -10,7 +10,7 @@ VERSION=$(sed -n 's/^const gameVersion = "\(.*\)"$/\1/p' version.go)
 [ -n "$VERSION" ] || { echo "no gameVersion in version.go" >&2; exit 1; }
 CLVER=$(sed -n 's/^## \[v\([^]]*\)\].*/\1/p' CHANGELOG.md 2>/dev/null | head -1)
 [ "$CLVER" = "$VERSION" ] || { echo "version.go says $VERSION but the first CHANGELOG.md entry says '$CLVER'" >&2; exit 1; }
-rm -f PartyHardy-Mac.zip PartyHardy-Windows.zip
+rm -f PartyRock-Mac.zip PartyRock-Windows.zip PartyHardy-Mac.zip PartyHardy-Windows.zip # (the last two: names before v1.8.0)
 rm -rf $OUT && mkdir -p $OUT/mac $OUT/win $OUT/tmp
 
 mkapp() { # name binary dest
@@ -39,11 +39,11 @@ PLIST
 
 for tags in "" "editor"; do
   suffix=""; [ -n "$tags" ] && suffix="Editor"
-  GOOS=windows GOARCH=amd64 go build -trimpath -tags "$tags" -ldflags "-H=windowsgui -s -w" -o "$OUT/win/PartyHardy$suffix.exe" .
+  GOOS=windows GOARCH=amd64 go build -trimpath -tags "$tags" -ldflags "-H=windowsgui -s -w" -o "$OUT/win/PartyRock$suffix.exe" .
   GOOS=darwin GOARCH=amd64 go build -trimpath -tags "$tags" -ldflags "-s -w" -o "$OUT/tmp/ph$suffix-amd64" .
   GOOS=darwin GOARCH=arm64 go build -trimpath -tags "$tags" -ldflags "-s -w" -o "$OUT/tmp/ph$suffix-arm64" .
   lipo -create "$OUT/tmp/ph$suffix-amd64" "$OUT/tmp/ph$suffix-arm64" -output "$OUT/tmp/ph$suffix"
-  mkapp "PartyHardy$suffix" "$OUT/tmp/ph$suffix" "$OUT/mac" "local.partyhardy.clone$suffix"
+  mkapp "PartyRock$suffix" "$OUT/tmp/ph$suffix" "$OUT/mac" "local.partyrock.clone$suffix"
 done
 rm -rf $OUT/tmp
 
@@ -54,7 +54,7 @@ if [ -d assets ]; then
     # personal data stays out of the packages: your own save and editor preferences
     rm -f $OUT/$d/assets/progress.json* $OUT/$d/assets/editor_prefs.json* $OUT/$d/assets/settings.json* $OUT/$d/assets/.held_objects_fixed
     cp LEEME.txt ASSETS.md CHANGELOG.md $OUT/$d/
-    printf 'Party Hardy v%s\n' "$VERSION" > $OUT/$d/VERSION.txt
+    printf 'Party Rock! v%s\n' "$VERSION" > $OUT/$d/VERSION.txt
     # music of music/, more/ and DJ/ is shipped; intros/*.mp3 is not (only .bpm and README)
     mkdir -p $OUT/$d/music $OUT/$d/more $OUT/$d/DJ $OUT/$d/intros
     [ -d music ] && cp music/*.mp3 $OUT/$d/music/ 2>/dev/null || true
@@ -67,12 +67,12 @@ if [ -d assets ]; then
     rm -f $OUT/$d/intros/*.mp3
     find $OUT/$d \( -name imports -o -name AI_with_Claude -o -name 'assets_backup_*' \) -type d -prune -exec rm -rf {} +
   done
-  (cd $OUT/mac && ditto -c -k --keepParent . ../../PartyHardy-Mac.zip 2>/dev/null || zip -qr ../../PartyHardy-Mac.zip .)
-  (cd $OUT/win && zip -qr ../../PartyHardy-Windows.zip .)
+  (cd $OUT/mac && ditto -c -k --keepParent . ../../PartyRock-Mac.zip 2>/dev/null || zip -qr ../../PartyRock-Mac.zip .)
+  (cd $OUT/win && zip -qr ../../PartyRock-Windows.zip .)
   # manifest of this version (path + sha256 + size of every file of each zip): releases/manifest-<ver>-<mac|win>.json,
   # the base of the update patch (./mkpatch.sh: always from 1.0.0 to this version, never between versions). A different manifest of the same version is never
   # overwritten (that version was already handed out): raise the version, or PH_MANIFEST_FORCE=1 if it never was.
-  go -C tools/mkpatch run . manifest -mac "$PWD/PartyHardy-Mac.zip" -win "$PWD/PartyHardy-Windows.zip" \
+  go -C tools/mkpatch run . manifest -mac "$PWD/PartyRock-Mac.zip" -win "$PWD/PartyRock-Windows.zip" \
     -dir "$PWD/releases" ${PH_MANIFEST_FORCE:+-force}
 fi
 echo "built v$VERSION into $OUT"

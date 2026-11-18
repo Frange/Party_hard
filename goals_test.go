@@ -15,7 +15,7 @@ func goalsGame(t *testing.T) *Game {
 	return g
 }
 
-// The three collections add up: 50 VIPs, 23+4 killers (21 + the endoskeleton + the beak doctor), every character of the old shop.
+// The three collections add up: 51 VIPs, 23+4 killers (21 + the endoskeleton + the beak doctor), every character of the old shop.
 func TestGoalsCatalogs(t *testing.T) {
 	n := map[int]int{}
 	keys := map[string]bool{}
@@ -26,8 +26,8 @@ func TestGoalsCatalogs(t *testing.T) {
 		keys[c.key] = true
 		n[c.kind()]++
 	}
-	if n[cardVIP] != 50 {
-		t.Errorf("%d VIPs, want 50", n[cardVIP])
+	if n[cardVIP] != 51 { // v1.7.0: + the galactic ambassador of the space station (vipspace.go)
+		t.Errorf("%d VIPs, want 51", n[cardVIP])
 	}
 	if n[cardKiller] != 27 || len(killerCatalog) != 23 || len(killerTrophy) != 4 {
 		t.Errorf("killers: %d cards, %d + %d", n[cardKiller], len(killerCatalog), len(killerTrophy))
@@ -279,8 +279,8 @@ func TestKillerBaseRateUnchangedByTheGuarantee(t *testing.T) {
 		}
 		prev = g.kp.planned
 	}
-	if rate := float64(hits) / 4000; rate < 0.26 || rate > 0.34 {
-		t.Errorf("base rate %.3f, want about 0.30", rate)
+	if rate := float64(hits) / 4000; rate < 0.42 || rate > 0.50 { // 0.85/1.85 = 0.46 (0.30 with killerChance 0.42)
+		t.Errorf("base rate %.3f, want about 0.46", rate)
 	}
 }
 

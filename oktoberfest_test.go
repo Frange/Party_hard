@@ -42,8 +42,8 @@ func TestOktoberInCampaignAndTitle(t *testing.T) {
 	if e.kind != "oktoberfest" || e.title != oktoberTitle || e.retired {
 		t.Fatalf("campaign entry %+v", e)
 	}
-	if row := campaignSlotOf(idx); row != 21 {
-		t.Errorf("the OKTOBERFEZT is row %d of the list, want 22", row+1)
+	if row := campaignSlotOf(idx); row != 18 { // (v1.7.0 order)
+		t.Errorf("the OKTOBERFEZT is row %d of the list, want 19", row+1)
 	}
 	for _, e := range campaignLevels {
 		if e.kind == "birthday" || e.title == "FIESTA DE CUMPLEAÑOS" {
@@ -102,16 +102,16 @@ func TestOktoberInCampaignAndTitle(t *testing.T) {
 	}
 }
 
-// The medal: 6 kills of guests who are DRINKING. In real play (pinned dice) there are always people drinking (bars,
+// The medal: 4 kills of guests who are DRINKING. In real play (pinned dice) there are always people drinking (bars,
 // stalls, buffet and the long tables), some climb on the long tables to dance (drawn higher, the place does not move),
-// and stabbing six drinkers wins the medal.
+// and stabbing four drinkers wins the medal.
 func TestOktoberDrinkersMedalAndTableDance(t *testing.T) {
 	for _, seed := range []int64{1, 2} {
 		g := sp1Party(t, oktoIcon, seed)
 		if g.obj == nil || g.obj.o.id != "okto_lastround" {
 			t.Fatal("no objective armed in the OKTOBERFEZT")
 		}
-		if s, _ := g.objChip(); s != "OBJ 0/6" {
+		if s, _ := g.objChip(); s != "OBJ 0/4" {
 			t.Errorf("chip %q", s)
 		}
 		samples, sum, danced := 0, 0, 0
@@ -179,7 +179,7 @@ func TestOktoberDrinkersMedalAndTableDance(t *testing.T) {
 		t.Logf("seed %d: %d drinkers down in %d stabs", seed, got, tries)
 		g.objTick()
 		if !g.objMet() {
-			t.Errorf("seed %d: six drinkers down and the objective is not met", seed)
+			t.Errorf("seed %d: four drinkers down and the objective is not met", seed)
 		}
 	}
 }

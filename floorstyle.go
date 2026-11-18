@@ -38,7 +38,8 @@ var floorStyles = []string{fsTiles, fsEQ, fsRipple, fsVinyl, fsHearts, fsPad, fs
 // floorStyleTable: the style of each campaign party by Def.Icon. Neighbours in campaign.go never repeat
 // (retired parties: disco, cinema, are skipped). TestFloorStyleNoRepeat.
 var floorStyleTable = map[string]string{
-	"house": fsTiles, "beach": fsWood, "neon": fsChecker, "ranch": fsMirror, "bull": fsChecker, "eiffel": fsHearts,
+	"house": fsTiles, "beach": fsLava, // "beach": MIAMI BEACH (v1.7.0: the neon bands of Ocean Drive)
+	"neon": fsChecker, "ranch": fsMirror, "bull": fsChecker, "eiffel": fsHearts,
 	"alcala": fsWood, "boat": fsRipple, "funfair": fsLava, "stadium": fsEQ, "disco": fsLava, "festival": fsChecker,
 	"skate": fsVinyl, "grave": fsWood, "cinema": fsChecker, "guadalajara": fsTiles, "circuit": fsEQ, "snow": fsMirror,
 	"roof": fsEQ, "casino": fsWood, "highway": fsLava, "italy": fsHearts, "train": fsChecker, "cake": fsWood, // "cake": the OKTOBERFEZT (its plank platform)
@@ -157,7 +158,7 @@ func (fx *floorFX) build() {
 	fx.rgbs = make([][]color.RGBA, len(fx.pal))
 	for i, p := range fx.pal {
 		for s := 0; s < 16; s++ {
-			fx.rgbs[i] = append(fx.rgbs[i], shade(rgb(p), float64(s)/12))
+			fx.rgbs[i] = append(fx.rgbs[i], capLum(shade(rgb(p), float64(s)/12), floorLumCap)) // never glaring (lightsoft.go)
 		}
 	}
 }

@@ -38,6 +38,7 @@ type paperFacts struct {
 	famous, famousDead           []ptPerson      // famous guests of the party, with the names the game shows
 	animalKinds, animalDeadKinds []string        // kinds of the animals of the party (all / dead)
 	tplAvoid                     map[string]bool // template ids printed by the last parties of the session
+	tplLast                      map[string]bool // ...and the ones of the very last party (never twice in a row)
 	// for the news of the party (newspaper_party.go)
 	levelKey         string       // the bank of the party (its icon in the campaign; "" outside the list)
 	deaths           []paperDeath // who died and how
@@ -51,6 +52,11 @@ type paperFacts struct {
 	badGot    ptPerson      // the bad-day guest eliminated by a player (personality.go); name "" = none
 	rival     [2]ptPerson   // the dance duel of two famous rivals: winner, loser (rivalry.go); "" = none
 	duel      [2]ptPerson   // the deadly dance duel of two guests: winner, the one who died (duelo.go); "" = none
+	// the front page of the party (newspaper_front.go)
+	medalOn, objMet bool     // the party gives a medal / its objective was met
+	hero            ptPerson // the character player 1 wore ("" = the default look)
+	guestsTotal     int      // everybody the party had (BAJAS x/N)
+	stars           int      // the police stars at the end
 }
 
 func (g *Game) paperFactsNow() paperFacts {
@@ -91,7 +97,12 @@ func (g *Game) paperFactsNow() paperFacts {
 	f.animalKinds, f.animalDeadKinds = g.paperAnimalsNow()
 	if !f.island {
 		f.levelKey = paperLevelKeyOf(g.levelIdx)
+	} else {
+		f.levelKey = paperIslandKey // the island has its own news too (newspaper_front.go)
 	}
+	f.medalOn, f.objMet = r.medalOn, r.objMet
+	f.hero = g.paperHeroNow()
+	f.guestsTotal, f.stars = g.total, g.stars
 	f.deaths = paperDeathsOf(g)
 	f.guests = g.paperGuestsNow()
 	f.vip, f.vipHere, f.vipDead = g.paperVIPNow()
@@ -122,6 +133,7 @@ type paperSessionT struct {
 	recent [2][]string     // the printed keys of the last two parties
 	// template news (newspaper_tpl.go): the ids printed by the last three parties (memory only, never saved)
 	tplAvoid  map[string]bool
+	tplLast   map[string]bool // the ids of the very last party
 	tplRecent [3][]string
 }
 
@@ -138,20 +150,23 @@ func paperVary(f paperFacts, id string) paperFacts {
 				s.avoid[k] = true
 			}
 		}
-		s.tplAvoid = map[string]bool{}
-		for _, r := range s.tplRecent {
+		s.tplAvoid, s.tplLast = map[string]bool{}, map[string]bool{}
+		for i, r := range s.tplRecent {
 			for _, k := range r {
 				s.tplAvoid[k] = true
+				if i == 0 {
+					s.tplLast[k] = true
+				}
 			}
 		}
 		f.seed ^= s.salt >> 8
-		f.avoid, f.tplAvoid = s.avoid, s.tplAvoid
+		f.avoid, f.tplAvoid, f.tplLast = s.avoid, s.tplAvoid, s.tplLast
 		s.recent[1], s.recent[0] = s.recent[0], paperPrinted(f)
 		s.tplRecent[2], s.tplRecent[1], s.tplRecent[0] = s.tplRecent[1], s.tplRecent[0], paperTplIDs(f)
 		return f
 	}
 	f.seed ^= s.salt >> 8
-	f.avoid, f.tplAvoid = s.avoid, s.tplAvoid
+	f.avoid, f.tplAvoid, f.tplLast = s.avoid, s.tplAvoid, s.tplLast
 	return f
 }
 
@@ -162,6 +177,7 @@ func paperPrinted(f paperFacts) []string {
 	out = append(out, paperQuote(f))
 	sc := paperPhotoScene(f)
 	out = append(out, fmt.Sprintf("FOTO:%d", sc), paperPhotoCaption(f, sc))
+	out = append(out, paperFrontCaptions[paperFrontCaptionIdx(f)].es) // the caption of the real photo (newspaper_front.go)
 	for i, b := range paperBriefsFor(f, "0:00") {
 		if i >= 14 {
 			break

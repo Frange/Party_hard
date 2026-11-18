@@ -35,14 +35,14 @@ func crowdKind(def *LevelDef) string {
 		return ""
 	}
 	switch def.Icon {
-	case "hockey", "disco70", "italy", "pirate": // (v1.5.x: the birthday left; "cake" is the OKTOBERFEZT: costume.go dresses it)
+	case "hockey", "disco70", "italy", "pirate", "casino": // (v1.5.x: the birthday left; "cake" is the OKTOBERFEZT: costume.go dresses it)
 		return def.Icon
 	}
 	return ""
 }
 
 // crowdChance: share of the guests that arrive dressed for the party.
-var crowdChance = map[string]float64{"hockey": 0.45, "disco70": 0.92, "italy": 0.45, "pirate": 0.9}
+var crowdChance = map[string]float64{"hockey": 0.45, "disco70": 0.92, "italy": 0.45, "pirate": 0.9, "casino": 0.3}
 
 // crowdSpec dresses one guest.
 func crowdSpec(kind string, r *rand.Rand) CharSpec {
@@ -113,6 +113,27 @@ func crowdSpec(kind string, r *rand.Rand) CharSpec {
 		}
 	case "pirate": // BARCO PIRATA (pirate.go): almost all pirates; peg legs, hooks, patches, parrots (pirate_crew.go)
 		s = pirateCrewSpec(s, r)
+	case "casino": // LAS VEGAS (vegas.go): Elvis impersonators for the weddings, brides, grooms and showgirls
+		switch r.Intn(5) {
+		case 0, 1: // the white jumpsuit with gold, the black quiff, sideburns and shades
+			s.Female = false
+			s.Hair, s.Hair2, s.Beard, s.Glasses = hx(0x14101a), HairPompadour, BeardSideburns, GlassShades
+			s.Top, s.Shirt, s.Shirt2, s.Accent = TopSuit, hx(0xf6f6fa), hx(0xe8c840), hx(0xe8c840)
+			s.Bottom, s.Pants, s.Shoes = BotPants, hx(0xf6f6fa), hx(0xf6f6fa)
+		case 2: // a bride in white
+			s.Female = true
+			s.Top, s.Shirt, s.Shirt2 = TopDress, hx(0xfbf8f4), hx(0xf0e8f0)
+			s.Shoes = hx(0xf4f0f0)
+			s.Hat = HatNone
+		case 3: // a groom in his tuxedo
+			s.Female = false
+			s.Top, s.Shirt, s.Shirt2, s.Accent = TopSuit, hx(0x1a1a22), hx(0xf4f4f4), hx(0xd02040)
+			s.Bottom, s.Pants = BotPants, hx(0x1a1a22)
+		default: // a showgirl: sequins and a crown
+			s.Female = true
+			s.Top, s.Shirt, s.Shirt2 = TopDress, hx(pick(r, []uint32{0xe83a8a, 0x3ac0e8, 0xf0c030})), hx(0xfff0a0)
+			s.Hat, s.HatCol = HatCrown, hx(0xf0c030)
+		}
 	}
 	return s
 }

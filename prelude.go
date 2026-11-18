@@ -499,12 +499,13 @@ func (g *Game) preGlow(c *ebiten.Image, x, y, r float64, col color.RGBA) {
 		return
 	}
 	op := &ebiten.DrawImageOptions{}
-	op.GeoM.Translate(-48, -48)
-	op.GeoM.Scale(r/48, r/48)
+	h := float64(glowTexN) / 2
+	op.GeoM.Translate(-h, -h)
+	op.GeoM.Scale(r/h, r/h)
 	op.GeoM.Translate(x, y)
-	op.Blend = ebiten.BlendLighter
-	op.ColorScale.ScaleWithColor(col)
-	c.DrawImage(g.as.glow, op)
+	op.Blend = glowScreen // soft, never white (lightsoft.go)
+	op.ColorScale.ScaleWithColor(softGlowCol(col))
+	c.DrawImage(softGlow(), op)
 }
 
 func (g *Game) prePutPose(c *ebiten.Image, cs *CharSet, p prePose, tint [3]float32) {

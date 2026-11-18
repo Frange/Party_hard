@@ -19,8 +19,8 @@ func plvKeys(t *testing.T) []string {
 			keys = append(keys, k)
 		}
 	}
-	if len(keys) != 26 {
-		t.Fatalf("%d visible parties, want 26", len(keys))
+	if len(keys) != 25 { // (v1.7.0: the PARQUE DE ATRACCIONES left)
+		t.Fatalf("%d visible parties, want 25", len(keys))
 	}
 	return keys
 }
@@ -132,13 +132,18 @@ func TestPaperLevelNeedsAreFacts(t *testing.T) {
 		for seed := int64(1); seed <= 60; seed++ {
 			// nothing happened that a news could tell (kills but no names, no famous, no VIP, no police)
 			f := paperFacts{level: "3", seed: seed, kills: 3, knife: 3, levelKey: k}
+			// (v1.6.x: the page asks for paperLevelRoom news; the only facts left are the shared ones about the result
+			// itself, "lv:*:", which are true of any party: few kills, nobody saw anything...)
 			picks := paperLevelPicks(f)
-			if len(picks) != 3 {
-				t.Fatalf("%s seed %d: %d news with no facts, want 3 about the place", k, seed, len(picks))
+			if len(picks) != paperLevelRoom {
+				t.Fatalf("%s seed %d: %d news with no facts, want %d", k, seed, len(picks), paperLevelRoom)
 			}
 			for _, p := range picks {
-				if p.fact {
+				if p.fact && !strings.HasPrefix(p.id, "lv:*:") {
 					t.Errorf("%s seed %d: news needing a fact with no facts: %q", k, seed, p.es)
+				}
+				if p.fact && !paperFrontNeedOK(f, plvNewsOf(t, p.id).need) {
+					t.Errorf("%s seed %d: a result that did not happen: %q", k, seed, p.es)
 				}
 			}
 			// one death by fire only: no other cause is told
@@ -205,6 +210,11 @@ func TestPaperLevelNeedsAreFacts(t *testing.T) {
 
 func plvNewsOf(t *testing.T, id string) paperLevelTpl {
 	t.Helper()
+	for i, n := range paperLevelResults { // the shared news about the result (newspaper_party_island.go)
+		if paperLevelID("*", i) == id {
+			return n
+		}
+	}
 	for k, bank := range paperLevelBank {
 		for i, n := range bank {
 			if paperLevelID(k, i) == id {

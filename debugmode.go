@@ -3,13 +3,14 @@ package main
 import (
 	"fmt"
 	"image/color"
+	"math"
 
 	"github.com/hajimehoshi/ebiten/v2"
 )
 
 // ---------------------------------------------------------------------------
-// DEBUG mode: opened with the Konami code in the main menu (up, up, down, down,
-// left, right, left, right). Everything here is temporary: the real progress is
+// DEBUG mode: the DEBUG row of the main menu exists once the ISLA NUBLADA has been won on that save (debugprize.go;
+// the Konami code is gone) or with the flags -menudebug / -debugscreen. Everything here is temporary: the real progress is
 // copied when the session starts, nothing is written to disk while it lasts,
 // and "Salir del DEBUG" puts the real progress back.
 // ---------------------------------------------------------------------------
@@ -25,6 +26,8 @@ type debugState struct {
 	dailyFree                bool // RETO DE HOY always open (daily.go dailyState); nothing is saved
 	tier                     int  // menu colour state shown: 0 as the save says, 1..4 = normal, bronze, silver, gold (menutier.go)
 	copMemory                bool // police with memory: a scared witness tells on you when he meets an officer (copmemory.go)
+	party                    int  // the row "Jugar una fiesta": index in debugParties()
+	event                    int  // the row "Suceso forzado": index in debugEventList() (0 = none)
 }
 
 var debugSnap *Progress
@@ -161,40 +164,13 @@ func (g *Game) debugEnd() {
 	debugPrevFrozen = false
 	dbgPoliceGroups = debugPrevGroups
 	debugSceneSel = 0
+	dbgPartyEvent, g.forceEv = "", 0 // the event forced by the row "Suceso forzado"
 	g.dbg = debugState{}
 	g.debugMenu = false
 	g.powerImmune = false
 	fastEv = false
 	g.syncShop()
 	g.applyShop()
-}
-
-// konamiStep watches the main menu for the secret sequence.
-func (g *Game) konamiStep() {
-	seq := []Action{actUp, actUp, actDown, actDown, actLeft, actRight, actLeft, actRight}
-	for _, a := range []Action{actUp, actDown, actLeft, actRight} {
-		if !a.just() {
-			continue
-		}
-		switch {
-		case a == seq[g.konami]:
-			g.konami++
-		case a == actUp:
-			g.konami = 1
-		default:
-			g.konami = 0
-		}
-		break
-	}
-	if g.konami >= len(seq) {
-		g.konami = 0
-		if !g.debugMenu {
-			g.debugMenu = true
-			g.mainSel = 0
-			g.menuMsg, g.menuMsgT = "MODO DEBUG DESBLOQUEADO", 3
-			g.snd.Play("win")
-		}
-	}
 }
 
 // ---- the main menu rows, with the hidden one on top when it is unlocked ----------
@@ -204,7 +180,7 @@ func (g *Game) menuList() []int {
 	if !g.hasSave() {
 		l = l[1:] // the first time: there is nothing to continue
 	}
-	if g.debugMenu {
+	if g.debugAvail() { // the prize of the island, or a command line flag (debugprize.go)
 		l = append([]int{menuDebug}, l...)
 	}
 	return l
@@ -338,7 +314,19 @@ func (g *Game) debugRows() []debugRow {
 		}),
 		{stealthMenuLabel, func() string { return "" }, func() { g.debugBegin(); g.startStealth(0) }},
 		{stealth2pMenuLabel, func() string { return "" }, func() { g.debugBegin(); g.startStealth2P(0) }},
-		{"Ir a la última fiesta: Isla Nublada (Parque Fiestásico)", func() string { return "" }, func() { g.startLevel(specialJurassic) }},
+		stepRow("Jugar una fiesta (◄ ► elige, Enter empieza)", func() string {
+			l := debugParties()
+			return fmt.Sprintf("◄ %d/%d %s ►", d.party+1, len(l), tr(debugPartyTitle(l[d.party])))
+		}, func() { g.debugPlayParty() }, func(dir int) {
+			n := len(debugParties())
+			d.party = (d.party + dir + n) % n
+		}),
+		stepRow("Suceso forzado al empezar la fiesta", func() string {
+			return "◄ " + tr(debugEventList()[d.event]) + " ►"
+		}, func() {}, func(dir int) {
+			n := len(debugEventList())
+			d.event = (d.event + dir + n) % n
+		}),
 		stepRow("Ver escena", func() string {
 			return fmt.Sprintf("◄ %d/%d %s ►", debugSceneSel+1, len(debugScenes), tr(debugScenes[debugSceneSel].label))
 		}, func() { g.playScene(debugScenes[debugSceneSel].scene, ModeDebug) }, debugSceneStep),
@@ -364,7 +352,7 @@ func (g *Game) guestStep(max bool) func(int) {
 }
 
 const (
-	debugRowH = 16.0  // the rows end >= 12 px above the status line (y=498)
+	debugRowH = 15.0  // the rows end >= 12 px above the status line (y=498)
 	debugRow0 = 100.0 // >= 12 px under the subtitle (y=70)
 )
 
@@ -442,10 +430,66 @@ func (g *Game) drawDebug(dst *ebiten.Image) {
 			} else if v == "NINGUNO" {
 				vc = rgb(0xff8070)
 			}
-			g.drawText(dst, v, 700, y, vc, 1.3)
+			vx := 700.0
+			if w := g.textW(v, 1.3); vx+w > 814 { // a long value (a party title) takes room from the empty end of its row
+				vx = math.Round(814 - w)
+			}
+			g.drawText(dst, v, vx, y, vc, 1.3)
 		}
 	}
 	if debugSnap != nil {
 		g.drawTextC(dst, "SESIÓN DEBUG ACTIVA · nada se guarda hasta que salgas", 480, 498, color.RGBA{255, 160, 48, 255}, 1.1)
 	}
+}
+
+// debugParties: the parties the row "Jugar una fiesta" offers: the list in its order (retired ones left out) and the
+// secret island at the end. Values are the level index of startLevel.
+func debugParties() []int {
+	l := append([]int(nil), campaignSlots()...)
+	return append(l, specialJurassic)
+}
+
+func debugPartyTitle(idx int) string {
+	if idx == specialJurassic {
+		return "ISLA NUBLADA"
+	}
+	if idx >= 0 && idx < len(levelDefs) && levelDefs[idx] != nil {
+		return levelDefs[idx].Title
+	}
+	return "?"
+}
+
+// debugEvtNames: the classic set pieces by their event constant (events.go); a new constant needs a name here
+// (TestDebugEventListCoversAll).
+var debugEvtNames = []string{"plane", "ufo", "superman", "satan", "god", "zombie", "santa", "cow", "meteor", "stars", "bat",
+	"rocket", "fireworks", "balloon", "birds", "ghost", "rex", "scooters", "skate", "prank", "f1", "stampede", "parachute",
+	"sport", "theme"}
+
+// debugEventList: "ninguno", then the classic events ("ev:ufo": forceEv, like -event N) and then every party event of the
+// registry (partyevents.go: dbgPartyEvent, like -pevent id). Entry i >= 1 of the classics is forceEv = i.
+func debugEventList() []string {
+	l := []string{"ninguno"}
+	for _, n := range debugEvtNames {
+		l = append(l, "ev:"+n)
+	}
+	for _, e := range partyEvents() {
+		l = append(l, e.ID)
+	}
+	return l
+}
+
+// debugPlayParty: start the chosen party with the chosen event forced (progress frozen until "Salir del DEBUG").
+func (g *Game) debugPlayParty() {
+	g.debugBegin()
+	d := &g.dbg
+	dbgPartyEvent, g.forceEv = "", 0
+	switch sel := d.event; {
+	case sel <= 0:
+	case sel <= len(debugEvtNames):
+		g.forceEv = sel
+	default:
+		dbgPartyEvent = debugEventList()[sel]
+	}
+	l := debugParties()
+	g.startLevel(l[clampI(d.party, 0, len(l)-1)])
 }

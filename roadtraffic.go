@@ -224,31 +224,27 @@ func (c *RoadCar) at(s RoadSeg) Vec {
 	return Vec{c.lat, c.pos}
 }
 
-// roadRunOver: whoever is under a moving car dies; it never raises the criminality.
+// roadRunOver: whoever is under a moving car dies, whoever he is (runover.go); it never raises the criminality.
+// v1.6.1: on a horizontal road the deadly zone is the footprint of the side-view sprite (drawn with its base 8 px
+// below the lane line, drawRoadCar), not a box reaching below the wheels.
 func (g *Game) roadRunOver(c *RoadCar, s RoadSeg) {
 	if c.speed < 8 {
 		return
 	}
 	at := c.at(s)
-	hitX, hitY := c.length/2*0.9, 12.0
-	if !s.horizontal() {
-		hitX, hitY = 13, c.length/2*0.9
+	var hit func(Vec) bool
+	if s.horizontal() {
+		fw, fh := c.length*0.9, 14.0
+		if k := propKinds[c.name]; k != nil && !roadSpecials[c.name] {
+			fw, fh = float64(k.FW), float64(k.FH)
+		}
+		foot := vehBaseFoot(at.X, at.Y+8, fw, fh)
+		hit = func(p Vec) bool { return runFootBox(p).Hits(foot) }
+	} else {
+		hitX, hitY := 13.0, c.length/2*0.9
+		hit = func(p Vec) bool { return math.Abs(p.X-at.X) < hitX && math.Abs(p.Y-at.Y) < hitY }
 	}
-	for _, gu := range g.guests {
-		if gu.out() || gu.state == gLift {
-			continue
-		}
-		if math.Abs(gu.pos.X-at.X) < hitX && math.Abs(gu.pos.Y-at.Y) < hitY {
-			g.killGuest(gu, false)
-			g.sayNews("kill", map[string]string{"actor": "Un coche", "victim": guestLabel(gu)})
-			g.snd.Play("thud")
-		}
-	}
-	g.eachPlayer(func(p *Player) {
-		if !p.dead && !p.hidden && math.Abs(p.pos.X-at.X) < hitX*0.9 && math.Abs(p.pos.Y-at.Y) < hitY*0.85 {
-			g.die("Te ha atropellado un coche")
-		}
-	})
+	g.runOverAll(hit, "Un coche", "Te ha atropellado un coche")
 }
 
 // vehNoseLeft: the sprites of the car family are drawn with the nose on the left; every other

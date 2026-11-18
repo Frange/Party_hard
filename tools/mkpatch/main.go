@@ -2,7 +2,7 @@
 //
 // Manifest of a built version (build.sh runs it after packaging the full zips):
 //
-//	go -C tools/mkpatch run . manifest -mac <PartyHardy-Mac.zip> -win <PartyHardy-Windows.zip> -dir <releases>
+//	go -C tools/mkpatch run . manifest -mac <PartyRock-Mac.zip> -win <PartyRock-Windows.zip> -dir <releases>
 //
 // writes releases/manifest-<version>-<mac|win>.json (relative path, size, sha256 and mode of every file of
 // the zip; sorted, no dates, no local paths). The version is read from VERSION.txt inside the zip.
@@ -11,7 +11,7 @@
 //
 //	go -C tools/mkpatch run . -from 1.0.0 [-to 1.0.1] -mac <zip> -win <zip> -dir <releases> -out <folder>
 //
-// writes PartyHardy-Parche-<Mac|Windows>-<from>-a-<to>.zip with the new and changed files (same folders as
+// writes PartyRock-Parche-<Mac|Windows>-<from>-a-<to>.zip with the new and changed files (same folders as
 // the game), REMOVIDOS.txt, LEEME_ACTUALIZAR.txt (ES/EN) and VERIFICAR_BASE.txt. It fails if the manifest of
 // the base version does not exist. Independent module: it does not touch the game package.
 package main

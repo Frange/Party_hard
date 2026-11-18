@@ -253,19 +253,48 @@ func (l *Level) addBullRide() bool {
 	for _, pf := range d.Performers {
 		avoid = append(avoid, pf.Pos)
 	}
-	tries := 0
-	for _, p := range cand {
-		if !l.bullSpotOK(p, k, avoid, reach0) {
-			continue
-		}
-		if tries++; tries > 80 {
-			break
-		}
-		if l.tryBullRide(p, k, reach0) {
-			return true
+	// first where nothing lies; then a bag or a bottle lying on the only spot is taken somewhere else (v1.7.0: the
+	// things added on load move round with the two drinks to poison, and in MIAMI BEACH a bag took the only spot)
+	for _, movable := range []bool{false, true} {
+		tries := 0
+		for _, p := range cand {
+			if !l.bullSpotOK(p, k, avoid, reach0, movable) {
+				continue
+			}
+			if tries++; tries > 80 {
+				break
+			}
+			if l.tryBullRide(p, k, reach0) {
+				if movable {
+					l.bullMoveItems(p)
+				}
+				return true
+			}
 		}
 	}
 	return false
+}
+
+// bullPickup: a thing to pick up (no collision) that may be moved off the bull's mattress.
+func bullPickup(o *Prop) bool { return o.K.NoSolid && o.K.Item != "" }
+
+// bullMoveItems takes the pick-up things off the mattress of the bull at p and lays them somewhere else.
+func (l *Level) bullMoveItems(p Vec) {
+	mat := Rect{p.X - 34, p.Y - 26, 68, 34}.Grow(6)
+	var moved []string
+	out := l.Props[:0]
+	for _, o := range l.Props {
+		if o.Name != bullName && bullPickup(o) && (pbOverlap(o.base().Grow(2), mat) || pbOverlap(o.Foot.Grow(4), mat)) {
+			moved = append(moved, o.Name)
+			continue
+		}
+		out = append(out, o)
+	}
+	l.Props = out
+	for _, name := range moved {
+		name := name
+		l.ensureBooth(name, countKind(l, name)+1, func(o *Prop) bool { return o.Name == name }, []Vec{{mat.X + mat.W/2, mat.Y + mat.H/2}}, 28)
+	}
 }
 
 // The places around a bull (world points).
@@ -291,7 +320,8 @@ func (l *Level) bullDry(q Vec) bool {
 }
 
 // bullSpotOK: the quick checks before building anything.
-func (l *Level) bullSpotOK(p Vec, k *PropKind, avoid []Vec, reach0 []bool) bool {
+func (l *Level) bullSpotOK(p Vec, k *PropKind, avoid []Vec, reach0 []bool, skipPickups ...bool) bool {
+	skip := len(skipPickups) > 0 && skipPickups[0]
 	d := l.Def
 	if p.X < 60 || p.X > l.W-60 || p.Y < 70 || p.Y > l.H-40 || dist(p, d.Start) < 110 {
 		return false
@@ -324,10 +354,24 @@ func (l *Level) bullSpotOK(p Vec, k *PropKind, avoid []Vec, reach0 []bool) bool 
 	// a margin all round: no other drawing on or touching the mattress, nothing standing in the bull's drawing
 	spr := Rect{p.X - bullW/2, p.Y - bullH, bullW, bullH}
 	for _, o := range l.Props {
+		if skip && bullPickup(o) {
+			continue
+		}
 		drawn := Rect{o.X - float64(o.K.W)/2, o.Y - float64(o.K.H), float64(o.K.W), float64(o.K.H)}
 		if pbOverlap(o.base().Grow(2), mat) || pbOverlap(o.Foot.Grow(4), mat) || o.K.W >= 60 && o.Y > mat.Y+mat.H && pbOverlap(drawn, mat.Grow(4)) || pbOverlap(o.base(), spr) {
 			return false
 		}
+	}
+	if skip { // the pick-up things will be moved: they do not count
+		all := l.Props
+		var rest []*Prop
+		for _, o := range all {
+			if !bullPickup(o) {
+				rest = append(rest, o)
+			}
+		}
+		l.Props = rest
+		defer func() { l.Props = all }()
 	}
 	return !l.propClashes(bullName, k, p, 0)
 }

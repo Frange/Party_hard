@@ -10,7 +10,7 @@ import (
 // ---------------------------------------------------------------------------
 // The title: what the program shows when it opens, before the main menu.
 //
-// Fade in from black, two spotlights sweeping the dark, PARTY slides in, HARDY drops with
+// Fade in from black, two spotlights sweeping the dark, PARTY slides in, ROCK! drops with
 // a slam (flash, shake, shock rings, coloured sparks), the neon flickers, the subtitle and the
 // credits appear and, after a few seconds, a fade to black leads to the main menu or, the
 // very first time (nothing saved, intro not seen), to the intro of the room.
@@ -42,7 +42,7 @@ type titleState struct {
 const (
 	tiFadeIn    = 0.55
 	tiParty     = 1.2  // PARTY slides in
-	tiSlam      = 1.75 // HARDY hits the ground
+	tiSlam      = 1.75 // ROCK! hits the ground
 	tiSub       = 2.1  // the subtitle
 	tiHome      = 2.35 // "homenaje a Party Hard"
 	tiCredits   = 2.6  // former credits slot: no text is drawn now, it only keeps the sequence timing
@@ -53,7 +53,7 @@ const (
 	tiCreditsHold = tiEnd - tiCredits - tiCreditsIn // fully visible before the fade (4.65 s)
 	tiFadeOut     = 0.55
 	tiSkipFade    = 0.3
-	titleY        = 162.0 // where HARDY lands
+	titleY        = 162.0 // where ROCK! lands
 )
 
 // titleDuration is how long the title lasts when nobody skips it.
@@ -117,7 +117,7 @@ func (g *Game) updateTitle() {
 			return
 		}
 	}
-	// the impact of HARDY: shake, flash, rings and sparks
+	// the impact of ROCK!: shake, flash, rings and sparks
 	if !ti.slammed && ti.t >= tiSlam {
 		ti.slammed = true
 		ti.shakeT, ti.flashT, ti.ringT = 0.45, 0.28, 0
@@ -147,9 +147,9 @@ func (g *Game) updateTitle() {
 	}
 }
 
-// addSparks bursts coloured sparks (pink, cyan, yellow, violet: never white) from a point.
+// addSparks bursts coloured sparks (red, yellow, purple: never white) from a point.
 func (ti *titleState) addSparks(x, y float64) {
-	cols := []color.RGBA{rgb(0xff3070), rgb(0x60d0f0), rgb(0xf0c030), rgb(0x9040e0)}
+	cols := []color.RGBA{rgb(0xff2a3a), rgb(0xffd030), rgb(0xf0c030), rgb(0x9040e0)}
 	h := ti.seedBase
 	rnd := func() float64 { // a small deterministic generator: the same burst every time
 		h ^= h << 13
@@ -242,13 +242,13 @@ func (g *Game) drawTitle(dst *ebiten.Image) {
 	if t >= tiParty {
 		k := titleEase((t - tiParty) / 0.45)
 		px := lerp(-200, cx, k)
-		col := rgb(0x60d0f0)
+		col := rgb(0xffd030)
 		if !neonOn(t) {
-			col = rgb(0x2a6a80)
+			col = rgb(0x806818)
 		}
-		g.gradText(dst, "PARTY", math.Round(px)+ox, titleY-66+oy, col, col, rgb(0x0a1a2a), 5)
+		g.gradText(dst, "PARTY", math.Round(px)+ox, titleY-66+oy, col, col, rgb(0x302000), 5)
 	}
-	// HARDY falls and bounces
+	// ROCK! falls and bounces
 	if t >= tiSlam-0.34 {
 		y := titleY
 		if t < tiSlam {
@@ -258,17 +258,17 @@ func (g *Game) drawTitle(dst *ebiten.Image) {
 			d := t - tiSlam
 			y = titleY - 16*math.Abs(math.Sin(d*11))*math.Exp(-d*5.5)
 		}
-		a, b := rgb(0xff3070), rgb(0x9040e0)
+		a, b := rgb(0xff2a3a), rgb(0x9040e0)
 		if !neonOn(t) {
-			a, b = rgb(0x70203a), rgb(0x3a2060)
+			a, b = rgb(0x70161e), rgb(0x3a2060)
 		}
-		g.gradText(dst, "HARDY", cx+ox, math.Round(y)+oy, a, b, rgb(0x300050), 10)
+		g.gradText(dst, "ROCK!", cx+ox, math.Round(y)+oy, a, b, rgb(0x300050), 10)
 	}
 	// the shock rings of the slam
 	if ti.slammed {
 		r := ti.ringT * 520
-		ringAt(dst, cx, titleY+80, r, 3, rgba(0xff3070, uint8(clampF(200-ti.ringT*380, 0, 200))))
-		ringAt(dst, cx, titleY+80, r*0.7, 2, rgba(0x60d0f0, uint8(clampF(160-ti.ringT*320, 0, 160))))
+		ringAt(dst, cx, titleY+80, r, 3, rgba(0xff2a3a, uint8(clampF(200-ti.ringT*380, 0, 200))))
+		ringAt(dst, cx, titleY+80, r*0.7, 2, rgba(0xffd030, uint8(clampF(160-ti.ringT*320, 0, 160))))
 	}
 	// the sparks
 	for _, s := range ti.sparks {

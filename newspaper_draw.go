@@ -45,6 +45,7 @@ type paperData struct {
 	story                                []string
 	storyHead, quote, quoteHead, quoteBy string
 	photoVar                             int
+	shot                                 *image.RGBA // the real photo of the party (newspaper_shot.go); nil = the drawn scene
 	caption                              string
 	stats                                []paperStatBox
 	scoreHead, scoreTag                  string
@@ -296,7 +297,11 @@ func (r *prender) rowA() pbox {
 	}}
 	return pbox{"rowA", pbRowA, func(x, y, w, h int) {
 		c := r.c
-		c.photo(x, y+1, pbPhotoW, pbPhotoH, d.photoVar, d.two, d.seed)
+		if d.shot != nil {
+			c.partyPhoto(x, y+1, pbPhotoW, pbPhotoH, d.shot, d.two, d.seed)
+		} else {
+			c.photo(x, y+1, pbPhotoW, pbPhotoH, d.photoVar, d.two, d.seed)
+		}
 		for k, l := range wrapPx(d.caption, pbPhotoW) {
 			c.text(l, x, y+pbPhotoH+6+k*pRowH, 1, paperInk)
 		}
@@ -450,7 +455,7 @@ func (g *Game) paperFrozen() *paperData {
 // paperDataKey: every visible word of a page (the textures of both blink states must come from the same page).
 func paperDataKey(d *paperData) string {
 	return fmt.Sprint(d.seed, d.title, d.head, d.dek, d.story, d.quote, d.photoVar, d.caption, d.stats, d.score, d.total,
-		d.wallet, d.briefs, d.hint, d.two, d.scoreTag, d.medal)
+		d.wallet, d.briefs, d.hint, d.two, d.scoreTag, d.medal, d.shot != nil)
 }
 
 func (g *Game) drawPaper(dst *ebiten.Image) {

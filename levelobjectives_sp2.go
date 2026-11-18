@@ -53,10 +53,11 @@ import (
 // ---------------------------------------------------------------------------
 
 const (
-	objCasID   = "casino_vips"
-	objTecnoID = "skate_tecno"
-	objCasN    = 5 // the VIPs of the casino
-	objTecnoN  = 2 // the falls of the pig king
+	objCasID    = "casino_vips"
+	objTecnoID  = "skate_tecno"
+	objCasN     = 5 // the VIPs of the casino
+	objTecnoN   = 2 // the falls of the pig king
+	objCasSpare = 3 // other kills of the players allowed before the five VIPs
 
 	objCasEscortP = 0.6 // chance that a VIP of the casino has his escort
 	objCasSpread  = 70.0
@@ -74,7 +75,7 @@ var tcRiseLine = [2]string{"¡Los cerdos reales no se rinden!", "Royal pigs don'
 
 // objCasSites: the sites of the casino's VIPs, in order: the props that make each one (the first found wins).
 var objCasSites = [][]string{
-	{"pokertable", "table", "clothtable", "seattable"}, // a card table
+	{"pokertable", "vg_blackjack", "table", "clothtable", "seattable"}, // a card table (LAS VEGAS: its blackjack)
 	{"roulette"},
 	{"bar", "counter"},
 	{"couch", "sofa", "seatpouf", "armchair"},

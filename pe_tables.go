@@ -18,7 +18,7 @@ import (
 // ---------------------------------------------------------------------------
 
 // tablesIcons: how many sets each venue gets (the venue icon of the campaign).
-var tablesIcons = map[string]int{"house": 1, "casino": 2, "disco70": 1} // (v1.5.x: the birthday left; the OKTOBERFEZT has its long tables)
+var tablesIcons = map[string]int{"house": 1, "disco70": 1} // (v1.5.x: the birthday left; the OKTOBERFEZT has its long tables; v1.6.x: LAS VEGAS is the open Strip now, its card tables are its own)
 
 // tablesOff: tests switch the sets off to look at a bare level.
 var tablesOff bool

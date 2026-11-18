@@ -244,8 +244,8 @@ func TestTwistSway(t *testing.T) {
 				}
 			}
 		})
-		if maxCam < 2 || maxCam > swayCamX {
-			t.Errorf("%s: the view rocks %.0f px", icon, maxCam)
+		if maxCam != 0 {
+			t.Errorf("%s: the view must stay still, it rocks %.0f px", icon, maxCam)
 		}
 		if s.slid < 5 {
 			t.Errorf("%s: nothing slid (%.1f px)", icon, s.slid)

@@ -23,7 +23,8 @@ import (
 //     replaced.
 //   - How it is done (TestObjComisariaReachable plays it): the staff only react when they SEE a stab, a body being
 //     carried or the police search (comStaffSees): stab them from behind with nobody looking, or lure them onto a
-//     trap. A stab in front of guests is a crime like any other (witnesses, police, stars).
+//     trap. A stab in front of guests is a crime like any other (v1.7.0: no phones here: the witness shouts and
+//     the officers around come, comisaria_police.go).
 //   - Each new unit: a message "CUERPOS n/5 · FBI" (the chip is the usual "OBJ n/5").
 //
 // CEMENTERIO "Acaba con los 5 asesinos": in the medal party FIVE killers come, besides the zombies and the fog.

@@ -18,7 +18,7 @@ import (
 //         him (vipInteract, the ones who tip).
 //   PERSONAJES: key = the character slug (goalchars.go: the 282 of the old shop, kids, album extras, trophy rewards);
 //         unlocked by killing a guest of that kind the first time. Seeing him only shows his card as VISTO.
-//   ASESINOS: key "killer:<slug>" (goalkillers.go: 21 + 4 trophy rewards); unlocked by killing that killer.
+//   ASESINOS: key "killer:<slug>" (goalkillers.go: 21 + 4 trophy rewards); unlocked by killing that killer (also when the police cuff him or a vehicle/tank crushes him).
 // The tabs are data (goalTabs) and the cards come from goalCardSources: a new tab (the police, for instance) is one
 // entry in each plus its unlock rule in albumUnlocked. A locked card is a dark silhouette with "???". Old saves have
 // no "album" field: it loads as an empty map, and what they bought in the shop still counts (charUnlocked, killerGot).
@@ -36,14 +36,18 @@ const (
 	albumHelped = 4
 	albumElim   = 8 // a character killed at least once but fewer than charKillsNeed times (ELIMINADO; goalchars.go)
 
-	albumCols  = 5
-	albumRows  = 3 // visible rows
-	albumCardW = 126.0
-	albumCardH = 104.0
-	albumGapX  = 10.0
-	albumGapY  = 6.0
-	albumX0    = 244.0
-	albumY0    = 123.0 // under the row of tabs (goalTabY)
+	// v1.6.x: the cards use the grid of the trophies (trophies.go): 7 per row, the same cells, gaps and margins; the
+	// card shows the portrait and its stamp, the name and the rest go on the line under the grid (like the trophies)
+	albumCols  = trophyCols
+	albumRows  = trophyGridRows // visible rows
+	albumCardW = trophyCellW
+	albumCardH = trophyCellH
+	albumGapX  = trophyCellGap
+	albumGapY  = trophyCellGap
+	albumX0    = trophyGridX
+	albumY0    = trophyGridY // under the row of tabs (goalTabY)
+	// albumNameW: the widest a card name may be (the detail window and the line under the grid print it whole)
+	albumNameW = 118.0
 )
 
 // the kinds of card, one per collection tab
@@ -254,7 +258,7 @@ func init() {
 		{"s_vipfriend", "Amigo de los poderosos", "Ayuda a un VIP que da propina (E).", "vipfriend", 1, evr("secret:vipfriend", "Medalla secreta", "Un honor discreto. No lo cuentes.")},
 		{"s_vippass", "Con invitación, por favor", "Entra en una zona VIP con una invitación robada.", "vippass", 1, evr("secret:vippass", "Medalla secreta", "Un honor discreto. No lo cuentes.")},
 		{"s_suit3", "Brillo dorado", "Usa el traje dorado 3 veces.", "suits", 3, evr("secret:suit3", "Medalla secreta", "Un honor discreto. No lo cuentes.")},
-		{"s_mine", "Mina perfecta", "Mata a 3 personas con una sola trampa.", "minex", 1, evr("secret:mine", "Medalla secreta", "Un honor discreto. No lo cuentes.")},
+		{"s_mine", "Mina perfecta", "Mata a 3 personas con una sola trampa.", "minex", 1, kil("tr_k_rey_calavera", "El Rey Calavera", "Corona, capa y un reino de huesos. Los demás asesinos le hacen reverencias.")},
 		{"s_chain3", "Cadena x3", "Encadena 3 muertes seguidas.", "chain", 3, evr("secret:chain3", "Medalla secreta", "Un honor discreto. No lo cuentes.")},
 		{"s_shop75", "Tarjeta al rojo", "Haz 75 compras en la tienda.", "bought", 75, evr("secret:shop75", "Medalla secreta", "Un honor discreto. No lo cuentes.")},
 		{"s_dark", "Luces fuera, manos quietas", "Aguanta un apagón sin matar a nadie.", "blackpeace", 1, evr("secret:dark", "Medalla secreta", "Un honor discreto. No lo cuentes.")},
@@ -508,9 +512,7 @@ func (g *Game) updateAlbumTabs() bool {
 	return true
 }
 
-func albumCardXY(slot int) (float64, float64) {
-	return albumX0 + float64(slot%albumCols)*(albumCardW+albumGapX), albumY0 + float64(slot/albumCols)*(albumCardH+albumGapY)
-}
+func albumCardXY(slot int) (float64, float64) { return trophyCellXY(slot) } // the trophy grid
 
 // drawTabs: the title and the row of tabs of the OBJETIVOS screen.
 func (g *Game) drawTabs(dst *ebiten.Image) {
@@ -625,20 +627,15 @@ func (c albumCard) lockedHint() string {
 func (g *Game) drawAlbumCard(dst *ebiten.Image, c albumCard, x, y float64, sel bool) {
 	ok := g.albumUnlocked(c)
 	seen := g.albumSeenOnly(c) // seen close up, not killed yet: the face shows, the card is not won
-	frame := rgb(0x3a3450)
-	if ok {
-		frame = rgb(0xc8a030)
-		if c.vip {
-			frame = rgb(0xe8c040)
-		}
-	}
+	// the cell of the trophy grid (drawTrophyPanel): the same background and the same pink frame when selected
+	bg := rgba(0x120c24, 220)
 	if sel {
-		frame = rgb(0xff6a8a)
+		bg = rgba(0x3a2a6a, 235)
 	}
-	fillRect(dst, x-2, y-2, albumCardW+4, albumCardH+4, frame)
-	fillRect(dst, x, y, albumCardW, albumCardH, rgb(0x120c24))
+	fillRect(dst, x, y, albumCardW, albumCardH, bg)
 	// portrait box: foil gradient (gold/violet for the unlocked ones, dull for the locked ones)
-	const ph = 62.0
+	const pad, ph = 4.0, 46.0
+	px, pw := x+pad, albumCardW-2*pad
 	for r := 0.0; r < ph; r += 2 {
 		f := r / ph
 		var col color.RGBA
@@ -655,12 +652,17 @@ func (g *Game) drawAlbumCard(dst *ebiten.Image, c albumCard, x, y float64, sel b
 		} else {
 			col = color.RGBA{uint8(24 + 10*f), uint8(22 + 8*f), uint8(34 + 12*f), 255}
 		}
-		fillRect(dst, x, y+r, albumCardW, 2, col)
+		fillRect(dst, px, y+pad+r, pw, 2, col)
 	}
-	if ok { // a diagonal shine
+	if ok { // a diagonal shine and the gold edge of a won card
 		for k := 0.0; k < ph; k += 6 {
-			fillRect(dst, x+albumCardW-30-k, y+k, 8, 2, rgba(0xffffff, 40))
+			fillRect(dst, px+pw-24-k*0.6, y+pad+k, 6, 2, rgba(0xffffff, 40))
 		}
+		edge := rgb(0xc8a030)
+		if c.vip {
+			edge = rgb(0xe8c040)
+		}
+		fillRect(dst, px, y+pad+ph, pw, 1, edge)
 	}
 	if im, flip := g.albumCS(c).img(AnimIdle, DirDown, 0); im != nil {
 		w, h := float64(im.Bounds().Dx()), float64(im.Bounds().Dy())
@@ -674,31 +676,34 @@ func (g *Game) drawAlbumCard(dst *ebiten.Image, c albumCard, x, y float64, sel b
 			op.GeoM.Translate(w, 0)
 		}
 		op.GeoM.Scale(s, s)
-		op.GeoM.Translate(float64(int(x+albumCardW/2-w*s/2)), float64(int(y+ph-2-h*s)))
+		op.GeoM.Translate(float64(int(x+albumCardW/2-w*s/2)), float64(int(y+pad+ph-2-h*s)))
 		if !ok && !seen {
 			op.ColorScale.Scale(0.06, 0.05, 0.1, 1) // dark silhouette
 		}
 		dst.DrawImage(im, op)
 	}
-	name, role := "???", "???"
-	if ok || seen {
-		name, role = c.cardName(), c.roleES
-		if c.roleCard != "" {
-			role = c.roleCard
-		}
+	if sel {
+		fillRect(dst, x, y, albumCardW, 2, rgb(0xff6a8a))
+		fillRect(dst, x, y+albumCardH-2, albumCardW, 2, rgb(0xff6a8a))
+		fillRect(dst, x, y, 2, albumCardH, rgb(0xff6a8a))
+		fillRect(dst, x+albumCardW-2, y, 2, albumCardH, rgb(0xff6a8a))
 	}
-	ncol := rgb(0xf4f0ff)
-	if !ok {
-		ncol = rgb(0x6a6680)
-		if seen {
-			ncol = rgb(0xb8b4d0)
-		}
+	// the stamp under the portrait, where a trophy shows its state (the name is on the line under the grid)
+	seal, scol := g.albumCellSeal(c)
+	g.drawTextC(dst, seal, x+albumCardW/2, y+albumCardH-15, scol, 1)
+}
+
+// albumCellSeal: the short stamp of a card in the grid: the stamp of the detail window (goal_detail.go) when it fits
+// the cell, else its short form; "???" for a card never met.
+func (g *Game) albumCellSeal(c albumCard) (string, color.RGBA) {
+	seal, scol := g.albumSeal(c)
+	if seal == "" {
+		return "???", rgb(0x6a6680)
 	}
-	g.drawText(dst, g.fitText(name, 1, albumCardW-8), x+4, y+ph+3, ncol, 1)
-	g.drawText(dst, g.fitText(role, 1, albumCardW-8), x+4, y+ph+15, rgb(0x9a96b0), 1)
-	if seal, scol := g.albumSeal(c); seal != "" { // the stamp (goal_detail.go, shared with the detail window)
-		g.drawText(dst, seal, x+4, y+ph+27, scol, 1)
+	if g.textW(seal, 1) > albumCardW-8 && !g.albumUnlocked(c) && g.albumBits(c)&albumElim != 0 {
+		seal = fmt.Sprintf("%d/%d", minI(g.progress.CharKills[c.key], charKillsNeed-1), charKillsNeed) // ELIMINADO n/5: the count
 	}
+	return seal, scol
 }
 
 // albumDemo fills the album in memory for the screenshots (-albumdemo N).

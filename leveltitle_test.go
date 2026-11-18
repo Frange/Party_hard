@@ -91,17 +91,22 @@ func TestLevelTitleClearOfHUD(t *testing.T) {
 	}
 }
 
-// The DESCRIPTION box of every visible party (the first message, under the title and its card), in Spanish and in
-// English, with and without lines of forces in the HUD: >= 12 px from the HUD panel (its real height) and from its
-// mirror on the right, >= 16 px from the screen edges, the text inside its box (QA v1.4.0: in ES the box of the
-// PARQUE DE ATRACCIONES went over the panel).
+// The DESCRIPTION message of every visible party (v1.7.0: in the message bar at the bottom, msgbar.go), in Spanish and
+// in English, with and without lines of forces in the HUD: ONE box (two messages never show at once), >= 12 px from the
+// HUD panel (its real height) and from the minimap, >= 16 px from the screen edges, the text 6 px inside its box (QA
+// v1.4.0: in ES the box of the PARQUE DE ATRACCIONES went over the panel).
 func TestLevelTitleClearOfHUDDescBox(t *testing.T) {
 	snapshotLang(t)
 	g := hudPlay(t, false)
 	img := ebiten.NewImage(screenW, screenH)
 	defer img.Deallocate()
-	prevLvl, prevT, prevMsgs := g.lvl, g.titleT, g.msgs
-	t.Cleanup(func() { g.lvl, g.titleT, g.msgs = prevLvl, prevT, prevMsgs })
+	prevLvl, prevT, prevMsgs, prevLh := g.lvl, g.titleT, g.msgs, g.lh
+	t.Cleanup(func() { g.lvl, g.titleT, g.msgs, g.lh = prevLvl, prevT, prevMsgs, prevLh })
+	g.lh.closed = true // the hint of the start has the bar first: this test looks at the news
+	prevBar, prevToasts := g.bar, g.toasts
+	t.Cleanup(func() { g.bar, g.toasts = prevBar, prevToasts })
+	g.bar, g.toasts = msgBarState{}, nil
+	barPlayersAway(t, g) // nobody under the bar
 	far := func(ax, ay, aw, ah, bx, by, bw, bh, gap float64) bool {
 		return ax >= bx+bw+gap || bx >= ax+aw+gap || ay >= by+bh+gap || by >= ay+ah+gap
 	}
@@ -128,8 +133,8 @@ func TestLevelTitleClearOfHUDDescBox(t *testing.T) {
 				g.drawMsgBoxes(img)
 				rec := textRec
 				textRec = nil
-				if len(rec.panels) != len(g.msgs) {
-					t.Errorf("%s %q: %d boxes drawn, want %d", lang, d.Title, len(rec.panels), len(g.msgs))
+				if len(rec.panels) != 1 {
+					t.Errorf("%s %q: %d boxes drawn, want 1 (one message at a time)", lang, d.Title, len(rec.panels))
 					continue
 				}
 				checked++
@@ -141,20 +146,21 @@ func TestLevelTitleClearOfHUDDescBox(t *testing.T) {
 					if !far(b.x, b.y, b.w, b.h, hudX, hudY, hudW, panelH, levelTitleGap) {
 						t.Errorf("%s: within %.0f px of the HUD panel (bottom %.0f)", what, levelTitleGap, hudY+panelH)
 					}
-					if !far(b.x, b.y, b.w, b.h, screenW-hudX-hudW, hudY, hudW, panelH, levelTitleGap) {
-						t.Errorf("%s: within %.0f px of the mirror of the HUD panel", what, levelTitleGap)
+					mx, my, mw, mh := mmRect()
+					if !far(b.x, b.y, b.w, b.h, mx, my, mw, mh, barGap) {
+						t.Errorf("%s: within %.0f px of the minimap", what, barGap)
 					}
 					if b.x < 16 || b.y < 16 || b.x+b.w > screenW-16 || b.y+b.h > screenH-16 {
 						t.Errorf("%s: under 16 px from the screen edge", what)
 					}
-					if b.y < g.levelTitleBottom()+levelTitleGap {
-						t.Errorf("%s: touches the title card (bottom %.0f)", what, g.levelTitleBottom())
+					if b.y < screenH/2 {
+						t.Errorf("%s: not at the bottom of the screen", what)
 					}
 				}
 				for _, tx := range rec.texts {
 					in := false
 					for _, p := range rec.panels {
-						in = in || (tx.x >= p.x+6 && tx.x+tx.w <= p.x+p.w-6 && tx.y >= p.y && tx.y < p.y+p.h)
+						in = in || (tx.x >= p.x+6 && tx.x+tx.w <= p.x+p.w-6 && tx.y >= p.y+6 && tx.y < p.y+p.h)
 					}
 					if !in {
 						t.Errorf("%s %q: text %q (%.0f..%.0f) not inside its box", lang, d.Title, tx.s, tx.x, tx.x+tx.w)

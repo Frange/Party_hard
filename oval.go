@@ -26,14 +26,25 @@ const (
 	ovDirs         = 8
 	ovalSpriteSize = 24
 	ovStandsTopY   = 30.0
-	ovStandsBotY   = 468.0
 	ovWarnGap      = 2.5
+	// v1.8.0: the street at the bottom (where the lower stands were) and the scales of this level
+	ovFenceY    = 470.0 // the fence between the oval and the pavement
+	ovPaveY     = 476.0 // pavement 476..488
+	ovRoadH     = 52.0  // the asphalt 488..540, the dashed line at 512 + 2
+	ovRoadY     = 512.0 // CarFrom.Y: the street's dashed centre line (lanes at 494 and 530)
+	ovCharScale = 0.9
+	ovVehScale  = 0.45
 )
 
-// ovalLane: the radius of each lane, its direction (true = counter-clockwise) and its speed (px/s).
+// ovalLane: the radius of each lane, its direction and its speed (px/s). v1.8.0 (user): ALL the cars turn the same way
+// (clockwise on screen, as ovalPoint is drawn: ovalLaneCCW is false for every lane) and 20 % slower than before
+// ({300, 245, 275, 330}).
 var ovalLaneRy = [ovNLanes]float64{140, 155, 170, 183}
-var ovalLaneCCW = [ovNLanes]bool{true, true, false, false}
-var ovalLaneSpeed = [ovNLanes]float64{300, 245, 275, 330}
+var ovalLaneCCW = [ovNLanes]bool{false, false, false, false}
+var ovalLaneSpeed = [ovNLanes]float64{240, 195, 220, 265}
+
+// ovalMinSpeed: a car slower than this is not a "racing" car for the code that waits for the fastest at the finish line.
+const ovalMinSpeed = 150.0
 
 // ovalLevel: the circuit of the campaign.
 func ovalLevel(d *LevelDef) bool {
@@ -123,29 +134,27 @@ func (g *Game) updateOval(dt float64) {
 		c.place()
 		g.ovalRunOver(c)
 	}
+	g.updateOvalCross(dt) // oval_cross.go: guests that cross the circuit
 	g.ovalWarnT -= dt
 	if g.ovalWarnT <= 0 {
 		g.ovalWarnT = ovWarnGap
 		g.ovalWarn()
+		g.ovalCrossWarn()
 	}
 }
 
+// ovalRunOver (v1.6.1): the car is drawn from above, centred on (x, y) and turned to its heading: whoever has his feet
+// on the turned 20 x 12 car dies, whoever he is (runover.go). It used to be a 28 px square around the centre.
 func (g *Game) ovalRunOver(c *ovalCar) {
-	for _, gu := range g.guests {
-		if gu.out() {
-			continue
-		}
-		if math.Abs(gu.pos.X-c.x) < 15 && math.Abs(gu.pos.Y-c.y) < 14 {
-			g.killGuest(gu, false)
-			g.sayNews("kill", map[string]string{"actor": "Un coche", "victim": guestLabel(gu)})
-			g.snd.Play("thud")
-		}
-	}
-	g.eachPlayer(func(p *Player) {
-		if !p.dead && !p.hidden && math.Abs(p.pos.X-c.x) < 14 && math.Abs(p.pos.Y-c.y) < 13 {
-			g.die("Te ha atropellado un coche")
-		}
-	})
+	g.runOverAll(func(p Vec) bool { return ovalCarHits(c, p) }, "Un coche", "Te ha atropellado un coche")
+}
+
+// ovalCarHits: the feet at p (half the foot box: 4 x 2.5 px) touch the car (20 long, 12 wide, turned).
+func ovalCarHits(c *ovalCar, p Vec) bool {
+	dx, dy := p.X-c.x, p.Y-c.y
+	along := dx*c.hx + dy*c.hy
+	across := -dx*c.hy + dy*c.hx
+	return math.Abs(along) < 10+3 && math.Abs(across) < 6+3
 }
 
 // ovalWarn: a player on the asphalt with a car coming within ~170 px gets a "¡COCHE!".
@@ -319,13 +328,19 @@ func genCircuit(rng *rand.Rand) *LevelDef {
 	doorLog = nil
 	d := &LevelDef{
 		Title: "CIRCUITO DE NASHCAR", Intro: "Un óvalo de Nashcar convertido en pista de baile. Los coches no van a parar.",
-		W: 960, H: 540, Sky: "none", Police: "car", FastTraffic: true,
-		Tint:    color.RGBA{4, 4, 16, 80},
-		Start:   Vec{170, 280},
-		CarFrom: Vec{1040, 285}, CarTo: Vec{740, 285},
+		W: 960, H: 540, Sky: "none", Police: "car",
+		Tint:  color.RGBA{4, 4, 16, 80},
+		Start: Vec{170, 280},
+		// v1.8.0 (user): the ordinary road of every level runs along the bottom (where the lower stands were): the police,
+		// the ambulances and the ambient cars drive there and never across the oval. The race cars are ovalCars.
+		CarFrom: Vec{1040, ovRoadY}, CarTo: Vec{700, ovRoadY}, ParkX0: 480, ParkX1: 780,
 		Guests: 40 + rng.Intn(6), CellSize: 16,
 		PaintBG: ovalBG,
+		// v1.8.0 (user): in this race the people are a little smaller and the road vehicles much smaller, to fit the cars
+		CharScale: ovCharScale, VehScale: ovVehScale,
 	}
+	d.Floors = append(d.Floors, F(0, ovPaveY, 960, ovRoadY-ovRoadH/2-ovPaveY, "pave")) // the pavement under the oval
+	d.Floors = append(d.Floors, F(0, ovRoadY-ovRoadH/2, 960, ovRoadH, "asphalt"), F(0, ovRoadY+2, 960, 4, "dash"))
 	// the asphalt ring as stepped floors (the picture is painted; these keep props off the track)
 	for y := 80.0; y < 460; y += 4 {
 		yc := y + 2
@@ -343,11 +358,10 @@ func genCircuit(rng *rand.Rand) *LevelDef {
 	}
 	d.Walls = walls(
 		hw(0, 960, 20, 14, WallFence),
-		hw(0, 960, 506, 14, WallFence),
-		vw(0, 20, 486, 10, WallFence),
-		vw(950, 20, 486, 10, WallFence),
+		hw(0, 960, ovFenceY, 6, WallFence, [2]float64{ovCrossX0 - 10, ovCrossX1 + 10}), // the fence above the street, with the gate of the crossing
+		vw(0, 20, ovFenceY+6, 10, WallFence),
+		vw(950, 20, ovFenceY+6, 10, WallFence),
 		hw(60, 900, ovStandsTopY, 44, WallBrick), // the stands (top)
-		hw(60, 900, ovStandsBotY, 36, WallBrick), // the stands (bottom)
 		hw(290, 670, 160, 30, WallBrick),         // the garages
 		hw(246, 284, 164, 22, WallBrick),         // the trucks
 		hw(676, 714, 164, 22, WallBrick),
@@ -397,9 +411,6 @@ func paintOval() *image.RGBA {
 		if y >= 32 && y < 74 {
 			return true, y - 32
 		}
-		if y >= 470 && y < 498 {
-			return true, y - 470
-		}
 		return false, 0
 	}
 	for y := 0; y < 540; y++ {
@@ -408,6 +419,8 @@ func paintOval() *image.RGBA {
 			d := ovalDist(fx, fy)
 			var c color.RGBA
 			switch {
+			case y >= int(ovFenceY): // the street under the oval (typical road of every level)
+				c = ovalStreetPixel(x, y, nz)
 			case d < ovIn-4: // the infield
 				g := rgb(0x3f8a3a)
 				if (x/16)%2 == 0 {
@@ -472,9 +485,7 @@ func paintOval() *image.RGBA {
 	}
 	// stands: front rail and the awning
 	rect(70, 72, 820, 2, rgb(0xb8bcc8))
-	rect(70, 468, 820, 2, rgb(0xb8bcc8))
 	rect(70, 30, 820, 2, rgb(0xd03030))
-	rect(70, 498, 820, 2, rgb(0xd03030))
 	// finish line (chequered, top straight) and the grid lines
 	for y := 80; y < 130; y += 4 {
 		for i := 0; i < 2; i++ {
@@ -522,6 +533,8 @@ func paintOval() *image.RGBA {
 		}
 	}
 	text("NASHCAR", 480-(7*6*3-3)/2, 420, 3, rgb(0xe0e0e8))
+	ovalPaintCrosswalk(rect)
+	ovalPaintFence(rect)
 	return im
 }
 

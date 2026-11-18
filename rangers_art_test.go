@@ -285,3 +285,50 @@ func TestRangerArtExportedPictures(t *testing.T) {
 		}
 	}
 }
+
+// VESTUARIO > POLICÍAS > Pawer Rangers: a uniform recolours the ranger even though the exported (edited) pictures of
+// the squad carry only the series colour; with the original uniform the pictures are still used.
+func TestRangerUniformRecolours(t *testing.T) {
+	wardKindGame(t) // the shop catalogue and its uniforms
+	u := unitSpecs()
+	prevO, prevB := charOverrides, overrideBase
+	t.Cleanup(func() { charOverrides, overrideBase = prevO, prevB })
+	charOverrides, overrideBase = map[string]*CharAsset{}, map[string]*CharSet{}
+	for _, sp := range u.rangers { // as the folder assets/sprites/police/ranger_* does: edited pictures with the series colour
+		sp := sp
+		ca := charAssetFromSpec(sp, sp.Name, "police", "ranger")
+		ca.Meta.Edited = true
+		charOverrides[sp.Name] = ca
+	}
+	orig := u.rangers[0]
+	if cs := newCharSet(&orig); cs.rig == nil {
+		t.Fatal("the original ranger must keep his pictures")
+	}
+	for _, id := range []string{"rangers:c0", "rangers:c3", "rangers:negros", "rangers:dorados"} {
+		fx := wearFx[id]
+		if fx == nil {
+			t.Fatalf("no uniform %s", id)
+		}
+		for _, base := range u.rangers {
+			sp := base
+			fx(&sp)
+			cs := newCharSet(&sp)
+			if cs.rig != nil || cs.Spec.Shirt != sp.Shirt {
+				t.Errorf("%s on %s: still the fixed pictures", id, base.Name)
+				continue
+			}
+			b := genRanger(cs.Spec, vFront, Pose{})
+			n := 0
+			for y := 0; y < charH; y++ {
+				for x := 0; x < charW; x++ {
+					if b.get(x, y) == sp.Shirt {
+						n++
+					}
+				}
+			}
+			if n < 20 {
+				t.Errorf("%s on %s: only %d pixels of the uniform colour", id, base.Name, n)
+			}
+		}
+	}
+}

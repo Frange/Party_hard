@@ -43,6 +43,13 @@ const (
 	mdGuardR   = 560.0
 	mdMinW     = 56.0
 	mdMaxW     = 130.0
+
+	// BANCO (user 2026-11-18: "todos los detectores tienen que pitar cuando pasen J1 y J2, y los guardias o polis se
+	// enterarán"): every crossing of every arch beeps, whatever the player carries; only a short beep cooldown per player
+	// and per gate (no loop), and the alert (a guard AND an officer come to look) has its own cooldown per player.
+	mdBankBeepCool  = 2.5
+	mdBankAlertCool = 6.0
+	mdBankCallAt    = 3 // the police are called (never the cuffs) from the 3rd alert on, within mdFollowT
 )
 
 // mdVenues: the parties where the arches may come (by Def.Icon). v1.4.0: the club and the cinema were retired
@@ -105,9 +112,17 @@ type mdRun struct {
 	markUntil  float64
 	trips      int
 	staged     int
-	step       int     // alarms answered: 1 = a guard went to look, 2 = the police were called
-	lastAlarm  float64 // game time of the last alarm
-	called     bool    // the police were called by the arches in this party (only once)
+	step       int                   // alarms answered: 1 = a guard went to look, 2 = the police were called
+	lastAlarm  float64               // game time of the last alarm
+	called     bool                  // the police were called by the arches in this party (only once)
+	bCool      map[mdBeepKey]float64 // the bank: no second beep of a gate for a player before this time
+	aCool      map[*Player]float64   // the bank: no second alert for a player before this time
+}
+
+// mdBeepKey: a player and the gate he crossed (the bank's arches beep for every player at every gate).
+type mdBeepKey struct {
+	p    *Player
+	door Rect
 }
 
 var (
@@ -128,7 +143,7 @@ func (g *Game) mdActive() *mdRun {
 	ok := !mdOff && mdFits(g.lvl.Def) && !g.stealth && g.levelIdx != specialJurassic
 	if ok && bankLevel(g.lvl.Def) && g.dc == nil && !g.fromEditor { // BANCO: its arches are part of the building, always
 		md = &mdRun{lvl: g.lvl, door: bankGate(bankEntrance, bankFrontY, 12), side: map[mdSideKey]float64{}}
-		md.extra = []Rect{bankGate(bankDoorB, bankDivY, 10), bankGate(bankDoorC, bankDivY, 10)}
+		md.extra = []Rect{bankGate(bankDoorB, bankDivY, 10), bankGate(bankDoorC, bankDivY, 10), bankInnerGate()}
 		md.n = mdArches(md.door.W)
 		return md
 	}
@@ -160,8 +175,14 @@ func mdArches(w float64) int { return int(math.Max(1, math.Floor(w/mdArchW))) }
 
 // mdBox: where a crossing is watched (the gap and a strip on each side).
 func (r *mdRun) box() Rect {
+	if mdVert(r.door) { // a door of a vertical wall (the inner door of the bank's vault): the strips left and right
+		return Rect{r.door.X - mdBand, r.door.Y - 2, r.door.W + 2*mdBand, r.door.H + 4}
+	}
 	return Rect{r.door.X - 2, r.door.Y - mdBand, r.door.W + 4, r.door.H + 2*mdBand}
 }
+
+// mdVert: the gap is in a vertical wall (taller than wide): it is crossed left-right.
+func mdVert(dr Rect) bool { return dr.H > dr.W }
 
 // mdArchRect: what the arches cover when drawn (world).
 func mdArchRect(dr Rect) Rect {
@@ -254,6 +275,10 @@ func (g *Game) updateMetalDet(dt float64) {
 		run.door = dr // the gate being looked at (mdTrip answers at this door)
 		box := run.box()
 		mid := run.door.Y + run.door.H/2
+		vert := mdVert(run.door)
+		if vert {
+			mid = run.door.X + run.door.W/2
+		}
 		for _, p := range g.players() {
 			key := mdSideKey{p, gi}
 			if p == nil || p.dead || p.jail.held || p.hidden || !box.Has(p.pos.X, p.pos.Y) {
@@ -261,7 +286,7 @@ func (g *Game) updateMetalDet(dt float64) {
 				continue
 			}
 			s := 1.0
-			if p.pos.Y < mid {
+			if !vert && p.pos.Y < mid || vert && p.pos.X < mid {
 				s = -1
 			}
 			prev := run.side[key]
@@ -291,6 +316,10 @@ func (g *Game) updateMetalDet(dt float64) {
 // mdTrip: a player walked through the arches. Out of the cooldown it MAY beep (mdBeepP); each alarm answers one step
 // more: a guard comes to look, then (if it goes on) the police are called, then nothing else.
 func (g *Game) mdTrip(run *mdRun, p *Player) {
+	if bankLevel(g.lvl.Def) {
+		g.mdTripBank(run, p)
+		return
+	}
 	if g.time < run.coolUntil {
 		return
 	}
@@ -331,6 +360,59 @@ func (g *Game) mdTrip(run *mdRun, p *Player) {
 		gd.icon, gd.iconT = pevPick(r, mdGuardLines), 2
 		run.chaser = gd
 		return
+	}
+	if c := g.mdNearestCop(p.pos); c != nil {
+		c.state, c.timer = cSearch, 4
+		c.path = g.lvl.Path(c.pos, run.door.Center())
+		c.icon, c.iconT = mdCopLines[0], 2
+		run.cop = c
+	}
+}
+
+// mdTripBank: in the bank EVERY crossing of an arch beeps and blinks all the arches (no dice, no 25 s silence, nothing
+// to do with what the player carries; J1 and J2 each have their own short cooldown per gate). The security is told:
+// the nearest guard goes to look at the gate and so does the nearest officer on scene (investigation, no chase, no
+// cuffs, no star). If it goes on (the 3rd alert within mdFollowT s) the police are called once, like a guard on the
+// phone. Stars and the rest of the suspicion rules are untouched.
+func (g *Game) mdTripBank(run *mdRun, p *Player) {
+	if run.bCool == nil {
+		run.bCool, run.aCool = map[mdBeepKey]float64{}, map[*Player]float64{}
+	}
+	key := mdBeepKey{p, run.door}
+	if g.time < run.bCool[key] {
+		return
+	}
+	run.bCool[key] = g.time + mdBankBeepCool
+	run.trips++
+	run.alarmUntil = g.time + mdAlarmT
+	run.target = p
+	g.mdSfx()
+	if g.snd != nil && g.snd.sfx != nil {
+		g.snd.Play("metaldet")
+	}
+	if g.time < run.aCool[p] {
+		return // beeped again: the alert of this player is still on
+	}
+	run.aCool[p] = g.time + mdBankAlertCool
+	g.say(mdSayLine[0])
+	r := mdDice()
+	goesOn := run.step > 0 && g.time-run.lastAlarm <= mdFollowT
+	run.lastAlarm = g.time
+	if run.step == 0 {
+		run.step = 1
+	}
+	if goesOn && !run.called && run.step >= 1 && run.trips >= mdBankCallAt {
+		run.step, run.called = 2, true
+		if !g.dbg.noPolice {
+			g.raisePolice(run.door.Center(), false)
+		}
+	}
+	at := g.lvl.NearestFree(run.door.Center())
+	if gd := g.mdNearestGuard(p.pos); gd != nil {
+		gd.state = gdInvestigate
+		gd.path = g.lvl.Path(gd.pos, at)
+		gd.icon, gd.iconT = pevPick(r, mdGuardLines), 2
+		run.chaser = gd
 	}
 	if c := g.mdNearestCop(p.pos); c != nil {
 		c.state, c.timer = cSearch, 4
@@ -427,6 +509,11 @@ func (g *Game) mdItems(dst *ebiten.Image, items []drawItem) []drawItem {
 	for _, dr := range run.extra { // the other gates (the bank): the same arches, each sorted by its own door
 		r2 := *run
 		r2.door, r2.n, r2.extra = dr, mdArches(dr.W), nil
+		if mdVert(dr) { // the inner door of the vault: the arch seen from the side, along the wall
+			r2.n = mdArches(dr.H)
+			items = append(items, drawItem{dr.Y + dr.H, func() { g.mdDrawSide(dst, &r2) }})
+			continue
+		}
 		items = append(items, drawItem{dr.Y + dr.H, func() { g.mdDraw(dst, &r2) }})
 	}
 	return items
@@ -481,6 +568,59 @@ func (g *Game) mdDraw(dst *ebiten.Image, run *mdRun) {
 			lc = rgb(0x6cff7a)
 		}
 		fillRect(dst, X+k(w/2-3), Y+k(2), k(6), k(2), lc)
+	}
+}
+
+// mdDrawSide: the arches of a door in a vertical wall (the inner door of the bank's vault), seen from the side: the
+// two posts stand at both ends of the gap and the top bar joins them along the wall, with the same lights.
+func (g *Game) mdDrawSide(dst *ebiten.Image, run *mdRun) {
+	k := func(v float64) float64 { return math.Round(v * wk) }
+	dr := run.door
+	alarm := g.time < run.alarmUntil
+	blink := alarm && int(g.time*6)%2 == 0
+	cx := math.Round(dr.X + dr.W/2)
+	if alarm {
+		filledEllipse(dst, g.wx(cx), g.wy(dr.Y+dr.H/2), k(12), k(dr.H/2+6), rgba(0xff2020, 70))
+	}
+	ah := math.Floor(dr.H / float64(run.n))
+	frame, frameL, frameD, panel := rgb(0x9aa2ae), rgb(0xd4dae2), rgb(0x4a505c), rgb(0x2a2e38)
+	led := rgb(0x2e6e3a)
+	if blink {
+		led = rgb(0xff3030)
+	} else if alarm {
+		led = rgb(0x7a1a1a)
+	}
+	for i := 0; i < run.n; i++ {
+		y0 := dr.Y + float64(i)*ah + 1
+		y1 := y0 + ah - 2
+		// the top bar, along the wall, at the height of the arch
+		X, Y := g.wx(cx-3), g.wy(y0-mdArchH)
+		fillRect(dst, X, Y, k(6), k(y1-y0), frame)
+		fillRect(dst, X, Y, k(1), k(y1-y0), frameL)
+		fillRect(dst, X+k(5), Y, k(1), k(y1-y0), frameD)
+		fillRect(dst, X+k(2), Y+k(4), k(2), k(y1-y0-8), panel)
+		lc := rgb(0x2a8a3a)
+		switch {
+		case blink:
+			lc = rgb(0xff2a2a)
+		case alarm:
+			lc = rgb(0x8a1a1a)
+		case g.time < run.greenUntil:
+			lc = rgb(0x6cff7a)
+		}
+		fillRect(dst, X+k(2), Y+k((y1-y0)/2-3), k(2), k(6), lc)
+		// the two posts, from the floor up to the bar
+		for _, py := range []float64{y0, y1} {
+			X, Y := g.wx(cx-2), g.wy(py-mdArchH)
+			fillRect(dst, X, Y, k(5), k(mdArchH), frame)
+			fillRect(dst, X, Y, k(1), k(mdArchH), frameL)
+			fillRect(dst, X+k(4), Y, k(1), k(mdArchH), frameD)
+			fillRect(dst, X+k(1), Y+k(8), k(3), k(18), panel)
+			for j := 0.0; j < 4; j++ {
+				fillRect(dst, X+k(2), Y+k(10+j*4), k(1), k(2), led)
+			}
+			fillRect(dst, X-k(1), g.wy(py-1), k(7), k(2), frameD) // the foot
+		}
 	}
 }
 

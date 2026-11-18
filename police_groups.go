@@ -151,3 +151,43 @@ func (g *Game) clampStars() {
 
 // starsDrawn: how many star icons the HUD drew in the last frame (drawStars; tests read it).
 var starsDrawn int
+
+// syncStars (v1.7.1, owner's bug: 1 star on the HUD while the army arrived): the stars ARE the tier of the unit that
+// handles the case, on scene or already sent: police 1, FBI 2, army 3, SWAT 4, rangers 5 (the groups come strictly in
+// order, so unit = stars-1 within starCap). A higher rating (located kills, VIP, countdown) sends its unit; whatever unit is committed sets the
+// stars. Nobody after the player and only the local police: no star.
+func (g *Game) syncStars() {
+	if g.swatKills == 0 {
+		if u := minI(maxI(g.stars, 1)-1, g.starCap()-1); u > maxI(g.respKind, g.pendingUnit) && g.copsWorking() {
+			g.escalateTo(u)
+			g.announceUnit(u)
+		}
+	}
+	committed := maxI(g.respKind, g.pendingUnit)
+	if committed > unitPolice || g.stars > 0 {
+		g.stars = committed + 1
+	}
+	if g.stars > g.starFloor {
+		g.starFloor = g.stars
+	}
+}
+
+// copsWorking: some officer (not a medic) is on the case.
+func (g *Game) copsWorking() bool {
+	for _, c := range g.cops {
+		if !c.medic && c.state != cLeave {
+			return true
+		}
+	}
+	return false
+}
+
+// floorUnit: the unit that every dispatch of this case starts from, v1.8.0: the highest tier reached (starFloor, in stars)
+// inside the case, within the types that have come (starCap). It is the single floor for the first response of a call
+// after an escape; it only goes back to the local police when the case closes (closeCase) or a party starts.
+func (g *Game) floorUnit() int {
+	if g.starFloor <= 1 || g.comisariaNow() {
+		return unitPolice
+	}
+	return minI(g.starFloor, g.starCap()) - 1 // the groups come strictly in order: unit = stars-1 (syncStars)
+}

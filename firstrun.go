@@ -41,6 +41,9 @@ func (g *Game) leaveBootIntro() {
 // wipeProgress erases everything (the "BORRA TODO" popup), the cinematics seen too, and starts over
 // with the intro, as on the very first run.
 func (g *Game) wipeProgress() {
+	if debugSnap != nil {
+		g.debugEnd() // a DEBUG session holds a copy of the old save: close it first
+	}
 	g.progress = Progress{Unlocked: 1, GuestMin: g.progress.GuestMin, GuestMax: g.progress.GuestMax, Started: progressNow()}
 	saveProgress(g.progress)
 	g.syncShop()

@@ -45,7 +45,7 @@ func TestMedalToastOncePerTier(t *testing.T) {
 	g := medalGame(t)
 	objArm(t, g, "house")
 	before := len(g.progress.Medals)
-	g.objBump(objHid, 4)
+	g.objBump(objHid, 2)
 	g.objTick()
 	if len(g.toasts) != 0 {
 		t.Fatalf("toast before the objective: %v", medalToasts(g))
@@ -120,15 +120,15 @@ func TestMedalToastTwoPlayer(t *testing.T) {
 		t.Fatal("no 2P party")
 	}
 	objArm(t, g, "eiffel")
-	g.run.cleanKills = [2]int{5, 2}
+	g.run.cleanKills = [2]int{3, 1}
 	g.objTick()
 	if len(g.toasts) != 0 {
-		t.Fatalf("7 of 8: %v", medalToasts(g))
+		t.Fatalf("4 of 5: %v", medalToasts(g))
 	}
 	g.run.cleanKills[1]++
 	g.objTick()
 	if got := medalToasts(g); !eqInts(got, []int{medalGold}) {
-		t.Fatalf("2P 8 clean kills: %v", got)
+		t.Fatalf("2P 5 clean kills: %v", got)
 	}
 	objArm(t, g, "hockey")
 	g.run.kills[1][kcTrap] = 1 // J2 used a trap
@@ -138,8 +138,8 @@ func TestMedalToastTwoPlayer(t *testing.T) {
 	}
 }
 
-// The objective toast is the medal pill (two lines): inside the screen (16 px), clear of the HUD panel (12 px),
-// every line inside the pill with >= 6 px, in Spanish and English, met and failed, for every objective.
+// The objective toast (two lines; v1.7.0: in the message bar at the bottom, msgbar.go): inside the screen (16 px), at
+// the bottom, every line inside the bar with >= 6 px, in Spanish and English, met and failed, for every objective.
 func TestMedalToastLayout(t *testing.T) {
 	snapshotLang(t)
 	for _, two := range []bool{false, true} {
@@ -152,25 +152,22 @@ func TestMedalToastLayout(t *testing.T) {
 				for _, fail := range []bool{false, true} {
 					tt := trophyToast{medal: medalGold, objFail: fail, t: 1, lvl: g.lvl}
 					g.toasts = []trophyToast{tt}
+					barPlayersAway(t, g) // nobody under the bar
 					g.drawHUDPanel(img)
 					textRec = &textRecorder{}
-					g.drawToast(img)
+					g.drawMsgBar(img)
 					rec := textRec
 					textRec = nil
-					w, h := g.objToastW(tt), medalToastH
-					px, py := float64(int(screenW/2-w/2)), 16.0
-					if px < 16 || px+w > screenW-16 {
-						t.Fatalf("pill outside the margins")
-					}
-					if hudX+hudW+12 > px {
-						t.Fatalf("pill %v too close to the HUD panel (right edge %v)", px, hudX+hudW)
+					px, py, w, h := g.bar.rect[0], g.bar.rect[1], g.bar.rect[2], g.bar.rect[3]
+					if !g.bar.drawn || px < 16 || px+w > screenW-16 || py < screenH/2 || py+h > screenH-16 {
+						t.Fatalf("the card is not in the bar at the bottom inside the margins: %v", g.bar.rect)
 					}
 					if len(rec.texts) != 2 {
 						t.Fatalf("%s %s: %d lines", lang, o.key, len(rec.texts))
 					}
 					for _, tx := range rec.texts {
-						if tx.x < px+6 || tx.x+tx.w > px+w-6 || tx.y < py+6 || tx.y+tx.h > py+h-6 {
-							t.Errorf("%s %s fail=%v: %q (%v,%v %vx%v) not 6 px inside the pill", lang, o.key, fail, tx.s, tx.x, tx.y, tx.w, tx.h)
+						if tx.x < px+6 || tx.x+tx.w > px+w-6 || tx.y < py+6 || tx.y+g.barTextH() > py+h-6+1 {
+							t.Errorf("%s %s fail=%v: %q (%v,%v %vx%v) not 6 px inside the bar", lang, o.key, fail, tx.s, tx.x, tx.y, tx.w, tx.h)
 						}
 						if tx.x != float64(int(tx.x)) || tx.y != float64(int(tx.y)) {
 							t.Errorf("%q at a fractional position", tx.s)

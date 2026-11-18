@@ -42,6 +42,9 @@ type interState struct {
 	two     bool          // the two player version (interlude2p.go)
 	heroes  [2]*CharSet   // both heroes, each with his knife
 	rig     *ebiten.Image // the balloon with its basket, on its own canvas (interlude_balloon.go)
+	fireOff bool          // the rocket engine is off (interlude_rocket_fly.go)
+	noSign  bool          // the rocket is drawn for a rotated sprite: no text on its sign
+	sprite  *ebiten.Image // the rocket on its own canvas, to rotate and scale it in space
 }
 
 // the timeline, in seconds
@@ -69,10 +72,28 @@ func interludePlaces(kind int) []int {
 	case interBoat, interBalloon:
 		return nil // their own scenes: no memories
 	case interRocket:
-		s := len(campaignLevels) - 1 // the last five parties before the space station (train station, OKTOBERFEZT, rink, 70s disco, pirate ship)
-		return []int{s - 5, s - 4, s - 3, s - 2, s - 1}
+		// the last five rows before the space station, whatever the order (v1.7.0: rooftop, pirate ship, graveyard,
+		// 70s disco and COMISARÍA; campaign_retired.go)
+		var out []int
+		st := campaignSlotOf(campaignIdx("station"))
+		for s := st - 5; s < st; s++ {
+			if i := campaignAtSlot(s); i >= 0 {
+				out = append(out, i)
+			}
+		}
+		if len(out) == 0 { // a custom campaign without a station
+			s := campaignLen() - 1
+			return []int{maxI(s-5, 0), maxI(s-4, 0), maxI(s-3, 0), maxI(s-2, 0), maxI(s-1, 0)}
+		}
+		return out
 	}
-	return []int{0, 1, 2, 3, 4}
+	out := []int{0, 1, 2, 3, 4} // the car: the first five rows of the list (v1.7.0 order), all beaten by then
+	for s := range out {
+		if i := campaignAtSlot(s); i >= 0 {
+			out[s] = i
+		}
+	}
+	return out
 }
 
 func (g *Game) startInterlude(kind, next int) {
@@ -92,10 +113,16 @@ func (g *Game) startInterlude(kind, next int) {
 		g.markSeen("seen_interlude5")
 	}
 	g.inter.hero = g.heroWithKnife()
+	knife := kind != interRocket // the rocket one hands over a ticket: free hands (interlude_rocket.go)
+	if !knife {
+		if h := g.sceneHero(0, false); h != nil {
+			g.inter.hero = h
+		}
+	}
 	if g.scene2P() {
 		in := g.inter
 		in.two = true
-		in.heroes[0], in.heroes[1] = g.sceneHero(0, true), g.sceneHero(1, true)
+		in.heroes[0], in.heroes[1] = g.sceneHero(0, knife), g.sceneHero(1, knife)
 		if in.heroes[0] != nil {
 			in.hero = in.heroes[0]
 		}
@@ -145,7 +172,7 @@ func (g *Game) interludeAfter(i int) (int, bool) {
 		return interBoat, true
 	case s == 14 && !g.seen("seen_interlude15"):
 		return interBalloon, true
-	case i == len(campaignLevels)-2 && !g.seen("seen_interlude20"): // the party before the space station
+	case s >= 0 && campaignNext(i) == len(campaignLevels)-1 && !g.seen("seen_interlude20"): // the row before the space station (v1.7.0: the COMISARÍA)
 		return interRocket, true
 	}
 	return 0, false
@@ -309,7 +336,7 @@ func (g *Game) updateInterlude() {
 		in.skipArm -= dt
 	}
 	if actBack.just() || actConfirm.just() || ebitenClick() {
-		if in.skipArm > 0 {
+		if in.skipArm > 0 || in.kind == interRocket { // the rocket one is skipped with one press (interlude_rocket.go)
 			g.finishInterlude()
 			return
 		}
@@ -393,7 +420,11 @@ func interVehicleX(t float64) float64 {
 
 func (g *Game) interPhase(in *interState) float64 {
 	sp := 30.0
-	return interScroll(in.t) / interScale * stridePhase(sp) / sp
+	d := interScroll(in.t)
+	if in.kind == interRocket { // the rocket interlude walks at one constant pace (interlude_rocket.go)
+		d = rocketDist(in.t)
+	}
+	return d / interScale * stridePhase(sp) / sp
 }
 
 func (g *Game) drawInterlude(dst *ebiten.Image) {

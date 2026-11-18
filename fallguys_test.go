@@ -237,8 +237,8 @@ func TestFallGuysCardsAndDetail(t *testing.T) {
 		uiLang = lg
 		for _, slug := range beanSlugs {
 			for _, s := range []string{tr(beanNames[slug][0]), tr(beanGame)} {
-				if w := g.textW(s, 1); w > albumCardW-12 {
-					t.Errorf("%s %s: %q is %.0f px wide on a %.0f px card", lg, slug, s, w, albumCardW)
+				if w := g.textW(s, 1); w > albumNameW-4 {
+					t.Errorf("%s %s: %q is %.0f px wide on a %.0f px card", lg, slug, s, w, albumNameW+8)
 				}
 			}
 		}

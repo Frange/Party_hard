@@ -26,6 +26,9 @@ func flowGame(idx int, two bool) *Game {
 	return g
 }
 
+// rocketParty: the party whose win brings the rocket: the row before the space station (v1.7.0: the COMISARÍA).
+func rocketParty() int { return campaignAtSlot(campaignShown() - 2) }
+
 // leave: what the player does at the "party over" screen, and where it leads.
 func leaveLevel(g *Game) { g.afterLevel() }
 
@@ -42,7 +45,7 @@ func TestInterludeFlowCampaign(t *testing.T) {
 			leaveLevel(g)
 			next := campaignNext(idx) // the retired parties are skipped
 			// the interludes go by the row of the list: after the 5th, 10th and 15th party played
-			wantInter := map[int]int{campaignAtSlot(4): interCar, campaignAtSlot(9): interBoat, campaignAtSlot(14): interBalloon, campaignN - 2: interRocket}
+			wantInter := map[int]int{campaignAtSlot(4): interCar, campaignAtSlot(9): interBoat, campaignAtSlot(14): interBalloon, rocketParty(): interRocket}
 			kind, isInter := wantInter[idx]
 			if isInter {
 				if g.mode != ModeInterlude || g.inter == nil || g.inter.kind != kind || g.inter.next != next || g.inter.two != two {
@@ -63,24 +66,25 @@ func TestInterludeFlowCampaign(t *testing.T) {
 	}
 }
 
-// the rocket goes between the pirate ship and the space station (the last two of the list), only once
+// the rocket goes between the COMISARÍA and the space station (the last two rows of the list, v1.7.0), only once
 func TestRocketBeforeSpaceStationOnce(t *testing.T) {
 	defer flowReset()
+	flowGame(0, false) // builds the whole campaign first: campaignN is 0 until then (run alone the rocket test used index -2)
 	for _, two := range []bool{false, true} {
-		g := flowGame(campaignN-2, two)
+		g := flowGame(rocketParty(), two)
 		leaveLevel(g)
 		if g.mode != ModeInterlude || g.inter.kind != interRocket || g.inter.next != campaignN-1 {
-			t.Fatal("beating party 25 must show the rocket, then party 26")
+			t.Fatal("beating row 24 (the COMISARÍA) must show the rocket, then row 25 (the station)")
 		}
-		if levelDefs[campaignN-2].Title != "BARCO PIRATA" || levelDefs[campaignN-1].Title != "ESTACIÓN ESPACIAL" {
-			t.Fatalf("level order changed: %q -> %q", levelDefs[campaignN-2].Title, levelDefs[campaignN-1].Title)
+		if levelDefs[rocketParty()].Title != comisariaTitle || levelDefs[campaignN-1].Title != "ESTACIÓN ESPACIAL" {
+			t.Fatalf("level order changed: %q -> %q", levelDefs[rocketParty()].Title, levelDefs[campaignN-1].Title)
 		}
 		if !g.seen("seen_interlude20") {
 			t.Error("marked only at the end: a retry after dying would repeat it")
 		}
 		// dying in party 26 and retrying, or beating 25 again: no rocket
 		g.finishInterlude()
-		g.mode, g.levelIdx = ModeLevelDone, campaignN-2
+		g.mode, g.levelIdx = ModeLevelDone, rocketParty()
 		leaveLevel(g)
 		if g.mode != ModePlay || g.levelIdx != campaignN-1 {
 			t.Fatalf("2P=%v: the rocket repeated (mode %v)", two, g.mode)
@@ -96,7 +100,7 @@ func TestRocketBeforeSpaceStationOnce(t *testing.T) {
 func TestRocketNeverElsewhere(t *testing.T) {
 	defer flowReset()
 	g := flowGame(0, false)
-	for _, i := range []int{18, 19, 20, 21, 22, 23, campaignN - 1, 1000} {
+	for _, i := range []int{campaignIdx("roof"), campaignIdx("pirate"), campaignIdx("grave"), campaignIdx("disco70"), campaignIdx("train"), campaignIdx("cake"), campaignN - 1, 1000} {
 		if _, ok := g.interludeAfter(i); ok {
 			t.Errorf("level index %d must not trigger an interlude", i)
 		}
@@ -119,7 +123,7 @@ func TestRocketNeverElsewhere(t *testing.T) {
 		}
 	}
 	// already seen: not again (all three)
-	g = flowGame(campaignN-2, false)
+	g = flowGame(rocketParty(), false)
 	g.progress.Stats["seen_interlude20"] = 1
 	leaveLevel(g)
 	if g.mode != ModePlay || g.levelIdx != campaignN-1 {

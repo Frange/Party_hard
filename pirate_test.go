@@ -39,13 +39,19 @@ func TestPirateRightBeforeStation(t *testing.T) {
 	if defs[pi].Title != "BARCO PIRATA" || defs[pi].Icon != "pirate" || defs[st].Title != "ESTACIÓN ESPACIAL" {
 		t.Errorf("party 25 is %q/%q, party 26 %q", defs[pi].Title, defs[pi].Icon, defs[st].Title)
 	}
-	// the story still ends on the station: the rocket leaves after the party before it (the pirate ship)
-	if interludePlaces(interRocket)[4] != pi {
-		t.Errorf("the rocket's memories end on %d, want the pirate ship %d", interludePlaces(interRocket)[4], pi)
+	// the story still ends on the station: the rocket leaves after the row before it (v1.7.0: the COMISARÍA, the
+	// pirate ship is row 21) and its memories are the five rows before the station, the pirate ship among them
+	com := campaignIdx("festival")
+	pl := interludePlaces(interRocket)
+	if pl[4] != com || pl[1] != pi {
+		t.Errorf("the rocket's memories %v, want the pirate ship %d second and the COMISARÍA %d last", pl, pi, com)
 	}
 	g := testGame()
-	if k, ok := g.interludeAfter(pi); !ok || k != interRocket {
-		t.Error("the rocket interlude does not come after the pirate ship (the party before the station)")
+	if k, ok := g.interludeAfter(com); !ok || k != interRocket {
+		t.Error("the rocket interlude does not come after the COMISARÍA (the row before the station)")
+	}
+	if _, ok := g.interludeAfter(pi); ok {
+		t.Error("the pirate ship (row 21) has an interlude")
 	}
 }
 
@@ -70,7 +76,8 @@ func TestPirateWalkableAndProps(t *testing.T) {
 			n[p.Kind]++
 		}
 		for k, min := range map[string]int{"pmast": 3, "pcannon": 3, "pcannonr": 4, "prum": 1, "pbarrel": 3, "pchest": 2, "ptreasure": 1,
-			"phelm": 1, "pcaptable": 1, "plantern": 5, "panchor": 1, "pparrot": 1, "dj": 1, "pcoil": 2} {
+			"phelm": 1, "pcaptable": 1, "plantern": 5, "panchor": 1, "pparrot": 1, "dj": 1, "pcoil": 2,
+			"pcabin": 1, "pcage": 1, "pplank": 1, "phold": 1, "pwheelfort": 1, "pnet": 1} {
 			if n[k] < min {
 				t.Errorf("seed %d: %s x%d, want at least %d", seed, k, n[k], min)
 			}
@@ -312,11 +319,16 @@ func TestPirateTreasure(t *testing.T) {
 }
 
 // ---------------------------------------------------------------------------------------------------------------
-// look: a sunset, warm accents but not golden nor blown out (the user rejected "muy brillante y amarillento" in
-// ITALIA). The frame is rebuilt on the CPU like levelLook (italy_test.go) but with the painted bay of the party.
+// look (v1.7.0): a stormy NIGHT by moonlight, not the sunset of the beach levels nor the night of the cruise: cold,
+// never golden, never blown out, and the deck still as readable as the night parties. The frame is rebuilt on the
+// CPU like levelLook (italy_test.go) but with the painted scene of the party.
 // ---------------------------------------------------------------------------------------------------------------
 
 func pirateLook(d *LevelDef) (lum, warm, yellow float64) {
+	return pirateLookIn(d, Rect{0, 0, d.W, d.H})
+}
+
+func pirateLookIn(d *LevelDef, area Rect) (lum, warm, yellow float64) {
 	const step = 3
 	W, H := int(d.W), int(d.H)
 	img := make([][3]float64, (W/step+1)*(H/step+1))
@@ -324,12 +336,8 @@ func pirateLook(d *LevelDef) (lum, warm, yellow float64) {
 	sc := pirateScene()
 	for y := 0; y < H; y += step {
 		for x := 0; x < W; x += step {
-			c := [3]float64{80, 40, 90} // the sunset sky (draw.go Sky "sea": purple to pink)
-			if float64(y) >= pirSea {
-				p := sc.get(x, y)
-				c = [3]float64{float64(p.R), float64(p.G), float64(p.B)}
-			}
-			img[at(x, y)] = c
+			p := sc.get(x, y)
+			img[at(x, y)] = [3]float64{float64(p.R), float64(p.G), float64(p.B)}
 		}
 	}
 	for _, p := range d.Props {
@@ -356,6 +364,9 @@ func pirateLook(d *LevelDef) (lum, warm, yellow float64) {
 	n := 0.0
 	for y := 0; y < H; y += step {
 		for x := 0; x < W; x += step {
+			if !area.Has(float64(x), float64(y)) {
+				continue
+			}
 			c := img[at(x, y)]
 			for i := range c {
 				c[i] = math.Min(255, c[i]*(1-a)+base[i])
@@ -369,40 +380,41 @@ func pirateLook(d *LevelDef) (lum, warm, yellow float64) {
 	return lum / n, warm / n, yellow / n
 }
 
-func TestPirateSunsetNotYellowNorBlownOut(t *testing.T) {
+func TestPirateStormyNightLook(t *testing.T) {
 	defs := builtinLevels()
 	pd := defs[pirateIdx]
-	if !pd.Day {
-		t.Fatal("the pirate party is at sunset: no night layer (Day), just a wash")
+	if !pd.Day || pd.Sky == "sea" || pd.Sky != pirateSky {
+		t.Fatalf("the pirate party paints its own night (Sky %q, Day %v): no night layer on top, not the sea sky of the beaches", pd.Sky, pd.Day)
+	}
+	if boat := defs[campaignIdx("boat")]; boat.Sky == pd.Sky {
+		t.Errorf("the pirate ship has the same sky as the cruise (%q)", boat.Sky)
 	}
 	if pd.Tint.R > pd.Tint.B || pd.Tint.G > pd.Tint.B {
-		t.Errorf("the sunset wash is warm (golden): %v; the warmth must come from the sky and the lanterns", pd.Tint)
+		t.Errorf("the wash is warm (golden): %v; the warmth must come from the lanterns", pd.Tint)
 	}
 	lum, warm, yellow := pirateLook(pd)
-	maxNight, maxWarm := 0.0, -1000.0
+	deck, _, _ := pirateLookIn(pd, Rect{pirQD + 20, pirTop + 20, pirFC - pirQD - 40, pirBot - pirTop - 40})
+	minNight, maxNight := 1e9, 0.0
 	for _, icon := range []string{"boat", "eiffel", "highway", "festival", "bull"} {
 		l, w := levelLook(defs[campaignIdx(icon)])
 		t.Logf("%-8s luminance %.1f  R-B %.1f", icon, l, w)
-		maxNight, maxWarm = math.Max(maxNight, l), math.Max(maxWarm, w)
+		minNight, maxNight = math.Min(minNight, l), math.Max(maxNight, l)
 	}
-	il, iw := levelLook(defs[campaignIdx("italy")])
-	t.Logf("italy    luminance %.1f  R-B %.1f (daylight)", il, iw)
-	t.Logf("pirate   luminance %.1f  R-B %.1f  (R+G)/2-B %.1f", lum, warm, yellow)
-	const maxLum, maxWarmPirate, maxYellow = 110.0, 12.0, 6.0
-	if lum < maxNight+4 {
-		t.Errorf("the sunset reads as night: luminance %.1f, the night parties reach %.1f", lum, maxNight)
+	t.Logf("pirate   luminance %.1f (deck %.1f)  R-B %.1f  (R+G)/2-B %.1f", lum, deck, warm, yellow)
+	if lum < minNight || lum > maxNight+8 {
+		t.Errorf("the night of the pirate ship is %.1f, the night parties go from %.1f to %.1f", lum, minNight, maxNight)
 	}
-	if lum > maxLum || lum > il {
-		t.Errorf("the sunset is too bright: luminance %.1f (max %.0f, and never brighter than the daylight of ITALIA %.1f)", lum, maxLum, il)
+	if deck < 60 {
+		t.Errorf("the deck is too dark to play (luminance %.1f, min 60)", deck)
 	}
-	if warm > maxWarmPirate || yellow > maxYellow {
-		t.Errorf("the sunset is too yellow: R-B %.1f (max %.0f), (R+G)/2-B %.1f (max %.0f)", warm, maxWarmPirate, yellow, maxYellow)
+	if warm > -5 || yellow > -5 {
+		t.Errorf("the moonlit night is not cold: R-B %.1f, (R+G)/2-B %.1f (both must stay under -5)", warm, yellow)
 	}
-	// the check catches the golden wash the user rejected
+	// the check catches a golden wash
 	gold := *pd
-	gold.Tint = color.RGBA{150, 80, 40, 30}
-	if l, w, y := pirateLook(&gold); l <= maxLum && w <= maxWarmPirate && y <= maxYellow {
-		t.Errorf("the check does not catch a golden wash (luminance %.1f, R-B %.1f, yellow %.1f)", l, w, y)
+	gold.Tint = color.RGBA{150, 80, 40, 60}
+	if _, w, y := pirateLook(&gold); w <= -5 && y <= -5 {
+		t.Errorf("the check does not catch a golden wash (R-B %.1f, yellow %.1f)", w, y)
 	}
 }
 
@@ -470,8 +482,8 @@ func TestPirateTextsAndListRow(t *testing.T) {
 	g := auditGame(t)
 	for _, lang := range []string{"es", "en"} {
 		gameLang, editorLang, uiLang = lang, lang, lang
-		label := "> " + fmt.Sprintf("%d ", campaignNumber(pirateIdx)) + tr("BARCO PIRATA") // its row: 25 (2 parties retired, ALCALÁ and GUADALAJARA added in v1.4.0)
-		if want := map[string]string{"es": "BARCO PIRATA", "en": "PIRATE SHIP"}[lang]; tr(label) != "> 25 "+want {
+		label := "> " + fmt.Sprintf("%d ", campaignNumber(pirateIdx)) + tr("BARCO PIRATA") // its row: 21 (v1.7.0 order)
+		if want := map[string]string{"es": "BARCO PIRATA", "en": "PIRATE SHIP"}[lang]; tr(label) != "> 21 "+want {
 			t.Errorf("[%s] the list row reads %q", lang, tr(label))
 		}
 		w := g.textW(label, 1.3) + 18 // the icon on the left
@@ -664,8 +676,8 @@ func rev2Icon(i int) string {
 
 func TestPirateMigrationStationWonAndIsland(t *testing.T) {
 	p := v100Save(25, upTo(25), map[string]int{"jp_unlocked": 1, "seen_interlude20": 1, "seen_end1": 1})
-	migrateProgress(&p)
-	if p.CampaignRev != campaignRev || campaignRev < 3 || p.Unlocked != 28 { // (rev 5 and 6, v1.4.0: ALCALÁ and GUADALAJARA open too)
+	migrateProgressTo(&p, 6)
+	if p.CampaignRev != 6 || p.Unlocked != 28 { // (rev 5 and 6, v1.4.0: ALCALÁ and GUADALAJARA open too)
 		t.Fatalf("rev %d (const %d) unlocked %d, want the current rev and 28: the station stays open and the pirate ship opens", p.CampaignRev, campaignRev, p.Unlocked)
 	}
 	for old := 0; old < 25; old++ { // every party keeps its own win, by name
@@ -712,7 +724,7 @@ func TestPirateMigrationStationWonAndIsland(t *testing.T) {
 
 func TestPirateMigrationStationOpenNotWon(t *testing.T) {
 	p := v100Save(25, upTo(24), nil)
-	migrateProgress(&p)
+	migrateProgressTo(&p, 6)
 	if p.Unlocked != 28 || p.Stats["won_27"] != 0 || p.Stats["won_26"] != 0 || p.Stats["won_25"] != 1 {
 		t.Errorf("unlocked %d, won_25 %d won_26 %d won_27 %d: the disco keeps its win, nothing is invented",
 			p.Unlocked, p.Stats["won_25"], p.Stats["won_26"], p.Stats["won_27"])
@@ -723,7 +735,7 @@ func TestPirateMigrationFrontier(t *testing.T) {
 	for _, c := range []struct{ un, want int }{{1, 1}, {6, 6}, {7, 8}, {20, 22}, {24, 26}, {25, 28}} { // (rev 5: past the TORRE EIFFEL, +1; rev 6: past the CEMENTERIO, +1)
 		p := v100Save(c.un, upTo(c.un-1), nil)
 		before := cloneProgress(p)
-		migrateProgress(&p)
+		migrateProgressTo(&p, 6)
 		if p.Unlocked != c.want {
 			t.Errorf("frontier %d became %d, want %d", c.un, p.Unlocked, c.want)
 		}
@@ -745,30 +757,32 @@ func TestPirateMigrationFrontier(t *testing.T) {
 		}
 	}
 	// a frontier at the disco: beating it opens the pirate ship, then the station, which stays the last
+	// (v1.7.0, the whole chain: Unlocked counts rows; the 70s disco open means the rows up to the COMISARÍA, 24, open)
 	builtinLevels()
 	g := testGame()
 	g.progress = v100Save(24, upTo(23), nil)
 	migrateProgress(&g.progress)
-	for _, idx := range []int{campaignIdx("disco70"), pirateIdx, campaignIdx("station")} {
-		g.levelIdx = idx
-		g.unlockNext()
+	if g.progress.Unlocked != 24 || !g.partyReached(pirateIdx) || !g.partyReached(campaignIdx("disco70")) || g.partyReached(campaignIdx("station")) {
+		t.Errorf("a frontier at the disco: %d rows open", g.progress.Unlocked)
 	}
-	if g.progress.Unlocked != 28 || campaignLevels[g.progress.Unlocked-1].icon != "station" {
-		t.Errorf("after the disco and the pirate ship the frontier is %d", g.progress.Unlocked)
+	g.levelIdx = campaignIdx("festival")
+	g.unlockNext()
+	if g.progress.Unlocked != 25 || !g.partyReached(campaignIdx("station")) {
+		t.Errorf("after the COMISARÍA the frontier is %d", g.progress.Unlocked)
 	}
 }
 
 func TestPirateMigrationOnceAndOlderSaves(t *testing.T) {
 	p := v100Save(25, upTo(25), map[string]int{"jp_unlocked": 1})
-	migrateProgress(&p)
+	migrateProgressTo(&p, 6)
 	once := cloneProgress(p)
-	migrateProgress(&p) // idempotent
+	migrateProgressTo(&p, 6) // idempotent
 	raw, _ := json.Marshal(p)
 	var back Progress
 	json.Unmarshal(raw, &back)
-	migrateProgress(&back) // and after a save round trip (rev 3 is stamped)
+	migrateProgressTo(&back, 6) // and after a save round trip (rev 3 is stamped)
 	for _, q := range []Progress{p, back} {
-		if q.Unlocked != once.Unlocked || q.CampaignRev != campaignRev || fmt.Sprint(q.Stats) != fmt.Sprint(once.Stats) {
+		if q.Unlocked != once.Unlocked || q.CampaignRev != 6 || fmt.Sprint(q.Stats) != fmt.Sprint(once.Stats) {
 			t.Errorf("migrated twice: %+v", q)
 		}
 	}
@@ -776,18 +790,18 @@ func TestPirateMigrationOnceAndOlderSaves(t *testing.T) {
 	// everything two places on)
 	var fresh Progress
 	json.Unmarshal([]byte(`{"unlocked":26,"campaignRev":3,"stats":{"won_24":1,"won_25":1}}`), &fresh)
-	migrateProgress(&fresh)
+	migrateProgressTo(&fresh, 6)
 	if fresh.Unlocked != 28 || fresh.Stats["won_26"] != 1 || fresh.Stats["won_27"] != 1 || fresh.Stats["won_24"] != 0 || fresh.Stats["won_25"] != 0 {
 		t.Errorf("a rev-3 save was migrated wrong: %+v", fresh)
 	}
 	// the old layouts go through the whole chain: the station's win ends at won_25
 	old := oldSave(21, 20) // the 21-party game, station won
-	migrateProgress(&old)
-	if old.Unlocked != 28 || old.Stats["won_27"] != 1 || old.Stats["won_26"] != 0 || old.CampaignRev != campaignRev {
+	migrateProgressTo(&old, 6)
+	if old.Unlocked != 28 || old.Stats["won_27"] != 1 || old.Stats["won_26"] != 0 || old.CampaignRev != 6 {
 		t.Errorf("a 21-party save: unlocked %d won_26 %d won_27 %d rev %d", old.Unlocked, old.Stats["won_26"], old.Stats["won_27"], old.CampaignRev)
 	}
 	r1 := rev1Save(24, upTo(24)) // the 24-party game, station won
-	migrateProgress(&r1)
+	migrateProgressTo(&r1, 6)
 	if r1.Unlocked != 28 || r1.Stats["won_27"] != 1 || r1.Stats["won_26"] != 0 || r1.Stats["won_21"] != 0 {
 		t.Errorf("a 24-party save: %+v", r1.Stats)
 	}
@@ -852,7 +866,7 @@ func TestPirateMigrationNeverTouchesTheRealSave(t *testing.T) {
 		t.Fatal(err)
 	}
 	q, _ := readProgressFile(path)
-	if q.CampaignRev != campaignRev || q.Unlocked != 28 || q.Stats["won_27"] != 1 || q.Stats["jp_unlocked"] != 1 {
+	if q.CampaignRev != campaignRev || q.Unlocked != 25 || q.Stats["won_27"] != 1 || q.Stats["jp_unlocked"] != 1 {
 		t.Errorf("the migrated copy reads back as %+v", q)
 	}
 	if after := sum(); after != before {

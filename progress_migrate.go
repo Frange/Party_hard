@@ -37,6 +37,14 @@ import "fmt"
 //   everything open and gets GUADALAJARA open too (not won). The retired parties (10 and 14) do not move.
 //   Medals, album, trophies and the island go by name/icon: untouched.
 //
+// Rev 6 -> 7 (v1.7.0): the PARQUE DE ATRACCIONES (index 8) is RETIRED and the LIST is reordered (campaign.go
+//   campaignOrder). No party changes its index: won_N, the editor keys, the medals (by icon), the album, the trophies
+//   and the numbered mp3 stay exactly as they were. Only the meaning of Unlocked changes: it was an index frontier
+//   (every index below it open), it becomes the number of open ROWS of the new list. The open rows are as many as
+//   needed so that every party that was open stays open (the row after the furthest one, rev7Order, + 1); a save that
+//   had everything open keeps everything open. Some parties that come before it in the new order open too (they were
+//   further along in the old one): nobody loses a party, nobody gets a win (won_N untouched).
+//
 // Rules (nobody loses anything, nobody gets a win they did not earn):
 //   - won_N below the insertion point and the frontier below it stay exactly as they were.
 //   - Whoever had already passed the party before the insertion keeps everything open that was open, and the new
@@ -46,7 +54,8 @@ import "fmt"
 // ---------------------------------------------------------------------------
 
 const (
-	campaignRev      = 6  // the layout with 28 parties (ALCALÁ DE HENARES the 7th, GUADALAJARA the 16th), two of them retired
+	campaignRev      = 7  // v1.7.0: 28 parties, three retired, the list in the order of campaignOrder (Unlocked = open rows)
+	rev6CampaignN    = 28 // rev 6: parties (two retired: 10 and 14)
 	oldCampaignN     = 21 // rev 0: parties before the three new ones
 	oldStationIdx    = 20 // rev 0: index of the space station
 	firstNewPartyIdx = 20 // rev 1: the birthday party: where the three new parties start
@@ -69,35 +78,44 @@ var rev3Retired = map[int]bool{9: true, 13: true}
 
 // migrateProgress brings a save written with an old layout to the current one. Idempotent.
 func migrateProgress(p *Progress) {
-	if p.CampaignRev < 1 {
-		migrateRev1(p)
-		p.CampaignRev = 1
-	}
-	if p.CampaignRev < 2 {
-		migrateRev2(p)
-		p.CampaignRev = 2
-	}
-	if p.CampaignRev < 3 {
-		migrateRev3(p)
-		p.CampaignRev = 3
-	}
-	if p.CampaignRev < 4 {
-		migrateRev4(p)
-		p.CampaignRev = 4
-	}
-	if p.CampaignRev < 5 {
-		migrateRev5(p)
-		p.CampaignRev = 5
-	}
-	if p.CampaignRev < 6 {
-		migrateRev6(p)
-		p.CampaignRev = 6
-	}
+	migrateProgressTo(p, campaignRev)
 	// Not a campaign layout: the POLICÍAS cards of the police types the career kills have not brought yet are cleared
 	// (goalcops.go reconcileCopCards; only "cop:N" album keys, nothing else). Its own counter, CampaignRev stays.
 	if p.CopRev < copRev {
 		reconcileCopCards(p)
 		p.CopRev = copRev
+	}
+}
+
+// migrateProgressTo runs the campaign layout steps up to rev (the tests of an old step stop at its layout).
+func migrateProgressTo(p *Progress, rev int) {
+	if p.CampaignRev < 1 && rev >= 1 {
+		migrateRev1(p)
+		p.CampaignRev = 1
+	}
+	if p.CampaignRev < 2 && rev >= 2 {
+		migrateRev2(p)
+		p.CampaignRev = 2
+	}
+	if p.CampaignRev < 3 && rev >= 3 {
+		migrateRev3(p)
+		p.CampaignRev = 3
+	}
+	if p.CampaignRev < 4 && rev >= 4 {
+		migrateRev4(p)
+		p.CampaignRev = 4
+	}
+	if p.CampaignRev < 5 && rev >= 5 {
+		migrateRev5(p)
+		p.CampaignRev = 5
+	}
+	if p.CampaignRev < 6 && rev >= 6 {
+		migrateRev6(p)
+		p.CampaignRev = 6
+	}
+	if p.CampaignRev < 7 && rev >= 7 {
+		migrateRev7(p)
+		p.CampaignRev = 7
 	}
 }
 
@@ -174,6 +192,36 @@ func migrateRev6(p *Progress) {
 			moveStat(p.Stats, fmt.Sprintf("won_%d", i), fmt.Sprintf("won_%d", i+1))
 		}
 	}
+}
+
+// rev6Icons: the icon of every party of the rev-6 layout, by index (the DISCOTECA 10 and the CINE 14 retired).
+var rev6Icons = []string{"house", "beach", "neon", "ranch", "bull", "eiffel", "alcala", "boat", "funfair", "stadium",
+	"disco", "festival", "skate", "grave", "cinema", "guadalajara", "circuit", "snow", "roof", "casino", "highway",
+	"italy", "train", "cake", "hockey", "disco70", "pirate", "station"}
+
+// rev7Order: the list of the rev-7 layout (v1.7.0), by icon (campaignOrder as it was written for rev 7; a later
+// reorder adds its own step instead of changing this one).
+var rev7Order = []string{"house", "boat", "ranch", "stadium", "circuit", "beach", "guadalajara", "bull", "neon",
+	"casino", "snow", "alcala", "highway", "italy", "skate", "hockey", "eiffel", "train", "cake", "roof", "pirate",
+	"grave", "disco70", "festival", "station"}
+
+// migrateRev7: the index frontier of rev 6 becomes the open rows of the rev-7 list (see the header).
+func migrateRev7(p *Progress) {
+	if campaignCustom { // a custom campaign keeps its own order: an index frontier is a row count already
+		return
+	}
+	row := map[string]int{}
+	for s, ic := range rev7Order {
+		row[ic] = s
+	}
+	u := clampI(p.Unlocked, 1, rev6CampaignN)
+	open := 1 // the first row (FIESTA EN CASA) is always open
+	for i := 0; i < u; i++ {
+		if s, ok := row[rev6Icons[i]]; ok { // the retired ones (DISCOTECA, CINE, PARQUE DE ATRACCIONES) have no row
+			open = maxI(open, s+1)
+		}
+	}
+	p.Unlocked = open
 }
 
 // moveStat renames a stat (a zero or a missing value just disappears from the old name).

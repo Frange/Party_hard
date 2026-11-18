@@ -191,13 +191,6 @@ func genBuilding(rng *rand.Rand, style string) *LevelDef {
 			pl.scatter(g, 2+rng.Intn(2), 80, "cafetable", "bench", "tree")
 		case "club":
 			pl.scatter(g, 2, 80, "bench", "lamp", "bush")
-		case "casino":
-			if g.X < 100 { // LAS VEGAS decoration (vegas.go), once per yard
-				vegasYard(pl, left, Rect{})
-			} else {
-				vegasYard(pl, Rect{}, right)
-			}
-			pl.scatter(g, 3, 80, "palm", "lamp", "planter", "bench")
 		default:
 			pl.scatter(g, 3+rng.Intn(3), 76, "tree", "bush", "lamp", "bbq", "table", "dumpster", "plant", "bush")
 		}
@@ -505,63 +498,61 @@ func genBullring(rng *rand.Rand) *LevelDef {
 		W: 960, H: 540, Sky: "none", Police: "car", Tint: color.RGBA{24, 8, 0, 70}, Disco: false,
 		Guests: 42 + rng.Intn(8), CellSize: 16,
 	}
+	// v1.6.1: rebuilt for real (bullring_geo.go): a big oval ruedo seen in 3/4, a solid barrier with 4 burladeros, the
+	// callejón, small SOLID stands and an esplanade all round; one gate per side, 56 px wide, out to the esplanade.
 	frontX := 440 + rng.Float64()*120
-	cx, cy, R0 := 480.0, 232.0, 150.0
+	cx, cy := bullCX, bullCY
 	d.Floors = []Floor{F(0, 0, 960, 452, "pave")}
-	// round sand arena built from horizontal slices
-	for y := cy - R0; y < cy+R0; y += 6 {
+	// the sand (ruedo) built from horizontal slices: what the game reads as "arena" (seats, paths, spots)
+	for y := cy - bullSandRY; y < cy+bullSandRY; y += 6 {
 		dy := y + 3 - cy
-		w := math.Sqrt(math.Max(0, R0*R0-dy*dy))
-		d.Floors = append(d.Floors, F(cx-w, y, 2*w, 6, "arena"))
+		w := bullSandRX * math.Sqrt(math.Max(0, 1-dy*dy/(bullSandRY*bullSandRY)))
+		d.Floors = append(d.Floors, F(math.Round(cx-w), y, math.Round(2*w), 6, "arena"))
 	}
-	var wl []Wall
-	gates := []float64{math.Pi / 2, -math.Pi / 2, 0, math.Pi}
-	for a := 0.0; a < 2*math.Pi; a += 2 * math.Pi / 72 {
-		skip := false
-		for _, g := range gates {
-			da := math.Abs(math.Remainder(a-g, 2*math.Pi))
-			if da < 0.38 {
-				skip = true
-			}
-		}
-		if skip {
-			continue
-		}
-		wl = append(wl, Wall{R(cx+math.Cos(a)*R0-5, cy+math.Sin(a)*R0-5, 11, 11), WallWood})
-	}
-	d.Walls = wl
-	d.Walls = append(d.Walls, hw(0, 960, 0, 14, WallBrick)...)
-	d.Walls = append(d.Walls, vw(0, 14, 452, 10, WallFence)...)
-	d.Walls = append(d.Walls, vw(950, 14, 452, 10, WallFence)...)
+	d.Walls = walls(bullSolidWalls(), hw(0, 960, 0, 14, WallBrick), vw(0, 14, 452, 10, WallFence), vw(950, 14, 452, 10, WallFence))
 	var props []PropInst
 	pl := &genPlacer{rng: rng, out: &props}
 	pl.avoid = append(pl.avoid, Vec{frontX, 420})
-	for _, g := range gates {
-		pl.avoid = append(pl.avoid, Vec{cx + math.Cos(g)*(R0+30), cy + math.Sin(g)*(R0+30)}, Vec{cx + math.Cos(g)*(R0-30), cy + math.Sin(g)*(R0-30)})
+	for i := 0; i < 4; i++ { // nothing in front of a gate
+		pl.avoid = append(pl.avoid, bullGateExit(i))
 	}
-	pl.at("stands", 270, 56, 0)
-	pl.at("stands", 690, 56, 1)
-	pl.at("stands", 270, 446, 1)
-	pl.at("stands", 690, 446, 0)
-	pl.at("dj", cx, cy-R0+64, 0)
-	pl.at("speaker", cx-60, cy-R0+60, 0)
-	pl.at("speaker", cx+60, cy-R0+60, 0)
-	d.Performers = []Perf{{Vec{cx, cy - R0 + 46}, "dj", DirDown}}
+	// the DJ in the ruedo, north-east, facing the crowd; the dance floor in the middle of the sand
+	djX, djY := cx+130, cy-50
+	pl.at("dj", djX, djY, 0)
+	pl.at("speaker", djX-54, djY-2, 0)
+	pl.at("speaker", djX+54, djY-2, 0)
+	d.Performers = []Perf{{Vec{djX, djY - 18}, "dj", DirDown}}
+	// the esplanade: phones, lamps and a few benches/trees on the sides (never on the stands, never in a gate)
 	pl.at("phone", 60, 300, 0)
 	pl.at("phone", 900, 300, 0)
-	pl.scatter(R(20, 80, 160, 320), 3, 100, "lamp", "bench", "tree", "balloons")
-	pl.scatter(R(780, 80, 160, 320), 3, 100, "lamp", "bench", "tree", "cottoncandy")
+	pl.at("lamp", 150, 110, 0)
+	pl.at("lamp", 810, 110, 0)
+	// the lower corners of the esplanade are kept free of fixed props and roam zones: the VIP zone goes there (its
+	// carpet needs about 160 x 100 px of open ground, the widest piece of the esplanade, v1.6.1)
+	pl.at("lamp", 230, 424, 0)
+	pl.at("lamp", 730, 424, 0)
+	pl.scatter(R(14, 60, 150, 200), 2, 90, "bench", "tree", "planter")
+	pl.scatter(R(796, 60, 150, 200), 2, 90, "bench", "tree", "planter")
 	pl.at("car", 180, 534, 2)
 	genStreet(d, frontX)
 	d.Props = props
-	d.Roam = []Rect{R(cx-R0+30, cy-R0+90, 2*R0-60, 2*R0-130), R(20, 70, 160, 360), R(780, 70, 160, 360), R(14, 410, 930, 36), R(300, 456, 400, 22), R(180, 80, 120, 60), R(660, 80, 120, 60)}
-	d.Dance = []Rect{R(cx-80, cy-30, 160, 90)}
-	d.Animals = []AnimalSpawn{{"bull", Vec{cx + 40, cy + 20}, R(cx-100, cy-60, 200, 140)}}
-	if rng.Intn(2) == 0 {
-		d.Animals = append(d.Animals, AnimalSpawn{"horse", Vec{cx - 70, cy + 70}, R(cx-110, cy+10, 220, 100)})
+	d.Roam = []Rect{
+		R(cx-150, cy-62, 300, 132), // the ruedo
+		// the esplanade, left, right, top and bottom: each side in two pieces, so the way out of every gate stays clear
+		// (the game puts its booths, toilets and items on the roam zones)
+		R(24, 24, 128, 176), R(24, 272, 128, 50),
+		R(808, 24, 128, 176), R(808, 272, 128, 50),
+		R(200, 22, 240, 34),
+		R(520, 22, 240, 34),
+		R(200, 404, 240, 32),
+		R(520, 404, 240, 32),
+		R(300, 456, 400, 22), // the pavement
 	}
-	d.Guards = [][]Vec{{{70, 130}, {70, 400}}, {{890, 130}, {890, 400}}, {{frontX - 160, 430}, {frontX + 160, 430}}}
-	d.Glows = []Glow{{Vec{cx, cy}, color.RGBA{90, 50, 10, 110}, 140, true}}
+	d.Dance = []Rect{R(cx-90, cy-10, 180, 80)}
+	d.Animals = []AnimalSpawn{{"bull", Vec{cx - 60, cy + 30}, R(cx-160, cy-50, 320, 120)}} // no horse (v1.8.0, asked by the user)
+	// the side guards walk the upper esplanade and stop above the lower corners (where the VIP zone may stand)
+	d.Guards = [][]Vec{{{80, 80}, {80, 300}}, {{880, 80}, {880, 300}}, {{frontX - 160, 424}, {frontX + 160, 424}}}
+	d.Glows = []Glow{{Vec{cx, cy}, color.RGBA{90, 50, 10, 110}, 160, true}}
 	d.Doors = append(d.Doors, doorLog...)
 	return d
 }
@@ -826,8 +817,10 @@ func pruneWallProps(d *LevelDef) {
 
 func genByKind0(rng *rand.Rand, kind string) *LevelDef {
 	switch kind {
-	case "house", "club", "pub", "cinema", "mall", "market", "casino":
+	case "house", "club", "pub", "cinema", "mall", "market":
 		return genBuilding(rng, kind)
+	case "casino":
+		return genVegas(rng) // vegas.go: LAS VEGAS, the Strip at night (v1.6.x)
 	case "station":
 		return genStation(rng)
 	case "graveyard":

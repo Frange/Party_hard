@@ -120,8 +120,6 @@ func genBank(rng *rand.Rand) *LevelDef {
 	pl.at("plant", 126, 206, 0)
 	pl.at("plant", 126, 100, 0)
 	pl.at("bookshelf", 230, 100, 0)
-	pl.at("toilet", 270, 124, 0) // the staff toilets
-	pl.at("toilet", 298, 124, 0)
 
 	// ---- the security room: the CCTV wall and the desk (the strip in front of door B stays free for the arches)
 	pl.at("bank_monitors", 450, 124, 0)
@@ -163,17 +161,27 @@ func genBank(rng *rand.Rand) *LevelDef {
 	pl.at("plant", 836, 248, 0)
 	pl.at("phone", 838, 372, 0)
 	pl.at("bank_atm", 540, 252, 1)
+	// the anniversary bar of the right half and a portable toilet on the street right (v1.7.0: the people were all in the
+	// top-left corner, where the only drink and the toilets were; now there is something to do on every side)
+	pl.at("bar", 705, 300, 1)
+	pl.at("portapotty", 905, 440, 0)
 
 	d.Props = props
+	// where the guests wander (by area; v1.7.0: everybody ended in the top-left corner): the right half (the queues,
+	// the bar, the street right) weighs about as much as the left one; the waiting room has no roaming area of its
+	// own (its dance floor already pulls people there)
 	d.Roam = []Rect{
-		R(344, 292, 170, 46), // the lobby
+		R(392, 292, 170, 46), // the lobby (centred on the main door)
 		R(540, 306, 300, 40), // the queues
-		R(122, 100, 190, 76), // the offices
-		R(130, 300, 190, 40), // the waiting room
+		R(600, 250, 230, 24), // in front of the tellers and the bar
+		R(364, 184, 130, 26), // the security room (the strip by its door stays free)
+		R(130, 140, 180, 66), // the offices
 		R(30, 396, 290, 38),  // the street front
 		R(500, 396, 420, 38),
 	}
-	d.Dance = []Rect{R(150, 282, 150, 62)}
+	// the dance floor of the DJ, and the queue of the tellers by the bar, where the clients dance while they wait
+	// (v1.7.0: with one floor on the left everybody ended on that side; no painted floor there)
+	d.Dance = []Rect{R(150, 282, 150, 62), R(624, 320, 104, 22)}
 	d.Floors = append(d.Floors, F(150, 282, 150, 62, "dance"))
 	d.Guards = bankRoutes()
 	d.Glows = []Glow{
@@ -249,3 +257,7 @@ func bankStale(la *LevelAsset, icon string) bool {
 
 // bankGate: the gap of a door of the bank as the arches see it (x range, wall y and thickness).
 func bankGate(x [2]float64, y, t float64) Rect { return Rect{x[0], y, x[1] - x[0], t} }
+
+// bankInnerGate: the gap of the inner door security room -> vault (the vertical wall at x 590): the vault's second door,
+// which has its arches too (user 2026-11-17: "detectores de metales en AMBAS puertas" of the vault).
+func bankInnerGate() Rect { return Rect{590, bankInner[0], 10, bankInner[1] - bankInner[0]} }

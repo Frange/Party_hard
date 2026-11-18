@@ -314,10 +314,12 @@ func TestPevMagicianFailsSometimesAndBirthdayHasNoSecondOne(t *testing.T) {
 	fails, runs := 0, 0
 	partySeed = 5
 	for i := 0; i < 200; i++ {
-		partyRng = nil
-		partySeed = int64(i + 1)
 		idxs := peEligible(g, "magician")
 		g2 := peLoad(t, idxs[i%len(idxs)], false)
+		// the dice of each act AFTER the load (peLoad -> partyGame pins partySeed: set before, every act of a party
+		// rolled the same tricks and, v1.7.0, every eligible party happened to have a failing one)
+		partyRng = nil
+		partySeed = int64(i + 1)
 		peForce(g2, "magician")
 		for s := 0; s < 30*30 && g2.partyRunning("magician") == nil && len(g2.pev.plan) > 0; s++ {
 			peStep(g2, 1.0/30, false)

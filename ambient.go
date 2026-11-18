@@ -274,6 +274,8 @@ func (g *Game) drawBackAnim(dst *ebiten.Image) {
 		return
 	}
 	g.drawSeaSky(dst, g.time) // the sun's reflection rocking on the swell, the ship on the horizon (seasky.go)
+	g.drawSeaLife(dst)        // jumping fish, dolphins, a seal, shark fins on the two ships (sealife.go)
+	g.drawCruiseSea(dst)      // the cruise: sunset, foam, buoys, gulls, fairy lights (cruise_sea.go)
 	g.drawPirateSea(dst)      // the pirate ship's bay: waves, a dolphin, a shark's fin (pirate_sea.go)
 	b := bgFor(g.lvl.Def)
 	if b.fx == 0 {

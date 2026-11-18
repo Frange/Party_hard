@@ -62,7 +62,7 @@ func bankNews() []paperLevelTpl {
 		plv("vipdead", "ESQUELAS", "{^I} murió junto a su caja fuerte. Quedan dudas sobre los intereses.", "{^I} died by the vault. Questions remain about the interest."),
 		plv("police", "POLICÍA", "La policía rodea el banco. Dentro, los guardias piden que se dé prisa.", "The police surround the bank. Inside, the guards ask them to hurry."),
 		plv("calm", "SOCIEDAD", "Aniversario sin incidentes. El director dice que es el mejor balance del año.", "An anniversary with no incidents. The manager calls it the best balance of the year."),
-		plv("", "TIEMPO", "Noche clara sobre la plaza del banco. Se ve hasta el reloj parado.", "A clear night over the bank square. Even the stopped clock is visible."),
+		plv("", "TIEMPO", "Noche clara sobre la plaza del banco. El reloj de la fachada da la hora exacta.", "A clear night over the bank square. The facade clock tells the exact time."),
 		plv("", "SUCESOS", "El arco de seguridad pita a todo el que lleva llaves. Y a uno que llevaba un cuchillo.", "The security arch beeps at everyone carrying keys. And at one carrying a knife."),
 		plv("", "OPINIÓN", "¿Quién guarda el dinero de los que guardan el dinero? Columna de opinión.", "Who keeps the money of those who keep the money? An opinion column."),
 		plv("", "ANUNCIOS", "Se regala bolígrafo con cadena. La cadena, atada al mostrador.", "Free pen with chain. The chain is tied to the counter."),

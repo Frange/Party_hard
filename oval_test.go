@@ -31,8 +31,18 @@ func TestOvalReachableAndExits(t *testing.T) {
 			t.Errorf("no way out of the infield to %v", to)
 		}
 	}
-	if !raceTrack(d) {
-		t.Error("not a race track")
+	if !ovalLevel(d) {
+		t.Error("not the oval")
+	}
+	// the crossing of the pedestrians: infield kerb -> gate of the fence -> pavement of the street, and back
+	for _, x := range []float64{ovCrossX0 + 4, 620, ovCrossX1 - 4} {
+		a, b := l.NearestFree(Vec{x, ovCrossCurbY}), l.NearestFree(Vec{x, ovCrossFarY})
+		if l.PathG(a, b) == nil || l.PathG(b, a) == nil {
+			t.Errorf("no way over the zebra at x=%.0f", x)
+		}
+		if l.SolidP(x, ovCrossCurbY) || l.SolidP(x, ovCrossFarY) {
+			t.Errorf("the kerbs of the crossing are solid at x=%.0f", x)
+		}
 	}
 }
 
@@ -70,6 +80,7 @@ func TestOvalCarsRunAndTurn(t *testing.T) {
 	dirs := map[int]bool{}
 	var minX, maxX = 1e9, -1e9
 	cw, ccw := 0, 0
+	g.ovalX = ovalCrossing{}
 	for i := 0; i < 60*30; i++ {
 		g.updateAmbient(1.0 / 60)
 		for _, c := range g.ovalCars {
@@ -87,7 +98,7 @@ func TestOvalCarsRunAndTurn(t *testing.T) {
 			cw++
 		}
 	}
-	if len(g.ovalCars) < 6 || cw == 0 || ccw == 0 {
+	if len(g.ovalCars) < 6 || cw+ccw != len(g.ovalCars) || cw != 0 && ccw != 0 {
 		t.Errorf("%d cars, %d cw, %d ccw", len(g.ovalCars), cw, ccw)
 	}
 	if len(dirs) != 8 {

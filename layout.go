@@ -45,13 +45,8 @@ var layoutPlans = map[string][][]layoutMove{
 		{{"sofa", 1, Vec{880, 410}}, {"dumpster", 0, Vec{880, 270}}},
 		{{"sunbed", 2, Vec{220, 170}}, {"sunbed", 3, Vec{270, 200}}, {"umbrella", 2, Vec{72, 430}}},
 	},
-	// CASINO (generated, seed 397): the tables and one couch of the lounges, a roulette of the lower room.
-	// Slots, bar, punch, DJ and the roulettes of the upper room stay.
-	"casino": {
-		{{"table", 0, Vec{420, 170}}, {"table", 1, Vec{200, 300}}},
-		{{"couch", 0, Vec{320, 190}}, {"table", 0, Vec{216, 140}}},
-		{{"roulette", 2, Vec{614, 365}}, {"table", 1, Vec{400, 370}}},
-	},
+	// LAS VEGAS (vegas.go, rebuilt v1.6.x): no variants. The Strip is packed (lake, halls, the jam, the street machines)
+	// and the pieces the game adds when it loads (phones, items, toilets) move with any change: the original only.
 	// CRUCERO NOCTURNO (generated, seed 149): couches, tables and sunbeds of the deck. Both bars, the punch, the DJ
 	// and the hull stay.
 	"boat": {
@@ -59,12 +54,12 @@ var layoutPlans = map[string][][]layoutMove{
 		{{"couch", 0, Vec{172, 230}}, {"sunbed", 0, Vec{590, 280}}},
 		{{"table", 0, Vec{180, 340}}, {"umbrella", 0, Vec{620, 240}}, {"couch", 1, Vec{476, 330}}},
 	},
-	// MIAMI BEACH (levels.go level4): the lifeguard tower, the crates, the barrel and the surfboards. Stage, band,
-	// DJ, screen, toilets, bungalow and the sunbeds of the boardwalk stay.
+	// MIAMI BEACH (v1.7.0, rebuilt: miami.go): the parasols and sunbeds of the sand and the patio tables of the deck.
+	// Hotels, band shell, DJ, tiki bar, chiringuitos, pool, coral wall and the convertibles stay.
 	"beach": {
-		{{"lifeguard", 0, Vec{110, 290}}, {"crate", 0, Vec{330, 420}}},
-		{{"crate", 1, Vec{620, 410}}, {"barrel", 0, Vec{260, 420}}}, // the barrel off the only bull spot (events_toro.go)
-		{{"surfboard", 0, Vec{330, 130}}, {"surfboard", 1, Vec{348, 130}}, {"surfboard", 2, Vec{366, 130}}},
+		{{"umbrella", 1, Vec{540, 172}}, {"sunbed", 1, Vec{580, 184}}, {"mia_table", 2, Vec{340, 404}}},
+		{{"mia_table", 3, Vec{600, 404}}, {"umbrella", 2, Vec{800, 172}}},
+		{{"mia_table", 1, Vec{180, 420}}, {"mia_table", 0, Vec{70, 420}}},
 	},
 }
 

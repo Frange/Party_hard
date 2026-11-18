@@ -285,7 +285,7 @@ func (g *Game) fireHurt(f *Fire, in, dt float64) {
 					p.knockT = 0.35
 					g.burst(Vec{p.pos.X, p.pos.Y - 14}, 8, 50, rgb(0xffa030), 0.5, 2, 80)
 				}
-				if *burn > 1.7 && !g.invulnerable() {
+				if *burn > 1.7 && !g.safeFrom(p) {
 					if g.is2P() {
 						g.die("Te has achicharrado")
 					} else {

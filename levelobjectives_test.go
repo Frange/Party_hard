@@ -82,36 +82,36 @@ type objCase struct {
 }
 
 var objCases = []objCase{
-	{key: "house", met: func(g *Game) { g.objBump(objHid, 5) }, fail: func(g *Game) { g.objBump(objHid, 4) }},
-	{key: "eiffel", met: func(g *Game) { g.run.cleanKills[0] = 8 }, fail: func(g *Game) { g.run.cleanKills[0] = 7; g.run.kills[0][kcKnife] = 30 }},
+	{key: "house", met: func(g *Game) { g.objBump(objHid, 3) }, fail: func(g *Game) { g.objBump(objHid, 2) }},
+	{key: "eiffel", met: func(g *Game) { g.run.cleanKills[0] = 5 }, fail: func(g *Game) { g.run.cleanKills[0] = 4; g.run.kills[0][kcKnife] = 30 }},
 	{key: "hockey", met: func(g *Game) { g.run.kills[0][kcKnife] = 40; g.run.kills[0][kcPoison] = 3 },
 		fail: func(g *Game) { g.run.kills[0][kcBlast] = 1 }, failsNow: true},
 	// ---- TANDA 1 (helpers in levelobjectives_t1_test.go) ----
-	{key: "beach", met: func(g *Game) { t1KillLifeguards(g, 3); g.run.kills[0][kcKnife] = 5 },
-		fail: func(g *Game) { t1KillLifeguards(g, 2); g.run.kills[0][kcKnife] = 5 }, failsNow: true},
+	{key: "beach", met: func(g *Game) { t1KillLifeguards(g, 3); g.run.kills[0][kcKnife] = 8 },
+		fail: func(g *Game) { t1KillLifeguards(g, 2); g.run.kills[0][kcKnife] = 8 }, failsNow: true},
 	{key: "neon", met: func(g *Game) { bankKillVIPs(g, 2) }, fail: func(g *Game) { bankKillVIPs(g, 1) }},
-	{key: "ranch", met: func(g *Game) { g.run.kills[0][kcPoison] = 4 }, fail: func(g *Game) { g.run.kills[0][kcPoison] = 3; g.run.kills[0][kcKnife] = 40 }},
-	{key: "alcala", met: func(g *Game) { g.objBump(objTerraceK, 5) }, fail: func(g *Game) { g.objBump(objTerraceK, 4) }},
-	{key: "boat", met: func(g *Game) { g.run.seen[0] = 2 }, fail: func(g *Game) { g.run.seen[0] = 3 }, failsNow: true},
-	{key: "funfair", met: func(g *Game) { t1KillFarm(g, 6) }, fail: func(g *Game) { t1KillFarm(g, 5) }},
-	{key: "stadium", met: func(g *Game) { g.objBump(objPitchK, 8) }, fail: func(g *Game) { g.objBump(objPitchK, 3); g.objBump(objOffK, 1) }, failsNow: true},
+	{key: "ranch", met: func(g *Game) { g.run.kills[0][kcPoison] = 3 }, fail: func(g *Game) { g.run.kills[0][kcPoison] = 2; g.run.kills[0][kcKnife] = 40 }},
+	{key: "alcala", met: func(g *Game) { g.objBump(objTerraceK, 3) }, fail: func(g *Game) { g.objBump(objTerraceK, 2) }},
+	{key: "boat", met: func(g *Game) { g.run.seen[0] = 3 }, fail: func(g *Game) { g.run.seen[0] = 4 }, failsNow: true},
+	// (v1.7.0: "funfair" left with the PARQUE DE ATRACCIONES)
+	{key: "stadium", met: func(g *Game) { g.objBump(objPitchK, 5) }, fail: func(g *Game) { g.objBump(objPitchK, 3); g.objBump(objOffK, 1) }, failsNow: true},
 	{key: "guadalajara", met: func(g *Game) {}, fail: func(g *Game) { t1KillDJ(g) }, failsNow: true},
-	{key: "circuit", met: func(g *Game) { g.time, g.endTime = 300, 300 }, fail: func(g *Game) { g.time, g.endTime = 361, 0 }, failsNow: true},
+	{key: "circuit", met: func(g *Game) { g.time, g.endTime = 420, 420 }, fail: func(g *Game) { g.time, g.endTime = 481, 0 }, failsNow: true},
 	// ---- end of TANDA 1 ----
 	// ---- TANDA 2 (the real hooks in levelobjectives_t2_test.go) ----
-	{key: "snow", met: func(g *Game) { g.objBump(objBallK, 4) }, fail: func(g *Game) { g.objBump(objBallK, 3) }},
-	{key: "roof", met: func(g *Game) { g.objBump(objZapK, 5) }, fail: func(g *Game) { g.objBump(objZapK, 4) }},
-	{key: "highway", met: func(g *Game) { g.stars, g.starFloor = 1, 1 }, fail: func(g *Game) { g.stars = 2 }, failsNow: true},
-	{key: "italy", met: func(g *Game) { g.objBump(objArenaK, 6) }, fail: func(g *Game) { g.objBump(objArenaK, 5) }},
-	{key: "train", met: func(g *Game) { g.objBump(objRailK, 4) }, fail: func(g *Game) { g.objBump(objRailK, 3) }},
-	{key: "cake", met: func(g *Game) { g.objBump(objDrinkK, 6) }, fail: func(g *Game) { g.objBump(objDrinkK, 5) }}, // the OKTOBERFEZT
-	{key: "disco70", met: func(g *Game) { g.objBump(objDanceK, 8) }, fail: func(g *Game) { g.objBump(objDanceK, 7) }},
-	{key: "pirate", met: func(g *Game) { g.objBump(objCannonK, 5) }, fail: func(g *Game) { g.objBump(objCannonK, 4) }},
-	{key: "station", met: func(g *Game) { g.objBump(objZeroGK, 5) }, fail: func(g *Game) { g.objBump(objZeroGK, 4) }},
+	{key: "snow", met: func(g *Game) { g.objBump(objBallK, 3) }, fail: func(g *Game) { g.objBump(objBallK, 2) }},
+	{key: "roof", met: func(g *Game) { g.objBump(objZapK, 3) }, fail: func(g *Game) { g.objBump(objZapK, 2) }},
+	{key: "highway", met: func(g *Game) { g.stars, g.starFloor = 2, 2 }, fail: func(g *Game) { g.stars = 3 }, failsNow: true},
+	{key: "italy", met: func(g *Game) { g.objBump(objArenaK, 4) }, fail: func(g *Game) { g.objBump(objArenaK, 3) }},
+	{key: "train", met: func(g *Game) { g.objBump(objRailK, 3) }, fail: func(g *Game) { g.objBump(objRailK, 2) }},
+	{key: "cake", met: func(g *Game) { g.objBump(objDrinkK, 4) }, fail: func(g *Game) { g.objBump(objDrinkK, 3) }}, // the OKTOBERFEZT
+	{key: "disco70", met: func(g *Game) { g.objBump(objDanceK, 5) }, fail: func(g *Game) { g.objBump(objDanceK, 4) }},
+	{key: "pirate", met: func(g *Game) { g.objBump(objCannonK, 3) }, fail: func(g *Game) { g.objBump(objCannonK, 2) }},
+	{key: "station", met: func(g *Game) { g.objBump(objZeroGK, 3) }, fail: func(g *Game) { g.objBump(objZeroGK, 2) }},
 	// ---- end of TANDA 2 ----
 	// ---- ESPECIAL TORO (the real bull and gates in bullwild_test.go) ----
 	{key: "bull", met: func(g *Game) { g.objBump(objBullK, 20); g.objBump(objBullFled, 25) },
-		fail: func(g *Game) { g.run.kills[0][kcPoison] = 1 }, failsNow: true},
+		fail: func(g *Game) { g.run.kills[0][kcKnife], g.run.knifed = 1, true }, failsNow: true},
 	// ---- end of ESPECIAL TORO ----
 	// ---- ESPECIAL COMISARIA-CEMENTERIO (the real staff and killers in levelobjectives_sp1_test.go) ----
 	{key: "festival", met: func(g *Game) { sp1KillUnits(g, 5) }, fail: func(g *Game) { sp1KillUnits(g, 4) }},
@@ -119,7 +119,7 @@ var objCases = []objCase{
 	// ---- end of ESPECIAL COMISARIA-CEMENTERIO ----
 	// ---- ESPECIAL CASINO-SKATE (the real VIPs and pig king in levelobjectives_sp2_test.go) ----
 	{key: "casino", met: func(g *Game) { sp2KillVIPs(g, 5) },
-		fail: func(g *Game) { sp2KillVIPs(g, 3); g.killGuest(sp2Plain(g), true) }, failsNow: true},
+		fail: func(g *Game) { sp2KillVIPs(g, 3); g.objBump(objCasOtherK, objCasSpare+1) }, failsNow: true},
 	{key: "skate", met: func(g *Game) { sp2DownTecno(g, 2) }, fail: func(g *Game) { sp2DownTecno(g, 1) }},
 	// ---- end of ESPECIAL CASINO-SKATE ----
 }
@@ -321,5 +321,40 @@ func TestObjectiveHudChipsNoOverlap(t *testing.T) {
 		}
 		g.rt, g.obj = nil, nil
 		g.run = runStats{}
+	}
+}
+
+// v1.8.0 (objectives more reachable): the casino lets 3 stray kills pass before the five VIPs and fails on the 4th.
+func TestObjectiveCasinoSpareKills(t *testing.T) {
+	g := medalGame(t)
+	objArm(t, g, "casino")
+	g.objBump(objCasOtherK, objCasSpare)
+	if g.objBroken() {
+		t.Fatalf("casino: %d stray kills must be allowed", objCasSpare)
+	}
+	g.objBump(objCasOtherK, 1)
+	if !g.objBroken() {
+		t.Fatalf("casino: %d stray kills must fail it", objCasSpare+1)
+	}
+}
+
+// v1.8.0: the needs are the softened ones (a guard against raising them by accident). Every count objective stays
+// reachable: well under the guest cap (70) and, for the counters of kills, never above 8.
+func TestObjectiveSoftenedNeeds(t *testing.T) {
+	want := map[string]int{"house": 3, "eiffel": 5, "ranch": 3, "alcala": 3, "stadium": 5, "snow": 3, "roof": 3,
+		"italy": 4, "train": 3, "cake": 4, "disco70": 5, "pirate": 3, "station": 3, "neon": 2}
+	for k, n := range want {
+		o := objectiveFor(k)
+		if o == nil || o.need != n {
+			t.Errorf("%s: need %v, want %d", k, o, n)
+		}
+	}
+	if objFastSecs != 8*60 || objLifeIn != 8 || objDJLastN != 2 || objCasSpare != 3 {
+		t.Error("circuit / beach / guadalajara / casino constants changed")
+	}
+	for _, o := range levelObjectives {
+		if o.kind == rkCount && o.need > 5 {
+			t.Errorf("%s: need %d is above 5", o.key, o.need)
+		}
 	}
 }

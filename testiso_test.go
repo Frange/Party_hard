@@ -129,7 +129,7 @@ func pinDice(t *testing.T, seed int64) {
 	t.Helper()
 	hard := []**rand.Rand{&wildRng, &costumeRng, &excuseRng, &guardRng, &gyRng, &killerRng, &layoutRng,
 		&pstyleRng, &personaDice, &badDice, &retoDice, &reactDice, &rivalDice, &secretDice, &todRng, &tcDice,
-		&trainRng, &twistRng, &floorRng, &venueRng, &vaRng, &weatherRng, &blameRng}
+		&trainRng, &twistRng, &floorRng, &venueRng, &vaRng, &weatherRng, &blameRng, &localRng, &pirRng}
 	type soft struct {
 		r  **rand.Rand
 		sd *int64
@@ -163,7 +163,15 @@ func pinDice(t *testing.T, seed int64) {
 	if !kidStreetDiceOwn {
 		pin(&kidStreetDice)
 	}
-	seeds := []*int64{&discoSeed, &smokeSeed, &objSP1Seed, &objSP2Seed, &blackoutSeed}
+	// dice that pinDice used to leave to the clock (partyevents.go, vipchance.go): own places in the numbering, so that the
+	// seeds of every other dice stay as they were (v1.8.0: TestRoadworksCarsDoNotRunOverWorkers failed once in the BANCO)
+	for i, sp := range []soft{{&partyRng, &partySeed}, {&vipRng, &vipSeed}} {
+		if *sp.r == nil && *sp.sd == 0 {
+			undo = append(undo, rv{sp.r, *sp.r})
+			*sp.r = rand.New(rand.NewSource(seed*1000003 + int64(200+i)*7919 + 11))
+		}
+	}
+	seeds := []*int64{&discoSeed, &smokeSeed, &objSP1Seed, &objSP2Seed, &blackoutSeed, &bankSeed} // (bankSeed: the BANCO VIPs were drawn from the clock, v1.8.0)
 	savedS := make([]int64, len(seeds))
 	for i, p := range seeds {
 		savedS[i] = *p
@@ -181,7 +189,13 @@ func pinDice(t *testing.T, seed int64) {
 	killerLastCame = false
 	oktoPrev := oktoDanceRng // the table dance of the OKTOBERFEZT (oktoberfest.go): pinned last, so no other dice moves
 	oktoDanceRng = rand.New(rand.NewSource(seed*1000003 + 97))
+	themePrev, themeHistPrev := themeRng, themeHist // the themed song that opens a party (themesongs.go): pinned last too
+	themeRng, themeHist = rand.New(rand.NewSource(seed*1000003+193)), map[string][]int{}
+	alienPrev, alienLvlPrev, alienUsedPrev := alienRng, alienLvl, alienUsed // the aliens of the station (aliens.go): pinned last too
+	alienRng, alienLvl, alienUsed = rand.New(rand.NewSource(seed*1000003+389)), nil, nil
 	t.Cleanup(func() {
+		alienRng, alienLvl, alienUsed = alienPrev, alienLvlPrev, alienUsedPrev
+		themeRng, themeHist = themePrev, themeHistPrev
 		oktoDanceRng = oktoPrev
 		for i, p := range misses {
 			*p = savedM[i]

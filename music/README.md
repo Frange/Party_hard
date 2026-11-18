@@ -80,7 +80,7 @@ clasica/classical, jazz, country, flamenco/pasodoble, rock, synthwave, orquestal
 play; if none fits, the synthesised music of the party's genre does. The files in `DJ/` and `bands/` are not filtered,
 except the old `DJ/punk_1.mp3 ... punk_6.mp3` of earlier versions: they are no longer used or shipped (an update
 patch lists them in REMOVIDOS.txt) and, if a copy is still there, it is skipped.
-`./PartyHardy -exportmusic music -musicbatch 3` writes files already named with their style.
+`./PartyRock -exportmusic music -musicbatch 3` writes files already named with their style.
 
 The random-mode venues use Rock (pub), Pasodoble (European square) and Pop (mall). When the DJ dies one of six songs written
 for it takes over (fast funk, big beat, ska, salsa, disco funk, surf rock: `songs_afterdj.go`, about 60-66 s each, with

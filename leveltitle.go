@@ -99,51 +99,31 @@ func (g *Game) levelTitleBottom() float64 {
 	return g.levelCardY() + float64(len(g.levelCardLines()))*g.levelCardLineH()
 }
 
-// msgBox: one message box of the HUD (the description of the party at its start, the hints...), as drawHUD paints it.
+// msgBox: the box of the news line of the party, as the message bar paints it.
 type msgBox struct {
 	x, y, w, h float64
 	lines      []string // already translated when wrapped (one line: the text as given)
 }
 
-// msgBoxes: the message boxes, centred, from y 62 (or under the party card while the title is up). Margins rule
-// (v1.4.0, QA): a box is never wider than levelTitleRoom, so it keeps >= levelTitleGap px from the HUD panel and its
-// column (whatever its height: forces lines, item, stamina) and from the mirror place on the right; a text too long is
-// split in lines; boxes that would come within 16 px of the bottom edge are not shown.
+// msgBoxes: the news line on screen (v1.7.0, owner): ONE box at most, in the message bar at the very bottom
+// (msgbar.go), and only while the news has the bar (the hint of the start and the cards go first). It used to be a
+// pile of boxes under the party card at the top.
 func (g *Game) msgBoxes() []msgBox {
-	y := 62.0 // below the level title, which it used to overlap
-	if g.titleT > 0 && g.lvl != nil && g.lvl.Def != nil {
-		// ... and below the small line(s) of the party card while the title is up
-		y = math.Max(y, g.levelTitleBottom()+levelTitleGap)
+	it := g.barItemNow()
+	if it.kind != barMsg {
+		return nil
 	}
-	room := levelTitleRoom()
-	lh := g.levelCardLineH()
-	var out []msgBox
-	for _, m := range g.msgs {
-		lines := []string{m.text}
-		if g.textW(m.text, 1)+12 > room {
-			lines = g.wrapText(m.text, 1, room-12)
-		}
-		mw := 0.0
-		for _, s := range lines {
-			mw = math.Max(mw, g.textW(s, 1)+12)
-		}
-		mw = math.Min(math.Ceil(mw), room)
-		h := 17 + float64(len(lines)-1)*lh
-		if y+h > screenH-16 {
-			break
-		}
-		out = append(out, msgBox{math.Round(screenW/2 - mw/2), y, mw, h, lines})
-		y += h + 2
+	x, y, w, h := g.barRect(it)
+	b := msgBox{x: x, y: y, w: w, h: h}
+	for _, l := range it.lines {
+		b.lines = append(b.lines, l.s)
 	}
-	return out
+	return []msgBox{b}
 }
 
-// drawMsgBoxes: the message boxes of msgBoxes.
+// drawMsgBoxes: the box of msgBoxes (the message bar, when it shows a news line).
 func (g *Game) drawMsgBoxes(dst *ebiten.Image) {
-	for _, b := range g.msgBoxes() {
-		g.panel(dst, b.x, b.y, b.w, b.h)
-		for i, s := range b.lines {
-			g.drawTextC(dst, s, screenW/2, b.y+1+float64(i)*g.levelCardLineH(), rgb(0xffffff), 1)
-		}
+	if len(g.msgBoxes()) > 0 {
+		g.drawMsgBar(dst)
 	}
 }

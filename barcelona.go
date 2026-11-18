@@ -161,5 +161,6 @@ func drawBarcelonaFloor(bg *ebiten.Image, r Rect) {
 func staleOverride(la *LevelAsset, icon string) bool {
 	return icon == "ranch" && la != nil && la.Meta.Title != "" && la.Meta.Title != barcelonaTitle ||
 		bankStale(la, icon) || comisariaStale(la, icon) || // ...and one saved for the old FESTIVAL over the COMISARÍA (comisaria.go)
-		oktoberStale(la, icon) // ...and one saved for the old BIRTHDAY over the OKTOBERFEZT (oktoberfest.go)
+		oktoberStale(la, icon) || // ...and one saved for the old BIRTHDAY over the OKTOBERFEZT (oktoberfest.go)
+		miamiStale(la, icon) // ...and one saved for the old beach concert over the new MIAMI BEACH (miami.go)
 }

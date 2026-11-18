@@ -26,7 +26,15 @@ func warnOnce(g *Game, p *Player) bool {
 		p.pos = inside(g)
 		vipTick(g, 0.1)
 	}
+	finishDrag(g, p)
 	return p.vipWarns > n
+}
+
+// finishDrag: ticks until no guard is hauling p out of the zone (vipdrag.go), 12 s at most.
+func finishDrag(g *Game, p *Player) {
+	for i := 0; i < 720 && g.lvl.vip.dragOf(p) != nil; i++ {
+		vipTick(g, 1.0/60)
+	}
 }
 
 func TestVIPHalvedTimes(t *testing.T) {

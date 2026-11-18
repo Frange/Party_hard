@@ -21,8 +21,10 @@ func medalGame(t *testing.T) *Game {
 		t.Fatal("no campaign")
 	}
 	tl := append([]Trophy(nil), trophyList...)
+	prevGod := g.god // v1.7.0: TestBankGuestsSpread turned god on and the next parties (RETO, wild bull) ran immune
 	t.Cleanup(func() {
 		trophyList = tl
+		g.god = prevGod
 		g.run = runStats{}
 		g.dc, g.challenge, g.stealth = nil, false, false
 		g.toasts = nil
@@ -297,7 +299,8 @@ func TestMedalLevelSelectLayout(t *testing.T) {
 				if r.x >= 230 && r.s != "3:47" {
 					texts = append(texts, r)
 				}
-				if r.s == want {
+				// v1.7.0: the card wraps the objective at 2x (thumbs.go): its first line starts the objective
+				if line == nil && r.x >= levelCardX && strings.HasPrefix(want, r.s) && strings.Contains(r.s, ":") {
 					line = &rec.texts[i]
 				}
 			}

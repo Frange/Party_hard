@@ -71,16 +71,16 @@ func makeZip(t *testing.T, path string, names ...string) {
 func TestVerifyZip(t *testing.T) {
 	dir := t.TempDir()
 	good := filepath.Join(dir, "good.zip")
-	makeZip(t, good, "PartyHardy.exe", "PartyHardyEditor.exe", "assets/sprites/people/a/front.png", "music/x.mp3")
-	r := verifyZip(good, []string{"PartyHardy.exe", "PartyHardyEditor.exe"})
+	makeZip(t, good, "PartyRock.exe", "PartyRockEditor.exe", "assets/sprites/people/a/front.png", "music/x.mp3")
+	r := verifyZip(good, []string{"PartyRock.exe", "PartyRockEditor.exe"})
 	if len(r.issues) != 0 || r.mp3 != 1 {
 		t.Fatalf("a clean zip must pass: %v", r.issues)
 	}
 	bad := filepath.Join(dir, "bad.zip")
-	makeZip(t, bad, "PartyHardy.exe", "assets/progress.json", "assets/editor_prefs.json", "imports/sprites/people/amigo/front.png", "mac/assets/Settings.json")
-	r = verifyZip(bad, []string{"PartyHardy.exe", "PartyHardyEditor.exe"})
+	makeZip(t, bad, "PartyRock.exe", "assets/progress.json", "assets/editor_prefs.json", "imports/sprites/people/amigo/front.png", "mac/assets/Settings.json")
+	r = verifyZip(bad, []string{"PartyRock.exe", "PartyRockEditor.exe"})
 	joined := strings.Join(r.issues, "\n")
-	for _, want := range []string{"progress.json", "editor_prefs.json", "imports/sprites", "Settings.json", "PartyHardyEditor.exe"} {
+	for _, want := range []string{"progress.json", "editor_prefs.json", "imports/sprites", "Settings.json", "PartyRockEditor.exe"} {
 		if !strings.Contains(joined, want) {
 			t.Fatalf("the problem %q was not reported:\n%s", want, joined)
 		}
@@ -93,11 +93,11 @@ func TestVerifyZip(t *testing.T) {
 func TestBuildReleaseVerifyOnlyBuildsNothing(t *testing.T) {
 	root := fakeProject(t)
 	os.WriteFile(filepath.Join(root, "go.mod"), []byte("module partyhardy\n"), 0o644)
-	makeZip(t, filepath.Join(root, "PartyHardy-Mac.zip"), "PartyHardy.app/Contents/MacOS/PartyHardy", "PartyHardyEditor.app/Contents/MacOS/PartyHardyEditor")
-	makeZip(t, filepath.Join(root, "PartyHardy-Windows.zip"), "PartyHardy.exe", "PartyHardyEditor.exe", "assets/progress.json")
+	makeZip(t, filepath.Join(root, "PartyRock-Mac.zip"), "PartyRock.app/Contents/MacOS/PartyRock", "PartyRockEditor.app/Contents/MacOS/PartyRockEditor")
+	makeZip(t, filepath.Join(root, "PartyRock-Windows.zip"), "PartyRock.exe", "PartyRockEditor.exe", "assets/progress.json")
 	res := rpc(t, root, `{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"build_release","arguments":{"verify_only":true}}}`)
 	got := text(res[0])
-	if !strings.Contains(got, "PartyHardy-Mac.zip: ok") || !strings.Contains(got, "PartyHardy-Windows.zip: PROBLEMS") || !strings.Contains(got, "progress.json") {
+	if !strings.Contains(got, "PartyRock-Mac.zip: ok") || !strings.Contains(got, "PartyRock-Windows.zip: PROBLEMS") || !strings.Contains(got, "progress.json") {
 		t.Fatalf("report: %s", got)
 	}
 	if !strings.Contains(got, "ROOT BINARIES STALE") || !strings.Contains(got, "RESULT: PROBLEMS") {
@@ -125,8 +125,8 @@ func TestRootBinariesComparedWithDist(t *testing.T) {
 	if s := staleRootBinaries(root); len(s) != 0 {
 		t.Fatalf("identical files are not stale: %v", s)
 	}
-	os.WriteFile(filepath.Join(root, "PartyHardy.exe"), []byte("old"), 0o755)
-	if s := staleRootBinaries(root); len(s) != 1 || s[0] != "PartyHardy.exe" {
+	os.WriteFile(filepath.Join(root, "PartyRock.exe"), []byte("old"), 0o755)
+	if s := staleRootBinaries(root); len(s) != 1 || s[0] != "PartyRock.exe" {
 		t.Fatalf("stale: %v", s)
 	}
 }
@@ -135,7 +135,7 @@ func TestRootBinariesComparedWithDist(t *testing.T) {
 
 func TestAllowProc(t *testing.T) {
 	yes := []string{"/tmp/ph_chk -level 1 -shot /tmp/x.png", "/private/tmp/ph_g -intro", "/var/folders/ab/T/phmcp-123/game -level 3", "/var/folders/x/go-build/b001/partyhardy.test -test.run X"}
-	no := []string{"/Users/someone/Proyectos/Party Hard JM/PartyHardy", "/Applications/PartyHardy.app/Contents/MacOS/PartyHardy", "/usr/bin/vim /tmp/ph_notes.txt",
+	no := []string{"/Users/someone/Proyectos/Party Hard JM/PartyRock", "/Applications/PartyRock.app/Contents/MacOS/PartyRock", "/usr/bin/vim /tmp/ph_notes.txt",
 		"/tmp/other", "/tmp/../Users/x/ph_evil", "/tmp/phmcpx/game", "go test .", ""}
 	for _, c := range yes {
 		if !allowProc(c) {
@@ -249,7 +249,7 @@ func TestDiskReportIsReadOnly(t *testing.T) {
 func TestAllowedProcsUsesTheHook(t *testing.T) {
 	old := listProcs
 	listProcs = func() string {
-		return " 4001 /tmp/ph_g -level 2\n 4002 /Users/x/Party Hard JM/PartyHardy\n 4003 /usr/bin/ssh host\n"
+		return " 4001 /tmp/ph_g -level 2\n 4002 /Users/x/Party Hard JM/PartyRock\n 4003 /usr/bin/ssh host\n"
 	}
 	defer func() { listProcs = old }()
 	got := allowedProcs()

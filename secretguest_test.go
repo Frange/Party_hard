@@ -214,10 +214,10 @@ func TestNightWinnerOnlyWithData(t *testing.T) {
 	if len(sp) != 1 || !strings.Contains(sp[0].es, "Rosa Ponche") || !strings.Contains(sp[0].en, "Rosa Ponche") {
 		t.Fatalf("night news %+v", sp)
 	}
-	// it takes the room of a news of the place: still 3 news of the party at most
+	// it takes the room of a news of the place: still paperLevelRoom news of the party at most (3 before v1.6.1)
 	f := g.paperFactsNow()
-	if n := len(paperLevelBriefs(f)); n > 3 {
-		t.Errorf("%d news of the party, want <= 3", n)
+	if n := len(paperLevelBriefs(f)); n > paperLevelRoom {
+		t.Errorf("%d news of the party, want <= %d", n, paperLevelRoom)
 	}
 	// it reaches the page
 	d := g.paperDataNow()

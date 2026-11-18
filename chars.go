@@ -655,6 +655,7 @@ type CharSpec struct {
 	RideCol                                 color.RGBA
 	noOverride                              bool  // built from an asset: do not look for an edited drawing again
 	pir                                     uint8 // pirate bits of the BARCO PIRATA crowd: peg leg, hook, parrot (pirate_crew.go)
+	alien                                   uint8 // the aliens of the ESTACIÓN ESPACIAL: head shape and colour (aliens.go)
 }
 
 func hx(h uint32) color.RGBA { return rgb(h) }
@@ -718,6 +719,9 @@ func bodyWidth(b int) int {
 var trackParts bool
 
 func genChar(s *CharSpec, vw int, p Pose) *pixBuf {
+	if s.alien != 0 { // an alien of the space station: the body as usual, then its own head (aliens.go)
+		return genAlien(s, vw, p)
+	}
 	if isSponge(s) {
 		return genSponge(s, vw, p)
 	}
@@ -2132,7 +2136,7 @@ func newCharSet(s *CharSpec) *CharSet {
 		sp.Carry, sp.CarryCol = s.Carry, s.CarryCol
 		s = &sp
 	}
-	if !s.noOverride && s.Name != "" {
+	if !s.noOverride && s.Name != "" && !rangerRecoloured(s) { // a ranger in another uniform colour is drawn, not the fixed pictures
 		if cs := overrideCharSet(s); cs != nil {
 			return cs
 		}

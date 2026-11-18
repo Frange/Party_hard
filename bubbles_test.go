@@ -351,13 +351,7 @@ func TestSayQueue(t *testing.T) {
 	seen := map[string]bool{}
 	for step := 0; step < 200; step++ {
 		*now += 0.1
-		for i := range g.msgs {
-			g.msgs[i].t -= 0.1
-		}
-		for len(g.msgs) > 0 && g.msgs[0].t <= 0 {
-			g.msgs = g.msgs[1:]
-		}
-		g.sayPromote()
+		g.tickNews(0.1, true) // the clock of the news line in the bar (msgbar.go)
 		if len(g.msgs) > sayShown {
 			t.Fatalf("%d messages on screen", len(g.msgs))
 		}

@@ -109,11 +109,17 @@ var dailyVIPRoom = func(i int) bool {
 	return d != nil
 }
 
-// dailyPick: the challenge of a date. unlocked = campaign parties open (1..campaignN). Always deterministic.
+// dailyPick: the challenge of a date. unlocked = rows of the party list open (CampaignRev 7). Always deterministic.
 func dailyPick(date string, unlocked int, album map[string]int) dailyChallenge {
-	n := clampI(unlocked, 1, maxI(campaignN, 1))
+	slots := campaignSlots()
+	n := clampI(unlocked, 1, maxI(len(slots), 1))
 	r := dailyDice(date, 0)
 	order := r.Perm(n)
+	for k, s := range order { // a row of the list -> its party
+		if s < len(slots) {
+			order[k] = slots[s]
+		}
+	}
 	d := dailyChallenge{date: date, level: order[0]}
 	for _, i := range order { // a retired party is never the challenge (campaign_retired.go)
 		if !campaignRetired(i) {

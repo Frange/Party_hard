@@ -51,7 +51,7 @@ const (
 	objCannonK = "cannon"   // BARCO PIRATA: kills of the cannons
 	objZeroGK  = "zerog"    // ESTACIÓN ESPACIAL: the players' kills during the zero gravity
 
-	objDrinkNeed  = 6     // OKTOBERFEZT: kills of drinking guests for the medal
+	objDrinkNeed  = 4     // OKTOBERFEZT: kills of drinking guests for the medal
 	objReloadSecs = 30.0  // a fuse box or a cannon of the objective is ready again
 	objBallY      = 50.0  // the snowball waits this high up the slope
 	objBallMinX   = 260.0 // ... between these x: clear of the HUD panel (top left) and the trophy box (top right)
@@ -225,9 +225,9 @@ func inItalyArena(p Vec) bool {
 	return dx*dx+dy*dy <= 1
 }
 
-// objStarsOver: AUTOPISTA, the stars went over 1 (or the located kills would give 2 even under a cap of 1).
+// objStarsOver: AUTOPISTA, the stars went over 2 (or the located kills would give 3).
 func (g *Game) objStarsOver() bool {
-	if g.stars > 1 || g.starFloor > 1 || g.starPeak > 1 {
+	if g.stars > 2 || g.starFloor > 2 || g.starPeak > 2 {
 		return true
 	}
 	if !g.policeCalled {
@@ -239,7 +239,7 @@ func (g *Game) objStarsOver() bool {
 			n++
 		}
 	}
-	return n/g.starStep() >= 2
+	return n/g.starStep() >= 3
 }
 
 // objT2Tick: every frame of a party with an objective (objTick): the traps that reload, the bodies on the tracks.

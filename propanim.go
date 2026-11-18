@@ -452,7 +452,8 @@ func drawGondolaFrame(b *pixBuf, k *PropKind, v, f int) {
 	}
 }
 
-// slotFrame: frames 0-3 waiting (the marquee chases), 4-7 playing (the reels spin, the lights run fast).
+// slotFrame: frames 0-3 waiting (the reels roll slowly, the marquee chases), 4-7 playing (the reels spin fast, the
+// lever goes down, the coins fall into the tray).
 func slotFrame(t, ph float64, busy bool) int {
 	if busy {
 		return 4 + int(t*12+ph)%4
@@ -460,48 +461,62 @@ func slotFrame(t, ph float64, busy bool) int {
 	return int(t*2.5+ph) % 4
 }
 
-// drawSlotFrame: the slot machine with its chasing lights and, in the playing frames, the reels spinning.
+// drawSlotFrame: the slot machine with its chasing lights and its reels always rolling (v1.7.0, the user: "que se
+// muevan los rodillos, las luces, las monedas, las pantallas"); while somebody plays, faster, with coins.
 func drawSlotFrame(b *pixBuf, k *PropKind, v, f int) {
-	body := []color.RGBA{c(0xe8b820), c(0xc88a18)}[v%2] // gold slot machines (vegas.go)
+	body := []color.RGBA{c(0xd0a420), c(0xb07a18)}[v%2] // gold slot machines (vegas.go)
 	b.ellipse(12, 39, 11, 2.4, color.RGBA{0, 0, 0, 80})
 	b.rect(2, 4, 18, 36, body)
-	b.rect(2, 4, 18, 2, shade(body, 1.35))
-	b.rect(2, 6, 2, 34, shade(body, 1.2))
+	b.rect(2, 4, 18, 2, shade(body, 1.25))
+	b.rect(2, 6, 2, 34, shade(body, 1.15))
 	b.rect(18, 6, 2, 34, shade(body, 0.7))
-	b.rect(4, 8, 14, 5, c(0xfff0b0)) // marquee with its 777
+	b.rect(4, 8, 14, 5, c(0xe0d090)) // marquee with its 777
 	vegasSevens(b, 5, 9)
-	for i, x := 0, 5; x < 17; i, x = i+1, x+3 {
-		cc := c(0xa02020)
-		if (i+f)%2 == 0 {
-			cc = c(0xff5050)
+	spin := f >= 4
+	for i, x := 0, 5; x < 17; i, x = i+1, x+3 { // the chasing bulbs over the marquee
+		cc := c(0x8a2020)
+		if (i+f)%2 == 0 || spin && (i+f)%3 == 0 {
+			cc = c(0xe05050)
 		}
 		b.set(x, 5, cc)
 	}
 	b.rect(4, 15, 14, 10, c(0x101018)) // reels
-	spin := f >= 4
-	for i, col := range []uint32{0xf04040, 0xf0e040, 0x40d060} {
-		b.rect(5+i*4, 16, 3, 8, c(0xf4f4f0))
+	syms := []uint32{0xd84040, 0xe0d040, 0x40c060}
+	for i := range syms {
+		b.rect(5+i*4, 16, 3, 8, c(0xe8e8e0))
+		off := f*2 + i*3 // the symbols run down the reel: slowly at rest, fast while played
 		if spin {
-			y := 16 + (f*3+i*2)%8 // the symbols run down the reel
-			b.rect(6+i*4, y, 1, 2, c(col))
-			b.rect(6+i*4, 16+(f*3+i*2+4)%8, 1, 2, c([]uint32{0x40d060, 0xf04040, 0xf0e040}[i]))
-			b.rect(5+i*4, 19, 3, 1, c(0xd8d8d0))
-		} else {
-			b.rect(6+i*4, 18, 1, 3, c(col))
+			off = f*3 + i*2
+			b.rect(5+i*4, 19, 3, 1, c(0xc8c8c0)) // the blur
 		}
+		b.rect(6+i*4, 16+off%8, 1, 2, c(syms[i]))
+		b.rect(6+i*4, 16+(off+4)%8, 1, 2, c(syms[(i+1)%3]))
 	}
-	if f%4 == 1 || spin { // the screen glow
+	if f%4 == 1 || spin { // the screen glint
 		b.rect(4, 15, 14, 1, c(0x40406a))
 	}
 	b.rect(4, 27, 14, 3, c(0x2a2a34)) // coin slot
-	b.rect(8, 28, 6, 1, c(0xf0d040))
+	cs := c(0xa08830)
+	if f%2 == 0 {
+		cs = c(0xe0c040)
+	}
+	b.rect(8, 28, 6, 1, cs)
 	b.rect(4, 34, 14, 4, c(0x14141c)) // payout tray
+	gold := c(0xe8c040)
+	if spin { // the coins falling into the tray
+		for j := 0; j < 3; j++ {
+			b.rect(6+j*4, 31+(f+j)%3, 2, 1, gold)
+		}
+		b.rect(5, 36, 12, 1, gold)
+	} else if f%4 == 2 { // a coin glinting in the tray
+		b.set(9, 36, gold)
+	}
 	lever := 12
 	if spin && f%2 == 1 {
 		lever = 16 // the lever pulled down
 	}
 	b.rect(21, lever, 2, 24-lever, c(0x9a9aa6))
-	b.ellipse(22, float64(lever-1), 2, 2, c(0xe03030))
+	b.ellipse(22, float64(lever-1), 2, 2, c(0xd03030))
 }
 
 // drawRouletteFrame: the roulette table; the wheel turns (red and black pockets, the gold cross) and the white ball
@@ -539,14 +554,20 @@ func drawRouletteFrame(b *pixBuf, k *PropKind, v, f int) {
 	}
 	ba := -float64(f) / 16 * 2 * math.Pi // the ball, the other way round, on the outer track
 	bx, by := wx+math.Cos(ba)*8.6, wy+math.Sin(ba)*5.8
-	b.set(int(math.Round(bx)), int(math.Round(by)), c(0xffffff))
-	b.set(int(math.Round(bx))+1, int(math.Round(by)), c(0xe0e0e8))
-	for x := 40; x < 62; x += 6 { // number grid
+	b.rect(int(math.Round(bx)), int(math.Round(by)), 2, 2, c(0xf4f4f8)) // (v1.7.0: a bigger ball, easy to follow)
+	for x := 40; x < 62; x += 6 {                                       // number grid
 		b.rect(x, 21, 5, 3, c(0xf4f4f0))
 		b.rect(x, 25, 5, 3, c(0xd02828))
 	}
-	for _, p := range [][3]int{{44, 31, 0xe83030}, {47, 30, 0x3050e0}, {52, 32, 0xf0f0f0}, {56, 30, 0x20b050}} {
-		b.ellipse(float64(p[0]), float64(p[1]), 2.4, 1.4, c(uint32(p[2])))
+	for i, p := range [][3]int{{44, 31, 0xe83030}, {47, 30, 0x3050e0}, {52, 32, 0xf0f0f0}, {56, 30, 0x20b050}} {
+		y := float64(p[1])
+		if i == (f/4)%4 { // the chips of the bets are placed and lifted in turn
+			y--
+		}
+		b.ellipse(float64(p[0]), y, 2.4, 1.4, c(uint32(p[2])))
+	}
+	if f%8 < 4 { // the lit number on the grid, blinking where the ball will stop
+		b.rect(40+(f/8)%4*6, 21, 5, 1, c(0xf0d040))
 	}
 	vegasTableCards(b) // two cards and a stack of chips
 }

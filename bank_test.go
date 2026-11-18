@@ -189,7 +189,7 @@ func TestBankLayout(t *testing.T) {
 	}
 }
 
-// The party: two VIPs in the vault (always, reachable), arches in the entrance and before the vault, 6-8 guards, the
+// The party: two VIPs in the vault (always, reachable), arches in the entrance and in both doors of the vault, 6-8 guards, the
 // ceiling of 70 and the usual VIP zone absent.
 func TestBankParty(t *testing.T) {
 	killTargetLevels(t)
@@ -229,11 +229,11 @@ func TestBankParty(t *testing.T) {
 			t.Errorf("seed %d: kill target %d over the cap (%d / %d)", seed, g.total, totalCapOne, g.goalMax())
 		}
 		run := g.mdActive()
-		if run == nil || len(run.extra) != 2 {
+		if run == nil || len(run.extra) != 3 {
 			t.Fatalf("seed %d: the arches are not there (%v)", seed, run)
 		}
-		if run.door != bankGate(bankEntrance, bankFrontY, 12) || run.extra[1] != bankGate(bankDoorC, bankDivY, 10) {
-			t.Errorf("seed %d: arches at %v %v, want the entrance and the vault door", seed, run.door, run.extra)
+		if run.door != bankGate(bankEntrance, bankFrontY, 12) || run.extra[1] != bankGate(bankDoorC, bankDivY, 10) || run.extra[2] != bankInnerGate() {
+			t.Errorf("seed %d: arches at %v %v, want the entrance and the two doors of the vault", seed, run.door, run.extra)
 		}
 		// a player crossing the main door sets the alarm off (own dice forced)
 		pb := mdBeepP

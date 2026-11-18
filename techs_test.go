@@ -12,6 +12,9 @@ func TestPhoneBooths(t *testing.T) {
 			def = genStation(rand.New(rand.NewSource(3)))
 		}
 		l := buildLevel(def)
+		if comNoPhones(def) { // COMISARÍA: no phones at all (comisaria_police.go, TestComisariaNoPhones)
+			continue
+		}
 		var reds []Vec
 		var yellow []Vec
 		for _, p := range l.Props {

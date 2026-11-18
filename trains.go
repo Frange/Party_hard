@@ -65,13 +65,19 @@ func genTrainStation(rng *rand.Rand) *LevelDef {
 	return d
 }
 
-// Trains come one after another (v1.4.0, the user wanted many trains passing all the time with some pauses): a run of
-// trainBurstMin..Max trains a few seconds apart, then a pause, then another run. Only some of them stop to bring guests.
-// Their own dice (trainDice), never g.rng.
+// Trains (v1.6.x, the user wanted MANY more trains, on both tracks): every track has its own timetable, so the two
+// tracks carry trains at the same time (each track always runs one way, the other track the other way) but never two
+// trains on the same track (one slot per track, g.trains). After a train has gone the next one on that track is
+// announced 2-6 s later, now and then after a short breather of 8-12 s. The first train arrives within 10 s. Only some
+// of them stop to bring guests (always through guestRoom, cap.go). Their own dice (trainDice), never g.rng.
 const (
-	trainBurstMin   = 5
-	trainBurstMax   = 8
-	trainStopChance = 0.25
+	trainStopChance   = 0.25
+	trainGapMin       = 2.0
+	trainGapMax       = 6.0
+	trainBreathChance = 0.2
+	trainBreathMin    = 8.0
+	trainBreathMax    = 12.0
+	trainWarnTime     = 3.5 // the crossing rings and its gates come down this long before the train shows up
 )
 
 var (
@@ -79,8 +85,8 @@ var (
 	trainSeed int64 // tests: non-zero = deterministic dice
 	trainRun  struct {
 		lvl   *Level
-		n, of int     // trains of this run so far, and how many it has
-		saidT float64 // when the warning was last said
+		saidT float64 // when the warning was last said (no repeated message in 20 s)
+		dirs  []float64
 	}
 )
 
@@ -95,26 +101,60 @@ func trainDice() *rand.Rand {
 	return trainRng
 }
 
-// trainGap: seconds until the next train: 1-3 s inside a run (counted from when the last one has gone), 20-30 s of
-// pause between two runs.
+// trainReset (level start): empty tracks, the first announcement on one track after 1-4 s (the train itself comes
+// trainWarnTime later, so within 10 s) and on the other after 4-8 s; each track gets its own way, opposite ones.
+func (g *Game) trainReset(fast bool) {
+	g.trains, g.trainTs = nil, nil
+	if g.lvl == nil || len(g.lvl.Def.Tracks) == 0 {
+		return
+	}
+	r := trainDice()
+	n := len(g.lvl.Def.Tracks)
+	g.trains, g.trainTs = make([]*Train, n), make([]float64, n)
+	first := r.Intn(n)
+	for k := range g.trainTs {
+		g.trainTs[k] = 4 + r.Float64()*4
+		if k == first {
+			g.trainTs[k] = 1 + r.Float64()*3
+		}
+		if fast {
+			g.trainTs[k] = 1 + float64(k)
+		}
+	}
+	way := 1.0
+	if r.Intn(2) == 0 {
+		way = -1
+	}
+	trainRun.lvl, trainRun.saidT, trainRun.dirs = g.lvl, -100, make([]float64, n)
+	for k := range trainRun.dirs {
+		trainRun.dirs[k] = way
+		way = -way
+	}
+}
+
+// trainGap: seconds from when a train has gone until the next one is announced on the same track.
 func (g *Game) trainGap() float64 {
 	r := trainDice()
-	if trainRun.lvl != g.lvl {
-		trainRun.lvl, trainRun.n, trainRun.of = g.lvl, 0, 0
+	if r.Float64() < trainBreathChance {
+		return trainBreathMin + r.Float64()*(trainBreathMax-trainBreathMin)
 	}
-	if trainRun.of == 0 {
-		trainRun.of = trainBurstMin + r.Intn(trainBurstMax-trainBurstMin+1)
+	return trainGapMin + r.Float64()*(trainGapMax-trainGapMin)
+}
+
+// trainDir: the way trains run on track k.
+func trainDir(k int) float64 {
+	if k < len(trainRun.dirs) && trainRun.dirs[k] != 0 {
+		return trainRun.dirs[k]
 	}
-	trainRun.n++
-	if trainRun.n >= trainRun.of {
-		trainRun.n, trainRun.of = 0, 0
-		return 20 + r.Float64()*10
+	if k%2 == 0 {
+		return 1
 	}
-	return 1 + r.Float64()*2
+	return -1
 }
 
 type Train struct {
 	trackY  float64
+	track   int     // index in Def.Tracks (and g.trains)
 	x       float64 // head
 	dir     float64 // +1 heads right
 	vx      float64
@@ -143,30 +183,35 @@ func (g *Game) updateTrains(dt float64) {
 	if len(def.Tracks) == 0 || g.mode != ModePlay {
 		return
 	}
-	if g.train == nil {
-		if g.time >= g.trainT {
-			r := trainDice()
-			first := trainRun.lvl != g.lvl || trainRun.n == 0
-			tr := &Train{trackY: def.Tracks[r.Intn(len(def.Tracks))], cars: 3 + r.Intn(4), col: r.Intn(4), stops: r.Float64() < trainStopChance}
-			tr.dir = 1
-			if r.Intn(2) == 0 {
-				tr.dir = -1
+	if len(g.trains) != len(def.Tracks) || trainRun.lvl != g.lvl {
+		g.trainReset(false)
+	}
+	for k := range g.trains {
+		if g.trains[k] == nil {
+			if g.time < g.trainTs[k] {
+				continue
 			}
-			g.train = tr
-			if first || g.time-trainRun.saidT > 20 { // the warning, not on every train (no repeated message in 20 s)
+			r := trainDice()
+			g.trains[k] = &Train{trackY: def.Tracks[k], track: k, dir: trainDir(k), cars: 3 + r.Intn(4), col: r.Intn(4), stops: r.Float64() < trainStopChance}
+			if g.time-trainRun.saidT > 20 { // the spoken warning, not on every train (no repeated message in 20 s)
 				trainRun.saidT = g.time
 				g.say("¡Se acerca un tren! Cuidado con las vías")
 				g.snd.Play("alert")
 			}
+			continue
 		}
-		return
+		g.stepTrain(g.trains[k], dt)
 	}
-	tr := g.train
+}
+
+// stepTrain moves one train along its track; when it has gone its track gets its next train.
+func (g *Game) stepTrain(tr *Train, dt float64) {
+	def := g.lvl.Def
 	tr.t += dt
 	stopX := def.TrainStop
 	switch tr.state {
 	case trWarn:
-		if tr.t > 3.5 {
+		if tr.t > trainWarnTime {
 			tr.state, tr.t = trArrive, 0
 			tr.x = -20
 			tr.vx = 230 * tr.dir
@@ -196,13 +241,14 @@ func (g *Game) updateTrains(dt float64) {
 	case trStopped:
 		if !tr.boarded && tr.t > 1 {
 			tr.boarded = true
-			n := minI(3+g.rng.Intn(5), g.guestRoom()) // never past the kill target (cap.go)
+			r := trainDice()
+			n := minI(3+r.Intn(5), g.guestRoom()) // never past the kill target (cap.go)
 			py := tr.trackY - 26
 			if tr.trackY > g.lvl.Def.Tracks[0] {
 				py = tr.trackY + 26
 			}
 			for i := 0; i < n && g.guestRoom() > 0; i++ {
-				x := stopX - tr.length()/2 + 60 + g.rng.Float64()*(tr.length()-120)
+				x := stopX - tr.length()/2 + 60 + r.Float64()*(tr.length()-120)
 				g.addGuestAt(Vec{x, py})
 			}
 			if n > 0 {
@@ -226,38 +272,28 @@ func (g *Game) updateTrains(dt float64) {
 		if x0 > x1 {
 			x0, x1 = x1, x0
 		}
-		for _, gu := range g.guests {
-			if gu.out() || gu.state == gLift || gu.perf != "" {
-				continue
-			}
-			if gu.pos.X > x0 && gu.pos.X < x1 && math.Abs(gu.pos.Y-tr.trackY) < 17 {
-				g.killGuest(gu, false)
-				g.sayNews("kill", map[string]string{"actor": "El tren", "victim": guestLabel(gu)})
-				g.snd.Play("thud")
-				tr.n++
-				g.checkDone()
-			}
+		// whoever stands on the tracks (guests, guards, police, killers, players: runover.go)
+		if n := g.runOverAll(func(p Vec) bool { return p.X > x0 && p.X < x1 && math.Abs(p.Y-tr.trackY) < 16 }, "El tren", "Te ha arrollado el tren"); n > 0 {
+			tr.n += n
+			g.checkDone()
 		}
-		g.eachPlayer(func(p *Player) {
-			if !p.dead && !p.hidden && p.pos.X > x0 && p.pos.X < x1 && math.Abs(p.pos.Y-tr.trackY) < 15 {
-				g.die("Te ha arrollado el tren")
-			}
-		})
 	}
-	// gone: schedule the next one
-	if tr.t > 1 && ((tr.dir > 0 && tr.x-tr.length() > g.lvl.W+30) || (tr.dir < 0 && tr.x+tr.length() < -30)) {
-		g.train = nil
-		g.trainT = g.time + g.trainGap()
-	}
-	if tr.state == trLeave && tr.t > 14 {
-		g.train = nil
-		g.trainT = g.time + g.trainGap()
+	// gone: schedule the next one on this track
+	gone := tr.t > 1 && ((tr.dir > 0 && tr.x-tr.length() > g.lvl.W+30) || (tr.dir < 0 && tr.x+tr.length() < -30))
+	if gone || (tr.state == trLeave && tr.t > 14) {
+		g.trains[tr.track] = nil
+		g.trainTs[tr.track] = g.time + g.trainGap()
 	}
 }
 
 // crossing lights: blinking red while a train is coming or passing
 func (g *Game) trainWarning() bool {
-	return g.train != nil && (g.train.state == trWarn || math.Abs(g.train.vx) > 25)
+	for _, tr := range g.trains {
+		if tr != nil && (tr.state == trWarn || math.Abs(tr.vx) > 25) {
+			return true
+		}
+	}
+	return false
 }
 
 var trainLooks = []struct{ body, stripe, roof uint32 }{
@@ -304,8 +340,7 @@ func trainCar(look, kind int) *ebiten.Image {
 	return im
 }
 
-func (g *Game) drawTrain(dst *ebiten.Image) {
-	tr := g.train
+func (g *Game) drawTrain(dst *ebiten.Image, tr *Train) {
 	if tr == nil || tr.state == trWarn {
 		return
 	}
@@ -329,7 +364,22 @@ func (g *Game) drawTrain(dst *ebiten.Image) {
 
 // drawCrossingLights: two red lamps blinking at the crossing while a train is about.
 func (g *Game) drawCrossingLights(dst *ebiten.Image) {
-	if !g.trainWarning() || int(g.time*4)%2 == 0 {
+	if !g.trainWarning() {
+		return
+	}
+	// the crossing gates are down (only a picture: whoever wants can still walk onto the tracks)
+	for _, y := range []float64{252, 330} {
+		for x := 414.0; x < 546; x += 12 {
+			col := color.RGBA{230, 40, 40, 255}
+			if int((x-414)/12)%2 == 1 {
+				col = color.RGBA{240, 240, 240, 255}
+			}
+			fillRect(dst, g.wx(x), g.wy(y)-1, 12, 3, col)
+		}
+		fillRect(dst, g.wx(410)-2, g.wy(y)-4, 5, 8, color.RGBA{60, 60, 70, 255})
+		fillRect(dst, g.wx(550)-2, g.wy(y)-4, 5, 8, color.RGBA{60, 60, 70, 255})
+	}
+	if int(g.time*4)%2 == 0 {
 		return
 	}
 	for _, x := range []float64{410, 550} {

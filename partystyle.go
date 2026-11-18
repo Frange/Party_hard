@@ -40,7 +40,6 @@ var partyStyleOptions = map[string][]string{
 	"eiffel":      {"jazz"},                      // PARÍS (clásica)
 	"alcala":      {"pop"},                       // ALCALÁ DE HENARES (pasodoble)
 	"boat":        {"house", "pop", "reggaeton"}, // CRUCERO NOCTURNO (disco)
-	"funfair":     {"pop", "synthwave"},          // PARQUE DE ATRACCIONES (chiptune)
 	"stadium":     {"rock", "electro"},           // ESTADIO (pop)
 	"festival":    {"pop", "house"},              // COMISARÍA (disco)
 	"skate":       {"rock", "hiphop"},            // SKATE PARK (punk)
@@ -148,6 +147,7 @@ func partyStyleRoll(r *rand.Rand, icon, base, force string) string {
 // partyStyleReset: loadLevel, after the level is built. Own dice; g.rng is not touched.
 func (g *Game) partyStyleReset() {
 	pstyle = partyStyleState{}
+	g.themeMusicReset() // which of the party's three themed songs opens it today, own dice (themesongs.go)
 	if g.lvl == nil || g.stealth || g.levelIdx == specialJurassic {
 		return
 	}
@@ -186,10 +186,13 @@ func (g *Game) partyGenre() genreInfo {
 	return genreForTitle(g.lvl.Def.Title)
 }
 
-// partyPlaylist: the three songs of the party, in its genre of today.
+// partyPlaylist: the three songs of the party: its themed songs (themesongs.go), or those of the genre of today.
 func (g *Game) partyPlaylist() []songSpec {
 	if g.partyStyleActive() {
 		return genrePlaylistOf(g.lvl.Def.Title, genreTable[pstyle.id])
+	}
+	if pl := g.themePartyPlaylist(); pl != nil { // the three songs of its own (themesongs.go)
+		return pl
 	}
 	return playlistFor(g.lvl.Def.Title)
 }

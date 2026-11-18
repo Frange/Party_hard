@@ -48,6 +48,7 @@ func bigPlay(t *testing.T, level int, seed int64, two bool) *Game {
 		g.mode = ModeMenu
 	})
 	g.rng = rand.New(rand.NewSource(seed))
+	pinDice(t, seed) // the own dice (guard routes, twists, layouts...) were left to the clock: the count of guests inside solids changed from run to run
 	g.loadLevel(level)
 	g.rng = rand.New(rand.NewSource(seed))
 	g.mode = ModePlay
@@ -279,19 +280,19 @@ func TestBigCrowdFrameCost(t *testing.T) {
 	killTargetLevels(t)
 	lv := -1
 	for i := 0; i < campaignN; i++ {
-		if levelDefs[i].Icon == "funfair" { // (v1.5.0: the festival, the old subject, became the COMISARÍA, not big)
+		if levelDefs[i].Icon == "snow" { // (v1.5.0: the festival became the COMISARÍA, not big; v1.7.0: the funfair left)
 			lv = i
 		}
 	}
 	if lv < 0 {
-		t.Fatal("no funfair")
+		t.Fatal("no ski resort")
 	}
 	var movedK [2]float64
 	var walledN [2]int
 	measure := func(bonus int) (live int, upd, drw float64) {
-		old := bigCrowd["funfair"]
-		bigCrowd["funfair"] = bonus
-		defer func() { bigCrowd["funfair"] = old }()
+		old := bigCrowd["snow"]
+		bigCrowd["snow"] = bonus
+		defer func() { bigCrowd["snow"] = old }()
 		g := bigPlay(t, lv, 5, false)
 		g.lvl.graded = true // the colour grade of the background reads pixels: only inside the running game
 		img := ebiten.NewImage(screenW, screenH)
@@ -341,6 +342,7 @@ func TestBigCrowdFrameCost(t *testing.T) {
 	n95, u95, d95 := measure(crowdMax)
 	t.Logf("65: %d live, update %.2f ms, draw %.2f ms (CPU side)", n65, u65, d65)
 	t.Logf("95: %d live, update %.2f ms, draw %.2f ms (CPU side)", n95, u95, d95)
+	// guests are settled out of solids (guestsettle.go): the big crowd must not add more than 2 inside them
 	if walledN[1] > walledN[0]+2 {
 		t.Errorf("more guests inside solids with the big crowd: %d vs %d", walledN[1], walledN[0])
 	}

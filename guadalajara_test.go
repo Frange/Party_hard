@@ -16,18 +16,18 @@ func TestGuadalajaraFourteenthOfTheList(t *testing.T) {
 	if gi != guadalajaraIdx || guadalajaraIdx != 15 || campaignLevels[gi-1].icon != "cinema" || campaignLevels[gi+1].icon != "circuit" {
 		t.Fatalf("GUADALAJARA at %d (guadalajaraIdx %d): it must come right after the CINE, before the CIRCUITO", gi, guadalajaraIdx)
 	}
-	if campaignSlotOf(gi) != 13 || campaignNumber(gi) != 14 || campaignAtSlot(13) != gi {
-		t.Fatalf("GUADALAJARA is row %d of the list, want 14", campaignSlotOf(gi)+1)
+	if campaignSlotOf(gi) != 6 || campaignNumber(gi) != 7 || campaignAtSlot(6) != gi { // (v1.7.0 order: row 7)
+		t.Fatalf("GUADALAJARA is row %d of the list, want 7", campaignSlotOf(gi)+1)
 	}
-	if campaignLevels[campaignAtSlot(12)].icon != "grave" || campaignLevels[campaignAtSlot(14)].icon != "circuit" {
-		t.Error("rows 13 and 15 must be the CEMENTERIO and the CIRCUITO")
+	if campaignLevels[campaignAtSlot(5)].icon != "beach" || campaignLevels[campaignAtSlot(7)].icon != "bull" {
+		t.Error("rows 6 and 8 must be MIAMI BEACH and the PLAZA DE TOROS")
 	}
-	if len(campaignLevels) != 28 || campaignN != 28 || campaignShown() != 26 {
-		t.Fatalf("%d parties, %d built, %d shown: want 28 / 28 / 26", len(campaignLevels), campaignN, campaignShown())
+	if len(campaignLevels) != 28 || campaignN != 28 || campaignShown() != 25 {
+		t.Fatalf("%d parties, %d built, %d shown: want 28 / 28 / 25", len(campaignLevels), campaignN, campaignShown())
 	}
 	slots := campaignSlots()
-	if campaignLevels[slots[len(slots)-1]].icon != "station" || campaignLevels[slots[len(slots)-2]].icon != "pirate" {
-		t.Error("the last two rows must be the BARCO PIRATA and the ESTACIÓN ESPACIAL")
+	if campaignLevels[slots[len(slots)-1]].icon != "station" || campaignLevels[slots[len(slots)-2]].icon != "festival" {
+		t.Error("the last two rows must be the COMISARÍA and the ESTACIÓN ESPACIAL (v1.7.0)")
 	}
 	for _, e := range campaignLevels {
 		if e.icon == "jurassic" {
@@ -256,7 +256,9 @@ func TestGuadalajaraTexts(t *testing.T) {
 	if genreForTitle(guadalajaraTitle).id != "flamenco" {
 		t.Errorf("the music of GUADALAJARA is %q", genreForTitle(guadalajaraTitle).id)
 	}
-	for _, nb := range []int{campaignAtSlot(12), campaignAtSlot(14)} { // its neighbours in the list
+	// its neighbour before it in the list (v1.7.0: the order the user chose puts the PLAZA DE TOROS, flamenco too,
+	// right after it; that pair is a decision of the user's list, not checked here)
+	for _, nb := range []int{campaignAtSlot(5)} {
 		if genreForTitle(campaignLevels[nb].title).id == "flamenco" {
 			t.Errorf("GUADALAJARA sounds like its neighbour %s", campaignLevels[nb].title)
 		}
@@ -294,8 +296,8 @@ func TestGuadalajaraMigrationRev5(t *testing.T) {
 	for _, c := range cases {
 		before := cloneProgress(c.p)
 		p := c.p
-		migrateProgress(&p)
-		if p.CampaignRev != campaignRev || campaignRev != 6 {
+		migrateProgressTo(&p, 6) // (rev 7, v1.7.0, has its own test: campaign_order_test.go)
+		if p.CampaignRev != 6 {
 			t.Errorf("%s: rev %d", c.name, p.CampaignRev)
 		}
 		if p.Unlocked != c.unlocked {
@@ -326,7 +328,7 @@ func TestGuadalajaraMigrationRev5(t *testing.T) {
 			t.Errorf("%s: wins %d -> %d, or distinct / medals touched", c.name, bw, wins)
 		}
 		again := cloneProgress(p)
-		migrateProgress(&again)
+		migrateProgressTo(&again, 6)
 		if again.Unlocked != p.Unlocked || fmt.Sprint(again.Stats) != fmt.Sprint(p.Stats) || again.CampaignRev != p.CampaignRev {
 			t.Errorf("%s: not idempotent", c.name)
 		}
@@ -378,12 +380,13 @@ func TestGuadalajaraMigrationTesterSaves(t *testing.T) {
 		if old.Unlocked >= 1 {
 			was := titles[minI(old.Unlocked, len(titles))-1]
 			open := false
-			for j := 0; j < p.Unlocked; j++ {
-				if levelDefs[j].Title == was {
+			g := &Game{progress: p} // (CampaignRev 7: Unlocked counts rows of the list)
+			for j := range campaignLevels {
+				if g.partyReached(j) && levelDefs[j].Title == was {
 					open = true
 				}
 			}
-			if !open {
+			if !open && was != "PARQUE DE ATRACCIONES" { // (retired in v1.7.0: never open again)
 				t.Errorf("%s: %s was open and is locked now", filepath.Base(f), was)
 			}
 		}
@@ -409,7 +412,7 @@ func TestGuadalajaraMigrationTesterSaves(t *testing.T) {
 			}
 		}
 		t.Logf("%s: rev %d unlocked %d -> rev %d unlocked %d (%s); won %v", filepath.Base(f), old.CampaignRev, old.Unlocked,
-			p.CampaignRev, p.Unlocked, levelDefs[campaignFrontier(p.Unlocked)-1].Title, won)
+			p.CampaignRev, p.Unlocked, levelDefs[campaignAtSlot(campaignFrontier(p.Unlocked)-1)].Title, won)
 	}
 }
 

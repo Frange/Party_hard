@@ -6,6 +6,8 @@ import "testing"
 // updateZombie only does when it has a target).
 func zfChases(g *Game, z *Guest) bool {
 	z.repath, z.path, z.timer = 0, nil, 1
+	zs := g.zSpread(z) // a fresh mind: no dispersal shuffle nor held target (zombie_spread.go)
+	zs.roamT, zs.tgt = 0, nil
 	g.updateZombie(z, 1.0/60)
 	return z.repath > 0
 }

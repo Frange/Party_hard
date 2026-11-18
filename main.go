@@ -31,12 +31,13 @@ var iconPNG []byte
 func main() {
 	selftest := flag.Int("selftest", 0, "run N frames of automated play and exit (debug)")
 	mute := flag.Bool("mute", false, "start without sound")
-	level := flag.Int("level", 0, "start level N (1-based, 1..number of levels) directly, debug; the campaign is 1..28 (7 ALCALÁ DE HENARES, 16 GUADALAJARA, 27 BARCO PIRATA, 28 ESTACIÓN ESPACIAL), then the random-mode pool")
+	level := flag.Int("level", 0, "start level N (1-based, 1..number of levels) directly, debug; the campaign is 1..28 by save index, NOT by row of the list (v1.7.0 campaignOrder): 7 ALCALÁ DE HENARES, 16 GUADALAJARA, 27 BARCO PIRATA, 28 ESTACIÓN ESPACIAL; 9 PARQUE DE ATRACCIONES, 10 DISCOTECA and 15 CINE are retired; then the random-mode pool")
 	findF := flag.String("edfind", "", "search text preset in the editor lists (debug)")
 	impF := flag.String("edimport", "", "picture to import in the editor on start (debug)")
 	impAcc := flag.Bool("edaccept", false, "accept the imported picture straight away (debug)")
 	impSave := flag.String("edsave", "", "after -edaccept, save it with this name (debug)")
 	gbenchF := flag.Int("gamebench", 0, "game: run this many frames, print ms per frame of Update and Draw and quit (debug)")
+	rbenchF := flag.Int("restartbench", 0, "game: start every party and retry it this many times, print ms per restart and quit (debug)")
 	benchF := flag.Int("edbench", 0, "editor: run this many frames, print ms per frame and quit (debug)")
 	trophyOvF := flag.Bool("trophyov", false, "open the trophies window at once (debug)")
 	helpOvF := flag.Bool("helpov", false, "open the controls help window at once (debug)")
@@ -96,7 +97,7 @@ func main() {
 	withF := flag.String("with", "", "comma-separated character slugs that replace the first guests (debug)")
 	twoDeadF := flag.Int("twodead", 0, "with two players: player 1 or 2 starts dead and the other calls the ambulance; 3|4 nobody calls, 5|6 the living one waits by a phone (debug)")
 	twoCuffF := flag.Bool("twocuff", false, "two players: the police are called at 3 s and both are suspects (debug)")
-	twoJailF := flag.Int("twojail", 0, "two players: player 1 is caught at 3 s (1) or has 5 s left of the minute in custody (2) (debug)")
+	twoJailF := flag.Int("twojail", 0, "two players: player 1 is caught at 3 s (1), with the picks handed and 5 s left (2) or 20 s left (3) (debug)")
 	lastGuestsF := flag.Int("lastguests", -1, "half a second in, only N people stay alive: 1-3 shows the last-guests marker, 0 ends the party to see the slow motion of the last kill (debug, progress frozen)")
 	noHintF := flag.Bool("nohint", false, "no level hint plate at the start of a party (debug)")
 	minimapF := flag.Bool("minimap", false, "start with the minimap on (TAB or Start switches it) (debug, progress frozen)")
@@ -133,6 +134,7 @@ func main() {
 	credF := flag.Bool("credits", false, "open the credits (debug)")
 	allTrF := flag.Bool("alltrophies", false, "pretend every trophy is won, without saving (debug)")
 	dbgF := flag.Bool("debugscreen", false, "open the DEBUG screen (debug)")
+	prizeF := flag.Bool("debugprize", false, "main menu with the DEBUG prize popup of the island open, in memory only (debug, progress frozen)")
 	immF := flag.Bool("immune", false, "start with the immunity halo on (debug)")
 	albumDemoF := flag.Int("albumdemo", 0, "open the OBJETIVOS screen on the PERSONAJES page with example cards: 1 a few unlocked, 2 all (debug, progress frozen, nothing saved)")
 	goalSelF := flag.Int("goalsel", 0, "with -albumdemo: the card selected in the OBJETIVOS tab (the page scrolls to it) (debug)")
@@ -143,11 +145,13 @@ func main() {
 	wardPageF := flag.Int("wardpage", 0, "with -wardrobe: the page of the wardrobe, 0 character, 1 killers, 2 police (lends some killers and 24 escapes) (debug)")
 	escapesF := flag.Int("escapes", -1, "with -albumdemo or -wardrobe: the escapes the save has, in memory only (debug)")
 	wardF := flag.Int("wardrobe", 0, "open the wardrobe with 1 or 2 players, with some clothes lent (debug, progress frozen)")
+	wardEquipF := flag.String("wardequip", "", "with -wardrobe: lend equipment in memory, slot=id,slot=id (e.g. rangers=rangers:c3,tint=verde) (debug)")
+	wardRowF := flag.Int("wardrow", 0, "with -wardrobe: the row selected in the wardrobe page (debug)")
 	wardPickF := flag.Int("wardpick", 0, "with -wardrobe: open the character picker, 1 every character won (as DEBUG Album: all won), 2 a few won (debug)")
 	wardPickSelF := flag.Int("wardpicksel", 0, "with -wardpick: the cell selected in the character picker (debug)")
 	wearCharF := flag.String("wearchar", "", "player 1 (and 2) wear these characters: slug[,slug2], in memory only (debug, progress frozen)")
 	levelSel := flag.Bool("levelselect", false, "open the level select screen (debug)")
-	partiesOpenF := flag.Int("partiesopen", 0, "play as if the first N parties of the list were open, 1..26 (debug, progress frozen, nothing saved)")
+	partiesOpenF := flag.Int("partiesopen", 0, "play as if the first N parties of the list were open, 1..25 (debug, progress frozen, nothing saved)")
 	medalDemoF := flag.Bool("medaldemo", false, "every party unlocked, every other one with its medal, nothing saved (debug)")
 	medalToastF := flag.Int("medaltoast", 0, "in the party (-level N): the toast of the objective of the level met (1) or failed (2), nothing saved (debug)")
 	streakDemoF := flag.Int("streakdemo", 0, "in the party: each player starts a RACHA of N clean kills (streak.go), nothing saved (debug)")
@@ -468,6 +472,14 @@ func main() {
 	if *dbgF {
 		g.debugMenu, g.mode = true, ModeDebug
 	}
+	if *prizeF {
+		progressFrozen = true
+		g.progress.DebugPrize, g.mode = debugPrizePending, ModeMenu
+		if g.progress.Stats == nil {
+			g.progress.Stats = map[string]int{}
+		}
+		g.progress.Stats["played"] = 1 // a save in memory: the program does not open with the first-run intro
+	}
 	if *immF {
 		progressFrozen = true
 		g.dbg.immune = true
@@ -575,6 +587,15 @@ func main() {
 			g.syncShop()
 			wardKind, wardKiller = *wardPageF%wardKindN, "jason"
 		}
+		for _, kv := range strings.Split(*wardEquipF, ",") { // memory only: progress is frozen
+			if k, v, ok := strings.Cut(kv, "="); ok {
+				g.progress.Equip[k] = v
+				if n > 1 && isWearSlot(k) {
+					g.progress.EquipP2[k] = v
+				}
+			}
+		}
+		wardRow = *wardRowF
 		g.applyShop()
 		g.mode, g.shopTab = ModeShop, shopWardrobe
 		if *wardPickF > 0 { // the character picker (wardrobe_char.go)
@@ -587,7 +608,7 @@ func main() {
 	}
 	if *partiesOpenF > 0 { // levellock.go: play as if the first N rows of the party list were open (memory only)
 		progressFrozen = true
-		g.progress.Unlocked = campaignAtSlot(clampI(*partiesOpenF, 1, campaignShown())-1) + 1
+		g.progress.Unlocked = clampI(*partiesOpenF, 1, campaignShown()) // rows of the list (CampaignRev 7)
 	}
 	if *levelSel {
 		g.mode = ModeLevelSelect
@@ -613,7 +634,7 @@ func main() {
 	g.trophyOv = *trophyOvF
 	g.helpOv = *helpOvF
 	dbgPadHints = *padHintsF
-	if *shot != "" || *benchF > 0 || *gbenchF > 0 {
+	if *shot != "" || *benchF > 0 || *gbenchF > 0 || *rbenchF > 0 {
 		progressFrozen = true // screenshots and benchmarks never touch the real progress
 	}
 	if *firstRunF {
@@ -632,6 +653,16 @@ func main() {
 	var rg ebiten.Game = g
 	if *gbenchF > 0 {
 		rg = &benchGame{Game: g, n: *gbenchF}
+	}
+	if *rbenchF > 0 {
+		g.mode = ModeMenu
+		rg = newRestartBench(g, *rbenchF)
+		if *profF != "" && benchStop == nil { // -cpuprofile also for the restart bench (restartbench.go)
+			if pf, err := os.Create(*profF); err == nil {
+				pprof.StartCPUProfile(pf)
+				benchStop = pprof.StopCPUProfile
+			}
+		}
 	}
 	var runErr error
 	if quiet {

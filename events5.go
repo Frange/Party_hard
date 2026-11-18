@@ -120,22 +120,11 @@ func (g *Game) stepF1(e *Event, dt float64) bool {
 		e.phase = 2
 		g.bubbleAt(Vec{e.x, e.y - 22}, d.shout, 1.6)
 	}
-	for _, gu := range g.guests {
-		if gu.out() || gu.state == gLift {
-			continue
-		}
-		if math.Abs(gu.pos.X-e.x) < 22 && math.Abs(gu.pos.Y-e.y) < 12 {
-			g.killGuest(gu, false)
-			g.sayNews("kill", map[string]string{"actor": d.name, "victim": guestLabel(gu)})
-			g.snd.Play("thud")
-			g.checkDone()
-		}
+	// v1.6.1: the footprint of the low car (its base 3 px below e.y, drawF1), whoever stands there (runover.go)
+	f1Foot := vehBaseFoot(e.x, e.y+3, 40, 8)
+	if g.runOverAll(func(p Vec) bool { return runFootBox(p).Hits(f1Foot) }, d.name, "Te ha atropellado "+d.name) > 0 {
+		g.checkDone()
 	}
-	g.eachPlayer(func(p *Player) {
-		if !p.dead && !p.hidden && math.Abs(p.pos.X-e.x) < 20 && math.Abs(p.pos.Y-e.y) < 10 {
-			g.die("Te ha atropellado " + d.name)
-		}
-	})
 	if g.f1AtEdge(e) { // where it used to slip out of the screen it now blows up
 		g.f1Explode(e)
 		return true

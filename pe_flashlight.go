@@ -388,8 +388,8 @@ func (g *Game) flashBehind(s *flashGuard, p *Player) bool {
 var (
 	flashVs [(flashRays + 1) * 2]ebiten.Vertex
 	flashIs [(flashRays - 1) * 3 * 2]uint16
-	flashOp = ebiten.DrawTrianglesOptions{Blend: ebiten.BlendLighter}
-	flashC  = color.RGBA{0xff, 0xd8, 0x8c, 255} // warm torch light
+	flashOp = ebiten.DrawTrianglesOptions{Blend: glowScreen} // screened, never white (lightsoft.go)
+	flashC  = color.RGBA{0xff, 0xd8, 0x8c, 255}              // warm torch light
 )
 
 // flashFan draws the cone of light from the eye (world coordinates) with the given ray lengths and brightness k.

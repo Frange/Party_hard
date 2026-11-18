@@ -204,7 +204,7 @@ func TestReviveDelayIsReasonable(t *testing.T) {
 }
 
 func TestNoReviveAfterTRexFireOrExplosion(t *testing.T) {
-	for _, why := range []string{"Te ha comido el T-Rex", "Un T-Rex te ha pisoteado", "Te has achicharrado", "Has saltado por los aires con tu propia trampa", "Un cohete de tu trampa te ha dado", "Un zombi te ha mordido"} {
+	for _, why := range []string{"Te ha comido el T-Rex", "Un T-Rex te ha pisoteado", "Te has achicharrado", "Un zombi te ha mordido"} {
 		g := reviveGame()
 		kill(g, g.p2, why)
 		if g.reviveTarget() != nil || g.canCallAmbulance(g.p) {
@@ -245,33 +245,46 @@ func TestReviveNeedsTwoPlayers(t *testing.T) {
 
 func TestCutPhoneCannotCall(t *testing.T) {
 	g := reviveGame()
-	var ph *Prop
+	// 2026-11-18 (the owner): the ambulance is called from the YELLOW booth (TechPhone); the red phone only cuts the line
+	var red, ph *Prop
 	for _, pr := range g.lvl.Props {
-		if pr.K.Phone {
+		if pr.K.Phone && red == nil {
+			red = pr
+		}
+		if pr.K.TechPhone && ph == nil {
 			ph = pr
-			break
 		}
 	}
 	if ph == nil {
-		t.Skip("the level has no phone booth")
+		t.Skip("the level has no yellow phone booth")
 	}
-	if lab, _ := g.useLabel(ph); lab != "Cortar cable" {
-		t.Fatalf("with both alive the phone cuts the line: %q", lab)
+	if lab, _ := g.useLabel(ph); lab != "" {
+		t.Fatalf("with both alive the yellow booth offers nothing: %q", lab)
+	}
+	if red != nil {
+		if lab, _ := g.useLabel(red); lab != "Cortar cable" {
+			t.Fatalf("with both alive the red phone cuts the line: %q", lab)
+		}
 	}
 	kill(g, g.p2, "Un asesino te ha dado caza")
 	if lab, _ := g.useLabel(ph); lab != "Llamar a la ambulancia" {
-		t.Fatalf("with a dead partner the phone calls the ambulance: %q", lab)
+		t.Fatalf("with a dead partner the yellow booth calls the ambulance: %q", lab)
 	}
-	ph.used = true // the line was cut
-	if lab, _ := g.useLabel(ph); lab == "Llamar a la ambulancia" {
-		t.Error("a cut phone cannot call")
+	if red != nil {
+		if lab, _ := g.useLabel(red); lab != "Cortar cable" {
+			t.Fatalf("the red phone only cuts the line, also with a dead partner: %q", lab)
+		}
+		red.used = true // the line was cut
+		if lab, _ := g.useLabel(red); lab == "Llamar a la ambulancia" {
+			t.Error("a cut red phone cannot call")
+		}
+		red.used = false
 	}
-	ph.used = false
-	// pressing the use key at the phone makes the call
+	// pressing the use key at the yellow booth makes the call
 	g.p.pos = Vec{ph.Foot.X + ph.Foot.W/2, ph.Foot.Y + ph.Foot.H + 2}
 	g.interact()
 	if !g.reviveSpent(g.p2) || g.rev.job == nil {
-		t.Error("the use key at the phone must call the ambulance")
+		t.Error("the use key at the yellow booth must call the ambulance")
 	}
 	if ph.used {
 		t.Error("calling the ambulance does not cut the line")
@@ -302,5 +315,29 @@ func TestReviveDoesNotCallThePolice(t *testing.T) {
 	runRescue(g)
 	if g.policeCalled || g.pendingCar >= 0 {
 		t.Error("the ambulance of the rescue must not call the police")
+	}
+}
+
+// v1.8.0: J1 dies of his OWN trap (blast, rocket, gas): he is hurt and savable, and J2, who did nothing, is not a suspect
+// even if the police were called and nobody saw who killed.
+func TestOwnTrapDeathLeavesHurtAndRevivableAndPartnerNotSuspect(t *testing.T) {
+	for _, why := range []string{"Has saltado por los aires con tu propia trampa", "Un cohete de tu trampa te ha dado", "Te has asfixiado con tu propia trampa de gas"} {
+		g := reviveGame()
+		if reviveBlocked(why) {
+			t.Fatalf("%q must leave him hurt and revivable", why)
+		}
+		g.p.jail.killT = g.time + 0.001 // J1 was the one who killed (the trap)
+		kill(g, g.p, why)
+		if !g.p.dead || g.mode != ModePlay {
+			t.Fatalf("%q: J1 hurt and the party goes on (dead=%v mode=%v)", why, g.p.dead, g.mode)
+		}
+		if g.reviveTarget() != g.p {
+			t.Fatalf("%q: J1 must be the one the booth can save", why)
+		}
+		g.wanted = 70 // the police were called and nobody knows who did it
+		g.ensureSuspect()
+		if g.p2.jail.sus || g.isSuspectP(g.p2) {
+			t.Fatalf("%q: J2 did nothing and must not wear the cuffs", why)
+		}
 	}
 }

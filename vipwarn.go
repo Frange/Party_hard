@@ -10,8 +10,10 @@ import (
 // THE VIP WARNING LADDER. While the VIP is alive, a VIP guard that catches a player in the zone without suit, pass
 // or invitation (or after an attack on the staff) gives him a warning, counted per player and per level
 // (Player.vipWarns, in memory: the players are born again with every level):
-//   1st: grabs him, throws him out in front of the gate and knocks him to the floor (vipKnockTime), no damage.
-//   2nd: hits him, stars over his head (vipStunTime, Player.stunT) and throws him out too.
+//   1st: knocks him to the floor (vipKnockTime), no damage.
+//   2nd: hits him, stars over his head (vipStunTime, Player.stunT).
+//   Both: caught outside the zone, right where he stands; caught inside, a guard drags him out through the gate
+//   first and throws him there (the spot varies with the catch; vipdrag.go).
 //   3rd: kills him (the normal death: revive in 2P, game over in 1P).
 // After a warning the player is immune vipImmuneTime seconds (no chained warnings) and the whole staff goes back to
 // its post. Killing the VIP cancels the ladder: the old behaviour (police, stars, ordinary guard chase) returns.
@@ -103,21 +105,20 @@ func (g *Game) vipPunish(p *Player, gd *Guard) {
 		g.withPlayer(p, func() { g.die("Los guardias VIP te han matado") })
 		return
 	}
-	if n == 1 {
-		p.knockT = math.Max(p.knockT, vipKnockTime)
-		g.snd.Play("thud")
-		g.burst(head, 6, 40, rgb(0xd8d0c0), 0.4, 2, 120)
-	} else {
-		p.stunT = vipStunTime
-		g.snd.Play("stab")
-		g.shake = 0.25
-		g.burst(head, 12, 80, rgb(0xb01818), 0.5, 2, 200)
-	}
-	idx := g.playerIndex(p)
-	p.pos = z.exitPoint(idx)
-	p.dir = DirDown
-	p.carrying = nil
 	g.vipStandDown()
+	// v1.7.0: outside the zone he is thrown to the floor where he stands; inside, a guard drags him out (vipdrag.go)
+	if z.inside(p.pos.X, p.pos.Y) {
+		g.snd.Play("thud")
+		g.burst(head, 4, 30, rgb(0xd8d0c0), 0.3, 2, 120)
+		if g.vipDragStart(z, p, gd, n) {
+			return
+		}
+		// no way out for a drag (never in the shipped levels): the old throw in front of the gate
+		p.pos = z.exitPoint(g.playerIndex(p))
+		p.dir = DirDown
+	}
+	p.carrying = nil
+	g.vipThrow(p, n)
 }
 
 // drawStunStars: three yellow stars going round the head of a stunned player.
@@ -180,7 +181,7 @@ func (g *Game) vipGuestWatch(z *vipZone, dt float64) {
 		}
 		var best *Guard
 		for _, gd := range g.guards {
-			if gd.vip != 0 && gd.vip != vipBoss && !gd.dead && gd.state == gdWait && (best == nil || dist(gd.pos, gu.pos) < dist(best.pos, gu.pos)) {
+			if gd.vip != 0 && gd.vip != vipBoss && !gd.dead && gd.state == gdWait && z.dragBy(gd) == nil && (best == nil || dist(gd.pos, gu.pos) < dist(best.pos, gu.pos)) {
 				best = gd
 			}
 		}

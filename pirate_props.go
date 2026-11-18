@@ -21,6 +21,9 @@ var pirateAnim = map[string]float64{"pmast": 2.5, "pparrot": 1.5}
 
 // pirateAnimVar: the variant to draw at time t (the frame of the pair picked by the clock and the place).
 func pirateAnimVar(name string, v int, t, x float64) int {
+	if name == pirWheelName { // the treasure wheel turns only while it is spinning (pirate_acts.go)
+		return pirWheelFrame(v, t)
+	}
 	fps, ok := pirateAnim[name]
 	if !ok {
 		return v
@@ -80,24 +83,7 @@ func init() {
 		b.rect(2, 10, 22, 1, rgb(0x3a3a42))
 		b.rect(11, 12, 4, 4, gold)
 	}}
-	pk["phelm"] = &PropKind{W: 30, H: 36, FW: 12, FH: 6, Draw: func(b *pixBuf, v int) {
-		wood, woodD, woodL := rgb(0x7a5034), rgb(0x4a2e1e), rgb(0xa07450)
-		b.ellipse(15, 34, 8, 2, color.RGBA{0, 0, 0, 70})
-		b.rect(12, 20, 6, 15, woodD) // the pedestal
-		b.rect(12, 20, 2, 15, wood)
-		cx, cy := 15.0, 14.0
-		for a := 0.0; a < 2*math.Pi; a += math.Pi / 4 { // the spokes and their handles
-			for r := 0.0; r <= 13; r++ {
-				b.set(int(math.Round(cx+math.Cos(a)*r)), int(math.Round(cy+math.Sin(a)*r)), wood)
-			}
-			b.ellipse(cx+math.Cos(a)*13, cy+math.Sin(a)*13, 1.6, 1.6, woodL)
-		}
-		for a := 0.0; a < 2*math.Pi; a += 0.05 { // the rim
-			b.rect(int(math.Round(cx+math.Cos(a)*9)), int(math.Round(cy+math.Sin(a)*9)), 2, 1, woodD)
-		}
-		b.ellipse(cx, cy, 3, 3, rgb(0xc8a040)) // the brass hub
-		b.set(14, 13, rgb(0xf0d880))
-	}}
+	pk["phelm"] = &PropKind{W: 50, H: 60, FW: 14, FH: 8, Draw: drawPirateHelm} // the giant helm of the quarterdeck
 	pk["pcaptable"] = &PropKind{W: 58, H: 32, FW: 54, FH: 12, UseKind: "drink", Use: []Vec{{-16, 12}, {16, 12}}, Draw: func(b *pixBuf, v int) {
 		top, side := rgb(0x7a5034), rgb(0x4a2e1e)
 		b.ellipse(29, 30, 27, 2, color.RGBA{0, 0, 0, 70})
@@ -204,6 +190,32 @@ func anchorBig(b *pixBuf) {
 	b.rect(29, 10, 4, 1, light)
 }
 
+// drawPirateHelm: the giant ship's wheel on its pedestal (v1.7.0: bigger than a man, the first thing seen on the
+// quarterdeck): ten spokes with turned handles, a double rim and a brass hub.
+func drawPirateHelm(b *pixBuf, v int) {
+	wood, woodD, woodL := rgb(0x7a5034), rgb(0x4a2e1e), rgb(0xa07450)
+	b.ellipse(25, 58, 12, 2, color.RGBA{0, 0, 0, 80})
+	b.rect(19, 30, 12, 29, woodD) // the pedestal (the binnacle)
+	b.rect(19, 30, 3, 29, wood)
+	b.rect(17, 54, 16, 5, woodD)
+	b.rect(17, 54, 16, 1, woodL)
+	cx, cy := 25.0, 23.0
+	for i := 0; i < 10; i++ { // the spokes and their turned handles
+		a := float64(i) * math.Pi / 5
+		for r := 0.0; r <= 22; r++ {
+			b.rect(int(math.Round(cx+math.Cos(a)*r)), int(math.Round(cy+math.Sin(a)*r)), 2, 1, wood)
+		}
+		b.ellipse(cx+math.Cos(a)*22, cy+math.Sin(a)*22, 2, 2, woodL)
+	}
+	for a := 0.0; a < 2*math.Pi; a += 0.03 { // the double rim
+		b.rect(int(math.Round(cx+math.Cos(a)*16)), int(math.Round(cy+math.Sin(a)*16)), 2, 2, woodD)
+		b.set(int(math.Round(cx+math.Cos(a)*14)), int(math.Round(cy+math.Sin(a)*14)), wood)
+	}
+	b.ellipse(cx, cy, 5, 5, rgb(0xc8a040)) // the brass hub
+	b.ellipse(cx, cy, 2, 2, rgb(0x8a6a28))
+	b.set(23, 21, rgb(0xf0d880))
+}
+
 // drawPirateMast: v/2 is the style (0: the main mast with the big sail set and the skull flag; 1: sails furled on
 // their yards and a red pennant), v%2 the frame of the waving flag. The foot of the mast is on the bottom row.
 func drawPirateMast(b *pixBuf, v int) {
@@ -238,7 +250,7 @@ func drawPirateMast(b *pixBuf, v int) {
 		b.set(x0+w-1, y, poleD)
 	}
 	b.ellipse(float64(cx), float64(top-1), 2, 2, rgb(0xc8a040)) // the truck on top
-	sail, sailD := rgb(0xd4c8b0), rgb(0xaea296)
+	sail, sailD := rgb(0x24212a), rgb(0x16141a)                 // v1.7.0: black sails
 	yard := func(y, half int) {
 		b.rect(cx-half, y, 2*half, 2, pole)
 		b.rect(cx-half, y, 2*half, 1, poleL)
@@ -292,10 +304,11 @@ func drawPirateMast(b *pixBuf, v int) {
 			b.set(x, y, cc)
 		}
 	}
-	b.rect(cx-30, 100, 8, 6, rgb(0xb8a888)) // a patch
-	b.rect(cx-30, 100, 8, 1, shade(rgb(0xb8a888), 0.85))
-	// the skull and crossbones painted on the sail
-	ink := rgb(0x2a2228)
+	b.rect(cx-30, 100, 8, 6, rgb(0x34303c)) // a patch
+	b.rect(cx-30, 100, 8, 1, shade(rgb(0x34303c), 0.85))
+	b.rect(cx+22, 120, 4, 3, rgb(0x0a090c)) // a hole torn in the sail
+	// the white skull and crossbones painted on the black sail
+	ink := rgb(0xe8e4dc)
 	b.ellipse(float64(cx), 108, 7, 6, ink)
 	b.rect(cx-4, 112, 8, 4, ink)
 	b.rect(cx-4, 106, 3, 3, sail) // the eyes

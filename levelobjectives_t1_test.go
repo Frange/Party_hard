@@ -14,15 +14,6 @@ func t1KillLifeguards(g *Game, n int) {
 	}
 }
 
-func t1KillFarm(g *Game, n int) {
-	for _, a := range g.animals {
-		if n > 0 && !a.dead && a.home && a.area == funFarmPen {
-			a.dead = true
-			n--
-		}
-	}
-}
-
 func t1KillDJ(g *Game) {
 	for _, gu := range g.guests {
 		if gu.perf == "dj" {
@@ -43,7 +34,7 @@ func t1Reachable(g *Game, p Vec) bool {
 // zones it reads are where the level paints them, and the head count stays under the cap (70).
 func TestObjT1LevelsHaveWhatTheyNeed(t *testing.T) {
 	g := medalGame(t)
-	for _, key := range []string{"beach", "neon", "ranch", "alcala", "boat", "funfair", "stadium", "guadalajara", "circuit"} {
+	for _, key := range []string{"beach", "neon", "ranch", "alcala", "boat", "stadium", "guadalajara", "circuit"} {
 		for try := 0; try < 3; try++ { // the parties are random: three loads each
 			objArm(t, g, key)
 			if g.total > totalCapOne || len(g.guests)+len(g.guards) > totalCapOne+8 {
@@ -58,16 +49,6 @@ func TestObjT1LevelsHaveWhatTheyNeed(t *testing.T) {
 				for _, gu := range g.guests {
 					if gu.cs != nil && gu.cs.Spec != nil && gu.cs.Spec.Name == "lifeguard" && !t1Reachable(g, gu.pos) {
 						t.Errorf("beach: lifeguard at %v cannot be reached", gu.pos)
-					}
-				}
-			case "funfair":
-				n, d := g.objFarm()
-				if n != 6 || d != 0 {
-					t.Errorf("funfair: %d petting zoo animals (%d dead), want 6", n, d)
-				}
-				for _, a := range g.animals {
-					if a.area == funFarmPen && (!killableAnimal(a.kind) || !t1Reachable(g, a.pos)) {
-						t.Errorf("funfair: farm animal %s at %v not killable or not reachable", animalKinds[a.kind], a.pos)
 					}
 				}
 			case "ranch":
@@ -140,10 +121,10 @@ func TestObjT1DeathHook(t *testing.T) {
 	for i := 0; i < objPitchN; i++ {
 		g.objDeath(stadiumPitch.Center(), true)
 	}
-	g.objDeath(Vec{30, 300}, true) // off the pitch AFTER the 8th: fine
+	g.objDeath(Vec{30, 300}, true) // off the pitch AFTER the 5th: fine
 	g.objTick()
 	if g.objBroken() || g.obj.state != rsSafe {
-		t.Errorf("stadium: state %d broken %v after 8 on the pitch", g.obj.state, g.objBroken())
+		t.Errorf("stadium: state %d broken %v after 5 on the pitch", g.obj.state, g.objBroken())
 	}
 	objArm(t, g, "stadium")
 	g.objDeath(stadiumPitch.Center(), true)
@@ -154,9 +135,35 @@ func TestObjT1DeathHook(t *testing.T) {
 	g.objDeath(Vec{30, 300}, true)
 	g.objTick()
 	if g.obj.state != rsFailed {
-		t.Error("stadium: a kill off the pitch before the 8th does not fail it")
+		t.Error("stadium: a kill off the pitch before the 5th does not fail it")
 	}
 
+	// v1.8.0: the DJ among the last 3 is fine (2 left alive); with 3 left alive it breaks
+	objArm(t, g, "guadalajara")
+	var left []*Guest
+	for _, gu := range g.guests {
+		if gu.perf != "dj" && !gu.out() && gu.py == nil {
+			left = append(left, gu)
+		}
+	}
+	if len(left) < 4 {
+		t.Fatalf("guadalajara: only %d guests besides the DJ", len(left))
+	}
+	for _, gu := range left[objDJLastN+1:] {
+		gu.dead = true
+	}
+	for _, gd := range g.guards {
+		gd.dead = true
+	}
+	g.slasher, g.slot2.s = nil, nil
+	t1KillDJ(g)
+	if !g.objBroken() {
+		t.Errorf("guadalajara: DJ with %d left alive should break it", g.aliveCount())
+	}
+	left[0].dead = true
+	if g.objBroken() {
+		t.Errorf("guadalajara: DJ among the last 3 (%d alive) should be fine", g.aliveCount())
+	}
 	// GUADALAJARA: the DJ falling last is fine, before anybody else is not
 	objArm(t, g, "guadalajara")
 	for _, gu := range g.guests {

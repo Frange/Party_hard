@@ -52,7 +52,7 @@ var sceneList = [sceneCount]sceneInfo{
 		"¿PUEDO IR EN BARCO?", "Pasada la discoteca hay agua. Y mal humor."},
 	sceneInter15: {"seen_interlude15", "INTERLUDIO: GLOBO A LA DERIVA", "Un globo aerostático con cesta, sacos de lastre y un pinchazo muy mal momento. Baja más rápido de lo que sube.",
 		"¿ESO FLOTA?", "Más allá de la fiesta número 15 hay cielo. Y poco aire."},
-	sceneInter3: {"seen_interlude20", "INTERLUDIO: CORREOS ESPACIALES", "Un cohete casero con váter, petardos y un guardia que pide el billete. Falla, claro, y despega igual.",
+	sceneInter3: {"seen_interlude20", "INTERLUDIO: CORREOS ESPACIALES", "Un cohete casero con váter, petardos, un guardia, un billete de 1987 y un parking espacial muy completo.",
 		"¿ESTO ES UN BARRIL?", "La última fiesta queda muy lejos... tras la fiesta número 20."},
 }
 
@@ -106,9 +106,9 @@ func sceneMission(i int) int {
 	case sceneInter15:
 		return 15
 	case sceneInter3:
-		return len(campaignLevels) - 1 // the rocket leaves after the last party before the space station
+		return campaignShown() - 1 // the rocket leaves after the last party before the space station (the 24th row)
 	case sceneEnd1, sceneInvite, sceneArrival, sceneEnd2:
-		return campaignN // they come after the last party (the island ones after the last story party and its trophies)
+		return campaignShown() // they come after the last party (the island ones after the last story party and its trophies)
 	}
 	return 0
 }
@@ -124,7 +124,7 @@ func (g *Game) sceneRowName(i int) string {
 // sceneRowCount: the "(x/21)" of a seen scene, or "".
 func (g *Game) sceneRowCount(i int) string {
 	if m := sceneMission(i); m > 0 && g.sceneUnlocked(i) {
-		return fmt.Sprintf("(%d/%d)", m, campaignN)
+		return fmt.Sprintf("(%d/%d)", m, campaignShown()) // the parties of the list (the retired ones do not count)
 	}
 	return ""
 }

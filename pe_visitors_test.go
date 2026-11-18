@@ -351,8 +351,8 @@ func TestPevCumpleSingsClapsAndCleans(t *testing.T) {
 		if !found {
 			return "the newspaper does not tell the birthday"
 		}
-		if n := len(paperLevelBriefs(g.paperFactsNow())); n > 3 {
-			return "more than 3 news of the party"
+		if n := len(paperLevelBriefs(g.paperFactsNow())); n > paperLevelRoom { // (v1.6.1: the page asks for paperLevelRoom)
+			return "more news of the party than the page asks for"
 		}
 		return ""
 	})

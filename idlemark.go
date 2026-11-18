@@ -33,9 +33,14 @@ func idleStep(t, dt float64, active bool) float64 {
 	return t + dt
 }
 
+// idleMarkShown: does p get the arrow now? Never a prisoner: his cuffs, bars and clock already sit over his head.
+func (g *Game) idleMarkShown(p *Player) bool {
+	return p.idleT >= idleShowAfter && !p.dead && !p.hidden && !p.jail.held && g.mode == ModePlay
+}
+
 // drawIdleMark paints the arrow over p when he has been idle long enough.
 func (g *Game) drawIdleMark(dst *ebiten.Image, p *Player) {
-	if p.idleT < idleShowAfter || p.dead || p.hidden || g.mode != ModePlay {
+	if !g.idleMarkShown(p) {
 		return
 	}
 	sc := g.charSc
@@ -43,5 +48,15 @@ func (g *Game) drawIdleMark(dst *ebiten.Image, p *Player) {
 		sc = 1
 	}
 	bob := math.Floor(math.Mod(g.time*3, 2)) * 2 // whole pixels, no flicker
-	drawDownArrow(dst, math.Round(g.wx(p.pos.X)), math.Round(g.wy(p.pos.Y))-44*sc-8+bob, 6, 1)
+	tip := math.Round(g.wy(p.pos.Y)) - 44*sc - 8 + bob
+	if g.cuffsShownOver(p) { // the handcuffs sit over his head: the arrow goes above them with a gap (v1.8.0)
+		_, ch := cuffsSize(cuffsSmall)
+		tip = math.Round(g.wy(p.pos.Y)) - 50 - float64(ch) - 8 - 2 + bob
+	}
+	drawDownArrow(dst, math.Round(g.wx(p.pos.X)), tip, 6, 1)
+}
+
+// cuffsShownOver: does drawSuspectCuffs paint the handcuffs over this player right now?
+func (g *Game) cuffsShownOver(p *Player) bool {
+	return g.mode == ModePlay && !g.otherCuffed() && g.isSuspectP(p) && !p.hidden && !p.dead
 }

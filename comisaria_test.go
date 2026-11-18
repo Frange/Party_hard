@@ -82,7 +82,7 @@ func TestComisariaLayout(t *testing.T) {
 				units[p.Var] = true
 			}
 		}
-		for _, k := range []string{"com_booth", "com_barrier", "com_stop", "bar", "buffet", "dj", "toilet", "phone"} {
+		for _, k := range []string{"com_booth", "com_barrier", "com_stop", "bar", "buffet", "dj", "toilet"} {
 			if cnt[k] == 0 {
 				t.Errorf("%s: no %s", name, k)
 			}

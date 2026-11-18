@@ -250,6 +250,12 @@ func (g *Game) renderBG() {
 			drawBankFloor(bg, r) // the painted facade and the sign of the BANCO (bank.go)
 		case "bankchk":
 			drawBankChkFloor(bg, r) // the checker marble of its lobby
+		case "vegas":
+			drawVegasFloor(bg, r) // the painted skyline of LAS VEGAS (vegas.go)
+		case "vgstrip":
+			drawVegasStripFloor(bg, r) // its boulevard
+		case "miadeck":
+			drawMiamiDeck(bg, r) // the terrazzo of the hotel deck of MIAMI BEACH (miami.go)
 		case "comisaria":
 			drawComisariaFloor(bg, r) // the painted upper storey and the sign of the COMISARÍA (comisaria.go)
 		case "disco70":
@@ -344,7 +350,7 @@ func (g *Game) floorShading(bg *ebiten.Image, rng *rand.Rand) {
 	}
 	for _, f := range def.Floors {
 		switch f.Kind {
-		case "dance", "dash", "rug", "helipad", "bay", "galleon", "alcala", "guadalajara", "barcelona", "paris", "comisaria", "bank", "bankchk":
+		case "dance", "dash", "rug", "helipad", "bay", "galleon", "alcala", "guadalajara", "barcelona", "paris", "comisaria", "bank", "bankchk", "vegas", "vgstrip", "miadeck":
 			continue
 		}
 		r := sr(f.R)
@@ -726,20 +732,22 @@ func (g *Game) drawBubbleBox(dst *ebiten.Image, r bubReq) {
 		fillRect(dst, cx-1, y+h+1, 2, 1, col)
 	}
 	for i, l := range r.lines {
+		if r.raw { // the language of the place (locallang.go): never translated
+			lw := math.Round(g.textWRaw(l, 1))
+			g.drawTextRaw(dst, l, x+math.Round((w-lw)/2), y+float64(i)*bubLineH, rgb(0xffffff), 1)
+			continue
+		}
 		lw := math.Round(g.textW(l, 1))
 		g.drawText(dst, l, x+math.Round((w-lw)/2), y+float64(i)*bubLineH, rgb(0xffffff), 1)
 	}
 }
 
+// glowAt: a soft halo (lightsoft.go: glowGain, channel cap, gaussian falloff, screen blend: never white).
 func (g *Game) glowAt(dst *ebiten.Image, wp Vec, r float64, col color.RGBA) {
-	op := &ebiten.DrawImageOptions{}
-	s := r * wk / 48
-	op.GeoM.Translate(-48, -48)
-	op.GeoM.Scale(s, s)
-	op.GeoM.Translate(g.wx(wp.X), g.wy(wp.Y))
-	op.Blend = ebiten.BlendLighter
-	op.ColorScale.ScaleWithColor(col)
-	dst.DrawImage(g.as.glow, op)
+	op := g.glowOp(wp, r)
+	op.Blend = glowScreen
+	op.ColorScale.ScaleWithColor(softGlowCol(col))
+	dst.DrawImage(softGlow(), op)
 }
 
 // --- animation selection --------------------------------------------------------
@@ -1114,7 +1122,7 @@ func (g *Game) Draw(screen *ebiten.Image) {
 			}
 			// A faint halo drawn just before the body, so the opaque sprite
 			// covers its center and only a subtle rim of color shows through.
-			g.glowAt(screen, Vec{gd.pos.X, gd.pos.Y - 20}, 16, color.RGBA{230, 140, 30, 42})
+			g.glowChar(screen, gd.pos, color.RGBA{230, 140, 30, 42})
 			if g.sleepGuardDraw(screen, gd) { // asleep on his chair (pe_sleepguard.go)
 				return
 			}
@@ -1136,7 +1144,7 @@ func (g *Game) Draw(screen *ebiten.Image) {
 		c := c
 		items = append(items, drawItem{c.pos.Y, func() {
 			if c.state != cLeave {
-				g.glowAt(screen, Vec{c.pos.X, c.pos.Y - 20}, 17, g.copHaloCol(c))
+				g.glowChar(screen, c.pos, g.copHaloCol(c))
 			}
 			cs := g.copCSFor(c)
 			anim, phase := g.copPose(c)
@@ -1158,8 +1166,10 @@ func (g *Game) Draw(screen *ebiten.Image) {
 		}
 		items = append(items, drawItem{y, func() { g.drawRoadCar(screen, rc) }})
 	}
-	if tr := g.train; tr != nil {
-		items = append(items, drawItem{tr.trackY + 12, func() { g.drawTrain(screen) }})
+	for _, tr := range g.trains {
+		if tr := tr; tr != nil {
+			items = append(items, drawItem{tr.trackY + 12, func() { g.drawTrain(screen, tr) }})
+		}
 	}
 	for _, w := range g.wrecks {
 		w := w
@@ -1180,44 +1190,51 @@ func (g *Game) Draw(screen *ebiten.Image) {
 			continue
 		}
 		items = append(items, drawItem{v.y, func() {
-			if g.lvl.Def.Transit != "" {
-				g.drawTransit(screen, v)
-				return
-			}
-			if v.kind == 7 {
-				g.drawFireTruck(screen, v)
-				return
-			}
-			if v.kind == 8 {
-				g.drawTechVan(screen, v)
-				return
-			}
-			k := 4
-			if v.kind == 1 {
-				k = 5
-			}
-			pi := g.as.props["car"][k]
-			if v.kind == 4 {
-				g.drawHearse(screen, pi, v)
-				return
-			}
-			if v.kind == 6 {
-				g.drawLimo(screen, v) // limo.go
-				return
-			}
-			if v.kind == 0 || v.kind == 1 {
-				pi = emergencyImg(v.kind, v.unit, sirenFrame(g.time)) // animated lights (vehart.go)
-			}
-			if v.unit > 0 {
-				g.drawUnitCar(screen, pi, v)
-				return
-			}
-			g.drawImg(screen, pi.img, g.wx(v.x), g.wy(v.y), pi.ox, pi.oy)
+			g.drawVehSized(screen, g.wx(v.x), g.wy(v.y), func(screen *ebiten.Image) {
+				if g.lvl.Def.Transit != "" {
+					g.drawTransit(screen, v)
+					return
+				}
+				if v.kind == 7 {
+					g.drawFireTruck(screen, v)
+					return
+				}
+				if v.kind == 8 {
+					g.drawTechVan(screen, v)
+					return
+				}
+				k := 4
+				if v.kind == 1 {
+					k = 5
+				}
+				pi := g.as.props["car"][k]
+				if v.kind == 4 {
+					g.drawHearse(screen, pi, v)
+					return
+				}
+				if v.kind == 6 {
+					g.drawLimo(screen, v) // limo.go
+					return
+				}
+				if v.kind == 0 || v.kind == 1 {
+					pi = emergencyImg(v.kind, v.unit, sirenFrame(g.time)) // animated lights (vehart.go)
+				}
+				if v.unit > 0 {
+					g.drawUnitCar(screen, pi, v)
+					return
+				}
+				g.drawImg(screen, pi.img, g.wx(v.x), g.wy(v.y), pi.ox, pi.oy)
+			})
 		}})
 	}
 	for _, a := range g.amb {
 		a := a
-		items = append(items, drawItem{a.y, func() { g.drawAmbient(screen, a) }})
+		items = append(items, drawItem{a.y, func() {
+			g.drawVehSized(screen, g.wx(a.x), g.wy(a.y), func(dst *ebiten.Image) { g.drawAmbient(dst, a) })
+		}})
+	}
+	if ovalLevel(g.lvl.Def) { // oval.go / oval_stands.go: the crowd of the stands moves, the crossing flashes
+		items = append(items, drawItem{ovStandsTopY, func() { g.drawOvalLife(screen) }})
 	}
 	for _, oc := range g.ovalCars { // oval.go
 		oc := oc
@@ -1341,6 +1358,7 @@ func (g *Game) Draw(screen *ebiten.Image) {
 	g.drawStealth(screen) // STEALTH mode: vision cones, alert phase, big "!" (stealth.go)
 	g.drawTechMarker(screen)
 	g.drawBandSign(screen)
+	g.paperSnapWorld(screen) // the photo of the party for the newspaper, before the HUD (newspaper_shot.go)
 	if !thumbMode {
 		g.drawHoverName(screen)
 	}
@@ -1351,7 +1369,12 @@ func (g *Game) Draw(screen *ebiten.Image) {
 	}
 	switch g.mode {
 	case ModeMenu:
-		g.drawMenu(screen)
+		if g.prizeOpen() { // the DEBUG prize popup, once (debugprize.go): over the bedroom, the menu waits behind it
+			g.drawBedroom(screen)
+			g.drawPrize(screen)
+		} else {
+			g.drawMenu(screen)
+		}
 	case ModeLevelSelect:
 		g.drawLevelSelect(screen)
 	case ModeTrophies:
@@ -1622,6 +1645,10 @@ func (g *Game) drawProp(dst *ebiten.Image, pr *Prop) {
 		// when you are close enough for it to matter.
 		g.glowAt(dst, Vec{pr.X, pr.Y - 10}, 16, color.RGBA{120, 220, 230, 55})
 	}
+	if k.Poison && pr.armT <= 0 { // the places to poison stand out a little: a soft warm halo that breathes (poisonspots.go)
+		pulse := 0.5 + 0.5*math.Sin(g.time*2.2+pr.X*0.05)
+		g.glowAt(dst, Vec{pr.X, pr.Y - 8}, 22+4*pulse, color.RGBA{255, 232, 160, uint8(38 + 30*pulse)})
+	}
 	v := pr.Var
 	if k.Poison && pr.armT > 0 {
 		v = 1
@@ -1871,11 +1898,10 @@ func (g *Game) drawLighting(dst *ebiten.Image) {
 
 	lights = append(lights, g.todExtraLights()...)   // a day party played at night: stage and dance floor (timeofday.go)
 	lights = append(lights, g.partyStyleLights()...) // the colour of the music style of today (partystyle.go)
-	// wider but softer lights: they reach further from their source and no longer blow out
+	// wider but softer lights: they reach further from their source and never blow out (lightsoft.go: the colour is
+	// glowGain + channel cap, the sum is clamped to glowBufCap and screened)
 	for i := range lights {
-		ls := &lights[i]
-		ls.r *= 1.6
-		ls.col = color.RGBA{uint8(float64(ls.col.R) * 0.6), uint8(float64(ls.col.G) * 0.6), uint8(float64(ls.col.B) * 0.6), uint8(float64(ls.col.A) * 0.6)}
+		lights[i].r *= glowLevelR
 	}
 	// 1. darkness: outdoors near-black, rooms in half-light, sky left alone,
 	//    every light cutting a soft hole. Tint.A (already tuned per level)
@@ -1883,9 +1909,7 @@ func (g *Game) drawLighting(dst *ebiten.Image) {
 	if g.todDayLook() { // the time of day of this party (timeofday.go; the level's own one if unchanged)
 		// daylight / dusk: just the colour wash and the lights' glow, no night layer
 		fillRect(dst, 0, 0, screenW, screenH, g.todDayWash())
-		for _, ls := range lights {
-			g.glowAt(dst, ls.pos, ls.r, ls.col)
-		}
+		g.drawLevelLights(dst, lights)
 		g.finishLighting(dst)
 		return
 	}
@@ -1936,10 +1960,8 @@ func (g *Game) drawLighting(dst *ebiten.Image) {
 		g.cutAt(dark, ls.pos, ls.r*1.25, ls.cut)
 	}
 	dst.DrawImage(dark, nil)
-	// 2. colour: the additive glows as before, on top of the darkness
-	for _, ls := range lights {
-		g.glowAt(dst, ls.pos, ls.r, ls.col)
-	}
+	// 2. colour: the soft glows on top of the darkness, summed and clamped (lightsoft.go)
+	g.drawLevelLights(dst, lights)
 	g.finishLighting(dst)
 }
 
@@ -2120,12 +2142,9 @@ func (g *Game) drawHUD(dst *ebiten.Image) {
 	if g.mode == ModePlay && g.titleT > 0 {
 		g.drawLevelTitle(dst) // the big name of the party, clear of the HUD panel (leveltitle.go)
 	}
-	if g.mode == ModePlay {
-		g.drawMsgBoxes(dst) // below the title and its card, never wider than the room between the HUD and its mirror (leveltitle.go)
-	}
 	if g.mode == ModePlay && twoPlayerMode {
 		g.drawControlsHelp(dst) // both players, in blue and red (players.go)
-	} else if g.mode == ModePlay && g.time < 16 {
+	} else if g.mode == ModePlay && g.time < keyStripT {
 		s := fmt.Sprintf("%s/%s/%s/%s mover · %s apuñalar · %s interactuar · %s bailar · %s correr", actionHint(actUp), actionHint(actLeft), actionHint(actDown), actionHint(actRight), actionHint(actAttack), actionHint(actInteract), actionHint(actDance), actionHint(actRun))
 		if g.eventPower() && g.evManual < manualEvents {
 			s += fmt.Sprintf(" · %s suceso", actionHint(actEvent))
@@ -2134,8 +2153,9 @@ func (g *Game) drawHUD(dst *ebiten.Image) {
 		g.drawTextC(dst, s, screenW/2, screenH-25, rgb(0xb8b0d0), 1)
 	}
 	if g.mode == ModePlay {
-		g.drawLevelHint(dst) // goal and tip of the party, a few seconds (levelhint.go)
-		g.drawMinimap(dst)   // see-through map, TAB (minimap.go)
+		g.drawMsgBar(dst)  // ONE message at the bottom: the hint of the start, a card or a news line (msgbar.go)
+		g.drawMinimap(dst) // see-through map, TAB (minimap.go)
+		g.drawHUDInfo(dst) // the detail box of the RETO / OBJ chip, on top (hudinfo.go)
 	}
 }
 
@@ -2180,10 +2200,10 @@ func (g *Game) drawLock(dst *ebiten.Image, x, y float64) {
 // like the original's: a big window with blinds and the party lights outside,
 // the shelf with mask, map and radio under it, the bed on the right and a
 // teal rug on a dark floor.
-// drawLogo is the title badge: radar rings, a small cyan PARTY and a big
-// pink-to-purple HARDY, top left like the original.
+// drawLogo is the title badge: radar rings, a small yellow PARTY centred over a big
+// red-to-purple ROCK! (yellow, red and purple), top left.
 // logoSideCX: centre of the logo on the screens with a panel starting at x=230 (settings, parties, shop, scenes,
-// trophies): the HARDY (about 146 px wide) ends 14 px before the panel.
+// trophies): the ROCK! (about 146 px wide) ends 14 px before the panel.
 const logoSideCX = 140.0
 
 func (g *Game) drawLogo(dst *ebiten.Image, cx, y float64) {
@@ -2193,15 +2213,15 @@ func (g *Game) drawLogo(dst *ebiten.Image, cx, y float64) {
 	ringAt(dst, cx, y+34+bob, 44, 1, rgba(0x6a4ab0, 70))
 	ringAt(dst, cx, y+34+bob, 70, 1, rgba(0x6a4ab0, 50))
 	if g.allTrophies() { // the golden logo of whoever has won everything
-		g.gradText(dst, "PARTY", cx-36, y+bob, rgb(0xfff0a0), rgb(0xf0c030), rgb(0x302000), 2)
-		g.gradText(dst, "HARDY", cx, y+16+bob, rgb(0xfff0a0), rgb(0xd88a10), rgb(0x302000), 5)
+		g.gradText(dst, "PARTY", cx, y+bob, rgb(0xfff0a0), rgb(0xf0c030), rgb(0x302000), 2)
+		g.gradText(dst, "ROCK!", cx, y+16+bob, rgb(0xfff0a0), rgb(0xd88a10), rgb(0x302000), 5)
 		return
 	}
-	g.gradText(dst, "PARTY", cx-36, y+bob, rgb(0x60d0f0), rgb(0x60d0f0), rgb(0x0a1a2a), 2)
-	g.gradText(dst, "HARDY", cx, y+16+bob, rgb(0xff3070), rgb(0x9040e0), rgb(0x300050), 5)
+	g.gradText(dst, "PARTY", cx, y+bob, rgb(0xffd030), rgb(0xffd030), rgb(0x302000), 2)
+	g.gradText(dst, "ROCK!", cx, y+16+bob, rgb(0xff2a3a), rgb(0x9040e0), rgb(0x300050), 5)
 }
 
-// menuTitleY: the line under the logo (bronze, silver, gold): 12+ px under the HARDY (it bobs +-3 px) and 12+ px
+// menuTitleY: the line under the logo (bronze, silver, gold): 12+ px under the ROCK! (it bobs +-3 px) and 12+ px
 // over the first row (menuRowY).
 const menuTitleY = 126.0
 
@@ -2285,7 +2305,7 @@ func (g *Game) drawLevelSelect(dst *ebiten.Image) {
 		g.menuSel = levelSelPin - 1
 	}
 	g.drawBedroom(dst)
-	g.drawLogo(dst, logoSideCX, 30) // a little to the left: the HARDY of the logo keeps clear of the panel
+	g.drawLogo(dst, logoSideCX, 30) // a little to the left: the ROCK! of the logo keeps clear of the panel
 	fillRect(dst, 230, 14, 700, 512, rgba(0x05070e, 215))
 	fillRect(dst, 230, 14, 700, 1, rgba(0x6a4ab0, 160))
 	fillRect(dst, 230, 525, 700, 1, rgba(0x6a4ab0, 160))
@@ -2315,7 +2335,9 @@ func (g *Game) drawLevelSelect(dst *ebiten.Image) {
 			pre = "> "
 		}
 		if i == shown {
-			g.drawTextC(dst, pre+"ALEATORIO", cx, y, col, 1.3)
+			label := pre + "ALEATORIO"
+			g.drawLevelIcon(dst, cx-g.textW(label, 1.3)/2-18, y-1, randomIcon, false) // a die (levelicons_art.go)
+			g.drawTextC(dst, label, cx, y, col, 1.3)
 			continue
 		}
 		if i == shown+1 { // the island, unlocked by the invitation
@@ -2326,11 +2348,14 @@ func (g *Game) drawLevelSelect(dst *ebiten.Image) {
 				col = rgb(0xf0c030)
 			}
 			g.drawTextC(dst, label, cx, y, col, 1.3)
+			if g.islandWon() { // no medal on the island: only its "won" check
+				drawWonMark(dst, levelWonMarkX(cx, g.textW(label, 1.3), false), y+3)
+			}
 			continue
 		}
 		row := i
-		i := campaignAtSlot(row) // the party of this row
-		locked := i >= g.progress.Unlocked
+		i := campaignAtSlot(row)     // the party of this row
+		locked := !g.partyReached(i) // CampaignRev 7: Unlocked counts open rows (levellock.go)
 		title := levelDefs[i].Title
 		num := fmt.Sprintf("%d ", row+1)
 		if locked {
@@ -2357,6 +2382,9 @@ func (g *Game) drawLevelSelect(dst *ebiten.Image) {
 			} else {
 				drawMedalEmpty(dst, mx, y-1, 1)
 			}
+		}
+		if g.levelWon(i) { // v1.8.0: won (even without the medal): a small check after the medal's place
+			drawWonMark(dst, levelWonMarkX(cx, g.textW(label, 1.3), medalLevel(levelDefs[i].Icon)), y+3)
 		}
 	}
 	// no help lines under the list: the space below the last row stays free (levelFreeY)
@@ -2664,8 +2692,10 @@ func (g *Game) drawPhoneMarkers(dst *ebiten.Image) {
 	if g.mode != ModePlay || g.lvl == nil {
 		return
 	}
+	hurt, _ := g.reviveNoticeWho() // a hurt partner: the yellow booth lights up (soft glow, revive.go); never otherwise
 	for _, pr := range g.lvl.Props {
-		if !pr.K.Phone || pr.used {
+		yellow := pr.K.TechPhone && hurt != nil
+		if (!pr.K.Phone || pr.used) && !yellow {
 			continue
 		}
 		x, y := g.wx(pr.X), g.wy(pr.Y)
@@ -2673,16 +2703,22 @@ func (g *Game) drawPhoneMarkers(dst *ebiten.Image) {
 			continue
 		}
 		pulse := 0.5 + 0.5*math.Sin(g.time*3+pr.X)
-		g.glowAt(dst, Vec{x - g.camI.X, y - g.camI.Y - 6}, 22+pulse*6, color.RGBA{80, 230, 140, uint8(50 + pulse*40)})
+		edge, face := rgb(0x14502c), rgb(0x30c060)
+		if yellow {
+			g.glowAt(dst, Vec{x - g.camI.X, y - g.camI.Y - 6}, 26+pulse*6, color.RGBA{240, 200, 60, uint8(45 + pulse*35)})
+			edge, face = rgb(0x6a4c08), rgb(0xf0c820)
+		} else {
+			g.glowAt(dst, Vec{x - g.camI.X, y - g.camI.Y - 6}, 22+pulse*6, color.RGBA{80, 230, 140, uint8(50 + pulse*40)})
+		}
 		by := math.Round(y - 60 + math.Sin(g.time*3.2+pr.X)*2)
 		bx := math.Round(x) - 8
-		fillRect(dst, bx, by, 16, 12, rgb(0x14502c))
-		fillRect(dst, bx+1, by+1, 14, 10, rgb(0x30c060))
+		fillRect(dst, bx, by, 16, 12, edge)
+		fillRect(dst, bx+1, by+1, 14, 10, face)
 		// the handset in the colour of the booth (phone_art.go), on whole pixels
 		mop := &ebiten.DrawImageOptions{}
 		mop.GeoM.Translate(bx+2, by+4)
 		dst.DrawImage(phoneMark(phoneTintForProp(pr)), mop)
-		fillRect(dst, bx+7, by+12, 2, 2, rgb(0x30c060))
+		fillRect(dst, bx+7, by+12, 2, 2, face)
 	}
 }
 

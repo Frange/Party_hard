@@ -7,7 +7,7 @@ import (
 )
 
 // Progress is how many of the fixed campaign levels are unlocked (1 = only
-// the first). It persists next to the assets folder, same place/pattern as
+// the first; since CampaignRev 7 it counts rows of the party list, campaignOrder). It persists next to the assets folder, same place/pattern as
 // every other piece of on-disk state (loadAssetStore, VERSION file).
 type Progress struct {
 	Unlocked int               `json:"unlocked"`
@@ -53,6 +53,9 @@ type Progress struct {
 	// CopRev (progress_migrate.go): 1 once the POLICÍAS cards were reconciled with the career kills (a card marked for
 	// a police type the kills had not brought yet is cleared, goalcops.go reconcileCopCards). Old saves have 0.
 	CopRev int `json:"copRev,omitempty"`
+	// DebugPrize (debugprize.go): the prize of winning the ISLA NUBLADA, the DEBUG mode for good: 1 = won and the popup waits,
+	// 2 = popup seen. Old saves have 0 (no DEBUG without it). Wiping the progress drops it.
+	DebugPrize int `json:"debugPrize,omitempty"`
 }
 
 // progressNow: the stamp of a game begun right now.
@@ -105,12 +108,14 @@ func saveProgress(p Progress) {
 // unlockNext advances the campaign by one level, but only when the level
 // just finished was the current frontier (replaying an earlier campaign
 // level, or finishing a random-mode level, never skips anyone ahead).
+// Since CampaignRev 7 (v1.7.0) Unlocked counts the open ROWS of the list (campaignOrder, campaign_retired.go): the
+// party of row Unlocked-1 is the frontier.
 func (g *Game) unlockNext() {
-	if g.levelIdx >= campaignN || g.levelIdx != g.progress.Unlocked-1 {
+	if g.levelIdx < 0 || g.levelIdx >= campaignN || campaignSlotOf(g.levelIdx) != g.progress.Unlocked-1 {
 		return
 	}
-	if g.progress.Unlocked < campaignN {
-		g.progress.Unlocked = campaignFrontier(g.progress.Unlocked + 1) // a retired party is skipped (campaign_retired.go)
+	if g.progress.Unlocked < campaignShown() {
+		g.progress.Unlocked++
 		saveProgress(g.progress)
 	}
 }

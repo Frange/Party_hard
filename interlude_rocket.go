@@ -10,44 +10,63 @@ import (
 )
 
 // ---------------------------------------------------------------------------
-// The third interlude, between the last party before the space station (the 70s disco, 23rd) and the space station (24th).
+// The third interlude, between the last party before the space station (the COMISARIA) and the space station.
 //
-// The same angry walk as the other two, this time over the roof of the station, with the memories of
-// the last parties. At the end of the roof there is a home-made rocket: a rusty barrel with a toilet for
-// a nose, bundles of firecrackers for an engine and a sign that says CORREOS ESPACIALES. A guard asks him
-// for his ticket, the countdown fails (pfffft), a kick, a second countdown, and off it goes towards the
-// stars, where a few big shiny stars of real shape drift by. Then the space station.
+// v1.8.x rewrite (about 25 s, one key skips it, fixed times, nothing depends on the load): the hero walks
+// along the roof at a constant pace towards the home-made rocket (a barrel with a toilet for a nose), a guard
+// asks for a ticket, the hero hands it over (a hand and a ticket are seen), the guard reads "1987", stamps it
+// with a PUM that shakes the rocket and lets him through. Countdown 5-4-3-2-1, lift off, and the rocket crosses
+// space looping the loop, rolling and tumbling until it stuffs itself into the docking port of the space station
+// (interlude_rocket_fly.go). The same rocket as in the credits and the endings (drawRocketBody).
 // ---------------------------------------------------------------------------
 
 const interRocket = 3
 
-// the timeline of the part after the roof stops (interStopX / itStop are shared with the other two)
+// the timeline, in seconds (all of them fixed)
 const (
-	rkGuard   = 8.3  // the guard walks in
-	rkAsk     = 8.7  // "your ticket, please"
-	rkTicket  = 9.7  // he shows his knife: valid
-	rkBoard   = 11.1 // he climbs into the toilet
-	rkCount0  = 11.5 // 5 4 3 2 1
-	rkTick0   = 0.32
-	rkFizzle  = 13.1 // pfffft
-	rkKick    = 13.9 // the guard kicks the barrel
-	rkCount1  = 14.5 // 3 2 1
-	rkTick1   = 0.5
-	rkLift    = 16.5 // lift off
-	rkSpace   = 18.5 // the stars
-	rkFlash   = 19.4 // white flash and cut
-	rocketLen = 19.95
+	rkScrollEnd = 5.0  // the roof stops going by; the hero keeps walking on his own
+	rkGuard     = 5.4  // the guard comes out from behind the rocket
+	rkStop      = 6.0  // the hero stops in front of the guard's spot
+	rkAsk       = 7.6  // "your ticket, please"
+	rkTicket    = 8.6  // he holds the ticket out
+	rkLook      = 9.8  // the guard reads it
+	rkCard      = 10.0 // the close-up of the ticket
+	rkStamp     = 11.5 // the stamp goes up
+	rkPum       = 12.0 // PUM
+	rkPass      = 12.6 // "have a good trip"
+	rkBoard     = 13.4 // he climbs into the toilet
+	rkCount0    = 14.6 // 5 4 3 2 1
+	rkTick0     = 0.5
+	rkLift      = 17.2 // lift off
+	rkSpace     = 19.2 // out of the atmosphere: free flight
+	rkLoop      = 19.7 // the loop
+	rkRoll      = 21.2 // barrel rolls
+	rkTumble    = 22.1 // somersault
+	rkDock      = 22.9 // the approach to the station
+	rkHit       = 23.3 // PAF
+	rkFade      = 24.4 // fade to black
+	rocketLen   = 24.9
 )
 
 const (
-	rkX    = 585.0 // the rocket, on the roof
+	rkX    = 640.0 // the rocket, on the roof
 	rkBase = interGround + 16
 	rkTop  = 150.0 // height of the barrel
+
+	rkWalkV  = 90.0  // px/s of the roof and of the hero's own walk, the same pace all the time
+	rkHeroX  = 420.0 // where the hero waits in front of the guard
+	rkGuardX = 530.0
 )
+
+// rocketDist: how far the hero has walked at time t (constant pace until he stops).
+func rocketDist(t float64) float64 { return rkWalkV * math.Min(t, rkStop) }
+
+// rocketScroll: how far the roof has gone by (constant pace, then it stops).
+func rocketScroll(t float64) float64 { return rkWalkV * math.Min(t, rkScrollEnd) }
 
 // rocketWorldX: where the rocket is on the screen while the roof scrolls by (it waits at the end of it).
 func rocketWorldX(t float64) float64 {
-	return rkX + interScroll(itStop) - interScroll(math.Min(t, itStop))
+	return rkX + rocketScroll(rkScrollEnd) - rocketScroll(t)
 }
 
 // rocketHeight: how far the rocket has risen above its pad, in pixels.
@@ -105,27 +124,28 @@ func (g *Game) updateRocket(in *interState) {
 			g.snd.Play(name)
 		}
 	}
-	if in.t < itBoard0 { // stomps
+	if in.t < rkStop { // stomps
 		if st := int(g.interPhase(in) * 2 / float64(animFrames[AnimWalk])); st != in.step && in.t > 1 {
 			in.step = st
 			g.snd.Play("thud")
 		}
 	}
-	once("guard", rkGuard, "alert")
-	once("ticket", rkTicket, "ring")
+	once("guard", rkAsk, "alert")
+	once("ticket", rkTicket+0.6, "ring")
+	once("look", rkLook, "spark")
+	once("pum", rkPum, "boom")
 	once("board", rkBoard, "thud")
 	for i := 0; i < 5; i++ {
 		once(fmt.Sprint("c0", i), rkCount0+float64(i)*rkTick0, "ring")
 	}
-	once("fizzle", rkFizzle, "splash")
-	once("fizzle2", rkFizzle+0.35, "spark")
-	once("kick", rkKick+0.5, "thud")
-	for i := 0; i < 3; i++ {
-		once(fmt.Sprint("c1", i), rkCount1+float64(i)*rkTick1, "ring")
-	}
 	once("lift", rkLift, "boom")
 	once("lift2", rkLift+0.25, "boom")
 	once("space", rkSpace, "win")
+	once("loop", rkLoop, "whoosh")
+	once("roll", rkRoll, "whoosh")
+	once("tumble", rkTumble, "whoosh")
+	once("hit", rkHit, "boom")
+	once("hit2", rkHit+0.2, "thud")
 	if in.t >= rocketLen {
 		g.finishInterlude()
 	}
@@ -137,9 +157,15 @@ func (g *Game) drawRocketScene(dst *ebiten.Image, in *interState) {
 	if in.canvas == nil {
 		in.canvas = ebiten.NewImage(screenW, screenH)
 	}
-	c := in.canvas
 	t := in.t
-	W := interScroll(math.Min(t, itStop))
+	if t >= rkSpace { // free flight in space (interlude_rocket_fly.go)
+		g.rocketFlightScene(dst, in)
+		g.rocketFlightCaption(dst, in)
+		g.rocketFadeAndHint(dst, in)
+		return
+	}
+	c := in.canvas
+	W := rocketScroll(t)
 	cam := rocketCam(t)
 	// the space behind everything: it shows when the camera climbs
 	if cam > 0 {
@@ -151,38 +177,49 @@ func (g *Game) drawRocketScene(dst *ebiten.Image, in *interState) {
 	g.interPanel(c, in)
 	g.rocketRoof(c, in, W)
 	g.rocketActors(c, in)
-	// camera: a stomp shake while walking, a rumble before the lift off, a hard shake while it takes off
+	// camera: a stomp shake while walking, the PUM, a rumble before the lift off, a hard shake while it takes off
 	ox, oy := 0.0, cam
-	if t < itBoard0 && t > 1 {
+	if t < rkStop && t > 1 {
 		k := math.Exp(-math.Mod(g.interPhase(in)*2/float64(animFrames[AnimWalk]), 1) * 7)
 		oy += k * 3
 		ox = math.Sin(t*50) * k
 	}
-	if t > rkCount1+1.6 && t < rkLift+3 {
-		k := math.Min(1, (t-rkCount1-1.6)/1.2) * (1 - introEase((t-rkLift-1.5)/1.5))
+	if t >= rkPum && t < rkPum+0.45 {
+		k := 1 - (t-rkPum)/0.45
+		ox += math.Sin(t*90) * 5 * k
+		oy += math.Cos(t*80) * 4 * k
+	}
+	if t > rkCount0+1.5 && t < rkLift+3 {
+		k := math.Min(1, (t-rkCount0-1.5)/1.2) * (1 - introEase((t-rkLift-1.5)/1.5))
 		ox += math.Sin(t*67) * 2.6 * k
 		oy += math.Cos(t*59) * 2.2 * k
 	}
 	op := &ebiten.DrawImageOptions{}
-	op.GeoM.Translate(ox, oy)
+	op.GeoM.Translate(math.Round(ox), math.Round(oy))
 	dst.DrawImage(c, op)
 	if t >= rkLift {
 		g.rocketAscend(dst, in, oy)
 	}
 	g.rocketFlight(dst, in, cam)
 	g.rocketCaption(dst, in)
+	g.rocketFadeAndHint(dst, in)
+}
+
+// rocketFadeAndHint: the fade in at the start, the fade out at the end and the little hint to skip (one key).
+func (g *Game) rocketFadeAndHint(dst *ebiten.Image, in *interState) {
+	t := in.t
 	if t < 1 {
 		fillRect(dst, 0, 0, screenW, screenH, rgba(0x000000, uint8(255*(1-t))))
 	}
-	if t > rkFlash { // a white flash that stays until the cut to the space station
-		fillRect(dst, 0, 0, screenW, screenH, rgba(0xf4f8ff, uint8(255*math.Min(1, (t-rkFlash)/0.6))))
+	if t > rkFade {
+		fillRect(dst, 0, 0, screenW, screenH, rgba(0x000000, uint8(255*math.Min(1, (t-rkFade)/(rocketLen-rkFade)))))
 	}
-	hint := skipTwiceHint()
-	col := rgba(0x8a86a0, 170)
-	if in.skipArm > 0 {
-		hint, col = "Otra vez para saltar", rgb(0xffe060)
-	}
-	g.drawTextC(dst, hint, 480, 524, col, 1)
+	g.drawTextC(dst, rocketSkipHint(), 480, 524, rgba(0x8a86a0, 170), 1)
+}
+
+// rocketSkipHint: one press skips this interlude (it is long enough to deserve it).
+func rocketSkipHint() string {
+	return actionHint(actConfirm) + " / " + actionHint(actBack) + tr(": saltar")
 }
 
 // the roof of the station: the city goes by behind the parapet and the roof scrolls with the walk
@@ -247,9 +284,8 @@ func (g *Game) rocketRoof(c *ebiten.Image, in *interState, W float64) {
 // rocketHeroPos: where the hero stands, and whether he is already inside the toilet.
 func (g *Game) rocketHeroPos(t float64) (x, y float64, inside bool) {
 	x, y = interHeroX, interGround+12
-	if t > itBoard0 {
-		u := introEase((t - itBoard0) / 2.0)
-		x = interHeroX + (rkX-120-interHeroX)*u
+	if t > rkScrollEnd { // the roof has stopped: he goes on walking at the same pace on his own
+		x = interHeroX + rkWalkV*(math.Min(t, rkStop)-rkScrollEnd)
 	}
 	if t >= rkBoard {
 		u := math.Min(1, (t-rkBoard)/0.9)
@@ -258,7 +294,7 @@ func (g *Game) rocketHeroPos(t float64) (x, y float64, inside bool) {
 		if g.inter != nil && g.inter.two {
 			seat = rkX - 22 // two seats on the same barrel: the blue one on the left one
 		}
-		x += (seat - (rkX - 120)) * introEase(u)
+		x = rkHeroX + (seat-rkHeroX)*introEase(u)
 		y += (topY - (interGround + 12)) * introEase(u)
 		y -= math.Sin(math.Pi*u) * 70
 		inside = u >= 1
@@ -272,7 +308,7 @@ func (g *Game) rocketActors(c *ebiten.Image, in *interState) {
 	rx := rocketWorldX(t) // the roof brings the rocket in from the right; it stops at rkX
 	g.rocketPad(c, rx)
 	g.rocketSmokeGround(c, t)
-	// the guard
+	// the guard (behind the rocket when he comes out)
 	if t >= rkGuard && t < rkLift+0.5 {
 		g.rocketGuard(c, in)
 	}
@@ -291,6 +327,9 @@ func (g *Game) rocketActors(c *ebiten.Image, in *interState) {
 		g.drawRocketBody(c, in, rx, rkBase-h, nil)
 	} else {
 		g.drawRocketBody(c, in, rx, rkBase-h, heroDraw)
+	}
+	if t >= rkTicket-0.2 && t < rkPass+0.5 {
+		g.rocketHands(c, in)
 	}
 }
 
@@ -374,11 +413,11 @@ func (g *Game) drawRocketBody(c *ebiten.Image, in *interState, cx, by float64, h
 	t := in.t
 	x0, y0 := cx-38, by-14-rkTop
 	rumble := 0.0
-	if t > rkCount1+1.6 && t < rkLift {
+	if t > rkCount0+1.5 && t < rkLift {
 		rumble = math.Round(math.Sin(t*70) * 1.5)
 	}
-	if t >= rkKick+0.45 && t < rkKick+0.9 { // the kick makes it jump
-		rumble = math.Round(math.Sin((t-rkKick-0.45)*40) * 3)
+	if t >= rkPum && t < rkPum+0.4 { // the PUM of the stamp makes it jump
+		rumble = math.Round(math.Sin((t-rkPum)*40) * 3)
 	}
 	cx += rumble
 	x0 += rumble
@@ -388,8 +427,11 @@ func (g *Game) drawRocketBody(c *ebiten.Image, in *interState, cx, by float64, h
 	switch {
 	case t >= rkLift:
 		fire = math.Min(1, (t-rkLift)/0.4)
-	case t >= rkCount1+1.9: // the fuses are burning
+	case t >= rkCount0+2.0: // the fuses are burning
 		fire = 0.18 + 0.1*math.Sin(t*40)
+	}
+	if in.fireOff {
+		fire = 0
 	}
 	if fire > 0 {
 		fl := func(k float64) float64 { return math.Sin(t*47+k*1.9)*2.2*fire + math.Sin(t*23+k)*1.5*fire }
@@ -533,9 +575,9 @@ func (g *Game) drawRocketBody(c *ebiten.Image, in *interState, cx, by float64, h
 		fillRect(c, cx+off+9, by-52, 5, 8, rgb(0xc8c0a4))
 		fillRect(c, cx+off, by-16, 14, 1, ink)
 		fillRect(c, cx+off+6, by-84, 2, 9, ink) // the fuse
-		if fire > 0 || (t < rkFizzle && t > rkCount0-1) || (t > rkKick+0.9 && t < rkLift) {
+		if !in.fireOff && t > rkCount0-1 && t < rkLift {
 			// the spark on the fuse
-			if int(t*20+float64(i))%2 == 0 && t < rkLift {
+			if int(t*20+float64(i))%2 == 0 {
 				fillRect(c, cx+off+4, by-90, 6, 6, rgb(0xffd040))
 				fillRect(c, cx+off+6, by-92, 2, 10, rgb(0xfff4b0))
 			}
@@ -558,11 +600,17 @@ func (g *Game) drawRocketBody(c *ebiten.Image, in *interState, cx, by float64, h
 	fillRect(c, cx-66, by-140, 132, 30, rgb(0xe8c030))
 	fillRect(c, cx-66, by-140, 132, 3, rgb(0xf8e070))
 	fillRect(c, cx-66, by-113, 132, 3, rgb(0xb08a1c))
-	g.drawTextC(c, "CORREOS", cx, by-137, rgb(0x1c1408), 1.0)
-	g.drawTextC(c, "ESPACIALES", cx, by-126, rgb(0x1c1408), 1.0)
+	if in.noSign { // in flight the sign is only drawn (text on a scaled and rotated sprite would blur)
+		for i := 0.0; i < 2; i++ {
+			fillRect(c, cx-44, by-136+i*11, 88, 5, rgb(0x1c1408))
+		}
+	} else {
+		g.drawTextC(c, "CORREOS", cx, by-137, rgb(0x1c1408), 1.0)
+		g.drawTextC(c, "ESPACIALES", cx, by-126, rgb(0x1c1408), 1.0)
+	}
 	fillRect(c, cx-70, by-130, 4, 4, ink) // the ropes
 	fillRect(c, cx+66, by-130, 4, 4, ink)
-	if fire > 0.5 { // steam clouds around the pad at the lift off
+	if fire > 0.5 && !in.noSign { // steam clouds around the pad at the lift off
 		for i := 0; i < 6; i++ {
 			k := float64(i)
 			px := cx + (k-2.5)*30 + math.Sin(t*5+k)*4
@@ -571,7 +619,40 @@ func (g *Game) drawRocketBody(c *ebiten.Image, in *interState, cx, by float64, h
 	}
 }
 
-// the hero, at 4x, in the pose it needs
+// rocketStride: the walking phase after a distance d walked at the constant pace (the same law as the other interludes).
+func rocketStride(d float64) float64 {
+	sp := 30.0
+	return d / interScale * stridePhase(sp) / sp
+}
+
+// rocketHeroAnim: the pose of the hero at time t (also for the flight, where he is sitting in the toilet).
+func rocketHeroAnim(t float64) (anim int, ph float64, dir Dir) {
+	anim, ph, dir = AnimIdle, 0, DirRight
+	switch {
+	case t < rkStop:
+		anim, ph = AnimWalk, rocketStride(rocketDist(t))
+	case t >= rkTicket-0.35 && t < rkTicket+1.0: // the arm goes out with the ticket
+		anim, ph = AnimPoint, (t-rkTicket)*6
+	case t >= rkBoard && t < rkBoard+0.9:
+		anim, ph = AnimWalk, t*10 // the hop
+	case t >= rkBoard+0.9 && t < rkLift:
+		anim, ph, dir = AnimIdle, 0, DirDown // sitting in the bowl, facing us
+	case t >= rkLift && t < rkLoop:
+		anim, ph, dir = AnimCheer, t*8, DirDown
+	case t >= rkLoop && t < rkRoll, t >= rkTumble && t < rkHit:
+		anim, ph, dir = AnimPanic, t*9, DirDown
+	case t >= rkRoll && t < rkTumble:
+		anim, ph, dir = AnimCheer, t*8, DirDown
+	case t >= rkHit:
+		anim, ph, dir = AnimIdle, 0, DirDown
+		if t >= rkHit+0.6 {
+			anim, ph = AnimWave, t*8
+		}
+	}
+	return
+}
+
+// the hero, at 4x, in the pose it needs: his real skin (the one of the wardrobe), without the knife of the other interludes
 func (g *Game) rocketHero(c *ebiten.Image, in *interState, _ *ebiten.Image, hx, hy float64) {
 	t := in.t
 	cs := in.hero
@@ -581,37 +662,17 @@ func (g *Game) rocketHero(c *ebiten.Image, in *interState, _ *ebiten.Image, hx, 
 	if cs == nil {
 		return
 	}
-	anim, ph := AnimWalk, g.interPhase(in)
-	dir := DirRight
-	walking := t < rkBoard && (t < itBoard0 || t < itBoard0+2.0)
-	if t >= itBoard0 {
-		ph = t * 7
-	}
-	if !walking || (t >= itBoard0+2.0 && t < rkBoard) {
-		anim, ph = AnimIdle, 0
-	}
-	if t >= rkBoard && t < rkBoard+0.9 {
-		anim, ph = AnimWalk, t*10 // the hop
-	}
-	if t >= rkAsk && t < rkBoard-0.2 {
-		anim, ph, dir = AnimIdle, 0, DirLeft // he turns to the guard
-	}
-	if t >= rkBoard+0.9 {
-		anim, ph, dir = AnimIdle, 0, DirDown // sitting in the bowl, facing us
-	}
+	anim, ph, dir := rocketHeroAnim(t)
 	img, flip := cs.img(anim, dir, ph)
 	if img == nil {
 		return
 	}
 	bob := 0.0
-	if t < itBoard0 {
+	if t < rkStop {
 		bob = -math.Abs(math.Sin(ph*math.Pi*2/float64(animFrames[AnimWalk]))) * 5
 	}
-	if t >= rkBoard+0.9 && t < rkFizzle { // he taps his foot, hurried
+	if t >= rkLook && t < rkPum-0.2 { // he taps his foot, waiting
 		bob = -math.Abs(math.Sin(t*6)) * 1.5
-	}
-	if t >= rkFizzle && t < rkKick { // he droops
-		bob = 3
 	}
 	fillShadow(c, hx, hy)
 	op := &ebiten.DrawImageOptions{}
@@ -621,14 +682,36 @@ func (g *Game) rocketHero(c *ebiten.Image, in *interState, _ *ebiten.Image, hx, 
 	}
 	op.GeoM.Translate(-charCX, -charBase)
 	op.GeoM.Scale(interScale, interScale)
-	if t < itBoard0 {
+	if t < rkStop {
 		op.GeoM.Rotate(0.07)
 	}
 	op.GeoM.Translate(math.Round(hx), math.Round(hy+bob))
 	c.DrawImage(img, op)
-	if t < itBoard0+0.8 {
+	if t < rkScrollEnd-0.8 && t > 0.6 {
 		g.interAnger(c, hx, hy+bob, t)
 	}
+}
+
+// rocketGuardPos: where the guard stands, in what pose, and which way he looks (true: to the left, to the hero).
+func rocketGuardPos(t float64) (x float64, anim int, ph float64, left bool) {
+	x, anim, ph, left = rkGuardX, AnimIdle, 0, true
+	if t < rkGuard+1.4 { // he comes out from behind the rocket
+		u := (t - rkGuard) / 1.4
+		x = rkX - (rkX-rkGuardX)*u
+		anim, ph = AnimWalk, rocketStride(80*(t-rkGuard))
+	}
+	switch {
+	case t >= rkStamp && t < rkPum+0.35: // he stamps
+		anim, ph = AnimPunch, (t-rkStamp)*5
+	case t >= rkLook && t < rkStamp: // he reads the ticket with his nose
+		anim = AnimTalk
+		ph = t * 3
+	case t >= rkAsk && t < rkTicket:
+		anim, ph = AnimTalk, t*5
+	case t >= rkPass && t < rkPass+1.2:
+		anim, ph = AnimTalk, t*5
+	}
+	return
 }
 
 // the station guard that wants to see a ticket
@@ -638,40 +721,16 @@ func (g *Game) rocketGuard(c *ebiten.Image, in *interState) {
 		sp := guardSpec(rand.New(rand.NewSource(77)))
 		in.guard = newCharSet(&sp)
 	}
-	walk := introEase((t - rkGuard) / 1.6)
-	x := -80 + (rkX-215+80)*walk // he comes after the hero, from behind
-	anim, ph := AnimIdle, 0.0
-	if walk < 1 {
-		anim, ph = AnimWalk, t*6
-	}
-	if t >= rkKick-0.9 && t < rkKick+0.6 { // goes to the barrel for the kick
-		u := introEase((t - (rkKick - 0.9)) / 0.9)
-		x = rkX - 215 + (rkX-86-(rkX-215))*u
-		anim, ph = AnimWalk, t*7
-		if t >= rkKick {
-			x = rkX - 86
-			anim, ph = AnimPunch, (t-rkKick)*12
-		}
-	}
-	if t >= rkKick+0.6 { // and steps back
-		u := introEase((t - rkKick - 0.6) / 0.9)
-		x = rkX - 86 - 150*u
-		anim, ph = AnimWalk, t*6
-		if u >= 1 {
-			anim, ph = AnimIdle, 0
-		}
-	}
+	x, anim, ph, left := rocketGuardPos(t)
 	img, flip := in.guard.img(anim, DirRight, ph)
 	if img == nil {
 		return
 	}
-	// he faces the rocket (he comes from the right: left), or looks at it from the left
-	faceLeft := t >= rkKick+0.6 && introEase((t-rkKick-0.6)/0.9) < 1 // stepping back, he walks to the left
-	op := &ebiten.DrawImageOptions{}
 	f := flip
-	if faceLeft {
+	if left { // he comes from the right and looks at the hero on his left
 		f = !flip
 	}
+	op := &ebiten.DrawImageOptions{}
 	if f {
 		op.GeoM.Scale(-1, 1)
 		op.GeoM.Translate(charW, 0)
@@ -683,6 +742,71 @@ func (g *Game) rocketGuard(c *ebiten.Image, in *interState) {
 	op.GeoM.Translate(math.Round(x), math.Round(y))
 	c.DrawImage(img, op)
 	in.guardX = x
+}
+
+// rocketHandsAt: the two hands (hero and guard) and where the ticket is, at time t. The hero's hand goes out, the
+// guard's hand comes to meet it, they swap the ticket and the guard takes it up to his nose.
+func rocketHandsAt(t float64) (hx, hy, gx, gy, tx, ty float64, show bool) {
+	hero := rkHeroX
+	base := interGround + 12.0
+	h0x, h0y := hero+26, base-64
+	h1x, h1y := hero+62, base-74
+	g0x, g0y := rkGuardX-20, base-60
+	g1x, g1y := rkGuardX-52, base-76
+	gUpX, gUpY := rkGuardX-34, base-110
+	u := (t - rkTicket) / 1.0 // the hand goes out
+	switch {
+	case t < rkTicket-0.2 || t > rkPass+0.5:
+		return
+	case u < 0:
+		e := introEase((t - (rkTicket - 0.2)) / 0.2)
+		hx, hy = h0x, h0y
+		tx, ty = h0x+6, h0y-4*e
+		gx, gy = g0x, g0y
+	case u < 0.5:
+		e := introEase(u / 0.5)
+		hx, hy = h0x+(h1x-h0x)*e, h0y+(h1y-h0y)*e
+		gx, gy = g0x+(g1x-g0x)*e, g0y+(g1y-g0y)*e
+		tx, ty = hx+6, hy-4
+	case u < 1.0: // the swap and the ticket goes up with the guard
+		e := introEase((u - 0.5) / 0.5)
+		hx, hy = h1x+(h0x-h1x)*e, h1y+(h0y-h1y)*e
+		gx, gy = g1x+(gUpX-g1x)*e, g1y+(gUpY-g1y)*e
+		tx, ty = gx-6, gy-4
+	default:
+		gx, gy = gUpX, gUpY
+		hx, hy = h0x-12, h0y+40 // the hero's hand goes back down
+		tx, ty = gx-6, gy-4
+	}
+	if t >= rkStamp-0.3 && t < rkPum { // the guard lifts it for the stamp
+		ty -= 4
+	}
+	show = true
+	return
+}
+
+// rocketHands draws the hands and the ticket on the roof (the close-up is rocketCardOverlay).
+func (g *Game) rocketHands(c *ebiten.Image, in *interState) {
+	t := in.t
+	hx, hy, gx, gy, tx, ty, ok := rocketHandsAt(t)
+	if !ok {
+		return
+	}
+	hand := func(x, y float64) {
+		fillRect(c, x-7, y-6, 14, 12, rgb(0x14141a))
+		fillRect(c, x-6, y-5, 12, 10, rgb(0xf0c090))
+		fillRect(c, x-6, y+2, 12, 3, rgb(0xd8a070))
+	}
+	if t < rkTicket+1.0 || t > rkPass-0.2 {
+		hand(hx, hy)
+	}
+	hand(gx, gy)
+	if t < rkCard+3 { // the ticket: cream with a coloured stripe and a notch
+		fillRect(c, tx-15, ty-12, 30, 16, rgb(0x14141a))
+		fillRect(c, tx-14, ty-11, 28, 14, rgb(0xf4ecc8))
+		fillRect(c, tx-14, ty-6, 28, 4, rgb(0xe0603a))
+		fillRect(c, tx-12, ty-10, 8, 2, rgb(0x6a5a30))
+	}
 }
 
 // the smoke of the failed ignition and of the lift off, along the roof
@@ -704,9 +828,9 @@ func (g *Game) rocketSmokeGround(c *ebiten.Image, t float64) {
 			filledEllipse(c, px, py, r*1.3, r, rgba(0xb4b4c4, uint8(190*(1-u))))
 		}
 	}
-	add(rkFizzle, 1.6, 8, 1.0)     // pffft
+	add(rkPum, 0.9, 6, 0.6)        // the dust of the stamp
 	add(rkLift, 3.5, 20, 2.2)      // the take off
-	add(rkCount1+1.9, 0.9, 5, 0.5) // the fuses
+	add(rkCount0+2.0, 0.9, 5, 0.5) // the fuses
 }
 
 // the sky above: from the night of the city to the black of space, with a few big stars of real shape
@@ -784,91 +908,78 @@ func (g *Game) rocketFlight(dst *ebiten.Image, in *interState, cam float64) {
 
 // ---- captions and speech -------------------------------------------------------------------------------
 
-var rocketMutters = []string{"Otra fiesta más...", "¿Dónde dejé el cohete?", "Esto es de locos.", "Y nadie me da las gracias."}
+var rocketMutters = []string{"Otra fiesta más...", "¿Dónde dejé el cohete?"}
+
+// rocketCaptionLine: the line at the bottom for time t ("" when there is none).
+func rocketCaptionLine(t float64) string {
+	switch {
+	case t < 1.5:
+	case t < rkGuard:
+		line := "Un cohete casero, todo hay que decirlo."
+		return line
+	case t < rkAsk:
+		return "Hay cola. Es decir, un guardia."
+	case t < rkLook:
+		return "Se necesita billete."
+	case t < rkPum:
+		return "Un billete con solera."
+	case t < rkBoard:
+		return "Sellado con ganas."
+	case t < rkCount0:
+		return "Combustible: petardos. Piloto: cabreado."
+	case t < rkLift:
+		return "Cuenta atrás..."
+	case t < rkSpace:
+		return "¡¡Todos a sus puestos!!"
+	}
+	return ""
+}
 
 func (g *Game) rocketCaption(dst *ebiten.Image, in *interState) {
 	t := in.t
-	var line string
-	switch {
-	case t < 2:
-	case t < itDecel0:
-		line = "La última fiesta queda lejos. Muy, muy lejos."
-	case t < rkGuard:
-		line = "Para llegar hasta allí hace falta un cohete."
-	case t < rkTicket:
-		line = "Un cohete casero, todo hay que decirlo."
-	case t < rkBoard:
-		line = "Cuchillo válido como billete. Qué tiempos."
-	case t < rkCount0:
-		line = "Combustible: petardos. Piloto: cabreado."
-	case t < rkFizzle:
-		line = "Cuenta atrás..."
-	case t < rkKick:
-		line = "...¿Por qué siempre falla algo?"
-	case t < rkCount1:
-		line = "Un buen patadón y a otra cosa."
-	case t < rkLift:
-		line = "Segundo intento. Que nadie respire."
-	case t < rkSpace+1:
-		line = "¡¡Todos a sus puestos!!"
-	case t < rkFlash:
-		line = "Rumbo a la última fiesta."
-	}
-	if line != "" {
+	if line := rocketCaptionLine(t); line != "" {
 		w := g.textW(tr(line), 1.5) + 40
-		fillRect(dst, 480-w/2, 488, w, 32, rgba(0x000000, 170))
-		g.drawTextC(dst, line, 480, 495, rgb(0xf4f0ff), 1.5)
+		fillRect(dst, 480-w/2, 478, w, 32, rgba(0x000000, 170))
+		g.drawTextC(dst, line, 480, 485, rgb(0xf4f0ff), 1.5)
 	}
 	cam := rocketCam(t)
 	// the countdown, big, over the sky
-	count := func(t0, tick float64, from int) (string, bool) {
-		if t < t0 {
-			return "", false
+	if t >= rkCount0 && t < rkLift {
+		i := int((t - rkCount0) / rkTick0)
+		if i < 5 {
+			g.rocketNumber(dst, fmt.Sprint(5-i), (t-rkCount0)/rkTick0)
 		}
-		i := int((t - t0) / tick)
-		if i >= from {
-			return "", false
-		}
-		return fmt.Sprint(from - i), true
-	}
-	if s, ok := count(rkCount0, rkTick0, 5); ok && t < rkFizzle {
-		g.rocketNumber(dst, s, (t-rkCount0)/rkTick0)
-	}
-	if s, ok := count(rkCount1, rkTick1, 3); ok && t < rkLift {
-		g.rocketNumber(dst, s, (t-rkCount1)/rkTick1)
 	}
 	if t >= rkLift && t < rkLift+1.2 {
 		g.drawTextC(dst, "¡DESPEGUE!", 480, 110+cam*0, rgba(0xff6a8a, uint8(255*(1-(t-rkLift)/1.2))), 5)
 	}
-	if t >= rkFizzle && t < rkFizzle+1.5 {
-		g.drawTextC(dst, "pffffft...", rkX, 150, rgba(0xc8c8d8, uint8(255*(1-(t-rkFizzle)/1.5))), 2.6)
+	if t >= rkPum && t < rkPum+0.8 { // the stamp
+		k := 1 + 0.4*math.Exp(-(t-rkPum)*9)
+		g.drawTextC(dst, "¡PUM!", 480, 150, rgba(0xff5a3a, uint8(255*(1-(t-rkPum)/0.8))), 6*k)
 	}
+	g.rocketCard(dst, in)
 	// the talk
 	say := func(x, y float64, s string) { g.speechBubble(dst, x, y, s) }
 	if in.two {
 		g.rocketTwoSay(dst, in)
 	}
 	hx, hy, _ := g.rocketHeroPos(t)
-	h := rocketHeight(t)
+	gy := interGround + 14 - 34*interScale - 4
 	switch {
-	case t > 2 && t < itBoard0:
-		const per = 2.9
+	case t > 2 && t < rkScrollEnd-0.2:
+		const per = 1.4
 		k := int((t - 2) / per)
-		if u := t - 2 - float64(k)*per; u < 2.3 {
+		if u := t - 2 - float64(k)*per; u < 1.2 {
 			say(hx+10, hy-34*interScale-4, rocketMutters[k%len(rocketMutters)])
 		}
-	case t >= rkAsk && t < rkTicket-0.2:
-		say(in.guardX+10, interGround+14-34*interScale-4, "¡Su billete, por favor!")
-	case t >= rkTicket-0.2 && t < rkTicket+0.9:
-		g.drawKnifeFlash(dst, hx+30, hy-70)
-	case t >= rkTicket+0.9 && t < rkBoard:
-		say(in.guardX+10, interGround+14-34*interScale-4, "¡Válido! Pase usted.")
-	case t >= rkBoard+1.2 && t < rkBoard+2.6:
-		say(in.guardX+10, interGround+14-34*interScale-4, "¡Buen viaje!")
-	case t >= rkFizzle+0.6 && t < rkKick-0.3:
-		say(hx+10, hy-h+cam-34*interScale+70, "¿En serio?")
-	case t >= rkKick-0.9 && t < rkKick+0.5:
-		say(in.guardX+10, interGround+14-34*interScale-4, "Déjame a mí...")
+	case t >= rkAsk && t < rkTicket+0.4:
+		say(in.guardX+10, gy, "Billete, por favor.")
+	case t >= rkLook && t < rkLook+1.5:
+		say(in.guardX+10, gy, "¿1987? Qué antiguo.")
+	case t >= rkLook+1.5 && t < rkStamp:
+		say(hx+10, hy-34*interScale-4, "¿Y?")
+	case t >= rkPass && t < rkBoard+0.2:
+		say(in.guardX+10, gy, "¡Buen viaje!")
 	}
 }
 

@@ -19,7 +19,8 @@ import (
 // ---------------------------------------------------------------------------
 
 // mirrorBallIcons: the dance parties under a roof (or a party boat) that get a mirror ball if they have none.
-var mirrorBallIcons = map[string]bool{"house": true, "disco": true, "casino": true, "boat": true}
+// LAS VEGAS ("casino") is out since v1.6.1: its dance floor is in the open boulevard (no roof) and the ball covered the DJ.
+var mirrorBallIcons = map[string]bool{"house": true, "disco": true, "boat": true}
 
 const (
 	glintN    = 14   // specks per ball

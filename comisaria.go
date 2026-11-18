@@ -134,7 +134,7 @@ func genComisaria(rng *rand.Rand) *LevelDef {
 	for _, p := range [][2]float64{{190, 252}, {770, 252}, {300, 436}, {420, 436}} {
 		pl.at("lamp", p[0], p[1], 0)
 	}
-	pl.at("phone", 936, 180, 0)
+	// (no phone booth: in the police station nobody phones the police, comisaria_police.go)
 
 	// ---- the car parks: painted bays and the patrol cars of the five units, oil stains on the asphalt
 	for _, s := range comCarSpots {

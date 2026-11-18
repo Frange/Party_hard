@@ -50,7 +50,7 @@ var todLevels = map[string]bool{
 	// daytime parties
 	"ranch": true, "alcala": true, "guadalajara": true, "italy": true, "cake": true, // "cake": the OKTOBERFEZT (a fairground)
 	// night parties
-	"bull": true, "funfair": true, "stadium": true, "festival": true, "skate": true,
+	"bull": true, "stadium": true, "festival": true, "skate": true,
 	"circuit": true, "snow": true, "highway": true,
 }
 

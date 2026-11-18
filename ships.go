@@ -110,11 +110,17 @@ func genStation(rng *rand.Rand) *LevelDef {
 		// space things where the helipads were (space_props.go)
 		P("srocket", 80, 304), P("sdome", 196, 358), PV("swindow", 152, 196, 0), PV("swindow", 806, 196, 2),
 		P("ssatdish", 882, 292), P("smodule", 762, 352), PV("swindow", 470, 50, 1),
+		// v1.7.0: the alien guests' station (aliens_props.go): picture windows with planets on the hall's top wall,
+		// two teleporter tubes and two cryogenic pods
+		PV("swindow", 340, 142, 2), PV("swindow", 620, 142, 0),
+		P("steleport", 262, 332), P("steleport", 625, 302),
+		PV("scryopod", 205, 242, 0), PV("scryopod", 870, 250, 2),
 	}
 	d.Performers = []Perf{{Vec{480, 164}, "dj", DirDown}}
 	d.Roam = []Rect{R(250, 140, 460, 260), R(70, 180, 160, 180), R(730, 180, 160, 180), R(390, 50, 180, 70), R(390, 420, 180, 70)}
 	d.Dance = []Rect{R(388, 228, 184, 94)}
-	d.Glows = []Glow{{Vec{480, 275}, color.RGBA{60, 90, 220, 140}, 130, true}, {Vec{150, 270}, color.RGBA{80, 160, 255, 70}, 80, false}, {Vec{810, 270}, color.RGBA{80, 160, 255, 70}, 80, false}}
+	d.Glows = []Glow{{Vec{480, 275}, color.RGBA{60, 90, 220, 140}, 130, true}, {Vec{150, 270}, color.RGBA{80, 160, 255, 70}, 80, false}, {Vec{810, 270}, color.RGBA{80, 160, 255, 70}, 80, false},
+		{Vec{262, 318}, color.RGBA{90, 240, 230, 90}, 34, true}, {Vec{625, 288}, color.RGBA{90, 240, 230, 90}, 34, true}} // the teleporters
 	d.Guards = [][]Vec{{{290, 180}, {290, 360}}, {{670, 180}, {670, 360}}}
 	d.Doors = append(d.Doors, doorLog...)
 	d.Walls = append(d.Walls, voidWalls(stationShape, d.W, d.H)...)

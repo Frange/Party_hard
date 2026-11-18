@@ -422,9 +422,16 @@ func (g *Game) standDown(c *Cop) {
 	c.path = g.lvl.Path(c.pos, g.vehDoor(c))
 }
 
+// relieveCop: a higher group took over: c drops whatever he was doing and walks back to his vehicle now.
+func (g *Game) relieveCop(c *Cop) {
+	g.releaseCop(c)
+	c.state, c.wait = cLeave, 0
+	c.path = g.lvl.Path(c.pos, g.vehDoor(c))
+}
+
 // updateCordon: an officer who seals off the place walks slowly around it until his 20 s are done.
 func (g *Game) updateCordon(c *Cop, dt float64) {
-	if c.onSceneT >= copMinStay {
+	if c.onSceneT >= copMinStay && !jailHold { // never while a player is held (v1.8.0)
 		g.crewLeave(c) // the crew goes back together (copcrew.go)
 		return
 	}

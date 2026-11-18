@@ -407,7 +407,7 @@ func (g *Game) updateRex(dt float64) {
 	r.moving = false
 	// the player: caught if too near
 	for _, pl := range g.players() {
-		if !pl.dead && !g.invulnerable() && !pl.hidden && !g.lvl.InPool(pl.pos) && dist(Vec{r.pos.X, r.pos.Y - 6}, pl.pos) < 30 {
+		if !pl.dead && !g.safeFrom(pl) && !pl.hidden && !g.lvl.InPool(pl.pos) && dist(Vec{r.pos.X, r.pos.Y - 6}, pl.pos) < 30 {
 			if g.is2P() {
 				g.withPlayer(pl, func() { g.die("Te ha comido el T-Rex") })
 			} else {

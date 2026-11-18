@@ -79,6 +79,9 @@ func TestGenreSongsAreWellWritten(t *testing.T) {
 			gi, ok = afterDJTable[id] // the songs after the DJ (songs_afterdj.go)
 		}
 		if !ok {
+			gi, ok = themeGenreInfo(id) // the themed songs of every party (themesongs.go)
+		}
+		if !ok {
 			t.Errorf("%s: a song with no genre", id)
 		}
 		if gs.bpm < gi.lo || gs.bpm > gi.hi {
@@ -124,6 +127,9 @@ func TestGenreSongsAreWellWritten(t *testing.T) {
 func TestGenreSongsRenderClean(t *testing.T) {
 	ids := make([]string, 0, len(genreSongs))
 	for id := range genreSongs {
+		if strings.HasPrefix(id, "th_") {
+			continue // the 81 themed songs play only as written: TestThemeSongsRender checks them the same way, in parallel
+		}
 		ids = append(ids, id)
 	}
 	sort.Strings(ids)

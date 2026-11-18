@@ -114,10 +114,10 @@ func TestBalloonSeenWithFrozenProgress(t *testing.T) {
 	if !g.seen("seen_interlude15") {
 		t.Fatal("seen_interlude15 is not remembered")
 	}
-	if _, ok := g.interludeAfter(14); ok {
+	if _, ok := g.interludeAfter(campaignAtSlot(14)); ok {
 		t.Fatal("the balloon shows again")
 	}
-	for _, i := range []int{13, 15, 16} {
+	for _, i := range []int{campaignAtSlot(13), campaignAtSlot(15), campaignAtSlot(16)} {
 		if _, ok := g.interludeAfter(i); ok {
 			t.Errorf("level %d has an interlude", i)
 		}

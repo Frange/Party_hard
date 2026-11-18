@@ -47,7 +47,7 @@ const (
 // retired party: its medal stays in the save but it no longer counts, campaign_retired.go).
 func medalLevels() []string {
 	var out []string
-	for _, e := range campaignLevels {
+	for _, e := range campaignLevels { // (by index; the list order is campaignOrder, campaign_retired.go)
 		if e.icon != "" && e.icon != "jurassic" && !e.retired {
 			out = append(out, e.icon)
 		}
@@ -90,7 +90,7 @@ func (g *Game) medalOf(icon string) int {
 // goldCount: medals among the parties of the list now.
 func (g *Game) goldCount() int {
 	n := 0
-	for _, k := range medalLevels() {
+	for _, k := range medalLevels() { // = the icons of the rows of the party selector (TestStatsMatchSelectorRows)
 		if g.medalOf(k) == medalGold {
 			n++
 		}
@@ -293,6 +293,40 @@ func levelLineCX(cx, w float64) float64 {
 // levelMedalX: the medal of a row of the party list sits 8 px right of its centred name (label width w).
 func levelMedalX(cx, w float64) float64 { return float64(int(cx + w/2 + 8)) }
 
+// levelWonMarkX: the little "won" check of a row of the party list sits 6 px right of where its medal ends (the island
+// has no medal: its check takes the medal's place). v1.8.0: "won" and "gold medal" are different things.
+func levelWonMarkX(cx, w float64, medal bool) float64 {
+	x := levelMedalX(cx, w)
+	if medal {
+		x += medalIconW + 6
+	}
+	return x
+}
+
+const wonMarkW, wonMarkH = 7.0, 6.0
+
+// drawWonMark: a small green pixel check (7 x 6), top left at x, y; a dark edge keeps it readable on any colour.
+func drawWonMark(dst *ebiten.Image, x, y float64) {
+	x, y = float64(int(x)), float64(int(y))
+	pts := [][2]float64{{0, 3}, {1, 4}, {2, 5}, {3, 4}, {4, 3}, {5, 2}, {6, 1}, {6, 0}} // the stroke
+	for _, p := range pts {
+		fillRect(dst, x+p[0]-1, y+p[1], 3, 1, rgba(0x06140c, 200)) // shadow row, one pixel either side
+	}
+	for _, p := range pts {
+		fillRect(dst, x+p[0], y+p[1], 1, 1, rgb(0x5cd88a))
+	}
+}
+
+// levelWon: has the party at campaign index i been won (stat won_N)? The secret island is the 'island' row of the list
+// (won_island, or its ending already seen in older saves).
+func (g *Game) levelWon(i int) bool {
+	return g.progress.Stats[fmt.Sprintf("won_%d", i)] > 0
+}
+
+func (g *Game) islandWon() bool {
+	return g.progress.Stats["won_island"] > 0 || g.progress.Stats["seen_end2"] > 0
+}
+
 // drawMedal paints a small pixel medal (ribbon + disc) with its top left corner at x, y: medalIconW x medalIconH.
 func drawMedal(dst *ebiten.Image, x, y float64, m int) { drawMedalS(dst, x, y, m, 1) }
 
@@ -367,7 +401,7 @@ func (c *pcv) medal(x, y, m int) {
 }
 
 func init() {
-	medal := Trophy{medalTrophy, "Bañado en oro", "Consigue la medalla de todas las fiestas: gánalas cumpliendo su objetivo (la Isla Nublada no cuenta).",
+	medal := Trophy{medalTrophy, "Bañado en oro", "Consigue la medalla de todas las fiestas: gánalas cumpliendo su objetivo.",
 		medalStat, len(medalLevels()), evr("medal:goldall", "Vitrina de oro", "Tus medallas brillan en la lista de fiestas. La gloria no se come, pero luce mucho.")}
 	at := len(trophyList)
 	for i, t := range trophyList {
@@ -379,7 +413,7 @@ func init() {
 	trophyList = append(append(trophyList[:at:at], medal), rest...)
 	for k, v := range map[string]string{
 		"Bañado en oro": "Dipped in gold",
-		"Consigue la medalla de todas las fiestas: gánalas cumpliendo su objetivo (la Isla Nublada no cuenta).": "Get the medal of every party: win each one meeting its goal (Isla Nublada does not count).",
+		"Consigue la medalla de todas las fiestas: gánalas cumpliendo su objetivo.": "Get the medal of every party: win each one meeting its goal.",
 		"Vitrina de oro": "Golden showcase",
 		"Tus medallas brillan en la lista de fiestas. La gloria no se come, pero luce mucho.": "Your medals shine on the party list. You can't eat glory, but it looks great.",
 		"MEDALLA":         "MEDAL",

@@ -30,7 +30,7 @@ import (
 type auditExc struct{ screen, a, b, why string }
 
 var auditAllow = []auditExc{
-	{"", "PARTY", "HARDY", "the two words of the logo are one stacked block"},
+	{"", "PARTY", "ROCK!", "the two words of the logo are one stacked block"},
 	{"", "=Z", "=Z", "the Zs of the sleeper in the bedroom scenery float over each other"},
 }
 
@@ -48,6 +48,7 @@ var auditSpanishHints = []string{": saltar", ": salir", "volver al menú", "Otra
 
 var auditSpanishOK = []auditExc{
 	{"", "César", "", "a tester's name in the credits"},
+	{"", "You beat Isla Nublada (Parque Fiestásico).", "", "names of the last party: proper names, never translated (debugprize.go)"},
 }
 
 // auditProperName: a character, band or Flan Guys name is the same in both languages (ipnames.go), accents included.
@@ -282,7 +283,12 @@ func auditReset(g *Game) {
 	g.challenge = false
 	g.shopBuyOpen, g.shopBuyFocus = false, false
 	g.dc, g.dcArm = nil, nil
-	g.rt = nil // the RETO (reto.go)
+	g.rt = nil               // the RETO (reto.go)
+	g.hud.info = hudInfoNone // the detail box of the RETO / OBJ chip (hudinfo.go)
+	hudInfoCursorFn = ebiten.CursorPosition
+	if auditObjSet { // a shot armed the objective of the level: put the one of the game back
+		g.obj, auditObjSet = auditObjSaved, false
+	}
 	g.end, g.intro, g.title = nil, nil, nil
 	g.showCredits, g.trophyOv, g.debugMenu, g.helpOv = false, false, false, false
 	goalDet = goalDetailState{} // the OBJETIVOS detail window (goal_detail.go)
@@ -301,8 +307,24 @@ func auditReset(g *Game) {
 	dbgTwoPlayers = false
 	wardKind, wardKiller, wardRow = 0, "", 0
 	g.progress.Escapes = 0
+	g.progress.DebugPrize, g.dbgSel = 0, 0 // the DEBUG prize popup and the DEBUG screen row (debugprize.go)
 	bubbleReqs = nil
 	g.lvl.graded = true // gradeBG reads pixels, which cannot be done without a window
+}
+
+var (
+	auditObjSet   bool
+	auditObjSaved *objRun
+)
+
+// auditArmObj: the objective of the level armed for a shot (auditReset puts the game's one back).
+func auditArmObj(g *Game) {
+	if !auditObjSet {
+		auditObjSet, auditObjSaved = true, g.obj
+	}
+	if o := objectiveFor(g.lvl.Def.Icon); o != nil {
+		g.obj = &objRun{o: o, n: map[string]int{}}
+	}
 }
 
 func auditPlay(g *Game, two bool) {
@@ -355,6 +377,18 @@ func auditShots() []auditShot {
 			})
 		}
 	}
+	for _, sel := range []int{0, 99} { // the DEBUG screen (first row, and the last: Volver al menú)
+		sel := sel
+		add(fmt.Sprintf("debug screen sel=%d", sel), true, func(g *Game) {
+			auditReset(g)
+			g.debugMenu, g.mode = true, ModeDebug
+			g.dbgSel = minI(sel, len(g.debugRows())-1)
+		})
+	}
+	add("debug prize popup", true, func(g *Game) {
+		auditReset(g)
+		g.progress.DebugPrize, g.mode = debugPrizePending, ModeMenu
+	})
 	add("title", false, func(g *Game) {
 		auditReset(g)
 		g.startTitle()
@@ -385,6 +419,30 @@ func auditShots() []auditShot {
 			g.run.chainN[0], g.run.chainLast[0] = 12, g.time
 			g.p.item = "poison"
 			g.p.suitT = suitDuration
+		})
+	}
+	for _, two := range []bool{false, true} { // the detail box of the RETO / OBJ chips (hudinfo.go), open and on hover
+		for _, kind := range []int{hudInfoReto, hudInfoObj} {
+			two, kind := two, kind
+			add(fmt.Sprintf("HUD chip detail box kind=%d players=%v", kind, two), false, func(g *Game) {
+				auditPlay(g, two)
+				auditArmObj(g)
+				g.rt = &retoRun{idx: 2}
+				g.p.item = "poison"
+				g.hud.info = kind
+			})
+		}
+		two := two
+		add(fmt.Sprintf("HUD chip hover hint players=%v", two), false, func(g *Game) {
+			auditPlay(g, two)
+			auditArmObj(g)
+			g.rt = &retoRun{idx: 2}
+			for _, b := range g.hudChipBoxes() {
+				if b.c.info == hudInfoObj {
+					x, y := int(b.x+2), int(b.y+4)
+					hudInfoCursorFn = func() (int, int) { return x, y }
+				}
+			}
 		})
 	}
 	add("HUD with RETO DE HOY (time + icons) players=1", false, func(g *Game) {

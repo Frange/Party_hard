@@ -248,12 +248,12 @@ func vipSnapshot() map[string]bool {
 // vipPlan: level title -> the VIP that suits its theme (a light preference, see vipPick). The zone itself is
 // random (vipRoll); any level where vipPlace finds room may get one.
 var vipPlan = map[string]string{
-	"PLAZA DE TOROS":        "king",
-	"PARÍS":                 "pope",
-	"FESTIVAL":              "rockstar",
-	"PARQUE DE ATRACCIONES": "president",
-	"ESTACIÓN DE ESQUÍ":     "oil",
-	"CRUCERO NOCTURNO":      "yakuza",
+	"PLAZA DE TOROS":    "king",
+	"PARÍS":             "pope",
+	"FESTIVAL":          "rockstar",
+	vegasTitle:          "president", // v1.7.0: the PARQUE DE ATRACCIONES (retired) had him
+	"ESTACIÓN DE ESQUÍ": "oil",
+	"CRUCERO NOCTURNO":  "yakuza",
 }
 
 // suitPlan: gold suits lying around outside the VIP zone, by title (the zone itself always has one).
@@ -401,6 +401,7 @@ type vipZone struct {
 	chaseP      *Player // whom the staff is after (the warning ladder)
 	alarmed     bool
 	called      bool
+	drags       []*vipDragJob // players being dragged out by a guard (vipdrag.go)
 	// shapes and the mini VIP party (vipshape.go); legacy = the classic carpet with its old layout
 	legacy   bool
 	shape    int
@@ -573,12 +574,15 @@ func vipPlaceStyle(def *LevelDef, id string, st vipStyle) (*LevelDef, *vipZone) 
 		for y := 80.0; y+depth+50 < l.H; y += 8 {
 			for x := 36.0; x+w+36 < l.W; x += 8 {
 				in := Rect{x, y, w, depth}
+				if l.vipAreaWhy(in) != "" { // most sites fail here: the cordon and the suit are laid out only after
+					continue
+				}
 				pieces := vipCordonCells(x, y, cells, gate)
 				loot := Vec{in.X + in.W/2 - 8, in.Y + 0.4*in.H}
 				if !try.legacy {
 					loot = vipShapeLayout(x, y, cells, gate, try.cols, wantV, wantI).loot
 				}
-				if l.vipSiteWhyP(in, x+vipSeg*(float64(gate.c)+0.5), pieces, loot, reach) != "" {
+				if l.vipSiteRestWhy(in, x+vipSeg*(float64(gate.c)+0.5), pieces, loot, reach) != "" {
 					continue
 				}
 				ca := in.Grow(14)
@@ -687,17 +691,21 @@ func (l *Level) vipSiteWhy(in Rect, nS int, reach []bool) string {
 
 // vipSiteWhyP: the checks of vipSiteWhy for any shape (its gate x, its cordon pieces and where its suit lies).
 func (l *Level) vipSiteWhyP(in Rect, gx float64, pieces []vipPiece, loot Vec, reach []bool) string {
+	if why := l.vipAreaWhy(in); why != "" {
+		return why
+	}
+	return l.vipSiteRestWhy(in, gx, pieces, loot, reach)
+}
+
+// vipAreaWhy: the checks of vipSiteWhyP that depend only on the carpet rectangle (r1..r9). vipPlaceStyle asks it
+// first, before it lays out the cordon and the suit of a site, so the thousands of rejected sites cost little.
+func (l *Level) vipAreaWhy(in Rect) string {
 	area := Rect{in.X - 14, in.Y - 22, in.W + 28, in.H + 22 + 40}
 	if area.X < 24 || area.Y < 70 || area.X+area.W > l.W-24 || area.Y+area.H > l.H-24 {
 		return "r1"
 	}
-	for y := area.Y; y <= area.Y+area.H; y += 8 {
-		for x := area.X; x <= area.X+area.W; x += 8 {
-			p := Vec{x, y}
-			if !l.Free(p) || l.badGround(p) || l.InPool(p) {
-				return "r2"
-			}
-		}
+	if l.vipAreaBad(area) {
+		return "r2"
 	}
 	for _, d := range l.Def.Dance {
 		if d.Grow(14).Hits(area) {
@@ -731,6 +739,11 @@ func (l *Level) vipSiteWhyP(in Rect, gx float64, pieces []vipPiece, loot Vec, re
 			return "r9"
 		}
 	}
+	return ""
+}
+
+// vipSiteRestWhy: the checks of vipSiteWhyP that need the gate, the cordon pieces and the suit (r10, r11, suit).
+func (l *Level) vipSiteRestWhy(in Rect, gx float64, pieces []vipPiece, loot Vec, reach []bool) string {
 	front := Vec{gx, in.Y + in.H + 34}
 	if !reach[int(front.Y/navCell)*l.cw+int(front.X/navCell)] {
 		return "r10"
@@ -841,7 +854,7 @@ func (g *Game) vipIntruder(z *vipZone) *Player {
 		if p == nil || p.dead || p.hidden || p.jail.held || p.suitT > 0 || p.passT > 0 {
 			continue
 		}
-		if p.vipImmT > 0 {
+		if p.vipImmT > 0 || z.dragOf(p) != nil {
 			continue
 		}
 		if z.touches(p) {
@@ -888,6 +901,7 @@ func (g *Game) updateVIP(dt float64) {
 		}
 	}
 	g.vipGuestWatch(z, dt)
+	g.vipDragWatch(z)
 	// shift clock: stops while the staff is alarmed
 	alarmed := false
 	for _, gd := range g.guards {
@@ -914,7 +928,7 @@ func (g *Game) vipAlarm(at Vec) {
 	z.chaseP = g.nearestPlayer(at)
 	i := 0
 	for _, gd := range g.guards {
-		if gd.vip == 0 || gd.dead {
+		if gd.vip == 0 || gd.dead || z.dragBy(gd) != nil {
 			continue
 		}
 		if gd.vip == vipBoss {
@@ -968,6 +982,9 @@ func (g *Game) updateVIPGuard(gd *Guard, dt float64) bool {
 	}
 	if gd.vip == vipBoss {
 		g.updateVIPBoss(gd, z, dt)
+		return true
+	}
+	if g.vipDragStep(gd, z, dt) { // hauling a player out of the zone (vipdrag.go)
 		return true
 	}
 	if g.vipEscalates() && (gd.state == gdReact || gd.state == gdChase) {
@@ -1315,4 +1332,60 @@ func vipIDs() []string {
 	}
 	sort.Strings(out)
 	return out
+}
+
+// vipGroundBad: the r2 test of a point (a wall or a solid prop, ground where nothing is planted, a pool).
+func (l *Level) vipGroundBad(p Vec) bool { return !l.Free(p) || l.badGround(p) || l.InPool(p) }
+
+// vipAreaBad: is any point of the 8 px grid of the area bad (the r2 test of vipAreaWhy)? The zone search asks it for
+// thousands of sites per style (it took up to a second when a party was retried, v1.6.0): the points of its grid are
+// tested once per level and counted in a summed-area table, so each site costs four reads. The level of a search is
+// built for it and never changes while it runs. Off that grid it walks the points as before.
+func (l *Level) vipAreaBad(area Rect) bool {
+	nx, ny := 0, 0
+	for x := area.X; x <= area.X+area.W; x += 8 {
+		nx++
+	}
+	for y := area.Y; y <= area.Y+area.H; y += 8 {
+		ny++
+	}
+	ix, iy := int(area.X), int(area.Y)
+	if float64(ix) == area.X && float64(iy) == area.Y && ix >= 0 && iy >= 0 {
+		if l.vipSAT == nil {
+			l.vipBuildSAT(ix%8, iy%8)
+		}
+		if ix%8 == l.vipSATOX && iy%8 == l.vipSATOY {
+			cx0, cy0 := (ix-l.vipSATOX)/8, (iy-l.vipSATOY)/8
+			if cx0+nx <= l.vipSATW && cy0+ny <= l.vipSATH {
+				w := l.vipSATW + 1
+				at := func(cx, cy int) int32 { return l.vipSAT[cy*w+cx] }
+				return at(cx0+nx, cy0+ny)-at(cx0, cy0+ny)-at(cx0+nx, cy0)+at(cx0, cy0) > 0
+			}
+		}
+	}
+	for y := area.Y; y <= area.Y+area.H; y += 8 {
+		for x := area.X; x <= area.X+area.W; x += 8 {
+			if l.vipGroundBad(Vec{x, y}) {
+				return true
+			}
+		}
+	}
+	return false
+}
+
+// vipBuildSAT: the summed-area table of the bad points (ox+8i, oy+8j) of the level.
+func (l *Level) vipBuildSAT(ox, oy int) {
+	gw, gh := int(l.W)/8+1, int(l.H)/8+1
+	w := gw + 1
+	sat := make([]int32, w*(gh+1))
+	for j := 0; j < gh; j++ {
+		var row int32
+		for i := 0; i < gw; i++ {
+			if l.vipGroundBad(Vec{float64(ox + 8*i), float64(oy + 8*j)}) {
+				row++
+			}
+			sat[(j+1)*w+i+1] = sat[j*w+i+1] + row
+		}
+	}
+	l.vipSAT, l.vipSATW, l.vipSATH, l.vipSATOX, l.vipSATOY = sat, gw, gh, ox, oy
 }

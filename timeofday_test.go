@@ -227,22 +227,22 @@ func TestTimeOfDayTorchOnlyAtNight(t *testing.T) {
 	dd := dbgDawn
 	t.Cleanup(func() { dbgDawn = dd })
 	for _, k := range []string{"day", "dusk", "night"} {
-		g := todGame(t, "funfair", k)
+		g := todGame(t, "skate", k) // (v1.7.0: the funfair was retired)
 		tr := partyTraitsOf(g.lvl.Def, g.levelIdx)
 		el := ev.Eligible(g, tr)
 		st := flashStart(g, &partyAct{})
 		if night := k == "night"; el != night || (st && !night) {
-			t.Errorf("funfair %s: torch eligible %v start %v", k, el, st)
+			t.Errorf("skate %s: torch eligible %v start %v", k, el, st)
 		}
 		sight := g.blackoutSight()
 		if sight != 1 {
-			t.Errorf("funfair %s: the sight changed (%.2f)", k, sight)
+			t.Errorf("skate %s: the sight changed (%.2f)", k, sight)
 		}
 		dbgDawn = 40
 		g.weatherLevelReset()
 		g.updateWeather(0.1)
 		if e := g.dawnE(); (e > 0) != (k == "night") {
-			t.Errorf("funfair %s: dawn %.2f", k, e)
+			t.Errorf("skate %s: dawn %.2f", k, e)
 		}
 		dbgDawn = -1
 	}

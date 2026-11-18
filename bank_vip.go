@@ -123,10 +123,12 @@ func (g *Game) bankDown() int {
 	return n
 }
 
-// bankKill: killGuest (game.go) is about to kill gu: if it is a VIP of the vault, his bonus and his card.
-func (g *Game) bankKill(gu *Guest) {
+// bankKill: killGuest (game.go) is about to kill gu: if it is a VIP of the vault, his bonus and his card. Only a kill
+// of the player (his hands, poison, traps: mine) pays: a car, a train or a killer is never the player's (v1.6.1, runover.go);
+// the medal still counts the VIPs down by anybody (bankDown).
+func (g *Game) bankKill(gu *Guest, mine bool) {
 	st := g.bankState()
-	if st == nil || gu == nil || gu.out() {
+	if st == nil || gu == nil || gu.out() || !mine {
 		return
 	}
 	for _, v := range st.vips {
@@ -191,6 +193,7 @@ func (g *Game) bankTick() {
 
 // drawBank: a small gold crown over each VIP of the vault still alive (draw.go, next to the casino's).
 func (g *Game) drawBank(dst *ebiten.Image) {
+	g.drawBankClock(dst) // the hands of the clock of the facade, at the real time (bank_clock.go)
 	if g.mode != ModePlay {
 		return
 	}

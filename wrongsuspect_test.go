@@ -56,6 +56,9 @@ func blameGame(t *testing.T, level int, seed int64, two bool) *Game {
 	g.rng = rand.New(rand.NewSource(seed))
 	g.loadLevel(level)
 	g.rng = rand.New(rand.NewSource(seed))
+	// no street traffic: since v1.6.1 a car runs over the officers too (runover.go); a run-over officer ended the
+	// first call and the next one was not "the first of the party" any more
+	g.amb, g.ambT = nil, 1e9
 	g.mode = ModePlay
 	g.titleT = 0
 	g.god = true

@@ -10,7 +10,7 @@ import (
 // ---------------------------------------------------------------------------
 // GIRO 58 · OLEAJE (BARCO PIRATA and CRUCERO NOCTURNO). Some parties (swayChance) the sea is rough and the ship
 // rocks from side to side (a period of 7-10 s, stronger and calmer by turns):
-//   - the view rocks with it: the whole world moves a few whole pixels on screen (swayCamX/Y), never the collisions
+//   - the view does NOT rock (the sea and the sky stay still; camOff is zero)
 //   - the guests stagger: walking or standing they lean to the low side and wobble (drawing only)
 //   - when it leans hard, what is loose on the deck slides a little to the low side: the guests standing about,
 //     the bodies and the weapons on the floor. Each step checks the place is free (twistFree: inside the level,
@@ -20,7 +20,6 @@ import (
 
 const (
 	swayChance = 0.7
-	swayCamX   = 3.0  // px the view rocks to each side
 	swayPush   = 7.0  // px/s of slide at the steepest lean
 	swayLoose  = 0.45 // from this lean on things slide
 )
@@ -156,11 +155,9 @@ func (s *twistSway) tick(g *Game, dt float64) {
 	}
 }
 
-// camOff: the view rocks with the ship (whole pixels, applied by draw.go).
-func (s *twistSway) camOff(g *Game) Vec {
-	tl := s.tilt(g.time)
-	return Vec{swayCamX * tl, math.Abs(tl)}
-}
+// camOff: the view stays still (the player found the rocking background sickening): the swell only shows in the
+// staggering guests, the sliding things and the shade of the deck, never in the sea, the sky or the camera.
+func (s *twistSway) camOff(g *Game) Vec { return Vec{} }
 
 // guestDraw: they lean to the low side and wobble while they walk (drawing only).
 func (s *twistSway) guestDraw(g *Game, gu *Guest, pos *Vec, _ *float64, _ *Dir) {

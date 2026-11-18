@@ -50,7 +50,7 @@ func TestMarginsGoalsScreen(t *testing.T) {
 		tabs := g.goalTabRects()
 		title := mtext(g, "title", "OBJETIVOS", 244, 66, 1.6)
 		counter := mtext(g, "counter", "9999 / 9999", 770, 66, 1.6)
-		cards := mrect{"cards", albumX0, albumY0, 5*albumCardW + 4*albumGapX, albumRows*albumCardH + (albumRows-1)*albumGapY}
+		cards := mrect{"cards", albumX0, albumY0, albumCols*albumCardW + (albumCols-1)*albumGapX, albumRows*albumCardH + (albumRows-1)*albumGapY}
 		list := mrect{"list", trophyGridX, trophyGridY, trophyGridW, trophyGridH}
 		detail := mrect{"detail", trophyGridX, trophyInfoY, trophyGridW, 30}
 		hint := mtext(g, "hint", tr("Los premios se usan desde la TIENDA, en su lista (marcados con TROFEO)."), trophyGridX, trophyInfoY+40, 1)

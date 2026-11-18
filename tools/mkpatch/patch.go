@@ -146,7 +146,7 @@ func platformName(p string) string {
 }
 
 func patchFileName(platform, from, to string) string {
-	return fmt.Sprintf("PartyHardy-Parche-%s-%s-a-%s.zip", platformName(platform), from, to)
+	return fmt.Sprintf("PartyRock-Parche-%s-%s-a-%s.zip", platformName(platform), from, to)
 }
 
 // keyFiles: files of the base whose sha256 the tester can compare before applying the patch.
@@ -169,7 +169,7 @@ func leemeText(base, next Manifest, d Diff, changes string) string {
 	from, to, plat := base.Version, next.Version, next.Platform
 	var b strings.Builder
 	w := func(s string, a ...any) { fmt.Fprintf(&b, s+"\n", a...) }
-	w("PARTY HARDY - PARCHE %s  v%s -> v%s", platformName(plat), from, to)
+	w("PARTY ROCK! - PARCHE %s  v%s -> v%s", platformName(plat), from, to)
 	w("==========================================================")
 	w("")
 	w("[ES] ESTE PARCHE SOLO SIRVE PARA LA VERSIÓN v%s EXACTA (mira VERSION.txt en la carpeta del juego;", from)
@@ -193,8 +193,10 @@ func leemeText(base, next Manifest, d Diff, changes string) string {
 	w("  5. Abre el juego: abajo a la derecha del menú debe poner v.%s.", to)
 	if plat == "mac" {
 		w("  En Mac, si dice que la app está dañada o no se puede abrir: clic derecho > Abrir (una vez), o en Terminal:")
-		w("     xattr -dr com.apple.quarantine PartyHardy.app PartyHardyEditor.app")
+		w("     xattr -dr com.apple.quarantine PartyRock.app PartyRockEditor.app")
 	}
+	w("  El juego se llama ahora Party Rock!: los ejecutables nuevos son PartyRock(.exe/.app) y PartyRockEditor(.exe/.app);")
+	w("  los antiguos PartyHardy* salen en REMOVIDOS.txt (bórralos). Tu carpeta assets y tu partida siguen siendo las mismas.")
 	w("  Los ficheros LEEME_ACTUALIZAR.txt, REMOVIDOS.txt y VERIFICAR_BASE.txt pueden borrarse después.")
 	w("")
 	w("[EN] THIS PATCH ONLY WORKS ON VERSION v%s EXACTLY (see VERSION.txt in the game folder; VERIFICAR_BASE.txt", from)
@@ -215,8 +217,10 @@ func leemeText(base, next Manifest, d Diff, changes string) string {
 	w("  5. Open the game: the main menu shows v.%s in the bottom right corner.", to)
 	if plat == "mac" {
 		w("  On Mac, if it says the app is damaged or cannot be opened: right click > Open (once), or in Terminal:")
-		w("     xattr -dr com.apple.quarantine PartyHardy.app PartyHardyEditor.app")
+		w("     xattr -dr com.apple.quarantine PartyRock.app PartyRockEditor.app")
 	}
+	w("  The game is now called Party Rock!: the new executables are PartyRock(.exe/.app) and PartyRockEditor(.exe/.app);")
+	w("  the old PartyHardy* ones are listed in REMOVIDOS.txt (delete them). Your assets folder and your save stay the same.")
 	w("  LEEME_ACTUALIZAR.txt, REMOVIDOS.txt and VERIFICAR_BASE.txt can be deleted afterwards.")
 	w("")
 	w("Contenido / Content: %d nuevos/new, %d cambiados/changed, %d a borrar/to delete.", len(d.Added), len(d.Changed), len(d.Removed))
@@ -235,9 +239,9 @@ func verificarText(base Manifest) string {
 	w := func(s string, a ...any) { fmt.Fprintf(&b, s+"\n", a...) }
 	w("VERIFICAR LA VERSIÓN BASE / CHECK THE BASE VERSION  (v%s, %s)", base.Version, platformName(base.Platform))
 	w("")
-	w("[ES] Antes de aplicar el parche, VERSION.txt de tu carpeta del juego debe decir: Party Hardy v%s", base.Version)
+	w("[ES] Antes de aplicar el parche, VERSION.txt de tu carpeta del juego debe decir: %s v%s", base.Game, base.Version)
 	w("     Para comprobarlo a fondo compara el SHA-256 de estos ficheros con los de abajo:")
-	w("[EN] Before applying the patch, VERSION.txt in your game folder must say: Party Hardy v%s", base.Version)
+	w("[EN] Before applying the patch, VERSION.txt in your game folder must say: %s v%s", base.Game, base.Version)
 	w("     For a thorough check compare the SHA-256 of these files with the ones below:")
 	if base.Platform == "mac" {
 		w("     Mac (Terminal, dentro de la carpeta del juego / inside the game folder):  shasum -a 256 <fichero/file>")

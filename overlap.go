@@ -44,7 +44,8 @@ func propPriority(name string) int {
 	case "stage", "jp_gate", "booth", "bungalow", "stands", "eiffel", "ferris", "carousel", "coaster", "chalet", "crypt", "goal", "goalv",
 		"screen", "halfpipe", "skatebowl", "lift", "igloo", "jp_lab", "jp_rotunda", "jp_tower", "jp_control", "jp_lighthouse", "fountain",
 		"lifeguard", "liberty", "obelisk", "tent",
-		"gdl_fountain", "gdl_park", "gdl_pergola": // the landmarks of GUADALAJARA: no VIP carpet sweeps them away
+		"gdl_fountain", "gdl_park", "gdl_pergola", // the landmarks of GUADALAJARA: no VIP carpet sweeps them away
+		"mia_hotel", "mia_shell", "mia_tower": // nor the hotels, the band shell and the lifeguard hut of MIAMI BEACH
 		return 4
 	case "phone", "techphone", "toilet", "portapotty", "dj", "bar", "punch", "buffet", "bowl", "checkout", "jukebox", "stall",
 		"poisonbottle", "disguisebag":
@@ -367,6 +368,9 @@ func (g *geoProp) clashes(d *LevelDef, others []*geoProp, skip *geoProp) bool {
 			continue
 		}
 		if pairClash(g.in.Kind, g.k, g.foot, g.base, o.in.Kind, o.k, o.foot, o.base) {
+			return true
+		}
+		if boothsTooClose(g.in.Kind, g.k, g.foot, o.in.Kind, o.k, o.foot) { // booths keep their distance (boothspacing.go)
 			return true
 		}
 	}

@@ -91,6 +91,12 @@ func mergeJokes(bank DialogueBank) {
 // about the place.
 func (g *Game) chatterLine(gu *Guest) string {
 	l := g.chatterBase(gu)
+	if v := g.localTalk(gu); v != "" { // locallang.go: a local of the place speaks its language (own dice)
+		return v
+	}
+	if v := g.alienTalk(gu); v != "" { // aliens.go: the aliens of the space station (own dice)
+		return v
+	}
 	if v := g.venueTalk(); v != "" { // venuelines.go: its own dice, g.rng above is untouched
 		return v
 	}

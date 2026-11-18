@@ -105,7 +105,7 @@ func waysKeys(ws []kidWay) []string {
 func TestKidStreetVariedWaysNeverTrapped(t *testing.T) {
 	for _, seed := range []int64{3, 11} {
 		for idx := range campaignLevels {
-			if !kidStreetWant[idx+1] {
+			if !kidStreetWant[campaignSlotOf(idx)+1] { // (kidStreetWant goes by row of the list, v1.7.0)
 				continue
 			}
 			kidStreetSeed(t, seed*131+int64(idx))

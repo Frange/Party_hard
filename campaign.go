@@ -3,8 +3,8 @@ package main
 import "fmt"
 
 // ---------------------------------------------------------------------------
-// The 28 fixed campaign scenarios (two retired, campaign_retired.go), always in this order, unlocked one at a
-// time by finishing the previous one (see progress.go). Everything else
+// The 28 fixed campaign scenarios (three retired, campaign_retired.go). Their index is their save key; the LIST
+// order (and the unlock chain: one at a time by finishing the previous one, progress.go) is campaignOrder. Everything else
 // (extraLevels below, plus a second roll of every campaign kind with a
 // different seed) only feeds the free "random" mode and never gates
 // progress.
@@ -38,7 +38,9 @@ var campaignLevels = []campaignEntry{
 	// progress_migrate.go (CampaignRev 5)
 	{kind: "alcala", seed: 577, title: alcalaTitle, icon: "alcala"},
 	{kind: "yacht", seed: 149, title: "CRUCERO NOCTURNO", icon: "boat"},
-	{kind: "funfair", seed: 107, title: "PARQUE DE ATRACCIONES", icon: "funfair"},
+	// PARQUE DE ATRACCIONES: retired in v1.7.0 (user: "eliminar el Parque de atracciones"; campaign_retired.go). It keeps
+	// its index 8, its won_8, its editor key c09_funfair and its medal entry, so no save breaks; it is never shown.
+	{kind: "funfair", seed: 107, title: "PARQUE DE ATRACCIONES", icon: "funfair", retired: true},
 	{kind: "stadium", seed: 59, title: "ESTADIO", icon: "stadium"},
 	{kind: "club", seed: 23, title: "DISCOTECA", icon: "disco", retired: true}, // retired in v1.4.0 (campaign_retired.go)
 	// COMISARÍA (v1.5.0, comisaria.go) took the place of the FESTIVAL: same index, same icon "festival", same won_N,
@@ -68,6 +70,39 @@ var campaignLevels = []campaignEntry{
 	{kind: "pirate", seed: 613, title: "BARCO PIRATA", icon: "pirate"},
 	// RULE: the last two parties are ALWAYS the space station and then the secret island (jurassic.go, not listed here).
 	{kind: "station", seed: 239, title: "ESTACIÓN ESPACIAL", icon: "station"},
+}
+
+// campaignOrder (v1.7.0, CampaignRev 7): the order of the party LIST, by icon. The index of a party in campaignLevels
+// is its save key (won_N, the editor key cNN_icon, the numbered mp3 N_*, -level N) and never moves; this list only
+// decides in which order the parties are shown, numbered and unlocked (campaign_retired.go campaignSlots). A party
+// that is not retired and is missing here is appended at the end (before the station) so nothing gets lost.
+// RULE: the space station is always the last one; the secret island comes after it (outside the list).
+var campaignOrder = []string{
+	"house",       //  1 FIESTA EN CASA
+	"boat",        //  2 CRUCERO NOCTURNO
+	"ranch",       //  3 BARCELONA
+	"stadium",     //  4 ESTADIO
+	"circuit",     //  5 CIRCUITO DE NASHCAR
+	"beach",       //  6 MIAMI BEACH
+	"guadalajara", //  7 GUADALAJARA
+	"bull",        //  8 PLAZA DE TOROS
+	"neon",        //  9 BANCO
+	"casino",      // 10 LAS VEGAS
+	"snow",        // 11 ESTACIÓN DE ESQUÍ
+	"alcala",      // 12 ALCALÁ DE HENARES
+	"highway",     // 13 AUTOPISTA
+	"italy",       // 14 ITALIA
+	"skate",       // 15 SKATE PARK
+	"hockey",      // 16 PISTA DE HOCKEY
+	"eiffel",      // 17 PARÍS
+	"train",       // 18 ESTACIÓN DE TREN
+	"cake",        // 19 OKTOBERFEZT
+	"roof",        // 20 FIESTA EN LA AZOTEA
+	"pirate",      // 21 BARCO PIRATA
+	"grave",       // 22 CEMENTERIO
+	"disco70",     // 23 DISCO SETENTERA
+	"festival",    // 24 COMISARÍA
+	"station",     // 25 ESTACIÓN ESPACIAL
 }
 
 // legacyStationKey: the editor override name of the space station in the 21-party campaign.

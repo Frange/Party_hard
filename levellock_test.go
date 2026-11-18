@@ -20,7 +20,7 @@ func TestPartyListHidesLockedParties(t *testing.T) {
 					sh := auditShot{fmt.Sprintf("open=%d two=%v sel=%d", open, two, sel), func(g *Game) {
 						auditReset(g)
 						twoPlayerMode, dbgTwoPlayers = two, two
-						g.progress.Unlocked = campaignAtSlot(open-1) + 1
+						g.progress.Unlocked = open // (CampaignRev 7: rows of the list)
 						g.mode = ModeLevelSelect
 						g.menuSel = sel
 					}, true}
@@ -91,13 +91,13 @@ func TestRandomModeOnlyReachedVenues(t *testing.T) {
 		t.Fatal("no reroll of a campaign party was found in the random pool")
 	}
 	for _, open := range []int{1, 12, campaignShown()} {
-		g.progress.Unlocked = campaignAtSlot(open-1) + 1
+		g.progress.Unlocked = open // (CampaignRev 7: rows of the list)
 		pool := g.randomPool()
 		if len(pool) == 0 {
 			t.Fatalf("open=%d: empty random pool", open)
 		}
 		for _, j := range pool {
-			if c := randomRollOf(j); c >= 0 && c >= g.progress.Unlocked {
+			if c := randomRollOf(j); c >= 0 && !g.partyReached(c) {
 				t.Errorf("open=%d: the random mode can play %q, not reached yet", open, levelDefs[j].Title)
 			}
 		}

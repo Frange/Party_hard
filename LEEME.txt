@@ -1,12 +1,15 @@
-PARTY HARDY (clon) + EDITOR
+PARTY ROCK! (clon) + EDITOR
 
-PartyHardy           el juego
-PartyHardyEditor      editor de personajes, objetos, animales y escenarios
+PartyRock           el juego
+PartyRockEditor      editor de personajes, objetos, animales y escenarios
 assets/              todo el contenido (sprites, escenarios...). Lo leen el juego y el editor.
 
-Windows: ejecuta PartyHardy.exe o PartyHardyEditor.exe (mantén la carpeta assets junto a ellos).
-Mac: abre PartyHardy.app o PartyHardyEditor.app (la carpeta assets va junto a las apps).
+Windows: ejecuta PartyRock.exe o PartyRockEditor.exe (mantén la carpeta assets junto a ellos).
+Mac: abre PartyRock.app o PartyRockEditor.app (la carpeta assets va junto a las apps).
      La primera vez: clic derecho > Abrir, porque no están notarizadas por Apple.
+
+NOMBRE NUEVO: el juego antes se llamaba Party Hardy y ahora es PARTY ROCK! Los ejecutables antiguos (PartyHardy*) ya no hacen
+falta: bórralos. La carpeta assets, tu partida y tus ajustes son los mismos y se conservan.
 
 Dentro del juego, F2 abre el editor. En el editor, "Volver al juego (F2)" vuelve.
 El formato de los ficheros está en ASSETS.md.
@@ -16,15 +19,15 @@ CONSÉRVALOS: no borres ni sustituyas la carpeta assets entera. Si instalas el j
 copia antes esos dos ficheros a la carpeta assets nueva. Una partida de una versión anterior se actualiza sola al
 cargarla, sin perder nada.
 
-Versión v.1.6.0 - Frange (abajo a la derecha del menú principal, con el homenaje a Party Hard; también en Créditos,
+Versión v.1.8.0 - Frange (abajo a la derecha del menú principal, con el homenaje a Party Hard; también en Créditos,
 en el título de la ventana y en VERSION.txt). Todo lo que trae cada versión está en CHANGELOG.md: cambio menor = x.y.Z,
 medio = x.Y.0, grande = X.0.0. Las teclas fijas (R, M, F11, Enter/Esc) ya no se rotulan en el menú: están en la ventana
 de ayuda, el botón "?" (o F1).
 
 ACTUALIZAR CON UN PARCHE
 ------------------------
-En vez del juego completo puede llegarte un parche, PartyHardy-Parche-<Mac|Windows>-1.0.0-a-<a>.zip (por ejemplo
-PartyHardy-Parche-Mac-1.0.0-a-1.6.0.zip), con SÓLO lo que cambia. Sólo hay UN parche por versión y siempre parte de la
+En vez del juego completo puede llegarte un parche, PartyRock-Parche-<Mac|Windows>-1.0.0-a-<a>.zip (por ejemplo
+PartyRock-Parche-Mac-1.0.0-a-1.8.0.zip), con SÓLO lo que cambia. Sólo hay UN parche por versión y siempre parte de la
 1.0.0 (no hay parches entre versiones intermedias): sirve únicamente sobre la 1.0.0 (mírala en VERSION.txt o abajo a la
 derecha del menú); si tienes otra versión, descarga el juego completo. Sigue su LEEME_ACTUALIZAR.txt.
 - Qué incluye: los ficheros nuevos y cambiados (ejecutables, .app, assets, música, LEEME, CHANGELOG, VERSION.txt) en
@@ -34,7 +37,7 @@ derecha del menú); si tienes otra versión, descarga el juego completo. Sigue s
 - Cómo: cierra el juego, haz una copia de assets/progress.json por si acaso y descomprime el parche ENCIMA de la carpeta
   del juego, sobrescribiendo. Después borra lo que diga REMOVIDOS.txt.
 - Mac: NO arrastres las carpetas del parche con Finder eligiendo "Reemplazar": Finder sustituye la carpeta assets
-  entera y te quedarías sin partida ni ajustes. Usa el Terminal: unzip -o PartyHardy-Parche-Mac-....zip -d <carpeta del
+  entera y te quedarías sin partida ni ajustes. Usa el Terminal: unzip -o PartyRock-Parche-Mac-....zip -d <carpeta del
   juego> (la que tiene VERSION.txt; las rutas del parche ya empiezan ahí), o, si copias con Finder, mantén pulsada la tecla
   Opción y elige "Combinar". Si macOS se queja de la .app, clic derecho > Abrir como la primera vez.
 - Windows: "Extraer todo" sobre la carpeta del juego y "Reemplazar los archivos en el destino".
@@ -126,15 +129,18 @@ NIÑOS SOBRE RUEDAS
 Sam-sam y César (patinete) y Diego (monopatín): pequeños y más rápidos que nadie. Si te ven
 de frente, huyen; hay que pillarlos por la espalda. También están en la tienda.
 
-26 FIESTAS
+25 FIESTAS
 ----------
-La campaña tiene 26 escenarios, siempre en este orden: House Party, Miami Beach, BANCO, BARCELONA,
-Plaza de Toros, PARÍS, ALCALÁ DE HENARES, Crucero Nocturno, Parque de Atracciones, Estadio, COMISARÍA,
-Skate Park, CEMENTERIO (noche de brujas), GUADALAJARA, CIRCUITO DE NASHCAR, ESTACIÓN DE ESQUÍ, Rooftop Party,
-LAS VEGAS, Autopista, ITALIA, Estación de Tren, OKTOBERFEZT, Pista de Hockey, Disco Setentera, BARCO PIRATA y,
-de colofón, la Estación Espacial (y después, la isla secreta). Pub, Plaza Europea, Centro Comercial y
-Supermercado salen en el modo aleatorio. Desde la v1.4.0 la Discoteca y el Cine ya no se juegan (tu partida
-conserva lo que ganaste en ellas; si la siguiente fiesta que te tocaba era una de las dos, se abre la siguiente).
+La campaña tiene 25 escenarios, siempre en este orden: 1 Fiesta en casa, 2 Crucero Nocturno, 3 BARCELONA,
+4 Estadio, 5 CIRCUITO DE NASHCAR, 6 Miami Beach, 7 GUADALAJARA, 8 Plaza de Toros, 9 BANCO, 10 LAS VEGAS,
+11 ESTACIÓN DE ESQUÍ, 12 ALCALÁ DE HENARES, 13 Autopista, 14 ITALIA, 15 Skate Park, 16 Pista de Hockey, 17 PARÍS,
+18 Estación de Tren, 19 OKTOBERFEZT, 20 Fiesta en la azotea, 21 BARCO PIRATA, 22 CEMENTERIO (noche de brujas),
+23 Disco Setentera, 24 COMISARÍA y, de colofón, 25 la Estación Espacial (y después, la isla secreta). Pub, Plaza
+Europea, Centro Comercial y Supermercado salen en el modo aleatorio. La Discoteca y el Cine (desde la v1.4.0) y el
+Parque de Atracciones (desde la v1.7.0) ya no se juegan: tu partida conserva lo que ganaste en ellos. Al pasar a la
+v1.7.0 tu partida mantiene abiertas todas las fiestas que ya tenías abiertas (y alguna más, porque el orden ha
+cambiado); las victorias y medallas no cambian. Los mp3 propios ("music/N_...") siguen yendo por el número interno
+de cada fiesta (la tabla de ESTILOS DE MÚSICA), no por su puesto en la lista.
 
 BARCOS Y NAVES
 --------------
@@ -163,9 +169,12 @@ ventana están muertos.
 
 MODO DEBUG
 ----------
-En el menú principal pulsa: arriba, arriba, abajo, abajo, izquierda, derecha, izquierda, derecha.
-Aparece DEBUG encima de las opciones: inmunidad, matar policías, poderes de los botones, todas las fiestas,
-toda la tienda, todos o ningún trofeo, +10.000 puntos, velocidad x2, sin policía y sucesos rápidos.
+Es el PREMIO de terminar la Isla Nublada (Parque Fiestásico): al volver al menú sale un aviso y, desde entonces,
+DEBUG aparece siempre encima de las opciones del menú principal (mientras dure esa partida: si borras el progreso,
+desaparece con todos tus datos). Sin ese premio no hay DEBUG (salvo las banderas -menudebug y -debugscreen).
+Opciones: inmunidad, matar policías, poderes de los botones, todas las fiestas, toda la tienda, todos o ningún
+trofeo, +10.000 puntos, velocidad x2, sin policía, sucesos rápidos, jugar cualquier fiesta (también la isla) con un
+suceso forzado (aviones, ovnis, zombis, toros, taxis...), ver cualquier escena y el modo sigilo.
 Todo es temporal: no se guarda nada mientras dura y "Salir del DEBUG" restaura tu partida real.
 Dos opciones más, solo aquí (apagadas por defecto):
 - Policía con memoria (bandera -copmemory): el testigo que te vio matar y huyó asustado ya no lo olvida; si se cruza con
@@ -210,7 +219,7 @@ Dos opciones más, solo aquí (apagadas por defecto):
   camaras NO funcionan (sin cono ni grabacion) y todos ven la MITAD de lejos; vuelve la luz con un "clac".
   -storm 1: fuerza la TORMENTA a los ~3 s (lluvia; en la estacion de esqui, nevada) con un relampago a los ~9 s;
   -storm 2: ademas un rayo cae sobre un invitado a los ~12 s. Congela el progreso. La tormenta real sale a veces (1 fiesta
-  de cada 5-6) solo en fiestas al aire libre: Miami Beach, París, Parque de atracciones, Estadio,
+  de cada 5-6) solo en fiestas al aire libre: Miami Beach, París, Estadio,
   Cementerio, Circuito, Estacion de esqui y Autopista; nunca en sigilo ni en el Reto de hoy; como mucho una por fiesta,
   a los 70-200 s, dura 40-80 s y no cambia lo que ven guardias ni camaras. El rayo sobre un invitado es muy raro y no
   cuenta como baja tuya (ni estrellas ni policia).
@@ -229,6 +238,25 @@ Dos opciones más, solo aquí (apagadas por defecto):
 
 NOVEDADES DE LA ÚLTIMA VERSIÓN
 ------------------------------
+- v1.8.0: el juego pasa a llamarse PARTY ROCK! (logo e icono nuevos; tu partida se conserva; borra los PartyHardy* viejos);
+  trofeos nuevos (gatos, Veterano 25 e Imbatible 26) con pistas; barco con fauna marina; traje de inmunidad que bloquea
+  toda muerte; objetivos más asequibles; 2 jugadores con cabina que cura, ganzúas del compañero y trofeos de ayuda;
+  asesinos más frecuentes (0,85 por fiesta); DEBUG como premio de la Isla Nublada; interludio del cohete rehecho.
+  CRUCERO con mar abierto; BANCO con todos los detectores pitando; trofeos secretos con pista (concreta con 10
+  victorias); toro del ruedo sin caballo y con vista limitada; CIRCUITO DE NASHCAR con calle, gradas animadas, paso de
+  cebra y coches más lentos en un solo sentido; estrellas de policía por caso.
+- v1.7.0: nuevo orden de la campaña (25 fiestas) y adiós al PARQUE DE ATRACCIONES (tu partida se adapta sola y conserva
+  sus victorias); MIAMI BEACH rehecha; BARCO PIRATA galeón con kraken, ruleta y loro; ESTACIÓN ESPACIAL con aliens;
+  BANCO arreglado (rótulo, detectores, oro, reloj real, gente repartida); LAS VEGAS con menos luz, carteles pequeños y
+  tragaperras animadas; mensajes de eventos en una sola barra abajo; los guardias VIP te tiran al suelo o te arrastran
+  fuera; COMISARÍA sin teléfonos; toros sin cuchillo y sin límite de tiempo; los polis anteriores se van al llegar otro
+  tipo; el disfraz quita las esposas; animales atropellables; 2 ponches por fiesta; 3 canciones temáticas por fiesta;
+  invitados que hablan el idioma local; luces menos brillantes; selector con letras más grandes.
+- v1.6.1: PLAZA DE TOROS rehecha (4 salidas, gradas sólidas, VIP en la explanada); LAS VEGAS rehecha (pista de baile en
+  pleno bulevar); los atropellos usan el dibujo real del vehículo y matan a todos; trenes mucho más frecuentes en la
+  Estación de tren; periódico con portada, noticias y foto propias de cada fiesta; globos de detalle al pulsar los
+  chips RETO/OBJ del HUD (o con Q); sin tirón al reiniciar; mini iconos en toda la lista de fiestas; el álbum en rejilla
+  de 7 por fila.
 - v1.6.0: el Circuito es ahora el CIRCUITO DE NASHCAR, un óvalo con coches de carreras que no paran (4 carriles, 8
   direcciones, atropellan); el nivel 3 es un BANCO (mármol, arcos detectores, cámara acorazada con guardias; medalla:
   los 2 VIP de la caja fuerte) en lugar del Glow Neon; el Casino pasa a ser LAS VEGAS (neón, fuentes, hoteles dorados);
@@ -520,7 +548,7 @@ UNO O DOS JUGADORES
   lo lleva: la policía pierde el rastro cuando ya no queda nadie buscado sin cambiar de aspecto.
 - Los bocadillos esquivan a los dos jugadores. Los anillos de color van a la escala de la gente (Isla Nublada).
 
-Banderas de depuracion/captura (-level N: 1 a 26 la campana, 25 = BARCO PIRATA, 26 = ESTACION ESPACIAL; -shot, -gamebench...) o PH_QUIET=1: modo silencioso (ventana fuera de pantalla, sin foco, prioridad baja). -visible lo desactiva.
+Banderas de depuracion/captura (-level N: indice INTERNO de la fiesta, el de las partidas, 1 a 28, NO la fila de la lista desde v1.7.0: 7 = ALCALA, 16 = GUADALAJARA, 27 = BARCO PIRATA, 28 = ESTACION ESPACIAL; 9 PARQUE DE ATRACCIONES, 10 y 15 retiradas; -shot, -gamebench...) o PH_QUIET=1: modo silencioso (ventana fuera de pantalla, sin foco, prioridad baja). -visible lo desactiva.
 
 PUNTOS, RETO Y PERIODICO DE FIN DE NIVEL (levelscore.go, newspaper.go):
 - Puntos y dinero son lo mismo: lo que sumas en la fiesta pasa a la cartera al acabar (por la cartera dorada). Baja de invitado +30,
@@ -547,7 +575,7 @@ ZONAS VIP, TRAJE DORADO, INVITACION Y RELEVO (vip.go):
   los ultimos 2 s y avisa al acabar. Un solo uso por traje; por jugador con 2P; compatible con el modo sigilo.
 - ZONA VIP (ocasional: 1 de cada 5 partidas, y seguro tras 8 sin ninguna, vipchance.go con rand propio; solo en niveles donde cabe, nunca en sigilo; el VIP sale entre los NO conseguidos del album, afinidad de tema en vipPlan, y con los 50 conseguidos al azar; levels.go intacto): alfombra roja con cordon, 2 guardias en la puerta y 1 dentro, un VIP y un traje
   dorado de botin. Niveles: PLAZA DE TOROS (S.M. EL REY), PARÍS (SU SANTIDAD PIO XCIX), FESTIVAL (la superestrella del rock),
-  PARQUE DE ATRACCIONES (EL PRESIDENTE), ESTACION DE ESQUI (el magnate petrolero), CRUCERO NOCTURNO (EL PADRINO NIPON); si un nivel no
+  LAS VEGAS (EL PRESIDENTE), ESTACION DE ESQUI (el magnate petrolero), CRUCERO NOCTURNO (EL PADRINO NIPON); si un nivel no
   tiene hueco, no hay zona. Los guardias estan parados; entrar (o atacarlos) sin traje, pase ni invitacion los activa y te persiguen
   con la persecucion normal (se rinden si te pierden). El personal y el VIP NO cuentan para completar la fiesta.
 - VIP muerto: bonus de su ficha (1000-2000) con "VIP ELIMINADO", policia al instante (esposas salvo que lleves el traje) y refuerzos (2 estrellas).
@@ -585,11 +613,11 @@ HUD, ULTIMOS INVITADOS Y CAMARA LENTA (hud.go, lastguests.go, slowmo.go, lang_hu
 ANIMACION DE FONDO Y SONIDO AMBIENTE (ambient.go, ambient_sound.go):
 - Animacion de fondo SUTIL, dibujada justo despues del suelo (detras de props, cuerpos y actores; no toca colisiones ni orden de dibujo; 1P y 2P igual). ambientPlan (ambient.go) lista los 13 niveles con efecto, el resto no tiene: MIAMI BEACH y PLAYA (espuma que sube y baja en la orilla, destellos del sol en el mar, crestas de olas), CRUCERO NOCTURNO (crestas de olas en el mar, un delfin salta cada 20-40 s, destellos en la piscina), CEMENTERIO (niebla baja que deriva), ESTACION DE ESQUI (copos de nieve), ESTACION ESPACIAL (estrellas que titilan), PLAZA EUROPEA / PARIS / BARCELONA / SKATE PARK (hojas llevadas por el viento), FESTIVAL / ESTACION DE TREN (polvo), HOUSE PARTY (destellos en la piscina). Ademas, en los niveles con viento (bgSway) arboles, palmeras, pinos y arbustos se inclinan 1 px la copa de vez en cuando (3 franjas cacheadas, sin imagenes nuevas por fotograma). Coste medido con -gamebench 600 en Miami Beach: dibujo 2,66 ms sin efectos -> 2,70 ms con ellos.
 - Variable ambientOn (true por defecto); PH_AMBIENT=0 en el entorno la apaga (util para comparar tiempos). Los tests de pixeles pueden poner ambientOn=false.
-- SONIDO AMBIENTE: APAGADO por defecto y SIN OIR (no se pudo escuchar al escribirlo: juzgalo tu). Para encenderlo: PH_AMBIENT_SOUND=1 ./PartyHardy (o variable de entorno equivalente en Windows). Bucles de 8 s sinteticos (olas = ruido rosa con swell; viento; grillos; tren lejano; murmullo de gente; zumbido de estacion) a volumen 0,06 (la musica va a 0,5), solo mientras se juega un nivel del plan; se pausan en menus, interludios, ayuda, trofeos y con -mute o la tecla M. Si suena mal, se deja apagado o se ajusta ambientVolume / buildAmbientLoop.
+- SONIDO AMBIENTE: APAGADO por defecto y SIN OIR (no se pudo escuchar al escribirlo: juzgalo tu). Para encenderlo: PH_AMBIENT_SOUND=1 ./PartyRock (o variable de entorno equivalente en Windows). Bucles de 8 s sinteticos (olas = ruido rosa con swell; viento; grillos; tren lejano; murmullo de gente; zumbido de estacion) a volumen 0,06 (la musica va a 0,5), solo mientras se juega un nivel del plan; se pausan en menus, interludios, ayuda, trofeos y con -mute o la tecla M. Si suena mal, se deja apagado o se ajusta ambientVolume / buildAmbientLoop.
 
 HUELLAS EN SUELOS ESPECIALES (footprints.go):
 - Quien anda por arena (MIAMI BEACH, PLAYA), nieve (ESTACION DE ESQUI), barro (FESTIVAL, suelo "dirt") o junto a la piscina (CRUCERO NOCTURNO, suelo mojado) deja huellas de 2x3 px, pie izquierdo/derecho alternos y orientadas al andar, cada 10-14 px; se desvanecen en 6-10 s (alfa lineal). Jugador (J1/J2), invitados, guardias y policias; animales no. Plan por nivel: footprintPlan (footprints.go), sin tocar levels.go. Las del jugador son mas marcadas.
 - Se dibujan justo despues del suelo y del fondo animado (debajo de props y actores), sin colisiones ni cambio del orden de dibujo. Buffer circular de 120 huellas y 192 seguidos; sin alocaciones por fotograma. Se detienen con la ayuda/pausa (viven en updatePlay) y se borran al cambiar de nivel.
 - Variable footprintsOn (true por defecto); PH_FOOTPRINTS=0 en el entorno la apaga.
-- ASESINO ESPECIAL MAS ESCASO (killerreg.go): antes venia uno en TODAS las pantallas (a los 28-68 s) y, al atraparlo, hasta dos mas. Ahora cada nivel tiene un asesino con probabilidad 1/3 (killerChance), en un momento al azar entre 0:30 y 2:30; si tardas mas de 3:30 (killerLateAfter) viene uno para acelerarte aunque no tocara; maximo 1 por nivel, salvo que pases de 5:00 (killerSecondAfter): entonces uno mas (2 como mucho). Nunca en sigilo. Con 2 jugadores el tiempo es el del nivel y el cupo se comparte. No entran en la regla el T-Rex/monstruos de la isla ni el invitado que se vuelve loco un rato. Interruptor killerRegulation=false para volver a lo de antes. Bandera de depuracion: -killer (fuerza uno a los ~6 s, progreso congelado); la tecla K sigue enviando uno a mano.
+- ASESINO ESPECIAL MAS ESCASO (killerreg.go): antes venia uno en TODAS las pantallas (a los 28-68 s) y, al atraparlo, hasta dos mas. Ahora cada nivel tiene un asesino con probabilidad 0,85 (killerChance; v1.8.0, antes 0,42 y 1/3: unas 1,5 veces mas que antes; un asesino se desbloquea tambien si lo esposa la policia o lo aplasta un vehiculo), en un momento al azar entre 0:30 y 2:30; si tardas mas de 3:30 (killerLateAfter) viene uno para acelerarte aunque no tocara; maximo 1 por nivel, salvo que pases de 5:00 (killerSecondAfter): entonces uno mas (2 como mucho). Nunca en sigilo. Con 2 jugadores el tiempo es el del nivel y el cupo se comparte. No entran en la regla el T-Rex/monstruos de la isla ni el invitado que se vuelve loco un rato. Interruptor killerRegulation=false para volver a lo de antes. Bandera de depuracion: -killer (fuerza uno a los ~6 s, progreso congelado); la tecla K sigue enviando uno a mano.
 - TIEMPO EN EL HUD: el panel de arriba a la izquierda muestra un reloj y el tiempo del nivel (M:SS, el mismo tiempo de juego del bonus de rapidez; no cuenta pausas ni la ventana de ayuda). Verde antes de 3:00, ambar hasta 5:00 (aun da bonus) y gris despues; parpadea 1,5 s en blanco al cruzar cada umbral.

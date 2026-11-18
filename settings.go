@@ -417,7 +417,7 @@ func (g *Game) settingsLangLayout() (title, label string, ty, ly float64) {
 
 func (g *Game) drawSettings(dst *ebiten.Image) {
 	g.drawBedroom(dst)
-	g.drawLogo(dst, logoSideCX, 30) // like the party list: the HARDY of the logo keeps clear of the panel
+	g.drawLogo(dst, logoSideCX, 30) // like the party list: the ROCK! of the logo keeps clear of the panel
 	if g.showCredits {              // the credits cover everything: nothing of the settings is drawn under them
 		g.drawCredits(dst)
 		return
@@ -513,7 +513,7 @@ func (g *Game) drawCredits(dst *ebiten.Image) {
 	fillRect(dst, 240, 60, 680, 1, rgb(0xff6a8a))
 	fillRect(dst, 240, 489, 680, 1, rgb(0xff6a8a))
 	g.drawTextC(dst, "CRÉDITOS", 580, 84, rgb(0xff6a8a), 2.2)
-	g.drawTextC(dst, "Party Hardy · Fiesta Nocturna", 580, 122, rgb(0xf4f0ff), 1.6)
+	g.drawTextC(dst, "Party Rock! · Fiesta Nocturna", 580, 122, rgb(0xf4f0ff), 1.6)
 	g.drawTextC(dst, versionLabel()+" · 2026", 580, 146, rgb(0x8a86a0), 1.2)
 	g.drawWrapped(dst, "Juego hecho como homenaje al Party Hard original, desarrollado por Pinokl Games y distribuido por tinyBuild. Este proyecto es de fans y no tiene ninguna relación oficial con ellos.", 290, 178, 580, rgb(0xb8b0d0))
 	rows := [][2]string{{"Director", "Frange"}, {"Testers", "Diego, César y Samuel"}, {"Año", "2026"}}

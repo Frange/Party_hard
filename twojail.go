@@ -20,19 +20,22 @@ import (
 //   - a special killer, or an armed guest, seen killing clears BOTH of them; whoever kills again
 //     and is seen is the only suspect again (suspect.go).
 //   - an officer who catches a suspect does not kill him: with the other player free he is held
-//     at the police vehicle (jailPlayer). The partner can free him: hold E next to him for 5 s
-//     without any officer seeing it (freePlayer): he comes back as he was.
-//   - after 1 minute in custody, with the partner still alive, he ESCAPES (escapeJail) in a
-//     prisoner suit, dragging a ball and chain: 70 % of his speed, and it is his LAST LIFE: if he is
-//     caught again or dies there is no second chance (p.jail.lastLife).
-//   - if the free player dies while the other is held, or both are caught: the party is lost.
+//     at the police vehicle (jailPlayer). He can NOT get out by himself (2026-11-18, the owner).
+//   - the partner goes to him and presses E once next to him without any officer seeing it: he hands
+//     him the picks (handPicks) and a 20 s timer shows over the prisoner (jailBreakT). The partner may
+//     leave: the timer does not need him near. When it ends the chains break (escapeJail): the prisoner
+//     escapes in a prisoner suit, dragging a ball and chain: 70 % of his speed, and it is his LAST LIFE:
+//     if he is caught again the officer SHOOTS him (he dies and the yellow booth cannot bring him
+//     back, p.jail.lastLife / reviveBlocked "disparado").
+//   - if the free player dies or is caught while the other is held (picks or not), or both are
+//     caught: the party is lost.
 //
 // With one player none of this runs: a catch ends the party as always.
 // ---------------------------------------------------------------------------
 
 const (
-	jailEscapeT  = 60.0 // seconds in custody before the prison break
-	jailRescueT  = 5.0  // seconds of E next to him to free him
+	jailBreakT   = 20.0 // seconds the chains take to break once the partner handed him the picks
+	jailRescueT  = 5.0  // seconds of E next to him to hand him the picks
 	jailReach    = 30.0 // how close the partner must be
 	convictSpeed = 0.7  // speed of the one who escaped, with the ball and chain
 	chainLen     = 13.0 // pixels between his ankle and the ball
@@ -46,9 +49,10 @@ type jailState struct {
 	sus      bool    // the police are after him: his cuffs mark shows
 	killT    float64 // when he last killed (the suspect if nobody saw it)
 	held     bool    // in custody, at the police vehicle
-	t        float64 // seconds in custody
+	picks    bool    // the partner handed him the picks: the chains break in jailBreakT seconds
+	t        float64 // seconds since the picks were handed over (0 without them)
 	pos      Vec     // where he is held
-	free     float64 // progress of the rescue by his partner, 0..jailRescueT
+	free     float64 // progress of the handing of the picks by his partner, 0..jailRescueT
 	lastLife bool    // he escaped: no more chances
 	ball     Vec     // where the ball of the chain lies
 	chainT   float64 // time to the next clink
@@ -109,7 +113,7 @@ func (g *Game) ensureSuspect() {
 	}
 	var best *Player
 	for _, pl := range g.players() {
-		if pl.dead || pl.jail.held {
+		if pl.dead || pl.jail.held || pl.jail.killT <= 0 { // somebody who never killed is no suspect (v1.8.0: J1 died with his own trap and J2 got the cuffs)
 			continue
 		}
 		if best == nil || pl.jail.killT > best.jail.killT {
@@ -196,6 +200,14 @@ func (g *Game) copCatch(c *Cop, p *Player) {
 		return
 	}
 	o := g.otherPlayer(p)
+	if p.jail.lastLife && o != nil && !o.dead && !o.jail.held {
+		// he already escaped once: the officer SHOOTS him; he stays dead, the yellow booth cannot bring him back
+		g.snd.Play("boom")
+		g.shake = math.Max(g.shake, 0.3)
+		g.burst(Vec{p.pos.X, p.pos.Y - 16}, 14, 80, rgb(0xfff4a0), 0.4, 2, 20)
+		g.withPlayer(p, func() { g.die("¡La policía te ha disparado!") })
+		return
+	}
 	if p.jail.lastLife || o == nil || o.dead || o.jail.held {
 		// no second chance, or nobody left outside to free him: out
 		g.withPlayer(p, func() { g.die("¡La policía te ha atrapado!") })
@@ -210,11 +222,12 @@ func (g *Game) jailPlayer(c *Cop, p *Player) {
 	if c != nil {
 		at = g.vehDoor(c)
 	}
-	p.jail.held, p.jail.t, p.jail.free = true, 0, 0
+	p.jail.held, p.jail.t, p.jail.free, p.jail.picks = true, 0, 0, false
 	p.jail.sus = false
 	p.jail.pos = g.lvl.NearestFree(at)
 	p.pos = p.jail.pos
 	p.dir = DirDown
+	p.cs = g.prisonerCS(p) // the prisoner suit from the very moment of the arrest (v1.8.0)
 	p.moving, p.danceT, p.knockT, p.hidden = false, 0, 0, false
 	if p.carrying != nil {
 		p.carrying.carried = false
@@ -241,7 +254,7 @@ var jailCries = []string{"¡SOY INOCENTE!", "¡FUE EL MAYORDOMO!", "¡QUIERO MI 
 
 // updateJail runs the custody timers, the rescue and the prison break.
 func (g *Game) updateJail(dt float64) {
-	if !g.is2P() {
+	if !g.is2P() || g.mode == ModeLose {
 		jailHold = false
 		return
 	}
@@ -266,20 +279,22 @@ func (g *Game) updateJail(dt float64) {
 }
 
 func (g *Game) jailTick(p *Player, dt float64) {
-	p.jail.t += dt
 	p.moving = false
 	o := g.otherPlayer(p)
 	pressing := false
 	if o != nil && !o.dead && !o.jail.held && !o.hidden {
-		g.asPlayer(o.idx, func() { pressing = actInteract.held() })
+		g.asPlayer(o.idx, func() { pressing = actInteract.just() }) // one press is enough (v1.8.0)
 	}
-	g.jailRescue(p, o, pressing, dt)
-	if p.jail.held && p.jail.t >= jailEscapeT {
+	if !p.jail.picks { // without the picks he cannot get out by himself: he waits for the partner
+		g.jailRescue(p, o, pressing, dt)
+		return
+	}
+	if p.jail.t += dt; p.jail.t >= jailBreakT {
 		g.escapeJail(p)
 	}
 }
 
-// jailRescue: the partner holds E next to the prisoner, unseen by the officers, and frees him.
+// jailRescue: the partner presses E once next to the prisoner, unseen by the officers, and hands him the picks.
 func (g *Game) jailRescue(p, o *Player, pressing bool, dt float64) {
 	if o == nil || o.dead || o.jail.held {
 		p.jail.free = math.Max(0, p.jail.free-dt)
@@ -288,16 +303,9 @@ func (g *Game) jailRescue(p, o *Player, pressing bool, dt float64) {
 	near := dist(o.pos, p.jail.pos) < jailReach
 	seen := g.copSeesAt(o.pos)
 	switch {
-	case pressing && near && !seen:
-		p.jail.free += dt
-		if o.msgT <= 0 {
-			o.msg, o.msgT = "Shhh...", 1.0
-		}
-		if p.jail.free >= jailRescueT {
-			g.freePlayer(p)
-		}
+	case pressing && near && !seen: // ONE press of E hands over the picks: no holding (v1.8.0)
+		g.handPicks(p, o)
 	case pressing && near && seen:
-		p.jail.free = math.Max(0, p.jail.free-dt)
 		if o.msgT <= 0 {
 			o.msg, o.msgT = "¡NOS VEN!", 1.0
 		}
@@ -306,24 +314,24 @@ func (g *Game) jailRescue(p, o *Player, pressing bool, dt float64) {
 	}
 }
 
-// freePlayer: the partner got him out, as he was (no prisoner suit, no ball, no last-life mark).
-func (g *Game) freePlayer(p *Player) {
-	p.jail.held, p.jail.free, p.jail.t = false, 0, 0
-	p.jail.sus = false
-	p.pos = g.lvl.NearestFree(Vec{p.jail.pos.X + 12, p.jail.pos.Y + 6})
-	p.knockT, p.immT = 0, 3
-	p.msg, p.msgT = "¡LIBRE!", 1.8
-	g.burst(Vec{p.pos.X, p.pos.Y - 18}, 14, 70, rgb(0xf8e040), 0.6, 2, 40)
+// handPicks: the partner passed the picks to the prisoner; from now on the chains break by themselves in
+// jailBreakT seconds, whether the partner stays or leaves.
+func (g *Game) handPicks(p, o *Player) {
+	p.jail.picks, p.jail.t, p.jail.free = true, 0, 0
+	p.msg, p.msgT = "¡GANZÚAS!", 1.8
+	if o != nil {
+		o.msg, o.msgT = "Aguanta 20 s", 1.8
+	}
+	g.burst(Vec{p.jail.pos.X, p.jail.pos.Y - 18}, 12, 60, rgb(0xf8e040), 0.5, 2, 30)
 	g.snd.Play("win")
-	g.say("¡" + g.playerName(p) + " está libre! Sin traje y sin bola")
-	g.sayNews("jail_rescue", map[string]string{"victim": g.playerName(p)})
-	jailHold = false
+	g.say(g.playerName(p) + " tiene las ganzúas: las cadenas ceden en 20 s") // template "{a} tiene las ganzúas: las cadenas ceden en 20 s"
 }
 
-// escapeJail: a minute has passed and his partner is still alive: prison break, in a striped
-// suit and with a ball and chain, slower, on his last life.
+// escapeJail: the 20 s of the picks are over: the chains break, prison break in a striped suit and with a
+// ball and chain, slower, on his last life. It counts as one escape helped (trophy "Cómplice", stat "jail_helps").
 func (g *Game) escapeJail(p *Player) {
-	p.jail.held, p.jail.free, p.jail.t = false, 0, 0
+	p.jail.held, p.jail.free, p.jail.t, p.jail.picks = false, 0, 0, false
+	g.stat("jail_helps", 1)
 	p.jail.lastLife = true
 	p.cs = g.prisonerCS(p)
 	p.pos = g.lvl.NearestFree(Vec{p.jail.pos.X - 12, p.jail.pos.Y + 8})
@@ -348,32 +356,28 @@ func (g *Game) escapeJail(p *Player) {
 
 var jailBreakCries = []string{"¡LIBRE POR FIN!", "¡ADIÓS, FUNCIONARIOS!", "¡CORRO COMO PUEDO!", "¡ESTA BOLA PESA!", "¡YO NO ESTUVE AQUÍ!"}
 
-// updateBall: the ball follows him at a chain's length and clinks as it drags.
+// updateBall: the ball follows him at a chain's length and drags silently.
 func (g *Game) updateBall(p *Player, dt float64) {
 	d := dist(p.jail.ball, p.pos)
 	if d > chainLen {
 		k := (d - chainLen) / d
 		p.jail.ball.X += (p.pos.X - p.jail.ball.X) * k
 		p.jail.ball.Y += (p.pos.Y - p.jail.ball.Y) * k
-		p.jail.chainT -= dt
-		if p.jail.chainT <= 0 {
-			p.jail.chainT = 0.32
-			if _, ok := g.snd.sfx["chain"]; !ok && g.snd.sfx != nil {
-				g.snd.sfx["chain"] = mix(
-					tone(2300, 0.03, 0.22, 30, 0), shift(tone(1700, 0.03, 0.2, 30, 0), 0.05),
-					shift(tone(2900, 0.025, 0.16, 30, 0), 0.09), noise(0.03, 0.2, 40))
-			}
-			g.snd.Play("chain")
-		}
+		// no sound: the clink of the chain was a loop that annoyed everybody (v1.8.0)
 	}
 }
 
-// prisonerCS: the player's own build, in black and white stripes.
+// prisonerCS: the player's own build, in black and white stripes: player 1 white and black, player 2 the opposite
+// (black and white), from the moment the police catch him until the end of the party.
 func (g *Game) prisonerCS(p *Player) *CharSet {
-	return g.shopCS("convict:"+g.equipSigOf(p.idx), func() *CharSpec {
+	return g.shopCS("convict"+itoa(p.idx)+":"+g.equipSigOf(p.idx), func() *CharSpec {
 		sp := g.playerSpecFor(p.idx, "", "")
-		sp.Top, sp.Shirt, sp.Shirt2, sp.Pattern = TopLong, hx(0xf4f4f6), hx(0x16161c), 2
+		light, dark := hx(0xf4f4f6), hx(0x16161c)
+		sp.Top, sp.Shirt, sp.Shirt2, sp.Pattern = TopLong, light, dark, 2
 		sp.Pants = hx(0xe6e6ea)
+		if p.idx == 1 {
+			sp.Shirt, sp.Shirt2, sp.Pants = dark, light, hx(0x24242c)
+		}
 		sp.Hat, sp.Cape.A, sp.Susp.A, sp.Mask.A = HatNone, 0, 0, 0
 		sp.noOverride = true
 		return sp
@@ -426,16 +430,34 @@ func (g *Game) drawPrisoner(dst *ebiten.Image, p *Player) {
 		for _, bx := range []float64{-9, 9} {
 			fillRect(dst, x+bx, y-26, 1, 24, color.RGBA{150, 156, 170, 230})
 		}
-		// the minute: a bar that fills as the prison break approaches
+		// the 20 s of the picks: a clock in a box and a bar that fills as the chains give way
 		w := 26.0
-		fillRect(dst, x-w/2, y-44, w, 3, rgb(0x2a2a3a))
-		fillRect(dst, x-w/2, y-44, w*math.Min(1, p.jail.t/jailEscapeT), 3, col)
-		if p.jail.free > 0 {
+		if p.jail.picks {
+			fillRect(dst, x-w/2, y-68, w, 3, rgb(0x2a2a3a)) // over the name tag, the message and the stamina bar
+			fillRect(dst, x-w/2, y-68, w*math.Min(1, p.jail.t/jailBreakT), 3, col)
+			g.drawJailClock(dst, p, x, y-68-6)
+		}
+		if p.jail.free > 0 && !p.jail.picks {
 			fillRect(dst, x-w/2, y-48, w, 3, rgb(0x2a2a3a))
 			fillRect(dst, x-w/2, y-48, w*math.Min(1, p.jail.free/jailRescueT), 3, rgb(0x60e080))
 		}
 		g.drawPlayerTag(dst, p)
 	})
+}
+
+// drawJailClock: "0:14" in a box over the prisoner, bottom edge at by (6 px over the bar), fixed width so it does not jitter.
+func (g *Game) drawJailClock(dst *ebiten.Image, p *Player, cx, by float64) {
+	if g.face == nil {
+		return
+	}
+	s := reviveClock(jailBreakT - p.jail.t)
+	_, lh := textMeasure(g, tr(s))
+	w := math.Ceil(g.textW("0:00", 1)) + 2*revNotePad
+	h := math.Ceil(lh) + 2*revNotePad
+	x := math.Round(clampF(cx-w/2, 16, screenW-16-w))
+	y := math.Round(clampF(by-h, 16, screenH-16-h))
+	g.panel(dst, x, y, w, h)
+	g.drawText(dst, s, x+revNotePad, y+revNotePad, reviveClockColor(jailBreakT-p.jail.t), 1)
 }
 
 // drawBrokenBars: the bent bars and the hole where he got out.
@@ -488,10 +510,16 @@ func (g *Game) drawJailHud(dst *ebiten.Image) {
 		switch {
 		case p.dead:
 		case p.jail.held:
-			left := int(math.Ceil(jailEscapeT - p.jail.t))
-			g.drawText(dst, fmt.Sprintf("%s DETENIDO %d:%02d", g.playerName(p), left/60, left%60), hudX, y, col, 1)
-			y += 12
-			g.drawText(dst, "El otro: E junto a él, 5 s sin que le vean", hudX, y, rgb(0xb8b0d0), 1)
+			if p.jail.picks {
+				left := int(math.Ceil(jailBreakT - p.jail.t))
+				g.drawText(dst, fmt.Sprintf("%s DETENIDO %d:%02d", g.playerName(p), left/60, left%60), hudX, y, col, 1)
+				y += 12
+				g.drawText(dst, "Ganzúas entregadas: las cadenas ceden solas", hudX, y, rgb(0xb8b0d0), 1)
+			} else {
+				g.drawText(dst, fmt.Sprintf("%s DETENIDO", g.playerName(p)), hudX, y, col, 1)
+				y += 12
+				g.drawText(dst, "El otro: E junto a él, 5 s sin que le vean", hudX, y, rgb(0xb8b0d0), 1)
+			}
 			y += 12
 		case p.jail.lastLife:
 			g.drawText(dst, g.playerName(p)+" ÚLTIMA VIDA", hudX, y, col, 1)
@@ -505,7 +533,7 @@ func (g *Game) drawJailHud(dst *ebiten.Image) {
 // dbgTwoCuff / dbgTwoJail are set by -twocuff and -twojail (debug).
 var (
 	dbgTwoCuff bool
-	dbgTwoJail int // 1: player 1 is caught at 3 s; 2: the same with 55 s of the minute already spent
+	dbgTwoJail int // 1: player 1 is caught at 3 s; 2: the same with the picks handed and 5 s left; 3: picks just handed
 )
 
 func (g *Game) debugJailStep() {
@@ -524,8 +552,11 @@ func (g *Game) debugJailStep() {
 		n := dbgTwoJail
 		dbgTwoJail = 0
 		g.jailPlayer(nil, g.first())
-		if n == 2 {
-			g.first().jail.t = jailEscapeT - 5
+		if n == 2 || n == 3 { // 2: the picks were handed over and 5 s are left; 3: the picks just handed over (20 s)
+			g.first().jail.picks = true
+			if n == 2 {
+				g.first().jail.t = jailBreakT - 5
+			}
 		}
 	}
 }

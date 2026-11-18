@@ -93,6 +93,7 @@ type bubReq struct {
 	up       float64
 	shift    float64 // moved up to avoid overlaps (output)
 	loud     bool    // shouted through a megaphone: yellow box, bold text (pe_megaphone.go)
+	raw      bool    // a line in the language of the place (locallang.go): drawn without tr
 }
 
 type bubSt struct {
@@ -299,11 +300,17 @@ func (g *Game) bubble(key any, pri int, pos Vec, txt string, red bool, up float6
 	if len(bubbleReqs) > 400 {
 		bubbleReqs = bubbleReqs[:0]
 	}
-	txt = tr(txt)
-	lines := wrapBubble(txt, bubMaxW, func(s string) float64 { return g.textW(s, 1) }, bubLines)
+	raw := localRaw[txt] // a line in the language of the place (locallang.go): drawn as it is, never translated
+	width := g.textW
+	if raw {
+		width = g.textWRaw
+	} else {
+		txt = tr(txt)
+	}
+	lines := wrapBubble(txt, bubMaxW, func(s string) float64 { return width(s, 1) }, bubLines)
 	w := 0.0
 	for _, l := range lines {
-		w = math.Max(w, math.Round(g.textW(l, 1)))
+		w = math.Max(w, math.Round(width(l, 1)))
 	}
 	w += 8
 	h := bubBoxBase + bubLineH*float64(len(lines)-1)
@@ -327,6 +334,7 @@ func (g *Game) bubble(key any, pri int, pos Vec, txt string, red bool, up float6
 	bubbleReqs = append(bubbleReqs, bubReq{
 		key: key, pri: pri, score: float64(pri)*10000 - d,
 		cx: g.wx(pos.X), y: g.wy(pos.Y) - 52*bk - up - (h - bubBoxBase), w: w, h: h, lines: lines, red: red, up: up, loud: loud,
+		raw: raw,
 	})
 }
 
@@ -401,7 +409,7 @@ func (g *Game) freshPhrase(cat string, lines []string, intn func(int) int) strin
 	return l
 }
 
-// ---- the news line under the stars (g.say) ---------------------------------------
+// ---- the news line of the message bar at the bottom (g.say, msgbar.go) --------------
 //
 // The same text is not shown twice within sayCool seconds, nor twice in a row; texts that differ
 // in a number ("3 víctimas", "4 víctimas") are different texts. When two different messages arrive
@@ -410,9 +418,9 @@ func (g *Game) freshPhrase(cat string, lines []string, intn func(int) int) strin
 const (
 	sayCool   = 20.0 // seconds before the exact same message may come back
 	sayGap    = 0.7  // seconds between two messages appearing
-	sayStale  = 8.0  // a message that waited this long is no longer news
-	sayShown  = 2    // lines on screen at once
-	sayQueued = 6
+	sayStale  = 8.0  // a message that waited this long (counted from when the bar was free) is no longer news
+	sayShown  = 1    // one line on screen at once: the message bar at the bottom (msgbar.go, v1.7.0)
+	sayQueued = 4
 )
 
 type sayItem struct {
@@ -425,6 +433,7 @@ var sayState struct {
 	last    string
 	lastAt  float64
 	shownAt float64
+	freeAt  float64 // when the bar was last free of the hint and the cards (msgbar.go): the news age from then
 	queue   []sayItem
 }
 
@@ -434,6 +443,7 @@ var sayClock = func() float64 { return float64(time.Now().UnixNano()) / 1e9 }
 func sayReset() {
 	sayState.queue = nil
 	sayState.shownAt = 0
+	sayState.freeAt = 0
 }
 
 // sayRecent: would this exact message be dropped right now?
@@ -446,7 +456,7 @@ func sayRecent(s string) bool {
 }
 
 func (g *Game) sayShow(s string) {
-	g.msgs = append(g.msgs, HudMsg{s, 4.5})
+	g.msgs = append(g.msgs, HudMsg{s, sayLife})
 	sayState.shownAt = sayClock()
 }
 
@@ -467,7 +477,7 @@ func (g *Game) sayOffer(s string) {
 			}
 		}
 	}
-	if len(g.msgs) < sayShown && len(sayState.queue) == 0 && now-sayState.shownAt >= sayGap {
+	if len(g.msgs) < sayShown && len(sayState.queue) == 0 && now-sayState.shownAt >= sayGap && !g.barBusy() {
 		g.sayShow(s)
 		return
 	}
@@ -480,7 +490,11 @@ func (g *Game) sayOffer(s string) {
 // sayPromote moves waiting messages onto the screen as room appears. Call every update.
 func (g *Game) sayPromote() {
 	now := sayClock()
-	for len(sayState.queue) > 0 && now-sayState.queue[0].at > sayStale {
+	if g.barBusy() { // the hint of the start or a card has the bar: the news wait, and do not get old meanwhile
+		sayState.freeAt = now
+		return
+	}
+	for len(sayState.queue) > 0 && now-math.Max(sayState.queue[0].at, sayState.freeAt) > sayStale {
 		sayState.queue = sayState.queue[1:]
 	}
 	if len(sayState.queue) > 0 && len(g.msgs) < sayShown && now-sayState.shownAt >= sayGap {

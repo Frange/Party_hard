@@ -238,7 +238,7 @@ func (c *twistCheer) watchCars(g *Game) {
 		a := ovalAsAmbient(oc)
 		px, ok := c.prevX[oc]
 		c.prevX[oc] = oc.x
-		if !ok || oc.y > ovCY || oc.sp < raceSpeedMin*0.9 {
+		if !ok || oc.y > ovCY || oc.sp < ovalMinSpeed {
 			continue
 		}
 		if (px-ccrFinishX)*(oc.x-ccrFinishX) <= 0 && oc.sp > best {

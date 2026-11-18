@@ -150,9 +150,16 @@ func TestObjComisariaReachable(t *testing.T) {
 		v := dirVec(tgt.dir)
 		g.p.pos = Vec{tgt.pos.X - v.X*14, tgt.pos.Y - v.Y*14}
 		g.p.cooldown, g.p.stabT = 0, 0
-		for _, gu := range g.guests { // nobody around to see it
-			if !gu.out() && dist(gu.pos, tgt.pos) < 200 {
-				gu.pos = g.lvl.NearestFree(Vec{gu.pos.X, 30})
+		// nobody around to see it: the guests near him go to the far end of the map (v1.7.0: in the station a witness
+		// shouts to the officers around instead of phoning, so "out of sight" must really be out of sight; NearestFree
+		// of the top edge put them in the hall, right over the yard)
+		far := g.lvl.NearestFree(Vec{80, 140})
+		if dist(far, tgt.pos) < 400 {
+			far = g.lvl.NearestFree(Vec{880, 140})
+		}
+		for _, gu := range g.guests {
+			if !gu.out() && dist(gu.pos, tgt.pos) < 330 {
+				gu.pos, gu.path = far, nil
 			}
 		}
 		g.stab()

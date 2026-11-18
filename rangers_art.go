@@ -60,6 +60,14 @@ func rangerKind(s *CharSpec) int {
 
 func isRangerArt(s *CharSpec) bool { return rangerKind(s) != rgNone }
 
+// rangerRecoloured: a squad ranger whose suit colour is not his own (a police uniform of the wardrobe, copsets.go).
+// The pictures exported to assets/sprites/police/ranger_* only have the series colour, so a recoloured ranger must be
+// drawn by genRanger (which follows the spec) instead of using them.
+func rangerRecoloured(s *CharSpec) bool {
+	k := rangerKind(s)
+	return k != rgNone && s.Shirt.A != 0 && s.Shirt != hx(rangerSuitCols[k])
+}
+
 // rangerHalo: the glow under a ranger of the squad, in the colour of the suit it wears (the
 // pictures come from the folder in alphabetical order, so the squad index alone is not enough).
 func rangerHalo(cs *CharSet, alt int) color.RGBA {

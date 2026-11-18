@@ -371,6 +371,7 @@ func (g *Game) makeZombie(gu *Guest) {
 	}
 	gu.partner = nil
 	gu.state, gu.path, gu.timer = gZombie, nil, 0
+	gu.zsp = nil // a new course of his own (zombie_spread.go)
 	gu.icon, gu.iconT = "UUUGH", 2
 }
 
@@ -663,14 +664,18 @@ func (g *Game) updateZombie(gu *Guest, dt float64) {
 		tp, have = p.pos, true
 		speed = 22
 	} else {
-		best := g.twistSight(zombieSmellR)
-		for _, o := range g.guests {
-			if o.out() || o.state == gZombie || o.state == gLift {
-				continue
+		if zombieSpreadOff {
+			best := g.twistSight(zombieSmellR)
+			for _, o := range g.guests {
+				if o.out() || o.state == gZombie || o.state == gLift {
+					continue
+				}
+				if d := dist(gu.pos, o.pos); d < best {
+					best, tp, have = d, o.pos, true
+				}
 			}
-			if d := dist(gu.pos, o.pos); d < best {
-				best, tp, have = d, o.pos, true
-			}
+		} else {
+			tp, have = g.zombieCourse(gu, dt)
 		}
 	}
 	if !have {
@@ -681,10 +686,20 @@ func (g *Game) updateZombie(gu *Guest, dt float64) {
 		gu.repath -= dt
 		if gu.repath <= 0 || len(gu.path) == 0 {
 			gu.repath = 0.6
+			if !zombieSpreadOff {
+				gu.repath = 0.6 * g.zSpread(gu).repathK
+				speed *= g.zSpread(gu).speedK
+			}
 			gu.path = g.lvl.PathG(gu.pos, tp)
 		}
 	}
+	if !zombieSpreadOff {
+		speed *= g.zSpread(gu).speedK
+	}
 	gu.walk(speed, dt)
+	if !zombieSpreadOff {
+		g.zombieSeparate(gu, dt)
+	}
 	if gu.timer <= 0 {
 		gu.timer = 0.5
 		for _, o := range g.guests {

@@ -168,7 +168,7 @@ func TestPauseQuitToPartyListWritesNothing(t *testing.T) {
 			if g.mode != ModeLevelSelect || g.pause.open {
 				t.Fatalf("two=%v daily=%v: SALIR did not open the party list (mode %d)", two, daily, g.mode)
 			}
-			if g.menuSel != 3 {
+			if g.menuSel != campaignSlotOf(3) { // BARCELONA's row (v1.7.0 order: row 3)
 				t.Fatalf("the party list should point at the abandoned party, sel=%d", g.menuSel)
 			}
 			idle(g, 3) // the party list frames (it banks nothing either)

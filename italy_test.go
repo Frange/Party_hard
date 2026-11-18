@@ -159,10 +159,10 @@ func TestItalyMigrationKeepsEveryWin(t *testing.T) {
 	for i := 0; i < 24; i++ {
 		all = append(all, i)
 	}
-	p := rev1Save(24, all) // the whole 24-party campaign won
-	migrateProgress(&p)
-	if p.CampaignRev != campaignRev || p.Unlocked != 28 { // (rev 5 and 6: ALCALÁ DE HENARES and GUADALAJARA open too)
-		t.Fatalf("rev %d unlocked %d, want %d and 28 (ITALIA, ALCALÁ, GUADALAJARA and the pirate ship open too)", p.CampaignRev, p.Unlocked, campaignRev)
+	p := rev1Save(24, all)                      // the whole 24-party campaign won
+	migrateProgressTo(&p, 6)                    // (rev 7, v1.7.0: campaign_order_test.go)
+	if p.CampaignRev != 6 || p.Unlocked != 28 { // (rev 5 and 6: ALCALÁ DE HENARES and GUADALAJARA open too)
+		t.Fatalf("rev %d unlocked %d, want 6 and 28 (ITALIA, ALCALÁ, GUADALAJARA and the pirate ship open too)", p.CampaignRev, p.Unlocked)
 	}
 	// the same parties (by name) are still won
 	titles := []string{"HOUSE PARTY"} // only checked through the icons below
@@ -200,7 +200,7 @@ func TestItalyMigrationKeepsEveryWin(t *testing.T) {
 	raw, _ := json.Marshal(p)
 	var back Progress
 	json.Unmarshal(raw, &back)
-	migrateProgress(&back)
+	migrateProgressTo(&back, 6)
 	if back.Unlocked != 28 || back.Stats["won_27"] != 1 || back.Stats["won_26"] != 0 || back.Stats["won_22"] != 1 {
 		t.Errorf("a migrated save was migrated again: %+v", back)
 	}
@@ -223,7 +223,7 @@ func TestItalyMigrationFrontier(t *testing.T) {
 			won = append(won, i)
 		}
 		p := rev1Save(c.un, won)
-		migrateProgress(&p)
+		migrateProgressTo(&p, 6) // (rev 7, v1.7.0: campaign_order_test.go)
 		if p.Unlocked != c.want {
 			t.Errorf("frontier %d became %d, want %d", c.un, p.Unlocked, c.want)
 		}
@@ -314,8 +314,8 @@ func TestItalyTextsAndListRow(t *testing.T) {
 	g := auditGame(t)
 	for _, lang := range []string{"es", "en"} {
 		gameLang, editorLang, uiLang = lang, lang, lang
-		label := "> " + fmt.Sprintf("%d ", campaignNumber(italyIdx)) + tr("ITALIA") // its row: 20 (2 parties retired, ALCALÁ and GUADALAJARA added in v1.4.0)
-		if want := map[string]string{"es": "ITALIA", "en": "ITALY"}[lang]; tr(label) != "> 20 "+want {
+		label := "> " + fmt.Sprintf("%d ", campaignNumber(italyIdx)) + tr("ITALIA") // its row: 14 (v1.7.0 order)
+		if want := map[string]string{"es": "ITALIA", "en": "ITALY"}[lang]; tr(label) != "> 14 "+want {
 			t.Errorf("[%s] the list row reads %q", lang, tr(label))
 		}
 		w := g.textW(label, 1.3) + 18 // the icon on the left

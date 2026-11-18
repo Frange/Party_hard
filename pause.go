@@ -165,7 +165,7 @@ func (g *Game) pauseChoose(row int) {
 		g.banked = true // abandoned: its points are not banked (loadLevel would bank them)
 		g.loadLevel(0)
 		g.menuSel = g.campaignMenuSel()
-		if s := campaignSlotOf(lvl); s >= 0 && lvl < g.progress.Unlocked {
+		if s := campaignSlotOf(lvl); s >= 0 && g.partyReached(lvl) {
 			g.menuSel = s // the row of the abandoned party (campaign_retired.go)
 		}
 		g.mode = ModeLevelSelect

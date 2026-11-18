@@ -116,8 +116,8 @@ func (g *Game) addGuestAt(pos Vec) {
 	}
 	pos = g.lvl.NearestFree(pos)
 	cs, name := g.newGuestCS()
-	if vc := g.venueGuestCS(g.lvl.Def); vc != nil { // dressed for the party (venuecrowd.go)
-		cs, name = vc, ""
+	if vc, vn := g.venueGuestNamed(g.lvl.Def); vc != nil { // dressed for the party (venuecrowd.go) or an alien (aliens.go)
+		cs, name = vc, vn
 	}
 	gu := &Guest{pos: pos, dir: DirDown, cs: cs, name: name, style: g.rng.Intn(4), off: g.rng.Float64() * 6, state: gIdle, timer: 0.5, role: g.rng.Intn(2)}
 	g.costumeArrival(gu) // themed costume, own dice (costume.go)

@@ -128,12 +128,13 @@ type LevelDef struct {
 	ParkX1      float64
 	Slow        []Rect // walkable ground that slows the player
 	Windows     []Rect // solid, but the player can jump through with E
-	Sign        string // a neon wall sign (gradient text with a glow backing), e.g. "PARTY HARDY"
+	Sign        string // a neon wall sign (gradient text with a glow backing), e.g. "PARTY ROCK!"
 	SignPos     Vec
 	PaintBG     func() *ebiten.Image // a background painted by code (built the first time the level is shown)
 	RoadCar     string               // vehicle that drives the roads (default: ordinary cars)
 	PropScale   float64              // props added to the level when it loads (phones, toilets, items) get this size too
 	CharScale   float64              // 0 or 1 = normal; below 1 every person is drawn smaller and walks slower (the island)
+	VehScale    float64              // 0 or 1 = normal; below 1 the road vehicles (police, ambulance, ambient cars) are drawn and hit smaller (oval.go)
 	edited      bool                 // an editor correction (override) was applied: no layout variants (layout.go)
 }
 
@@ -183,6 +184,11 @@ type Level struct {
 	bg        *ebiten.Image
 	graded    bool     // gradeBG applied (needs a running game, so it happens on first draw)
 	vip       *vipZone // the VIP zone of this party, if the plan has one (vip.go)
+	poisonAt  []*Prop  // the two places to poison (poisonspots.go)
+	// the summed-area table of vipAreaBad (vip.go): bad points of the 8 px grid of offset vipSATOX/OY
+	vipSAT             []int32
+	vipSATW, vipSATH   int
+	vipSATOX, vipSATOY int
 }
 
 const navCell = 8.0
@@ -201,6 +207,9 @@ func buildLevelRaw(def *LevelDef) *Level {
 		k := propKinds[in.Kind]
 		if k == nil {
 			panic("unknown prop kind " + in.Kind)
+		}
+		if (k.Phone || k.TechPhone) && comNoPhones(def) { // COMISARÍA: no phone booths at all (comisaria_police.go)
+			continue
 		}
 		p := &Prop{Name: in.Kind, K: k, X: in.X, Y: in.Y, Var: in.Var, Foot: Rect{in.X - k.FW/2, in.Y - k.FH, k.FW, k.FH}, Sort: in.Y + k.SortOff}
 		if k.hasFoot {
@@ -235,7 +244,7 @@ func buildLevelRaw(def *LevelDef) *Level {
 	l.solidsP = append(l.solidsP, bounds...)
 	l.solidsN = append(l.solidsN, bounds...)
 	l.initNav()
-	if l.ensurePhones(2) {
+	if !comNoPhones(def) && l.ensurePhones(2) {
 		l.initNav()
 	}
 	if l.ensureToilets(2) {
@@ -268,6 +277,78 @@ func (l *Level) ensurePhones(n int) bool {
 	return a || b
 }
 
+// boothSpotOK: could a prop of this kind that the game adds on load (phone, toilet, item, punch...) stand at p?
+// Free and reachable floor all round (plus a margin mg), on the ground of the party, off the dance floors, the
+// start, the VIP zone and the stage, on nothing else, and far enough from the other booths (boothspacing.go).
+// partyFloor lets it stand on the floors where the party itself happens (the pitch of the stadium, the rink...).
+func (l *Level) boothSpotOK(name string, k *PropKind, p Vec, mg float64, reach []bool, partyFloor ...bool) bool {
+	for _, o := range []Vec{{0, 0}, {16, 0}, {-16, 0}, {0, -14}, {0, 10}, {14, 10}, {-14, 10}} {
+		if !l.Free(Vec{p.X + o.X, p.Y + o.Y}) {
+			return false
+		}
+	}
+	if mg > 0 {
+		for _, o := range []Vec{{mg, 0}, {-mg, 0}, {0, mg}, {0, -mg}, {mg, mg}, {-mg, mg}, {mg, -mg}, {-mg, -mg}} {
+			if !l.Free(Vec{p.X + o.X, p.Y + o.Y}) {
+				return false
+			}
+		}
+	}
+	bad := l.badGround(p)
+	if bad && len(partyFloor) > 0 && partyFloor[0] {
+		bad = l.badGroundParty(p)
+	}
+	if bad || l.InPool(p) || p.X < 40 || p.X > l.W-40 || p.Y < 70 || p.Y > l.H-30 {
+		return false
+	}
+	if dist(p, l.Def.Start) < 28 { // never on the spot where the player appears (LAS VEGAS: a chair on the start, v1.6.1)
+		return false
+	}
+	for _, d := range l.Def.Dance {
+		if d.Grow(14).Has(p.X, p.Y) {
+			return false
+		}
+	}
+	keep := vipKeepClear
+	if l.vip != nil {
+		keep = append(keep[:len(keep):len(keep)], l.vip.in, l.vip.trig, l.vip.gate)
+	}
+	for _, rc := range keep { // the VIP zone and its gate stay clear (vip.go)
+		if rc.Grow(26).Has(p.X, p.Y) {
+			return false
+		}
+	}
+	if !reach[int(p.Y/navCell)*l.cw+int(p.X/navCell)] {
+		return false
+	}
+	if l.propClashes(name, k, p, 0) || l.hidesStage(k, p) {
+		return false
+	}
+	if !k.NoSolid { // never in a doorway nor right in front of it (the arches of the metal detectors: BANCO, v1.7.0)
+		foot := instFoot(PropInst{Kind: name, X: p.X, Y: p.Y}, k)
+		for _, dr := range l.Def.Doors {
+			zone := Rect{dr.R.X - 30, dr.R.Y - 4, dr.R.W + 60, dr.R.H + 8}
+			if dr.Horiz {
+				zone = Rect{dr.R.X - 4, dr.R.Y - 30, dr.R.W + 8, dr.R.H + 60}
+			}
+			if ox, oy := rectOv(foot, zone); ox > 0 && oy > 0 {
+				return false
+			}
+		}
+	}
+	if !k.NoSolid { // never on the spot where somebody uses another thing (a box in front of a chair closed it: BANCO)
+		foot := instFoot(PropInst{Kind: name, X: p.X, Y: p.Y}, k).Grow(8)
+		for _, ps := range l.POIs {
+			for _, q := range ps {
+				if foot.Has(q.X, q.Y) {
+					return false
+				}
+			}
+		}
+	}
+	return !l.boothTooClose(name, k, p, nil)
+}
+
 // ensureBooth places props of one kind until the level has n of them (match counts the
 // existing ones); seeds are extra spots to keep away from.
 func (l *Level) ensureBooth(name string, n int, match func(p *Prop) bool, seeds []Vec, margin ...float64) bool {
@@ -290,44 +371,22 @@ func (l *Level) ensureBooth(name string, n int, match func(p *Prop) bool, seeds 
 	added := false
 	reach := l.reachFrom(l.Def.Start)
 	spots := l.Def.Roam
-	for len(have) < n {
+	wide, wideN := l.wideGrid(), 0 // the wide-passage grid: a new thing never closes a way through (boothspacing.go)
+	if !k.NoSolid {
+		wideN = wideReachCount(l, wide)
+	}
+	var banned []Vec
+	for tries := 0; len(have) < n && tries < 40; tries++ {
 		var best Vec
 		bd := -1.0
 		search := func(mg float64) {
 			try := func(p Vec) {
-				for _, o := range []Vec{{0, 0}, {16, 0}, {-16, 0}, {0, -14}, {0, 10}, {14, 10}, {-14, 10}} {
-					if !l.Free(Vec{p.X + o.X, p.Y + o.Y}) {
+				for _, b := range banned {
+					if dist(b, p) < 20 {
 						return
 					}
 				}
-				if mg > 0 {
-					for _, o := range []Vec{{mg, 0}, {-mg, 0}, {0, mg}, {0, -mg}, {mg, mg}, {-mg, mg}, {mg, -mg}, {-mg, -mg}} {
-						if !l.Free(Vec{p.X + o.X, p.Y + o.Y}) {
-							return
-						}
-					}
-				}
-				if l.badGround(p) || l.InPool(p) || p.X < 40 || p.X > l.W-40 || p.Y < 70 || p.Y > l.H-30 {
-					return
-				}
-				for _, d := range l.Def.Dance {
-					if d.Grow(14).Has(p.X, p.Y) {
-						return
-					}
-				}
-				keep := vipKeepClear
-				if l.vip != nil {
-					keep = append(keep[:len(keep):len(keep)], l.vip.in, l.vip.trig, l.vip.gate)
-				}
-				for _, rc := range keep { // the VIP zone and its gate stay clear (vip.go)
-					if rc.Grow(26).Has(p.X, p.Y) {
-						return
-					}
-				}
-				if !reach[int(p.Y/navCell)*l.cw+int(p.X/navCell)] {
-					return
-				}
-				if l.propClashes(name, k, p, 0) || l.hidesStage(k, p) {
+				if !l.boothSpotOK(name, k, p, mg, reach) {
 					return
 				}
 				md := 1e9
@@ -372,6 +431,16 @@ func (l *Level) ensureBooth(name string, n int, match func(p *Prop) bool, seeds 
 		if sc := l.Def.PropScale; sc > 0 && sc != 1 { // same size as the rest of the level
 			p.scale = sc
 			p.Foot = Rect{best.X + (p.Foot.X-best.X)*sc, best.Y + (p.Foot.Y-best.Y)*sc, p.Foot.W * sc, p.Foot.H * sc}
+		}
+		if !k.NoSolid { // it must not cut the party in two (a lever closed a room of the BANCO, v1.7.0)
+			w2 := append([]bool(nil), wide...)
+			markWide(l, w2, p.Foot)
+			n2, seen := wideReach(l, w2)
+			if wideN-n2 > wideCells(p.Foot)+24 || !wideUsesOK(l, seen, k, best, p.sc()) {
+				banned = append(banned, best)
+				continue
+			}
+			wide, wideN = w2, n2
 		}
 		l.Props = append(l.Props, p)
 		if !k.NoSolid { // pick-up items are not solid: a solid would stay behind, invisible, once they are taken
@@ -708,7 +777,7 @@ func (l *Level) Outdoor(p Vec) bool {
 		}
 	}
 	switch kind {
-	case "grass", "dirt", "sand", "cobble", "pave", "asphalt", "dash", "pitch", "arena", "boardwalk", "deck", "rooftop", "rooftop2", "snow", "chalk", "edge", "rails", "galleon", "alcala", "guadalajara", "barcelona", "paris", "":
+	case "grass", "dirt", "sand", "cobble", "pave", "asphalt", "dash", "pitch", "arena", "boardwalk", "deck", "rooftop", "rooftop2", "snow", "chalk", "edge", "rails", "galleon", "alcala", "guadalajara", "barcelona", "paris", "vegas", "vgstrip", "":
 		return true
 	}
 	return false

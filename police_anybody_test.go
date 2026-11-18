@@ -34,6 +34,8 @@ func TestAnyBodyIsReported(t *testing.T) {
 	for _, d := range otherDeaths {
 		called := 0
 		for _, lv := range levels {
+			pinSession(t, layerGame(t, false), int64(lv+3)) // party dice and session memory of earlier tests/runs (testiso_test.go), before pinDice and before loading
+			pinDice(t, int64(lv+3))                         // the guard routes, twists, layouts... (own dice): it failed in the full run (level 0, 2 seers, nobody called) and passed alone
 			g := playGame(t, lv, int64(lv+3))
 			v := victimInView(g)
 			if v == nil {

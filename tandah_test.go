@@ -244,22 +244,22 @@ func TestPirateDynamiteAndLoot(t *testing.T) {
 	if propKinds["pdynamite"].Trap != "explode" {
 		t.Error("the dynamite barrel is not a trap")
 	}
-	// the bay moves: crests every frame, a dolphin's spots, a shark's fin some time in 25 s; never over the ship
+	// the bay moves: crests every frame (also with the level as the game loads it: no Shape func); never over the ship;
+	// the fauna (dolphins, fins, the breaching shark) is sealife.go's
 	g := ambientSetup(t)
 	scr := ebiten.NewImage(screenW, screenH)
 	defer scr.Deallocate()
 	g.loadLevel(campaignIdx("pirate"))
 	t.Cleanup(func() { pirSeaCur = nil })
 	b := pirSeaFor(g.lvl.Def)
-	if len(b.crests) < 80 || len(b.spots) < 3 {
-		t.Errorf("%d wave crests, %d dolphin spots", len(b.crests), len(b.spots))
+	if len(b.crests) < 80 {
+		t.Errorf("%d wave crests", len(b.crests))
 	}
 	for _, c := range b.crests {
 		if g.lvl.Def.Shape(c.x, c.y, 10) {
 			t.Fatalf("a wave crest over the ship at %v,%v", c.x, c.y)
 		}
 	}
-	fin := false
 	for tm := 0.0; tm < 25; tm += 0.25 {
 		g.time = tm
 		pirSeaCount = 0
@@ -267,12 +267,16 @@ func TestPirateDynamiteAndLoot(t *testing.T) {
 		if pirSeaCount < len(b.crests) {
 			t.Fatalf("t=%.2f: %d drawn", tm, pirSeaCount)
 		}
-		if pirSeaCount > len(b.crests) {
-			fin = true
-		}
 	}
-	if !fin {
-		t.Error("no shark's fin in 25 s")
+	// the real load loses the Shape func: the storm must still be painted
+	sh := g.lvl.Def.Shape
+	g.lvl.Def.Shape = nil
+	defer func() { g.lvl.Def.Shape = sh }()
+	g.time = 3
+	pirSeaCount = 0
+	g.drawPirateSea(scr)
+	if pirSeaCount < len(b.crests) {
+		t.Errorf("no Shape func: %d crests drawn of %d", pirSeaCount, len(b.crests))
 	}
 }
 
@@ -667,30 +671,34 @@ func TestTrainStationBusyAndLively(t *testing.T) {
 		gu.state = gIdle
 	}
 	trains, longest, quiet := 0, 0.0, 0.0
-	had := false
+	had := map[*Train]bool{}
 	for f := 0; f < 30*300; f++ {
 		g.time += 1.0 / 30
 		g.updateTrains(1.0 / 30)
-		if g.train != nil && !had {
-			trains++
+		busy := false
+		for _, tr := range g.trains {
+			if tr != nil && !had[tr] {
+				trains++
+				had[tr] = true
+			}
+			busy = busy || (tr != nil && tr.state != trWarn)
+		}
+		quiet += 1.0 / 30
+		if busy {
 			quiet = 0
 		}
-		if g.train == nil {
-			quiet += 1.0 / 30
-			longest = math.Max(longest, quiet)
-		}
-		had = g.train != nil
+		longest = math.Max(longest, quiet)
 		if g.mode != ModePlay {
 			g.mode = ModePlay
 		}
 	}
-	if trains < 14 { // before v1.4.0: one every 45-90 s, about 5 in 5 minutes
+	if trains < 28 { // before v1.4.0: one every 45-90 s; v1.4.0: runs with long pauses, about 14-19; now both tracks at once
 		t.Errorf("only %d trains in 5 minutes", trains)
 	}
-	if longest < 20 {
-		t.Errorf("no pause between the runs of trains (longest gap %.1f s)", longest)
+	if longest < 3 { // both tracks free now and then: the crossing can still be crossed
+		t.Errorf("the tracks are never free for 3 s (longest %.1f s)", longest)
 	}
-	t.Logf("5 minutes: %d trains, longest pause %.1f s", trains, longest)
+	t.Logf("5 minutes: %d trains, longest time with both tracks free %.1f s", trains, longest)
 }
 
 // 3. guests really go dancing on the small floors of the 70s disco

@@ -9,8 +9,8 @@ import (
 func TestParisRenamedInPlace(t *testing.T) {
 	_ = layerGame(t, false)
 	pi := campaignIdx("eiffel")
-	if pi != 5 || campaignNumber(pi) != 6 || campaignKey(pi) != "c06_eiffel" {
-		t.Fatalf("PARÍS at index %d (row %d, key %q): want index 5, row 6, c06_eiffel", pi, campaignNumber(pi), campaignKey(pi))
+	if pi != 5 || campaignNumber(pi) != 17 || campaignKey(pi) != "c06_eiffel" { // v1.7.0 order: row 17
+		t.Fatalf("PARÍS at index %d (row %d, key %q): want index 5, row 17, c06_eiffel", pi, campaignNumber(pi), campaignKey(pi))
 	}
 	d := levelDefs[pi]
 	if d.Title != parisTitle || campaignLevels[pi].title != parisTitle || d.Icon != "eiffel" {

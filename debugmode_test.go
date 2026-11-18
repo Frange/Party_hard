@@ -35,8 +35,16 @@ func TestDebugRowsFit(t *testing.T) {
 			if w := g.textW(r.label, 1.3); 156+w > 690 {
 				t.Errorf("[%s] label %q is %.0f px wide (the value starts at x=700)", lang, r.label, w)
 			}
-			if v := r.val(); v != "" && 700+g.textW(v, 1.3) > 814 {
-				t.Errorf("[%s] value %q of %q is closer than 6 px to the end of the row highlight (x=820)", lang, v, r.label)
+			// a value wider than the column (a party title) is right aligned to x=814: then the label must end 12 px before it
+			if v := r.val(); v != "" {
+				vw := g.textW(v, 1.3)
+				vx := 700.0
+				if vx+vw > 814 {
+					vx = 814 - vw
+				}
+				if vx < 156+g.textW(r.label, 1.3)+12 {
+					t.Errorf("[%s] value %q of %q is closer than 12 px to the label", lang, v, r.label)
+				}
 			}
 		}
 		uiLang = old

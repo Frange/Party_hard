@@ -328,7 +328,7 @@ func (g *Game) endNeighbour(c *ebiten.Image, camX, t float64, e *endState) {
 
 func endCreditRows(secret bool) [][2]string {
 	rows := [][2]string{
-		{"PARTY HARDY", "Fiesta Nocturna"},
+		{"PARTY ROCK!", "Fiesta Nocturna"},
 		{"", ""},
 		{"Director", "Frange"},
 		{"Probadores", "Diego, César y Samuel"},

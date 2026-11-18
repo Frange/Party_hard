@@ -326,7 +326,7 @@ func diskReport(root string, _ map[string]any) (string, error) {
 	}
 	fmt.Fprintf(&sb, "temp ph_* / phmcp-*: %d entries, %.1f MB\n", len(ents), float64(n)/1e6)
 	fmt.Fprintf(&sb, "stuck processes in the allowlist: %d\n", len(allowedProcs()))
-	for _, name := range []string{"dist", "PartyHardy-Mac.zip", "PartyHardy-Windows.zip", "imports", "intros", "music", "more", "DJ", "assets"} {
+	for _, name := range []string{"dist", "PartyRock-Mac.zip", "PartyRock-Windows.zip", "imports", "intros", "music", "more", "DJ", "assets"} {
 		p := filepath.Join(root, name)
 		if _, err := os.Lstat(p); err != nil {
 			continue

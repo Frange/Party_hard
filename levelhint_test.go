@@ -100,6 +100,7 @@ func TestHintLifecycle(t *testing.T) {
 			g.stealth = false
 			g.loadLevel(0)
 			g.mode = ModePlay
+			barPlayersAway(t, g) // the plate is in the message bar at the bottom (msgbar.go): nobody under it
 			if g.levelHintActive() {
 				t.Fatal("shown while the start marker still blinks")
 			}
@@ -172,6 +173,7 @@ func TestHintLayoutNoOverlap(t *testing.T) {
 				gameLang, editorLang = lang, lang
 				g.loadLevel(0)
 				g.mode = ModePlay
+				barPlayersAway(t, g) // the plate is in the message bar at the bottom (msgbar.go): nobody under it
 				g.sb.t = sbDur + 1
 				g.updateLevelHint(0.5)
 				textRec = &textRecorder{}

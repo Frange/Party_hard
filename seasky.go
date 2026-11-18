@@ -14,8 +14,8 @@ import (
 //     right, slowly and each with its own phase, as if the swell rocked it;
 //   - the little ship on the horizon: it drifts from left to right, bobbing one pixel, and comes
 //     back in from the left once it has left the screen on the right (never a visible jump);
-//   - now and then (not on the cruise; yes behind the BARCO PIRATA) a pirate ship sails by, right to left, below
-//     the horizon.
+//   - now and then (not on the cruise) a pirate ship sails by, right to left, below the horizon. (v1.7.0: the
+//     BARCO PIRATA no longer has this sky: its own stormy night and ghost ship are in pirate_scene.go / pirate_night.go.)
 // With ambientOn=false (pixel-exact tests) both stay baked into the background as before.
 
 const (

@@ -135,10 +135,10 @@ func fileHash(path string) (string, error) {
 
 // rootBinaryPairs: binary in the project root -> the same one built into dist/.
 var rootBinaryPairs = [][2]string{
-	{"PartyHardy.exe", "dist/win/PartyHardy.exe"},
-	{"PartyHardyEditor.exe", "dist/win/PartyHardyEditor.exe"},
-	{"PartyHardy.app/Contents/MacOS/PartyHardy", "dist/mac/PartyHardy.app/Contents/MacOS/PartyHardy"},
-	{"PartyHardyEditor.app/Contents/MacOS/PartyHardyEditor", "dist/mac/PartyHardyEditor.app/Contents/MacOS/PartyHardyEditor"},
+	{"PartyRock.exe", "dist/win/PartyRock.exe"},
+	{"PartyRockEditor.exe", "dist/win/PartyRockEditor.exe"},
+	{"PartyRock.app/Contents/MacOS/PartyRock", "dist/mac/PartyRock.app/Contents/MacOS/PartyRock"},
+	{"PartyRockEditor.app/Contents/MacOS/PartyRockEditor", "dist/mac/PartyRockEditor.app/Contents/MacOS/PartyRockEditor"},
 }
 
 // staleRootBinaries lists the root binaries that differ from dist/ (or are missing).
@@ -159,7 +159,7 @@ func staleRootBinaries(root string) []string {
 
 func buildRelease(root string, a map[string]any) (string, error) {
 	if b, err := os.ReadFile(filepath.Join(root, "go.mod")); err != nil || !strings.HasPrefix(string(b), "module partyhardy") {
-		return "", fmt.Errorf("%s does not look like the Party Hardy project", root)
+		return "", fmt.Errorf("%s does not look like the Party Rock! project", root)
 	}
 	verifyOnly, _ := a["verify_only"].(bool)
 	secs := argInt(a, "seconds", 900)
@@ -208,8 +208,8 @@ func buildRelease(root string, a map[string]any) (string, error) {
 		fmt.Fprintf(&sb, "build.sh: ok (%s)\n", tail(bout, 1))
 	}
 	reps := []*zipReport{
-		verifyZip(filepath.Join(root, "PartyHardy-Mac.zip"), []string{"PartyHardy.app/Contents/MacOS/PartyHardy", "PartyHardyEditor.app/Contents/MacOS/PartyHardyEditor"}),
-		verifyZip(filepath.Join(root, "PartyHardy-Windows.zip"), []string{"PartyHardy.exe", "PartyHardyEditor.exe"}),
+		verifyZip(filepath.Join(root, "PartyRock-Mac.zip"), []string{"PartyRock.app/Contents/MacOS/PartyRock", "PartyRockEditor.app/Contents/MacOS/PartyRockEditor"}),
+		verifyZip(filepath.Join(root, "PartyRock-Windows.zip"), []string{"PartyRock.exe", "PartyRockEditor.exe"}),
 	}
 	bad := false
 	for _, r := range reps {
@@ -268,7 +268,7 @@ func versionCheck(root string, reps []*zipReport) (string, bool) {
 	ok := code != "" && code == cl
 	parts := []string{"version.go " + code, "CHANGELOG " + cl}
 	for _, r := range reps {
-		v := "" // VERSION.txt says "Party Hardy v1.0.0": the last word without the v
+		v := "" // VERSION.txt says "Party Rock! v1.0.0": the last word without the v
 		if f := strings.Fields(r.version); len(f) > 0 {
 			v = strings.TrimPrefix(f[len(f)-1], "v")
 		}

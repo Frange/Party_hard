@@ -153,6 +153,9 @@ func TestObjCasinoFiveVIPs(t *testing.T) {
 // The VIPs stay at their site while the party runs (calm: walked back), nobody stuck in a solid; the casino twist and
 // the guests still work.
 func TestObjCasinoVIPsStay(t *testing.T) {
+	// the same party whatever ran before (v1.6.1: it failed only in the full run): the session state and the own dice
+	pinSession(t, sp2Game(t), 3)
+	pinDice(t, 3)
 	g, _ := sp2Party(t, "casino", 3)
 	for i := 0; i < 60*20; i++ {
 		g.updatePlay(1.0 / 60)
@@ -166,7 +169,12 @@ func TestObjCasinoVIPsStay(t *testing.T) {
 			t.Errorf("VIP %s inside a solid at %v", v.id, v.gu.pos)
 		}
 		if dist(v.gu.pos, v.spot) > 60 {
+			if v.gu.state == gScared || v.gu.state == gFlee { // running from something (a body, a car...): not wandering off
+				t.Logf("VIP %s scared away (state %d) at %v; bodies %d", v.id, v.gu.state, v.gu.pos, len(g.bodies))
+				continue
+			}
 			far++
+			t.Logf("VIP %s far: at %v spot %v state %d", v.id, v.gu.pos, v.spot, v.gu.state)
 		}
 	}
 	if far > 1 {
@@ -210,7 +218,9 @@ func TestObjCasinoCounts(t *testing.T) {
 	g2, _ := sp2Party(t, "casino", 5)
 	sp2KillVIPs(g2, 4)
 	g2.credit = true
-	g2.killGuest(sp2Plain(g2), false)
+	for i := 0; i <= objCasSpare; i++ { // the 4th stray kill breaks it (3 are spared since v1.8.0)
+		g2.killGuest(sp2Plain(g2), false)
+	}
 	g2.credit = false
 	g2.objTick()
 	if c, _ := g2.objChip(); c != "OBJ FALLADO" || g2.objMet() {

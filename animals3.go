@@ -370,6 +370,17 @@ func (g *Game) drawDeadAnimal(dst *ebiten.Image, a *Animal) {
 	w, h := float64(im.Bounds().Dx()), float64(im.Bounds().Dy())
 	x, y := g.wx(a.pos.X), g.wy(a.pos.Y)
 	op := &ebiten.DrawImageOptions{}
+	if a.squashed { // run over (runover.go): a flat, wider pancake on the ground
+		op.GeoM.Scale(1.25, 0.3)
+		if a.face < 0 {
+			op.GeoM.Scale(-1, 1)
+			op.GeoM.Translate(w*1.25, 0)
+		}
+		op.GeoM.Translate(math.Round(x-w*0.625), math.Round(y-h*0.3+1))
+		op.ColorScale.Scale(0.75, 0.6, 0.6, 1)
+		dst.DrawImage(im, op)
+		return
+	}
 	op.GeoM.Scale(1, -1)
 	if a.face < 0 {
 		op.GeoM.Scale(-1, 1)

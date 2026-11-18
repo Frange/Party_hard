@@ -110,25 +110,29 @@ func TestIntroShownOnlyTheFirstTime(t *testing.T) {
 
 func TestInterludesAfterLevels5And10(t *testing.T) {
 	g := testGame()
-	if k, ok := g.interludeAfter(4); !ok || k != interCar {
-		t.Error("after the bull ring there must be the car interlude")
+	// v1.7.0 order (campaignOrder): the car after the 5th row (the CIRCUITO DE NASHCAR), the boat after the 10th (LAS
+	// VEGAS)
+	circ, vegas := campaignIdx("circuit"), campaignIdx("casino")
+	if k, ok := g.interludeAfter(circ); !ok || k != interCar {
+		t.Error("after the circuit (5th row) there must be the car interlude")
 	}
-	// v1.4.0: ALCALÁ DE HENARES is the 7th party and the disco (index 10) is retired; the boat comes after the 10th
-	// party of the list (the stadium, index 9)
-	if k, ok := g.interludeAfter(9); !ok || k != interBoat {
-		t.Error("after the stadium (10th party of the list) there must be the boat interlude")
+	if k, ok := g.interludeAfter(vegas); !ok || k != interBoat {
+		t.Error("after LAS VEGAS (10th row of the list) there must be the boat interlude")
 	}
-	for _, i := range []int{0, 3, 5, 6, 8, 10, 11, 20} {
+	if p := interludePlaces(interCar); p[0] != campaignIdx("house") || p[4] != circ {
+		t.Errorf("the car remembers %v, want the first five rows", p)
+	}
+	for _, i := range []int{0, 3, 4, 5, 6, 8, 9, 10, 20} {
 		if _, ok := g.interludeAfter(i); ok {
 			t.Errorf("level %d should not have an interlude", i)
 		}
 	}
 	g.markSeen("seen_interlude5")
 	g.markSeen("seen_interlude10")
-	if _, ok := g.interludeAfter(4); ok {
+	if _, ok := g.interludeAfter(circ); ok {
 		t.Error("the first interlude shows again")
 	}
-	if _, ok := g.interludeAfter(9); ok {
+	if _, ok := g.interludeAfter(vegas); ok {
 		t.Error("the second interlude shows again")
 	}
 }
@@ -232,7 +236,7 @@ func TestScenesListFormat(t *testing.T) {
 	if got := g.sceneRowName(sceneIntro); got != "1.- INTRO: NADIE TE DEJÓ DORMIR" || g.sceneRowCount(sceneIntro) != "" {
 		t.Errorf("intro row: %q %q", got, g.sceneRowCount(sceneIntro))
 	}
-	if got := g.sceneRowName(sceneInter1); got != "2.- INTERLUDIO: OTRA FIESTA MÁS" || g.sceneRowCount(sceneInter1) != fmt.Sprintf("(5/%d)", len(campaignLevels)) {
+	if got := g.sceneRowName(sceneInter1); got != "2.- INTERLUDIO: OTRA FIESTA MÁS" || g.sceneRowCount(sceneInter1) != fmt.Sprintf("(5/%d)", campaignShown()) {
 		t.Errorf("seen row: %q %q", got, g.sceneRowCount(sceneInter1))
 	}
 	if got := g.sceneRowName(sceneInter2); got != "3.- ¿?" || g.sceneRowCount(sceneInter2) != "" {
@@ -264,7 +268,7 @@ func TestSceneBalloonRow(t *testing.T) {
 		t.Errorf("locked balloon row: %q %q", got, g.sceneRowCount(sceneInter15))
 	}
 	g.progress.Stats["seen_interlude15"] = 1
-	if got := g.sceneRowName(sceneInter15); got != "4.- INTERLUDIO: GLOBO A LA DERIVA" || g.sceneRowCount(sceneInter15) != fmt.Sprintf("(15/%d)", len(campaignLevels)) {
+	if got := g.sceneRowName(sceneInter15); got != "4.- INTERLUDIO: GLOBO A LA DERIVA" || g.sceneRowCount(sceneInter15) != fmt.Sprintf("(15/%d)", campaignShown()) {
 		t.Errorf("seen balloon row: %q %q", got, g.sceneRowCount(sceneInter15))
 	}
 }

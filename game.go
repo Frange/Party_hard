@@ -142,12 +142,13 @@ const (
 )
 
 type Guest struct {
-	vel               Vec     // sliding speed on ice (ice.go); zero on normal ground
-	vipWarns          int     // warnings the VIP guards gave him on this level (vipwarn.go)
-	vipImmT, vipStun  float64 // immunity after a warning / seconds stunned with stars
-	vipCard           bool    // carries a VIP invitation: a golden tag shows beside him (vip.go)
-	famousOK          bool    // forced on purpose (debug -with): not a duplicate to swap
-	py                *pyroSt // the arsonist (pyro.go): not counted as a guest, does not have to die
+	vel               Vec           // sliding speed on ice (ice.go); zero on normal ground
+	zsp               *zombieSpread // personal course of a zombie (zombie_spread.go)
+	vipWarns          int           // warnings the VIP guards gave him on this level (vipwarn.go)
+	vipImmT, vipStun  float64       // immunity after a warning / seconds stunned with stars
+	vipCard           bool          // carries a VIP invitation: a golden tag shows beside him (vip.go)
+	famousOK          bool          // forced on purpose (debug -with): not a duplicate to swap
+	py                *pyroSt       // the arsonist (pyro.go): not counted as a guest, does not have to die
 	chant             bool
 	tech              bool   // on the way to the yellow phone to call the technicians
 	quirk             string // special behaviour: mj, mask, taz, beavis, butthead, gb
@@ -523,9 +524,9 @@ type Game struct {
 	fw                     []fwBox
 	pianos                 []pianoDrop
 	gasP                   float64
-	gasP2                  float64 // gas exposure of player 2 (twoplayers: each player breathes his own)
-	train                  *Train
-	trainT                 float64
+	gasP2                  float64   // gas exposure of player 2 (twoplayers: each player breathes his own)
+	trains                 []*Train  // one slot per track: never two trains on the same track (trains.go)
+	trainTs                []float64 // per track: when the next train is announced
 	bubbles                []worldBubble
 	cheerGroup             []*Guest
 	cheerGroups            int
@@ -555,7 +556,7 @@ type Game struct {
 	pwFamAt                float64
 	dbg                    debugState
 	debugMenu              bool
-	konami                 int
+	prizeT                 float64 // seconds the DEBUG prize popup has been open (debugprize.go)
 	dbgSel                 int
 	menuMsg                string
 	menuMsgT               float64
@@ -695,10 +696,13 @@ type Game struct {
 	jpDinos                                     []*jpDino
 	jpEggs                                      []*jpEgg
 	gibs                                        []Gib
-	charSc, visK                                float64 // size of the people on this level (1 = normal) and what it does to how far they see
+	charSc, visK                                float64      // size of the people on this level (1 = normal) and what it does to how far they see
+	vehSc                                       float64      // size of the road vehicles on this level (0 or 1 = normal; oval.go)
+	ovalX                                       ovalCrossing // the guests that cross the circuit (oval_cross.go)
 	cam                                         Vec
 	camI                                        Vec
 	msgs                                        []HudMsg
+	bar                                         msgBarState // the one message at the bottom (msgbar.go)
 	news                                        NewsBank
 	newsLast                                    map[string]int
 	dialogue                                    DialogueBank
@@ -883,6 +887,7 @@ func newGame(mute bool) *Game {
 	g.mode = ModeMenu
 	// the trophies the saved stats already reached are granted now, quietly: no toast in the menu just for opening
 	// the game (trophies.go)
+	g.syncRowStats() // distinct parties won: the counters of "Veterano" / "Imbatible" (goalstats.go)
 	g.trophyQuiet, g.trophyDirty = true, true
 	g.checkTrophies()
 	g.snd.StartMusic() // music is on by default
@@ -903,7 +908,7 @@ func (g *Game) loadLevel(i int) {
 	g.applyShop()
 	g.dailyApplyStats()
 	g.levelIdx = i
-	g.charSc, g.visK, paceK = 1, 1, 0.86
+	g.charSc, g.visK, paceK, g.vehSc = 1, 1, 0.86, 1
 	var def *LevelDef
 	if i == specialJurassic {
 		def = jurassicLevel() // the last party: not part of the campaign list
@@ -916,6 +921,9 @@ func (g *Game) loadLevel(i int) {
 	}
 	if def.CharScale > 0 && def.CharScale != 1 {
 		g.charSc, g.visK, paceK = def.CharScale, math.Sqrt(def.CharScale), 0.86*def.CharScale
+	}
+	if def.VehScale > 0 && def.VehScale != 1 {
+		g.vehSc = def.VehScale
 	}
 	nickRNG, nickUsed = g.rng, map[string]bool{}
 	phraseMem = map[string]float64{} // its times are g.time of the last party (bubbles.go): a new party starts clean
@@ -951,7 +959,7 @@ func (g *Game) loadLevel(i int) {
 	g.techCaller, g.techVan, g.techCrew, g.techWait, g.techScanT = nil, nil, nil, 0, 0
 	g.evManual, g.evManualAt = 0, -999
 	g.pwEvAt, g.pwFamAt = -999, -999
-	g.ovalCars, g.ovalWarnT = nil, 0
+	g.ovalCars, g.ovalWarnT, g.ovalX = nil, 0, ovalCrossing{}
 	g.ambT = 6 + g.rng.Float64()*10
 	if g.lvl.Def.Highway || raceTrack(g.lvl.Def) { // the circuit's race cars start at once too (racetrack.go)
 		g.ambT = 0.5
@@ -982,10 +990,8 @@ func (g *Game) loadLevel(i int) {
 	g.smokeLevelReset()   // smoke grenades on the floor some parties, own dice (smoke.go)
 	g.partyStyleReset()   // the music style of today, own dice (partystyle.go)
 	g.twistReset()        // the level twist: tide, swell, zero gravity, ice; own dice (twist.go)
-	g.train, g.trainT = nil, 10+g.rng.Float64()*14
-	if fastEv {
-		g.trainT = 2
-	}
+	_ = g.rng.Float64()   // the old first-train draw: keeps the g.rng sequence of every party (trains use trainDice)
+	g.trainReset(fastEv)
 	g.gas, g.fw, g.pianos, g.floats, g.gasP, g.gasP2 = nil, nil, nil, nil, 0, 0
 	g.roadCars, g.roadT = nil, nil
 	g.duet, g.duetT, g.beams = nil, 25+g.rng.Float64()*25, nil
@@ -1014,6 +1020,7 @@ func (g *Game) loadLevel(i int) {
 		g.ambT = 3
 	}
 	g.msgs, g.shake, g.flash = nil, 0, 0
+	g.bar = msgBarState{}
 	sayReset()
 	for k := 0; k < def.Guests*14/10; k++ {
 		var pos Vec
@@ -1024,8 +1031,8 @@ func (g *Game) loadLevel(i int) {
 			}
 		}
 		cs, name := g.newGuestCS()
-		if vc := g.venueGuestCS(def); vc != nil { // dressed for the party (venuecrowd.go): own dice
-			cs, name = vc, ""
+		if vc, vn := g.venueGuestNamed(def); vc != nil { // dressed for the party (venuecrowd.go) or an alien (aliens.go): own dice
+			cs, name = vc, vn
 		}
 		gu := &Guest{pos: pos, dir: Dir(g.rng.Intn(4)), cs: cs, name: name, style: g.rng.Intn(4), off: g.rng.Float64() * 6, state: gIdle, timer: g.rng.Float64() * 3, role: k % 2}
 		g.guests = append(g.guests, gu)
@@ -1089,6 +1096,7 @@ func (g *Game) loadLevel(i int) {
 	g.spawnVIP()       // VIP zone staff and the invitation carriers (vip.go)
 	g.bankBegin(def)   // BANCO: two guests become the two VIPs of the vault (bank_vip.go)
 	g.trimStartTotal() // the kill target starts with room for the late arrivals (cap.go)
+	g.settleGuests()   // nobody starts inside a wall or a prop (guestsettle.go)
 	g.total = len(g.guests) + len(g.guards) - g.vipStaffN()
 	g.hud.reset(g) // HUD panel counters start from the real numbers (hud.go)
 	g.lh.reset(g)  // level hint (levelhint.go)
@@ -1229,9 +1237,11 @@ func (g *Game) Update() error {
 		}
 		g.bankPoints()
 		g.checkTrophies()
+		if g.updatePrize() { // the DEBUG prize popup freezes the menu (debugprize.go)
+			return nil
+		}
 		list := g.menuList()
 		rows := len(list)
-		g.konamiStep()
 		click := g.mouseMenu(func(mx, my float64) int {
 			for i := 0; i < rows; i++ {
 				if y := menuRowY(i, rows); mx >= 100 && mx <= 430 && my >= y-6 && my <= y+30 {
@@ -1350,7 +1360,7 @@ func (g *Game) Update() error {
 			g.menuSel = (g.menuSel + step) % rows // jump between the columns
 		}
 		for i, k := range []ebiten.Key{ebiten.Key1, ebiten.Key2, ebiten.Key3, ebiten.Key4, ebiten.Key5, ebiten.Key6, ebiten.Key7, ebiten.Key8, ebiten.Key9} {
-			if idx := campaignAtSlot(i); idx >= 0 && idx < g.progress.Unlocked && inpututil.IsKeyJustPressed(k) {
+			if idx := campaignAtSlot(i); g.partyReached(idx) && inpututil.IsKeyJustPressed(k) {
 				g.startLevel(idx)
 			}
 		}
@@ -1359,7 +1369,7 @@ func (g *Game) Update() error {
 				g.startRandomLevel()
 			} else if g.menuSel == shown+1 && g.jpListed() {
 				g.startLevel(specialJurassic)
-			} else if idx := campaignAtSlot(g.menuSel); idx >= 0 && idx < g.progress.Unlocked {
+			} else if idx := campaignAtSlot(g.menuSel); g.partyReached(idx) {
 				g.startLevel(idx)
 			}
 		}
@@ -1520,13 +1530,8 @@ func (g *Game) updatePlay(dt float64) {
 	// a guest killed (a car, a trap, the killer...) or gone after updateSeats of this frame gives his seat back at the
 	// end of the frame, not one frame later (seats.go)
 	defer g.seatDropOut()
-	for i := range g.msgs {
-		g.msgs[i].t -= dt
-	}
-	for len(g.msgs) > 0 && g.msgs[0].t <= 0 {
-		g.msgs = g.msgs[1:]
-	}
-	g.sayPromote()
+	// one message at a time, at the bottom: the news line and its queue (msgbar.go)
+	g.tickMsgBar(dt)
 	if g.dailyTick() { // RETO DE HOY: "Contrarreloj"
 		return
 	}
@@ -1602,11 +1607,7 @@ func (g *Game) updatePlay(dt float64) {
 	g.coopCreditOwner(g.coopTrapOwnerNow(), func() { g.updateTraps2(dt) }) // 2P: the dead of a trap are its owner's
 	g.updateDuets(dt)
 	g.updateBeams(dt)
-	g.eachPlayer(func(pl *Player) { // each player uses his own disguise when he is the wanted one
-		if pl.item == "disguise" && g.playerWantedNow(pl) && !pl.dead {
-			g.useDisguise()
-		}
-	})
+	g.autoDisguise() // each player uses his own disguise when he is the wanted one (items.go)
 	if len(g.dbgWith) > 0 && g.time > 0.3 {
 		var pool []*Guest
 		for _, gu := range g.guests {
@@ -1692,6 +1693,7 @@ func (g *Game) updatePlay(dt float64) {
 	for _, gu := range g.guests {
 		restore := g.focus(gu.pos) // two players: each guest reacts to the one nearest to him
 		g.updateGuest(gu, dt)
+		g.settleIdleGuest(gu) // nobody ends the frame inside a solid (guestsettle.go)
 		restore()
 	}
 	g.updateSeats(dt)    // the guests resting on chairs and benches (seats.go)
@@ -1837,6 +1839,10 @@ func (g *Game) updatePlayer(dt float64) {
 	}
 	if p.hidden {
 		p.moving = false
+		if p.stamina < g.perkStamina { // hiding rests him: the sprint bar refills at double speed (stamina.go)
+			p.stamina = math.Min(g.perkStamina, p.stamina+dt*staminaRegen(p))
+		}
+		p.sprintTick(dt, g.perkStamina)
 		return
 	}
 	var dx, dy float64
@@ -1897,7 +1903,7 @@ func (g *Game) updatePlayer(dt float64) {
 		p.running = true
 		p.stamina -= dt
 	} else if p.stamina < g.perkStamina {
-		p.stamina += dt * 0.9
+		p.stamina += dt * staminaRegen(p)
 	}
 	if sprintDemo && g.time < 0.05 { // -sprintdemo: start tired, to see the bar (sprintbar.go)
 		p.stamina = g.perkStamina * (0.15 + 0.35*float64(p.idx))
@@ -2038,10 +2044,7 @@ func (g *Game) stab() {
 			bestG, bestD, bd = nil, gd, d
 		}
 	}
-	if o := g.playerInReach(p, math.Min(bd, 26)); o != nil { // the other player: a punch, never a kill
-		g.hitPlayer(p, o)
-		return
-	}
+	// the other player is NEVER a target of a stab (v1.8.0: a friendly blow left him lying twice, as a body and as a player)
 	if g.hitAnySlasher(p, math.Min(bd, 28)) {
 		return
 	}
@@ -2067,7 +2070,7 @@ func (g *Game) stab() {
 	switch {
 	case bestG != nil && (bestG.state == gZombie || bestG.armed):
 		// putting down a zombie is not a crime: no witnesses, no heat
-		g.credit, g.noHeat = true, true
+		g.credit, g.noHeat, g.killCause = true, true, kcKnife
 		g.killGuest(bestG, false)
 		g.credit, g.noHeat = false, false
 	case bestG != nil:
@@ -2094,12 +2097,15 @@ func (g *Game) killGuest(gu *Guest, byPlayer bool) {
 	if gu.out() {
 		return
 	}
-	g.bankKill(gu)                  // BANCO: the bonus of a VIP of the vault (bank_vip.go)
-	if g.objSP2Kill(gu, byPlayer) { // SKATE PARK: the pig king's first fall, he gets up (levelobjectives_sp2.go)
+	g.bankKill(gu, byPlayer || g.credit) // BANCO: the bonus of a VIP of the vault (bank_vip.go)
+	if g.objSP2Kill(gu, byPlayer) {      // SKATE PARK: the pig king's first fall, he gets up (levelobjectives_sp2.go)
 		return
 	}
 	cause := g.killCause
 	g.killCause = kcNone
+	if cause == kcNone && g.credit && !byPlayer {
+		cause = kcTrap // a credited kill that named no cause is a contraption of his, never his knife (v1.7.0)
+	}
 	if byPlayer || g.credit { // a kill of the player (his hands, his poison, his traps): the statistics
 		g.countKill(cause, true)
 	}
@@ -2227,10 +2233,17 @@ func (g *Game) completeLevel() {
 		if g.time > 600 {
 			g.stat("long", 1)
 		}
+		if g.levelIdx == specialJurassic && g.progress.Stats["won_island"] == 0 {
+			g.stat("won_island", 1) // the secret island won (trophy "Imbatible", trophies.go)
+		}
+		if g.levelIdx == specialJurassic {
+			g.grantDebugPrize() // the DEBUG mode for good; its popup waits for the main menu (debugprize.go)
+		}
 		if g.levelIdx < campaignN && g.progress.Stats[fmt.Sprintf("won_%d", g.levelIdx)] == 0 {
 			g.stat(fmt.Sprintf("won_%d", g.levelIdx), 1)
 			g.stat("distinct", 1)
 		}
+		g.syncRowStats()
 		switch {
 		case g.dc != nil: // RETO DE HOY: the newspaper, then back to the party list (no story cinematics)
 			g.mode = ModeLevelDone
@@ -2259,6 +2272,7 @@ func (g *Game) lose(reason string) {
 		return
 	}
 	g.mode = ModeLose
+	jailHold = false // v1.8.0: nobody is held on the defeat screen (no officer stays blocked by the custody)
 	if g.dc != nil {
 		g.dailyFail() // RETO DE HOY lost: locked until tomorrow (daily.go); in 2P lose() only runs when both lost
 	}
@@ -2272,7 +2286,7 @@ func (g *Game) lose(reason string) {
 }
 
 func (g *Game) die(reason string) {
-	if g.invulnerable() {
+	if g.safeFrom(g.p) {
 		return
 	}
 	if g.mode == ModePlay && !g.stealth && g.aliveCount() == 1 {
@@ -2290,7 +2304,22 @@ func (g *Game) die(reason string) {
 		g.say(g.playerName(g.p) + " ha caído... " + g.playerName(g.otherPlayer(g.p)) + " sigue")
 		return
 	}
+	if g.heldWaitsForHurt() { // v1.8.0 (case H): J2 in custody and J1 hurt: J1 holds on 60 s for J2 to break free
+		g.say(g.playerName(g.p) + " está herido y " + g.playerName(g.otherPlayer(g.p)) + " detenido: ¡hay 60 s!") // template "{a} está herido y {b} detenido: ¡hay 60 s!"
+		return
+	}
 	g.lose(reason)
+}
+
+// heldWaitsForHurt: the only one outside the custody is hurt but can still be saved (booth, not spent, not blocked)
+// and the other is held: the party is not lost yet. It is lost when his 60 s run out with the other still held
+// (reviveHurtTick), and he is saved only if the partner breaks free in time and calls the ambulance.
+func (g *Game) heldWaitsForHurt() bool {
+	if !g.is2P() || !g.p.dead {
+		return false
+	}
+	o := g.otherPlayer(g.p)
+	return o != nil && !o.dead && o.jail.held && g.reviveHurtLeft(g.p) > 0
 }
 
 func (g *Game) canWatch(gu *Guest) bool {
@@ -2516,6 +2545,9 @@ func (g *Game) interact() {
 	if g.objBallInteract(p) { // ESTACIÓN DE ESQUÍ: push the giant snowball of the objective (levelobjectives_t2.go)
 		return
 	}
+	if g.pirInteract(p) { // BARCO PIRATA: spin the treasure wheel, throw a body off the plank (pirate_acts.go)
+		return
+	}
 	var cs []candidate
 	for _, pr := range g.lvl.Props {
 		pr := pr
@@ -2535,7 +2567,7 @@ func (g *Game) interact() {
 					g.say(fmt.Sprintf("Escondido. Pulsa %s para salir", actionHintFor(actInteract, g.playerIndex(p))))
 				}})
 			}
-		case k.Phone && !pr.used && g.canCallAmbulance(p):
+		case k.TechPhone && g.canCallAmbulance(p): // the yellow booth calls the ambulance for the hurt partner (revive.go)
 			cs = append(cs, candidate{d - 6, func() { g.callAmbulance(p, pr) }})
 		case k.Phone && !pr.used && p.carrying == nil:
 			cs = append(cs, candidate{d, func() {
@@ -2567,6 +2599,7 @@ func (g *Game) interact() {
 			cs = append(cs, candidate{d, func() {
 				if g.wanted > 0 {
 					g.shakeOffPolice(p)
+					g.changeLook(p) // the new clothes show on screen too (items.go)
 					g.say("Te has cambiado de ropa. Pierden tu pista")
 					g.snd.Play("spark")
 				} else {
@@ -3348,6 +3381,10 @@ func (g *Game) phoneSpot(from Vec) *Prop {
 }
 
 func (g *Game) guestReact(gu *Guest) {
+	if g.comisariaNow() { // COMISARÍA: no phones; the witness shouts to the officers around (comisaria_police.go)
+		g.comWitnessShout(gu)
+		return
+	}
 	if isKid(gu) && g.kidStreetActive() { // a street kid never goes inside to a phone: he flees on his open ground
 		g.scare(gu)
 		return
@@ -3828,6 +3865,10 @@ func (g *Game) raisePolice(at Vec, informed bool) {
 	if g.dbg.noPolice {
 		return
 	}
+	if g.comisariaNow() { // COMISARÍA: nobody phones, only the officers around hear it (comisaria_police.go)
+		g.comLocalAlarm(at, informed)
+		return
+	}
 	if g.policeCalled {
 		// Another witness may refresh the search, but it must not summon a
 		// second, overlapping authority.
@@ -3839,7 +3880,7 @@ func (g *Game) raisePolice(at Vec, informed bool) {
 	}
 	g.policeCalled = true
 	g.snd.Play("ring")
-	g.respKind, g.swatKills = unitPolice, 0
+	g.respKind, g.swatKills = g.floorUnit(), 0 // the first response is the unit already reached in this case (police_groups.go)
 	g.stars, g.starsDecayT = 0, 0
 	if g.playerHeat() || informed {
 		// the rating never falls: a new call starts at the highest level reached
@@ -3877,15 +3918,18 @@ func (g *Game) raisePolice(at Vec, informed bool) {
 // changeResponse enforces a single responder type on scene at a time: every
 // existing officer of a different tier returns to their car before the new
 // tier takes over the investigation.
+// v1.7.0 (owner, point 13): the moment the new type gets out of its vehicle the old ones stop searching and go
+// back to their car, all of them and at once: no 20 s on scene sealing off the place (that minimum is only for a
+// closed case, closeCase/standDown), and the ones already sealing off a closed case go too.
 func (g *Game) changeResponse(kind int) {
 	if kind == g.respKind {
 		return
 	}
 	for _, c := range g.cops {
-		if c.medic || c.kind == kind || c.state == cLeave || c.state == cCordon {
+		if c.medic || c.kind == kind || c.state == cLeave {
 			continue
 		}
-		g.standDown(c) // the fresh ones seal off the place until their 20 s are done (ambulance.go)
+		g.relieveCop(c)
 	}
 	for _, v := range g.veh {
 		if v.unit == kind || (v.kind != 0 && v.kind != 2) {
@@ -3907,7 +3951,11 @@ func (g *Game) changeResponse(kind int) {
 
 // closeCase: the suspect has been taken, so the player's guilt disappears,
 // every authority walks back to its vehicle and the stars drop to zero.
+// closeCaseN counts the captures (the property test of the stars forgets the tier reached only when one happens)
+var closeCaseN int
+
 func (g *Game) closeCase() {
+	closeCaseN++
 	for _, pl := range g.players() {
 		pl.disguised = false
 		pl.jail.sus = false // the case is closed: nobody is a suspect any more
@@ -3917,8 +3965,15 @@ func (g *Game) closeCase() {
 	g.suspect = nil
 	g.lastKiller = lastKill{}
 	g.stars, g.starsDecayT = 0, 0
+	// v1.7.1: a closed case forgets the tier and the rating too: the next call starts again with the local police
+	// and counts the deaths and located kills from now on (as endPoliceCall does)
+	g.starPeak = maxI(g.starPeak, maxI(g.starFloor, g.stars))
+	g.caseKillBase, g.caseLocBase, g.starFloor, g.respKind = maxI(g.kills, g.partyDeaths()), g.locatedN, 0, unitPolice
 	for _, b := range g.bodies {
 		b.byPlayer = false
+	}
+	if jailHold { // v1.8.0: a player is still in custody: the unit that holds him stays (twojail.go); it goes when he is free
+		return
 	}
 	for _, o := range g.cops {
 		if o.medic || o.state == cLeave || o.state == cCordon {
@@ -3993,8 +4048,12 @@ func (g *Game) endPoliceCall() {
 	// v1.5.0 (owner's bug): the case is over, so the next call is a NEW case: it starts again with the local police
 	// and escalates by the deaths and the located kills from now on, not by the tier or the stars this one reached
 	g.starPeak = maxI(g.starPeak, maxI(g.starFloor, g.stars))
-	g.caseKillBase, g.caseLocBase, g.starFloor = maxI(g.kills, g.partyDeaths()), g.locatedN, 0
-	g.stars, g.starsDecayT, g.respKind, g.pendingUnit = 0, 0, unitPolice, -1
+	// v1.8.0 (owner's bug, 4th report): escaping is NOT closing the case. The rating (starFloor) and with it the unit
+	// reached stay: the next call sends THAT unit at once (the army again), never the ladder 1 -> 2 -> 3 from scratch.
+	// Only a capture (closeCase) or a new party forgets them. The deaths and located kills still count from now on.
+	g.caseKillBase, g.caseLocBase = maxI(g.kills, g.partyDeaths()), g.locatedN
+	g.stars, g.starsDecayT, g.pendingUnit = 0, 0, -1
+	g.respKind = g.floorUnit()
 	if g.medicsOnTheWay() {
 		// the paramedics are coming or working: the bodies stay found so they pick them
 		// up (before, an ambulance arriving after the police had gone found "nothing",
@@ -4259,6 +4318,9 @@ func (g *Game) updateVehicles(dt float64) {
 					pos = g.ladderDoor(v)
 				} else {
 					pos = g.lvl.NearestFree(Vec{v.x - 12, v.y - 24})
+				}
+				if (v.kind == 0 || v.kind == 2) && v.unit < g.respKind { // v1.8.0: a slower car of a lower tier that arrives after a higher one never takes the case back down
+					v.unit = g.respKind
 				}
 				n := g.groupCrew(v.unit) // police_groups.go: 1-2 officers by the bodies found, more for each higher group
 				if medic {
@@ -4897,8 +4959,7 @@ func (g *Game) updateAmbient(dt float64) {
 		return // open sea and outer space have no street traffic
 	}
 	if ovalLevel(g.lvl.Def) {
-		g.updateOval(dt) // oval.go: the race cars run round the track all the time
-		return
+		g.updateOval(dt) // oval.go: the race cars run round the track all the time; the street below has the ordinary traffic
 	}
 	if g.forceAmb != "" {
 		// debug: -ambient NAME sends that vehicle down the right-moving lane at once
@@ -5092,7 +5153,7 @@ func (g *Game) testLevel(name string) {
 	idx := g.levelIndexByName(name)
 	g.fromEditor = true
 	ebiten.SetWindowSize(gameWinW, gameWinH)
-	ebiten.SetWindowTitle("Party Hardy - probando escenario (Esc vuelve al editor)")
+	ebiten.SetWindowTitle("Party Rock! - probando escenario (Esc vuelve al editor)")
 	g.startLevel(idx)
 }
 
@@ -5156,25 +5217,14 @@ func (g *Game) trafficNear(p Vec) bool {
 
 // runOver: vehicles on the road kill whoever is standing in their lane. People who cross
 // without looking (and the player) can be hit; it never raises the criminality.
+// v1.6.1: the deadly zone is the ground footprint of the sprite and everybody dies in it (runover.go).
 func (g *Game) runOver(a *Ambient) {
-	if ambAirborne(a) {
+	foot, ok := vehFootprint(a)
+	if !ok {
 		return
 	}
-	for _, gu := range g.guests {
-		if gu.out() {
-			continue
-		}
-		if math.Abs(gu.pos.X-a.x) < 26 && math.Abs(gu.pos.Y-a.y) < 11 {
-			g.killGuest(gu, false)
-			g.sayNews("kill", map[string]string{"actor": "Un coche", "victim": guestLabel(gu)})
-			g.snd.Play("thud")
-		}
-	}
-	g.eachPlayer(func(p *Player) {
-		if !p.dead && !p.hidden && math.Abs(p.pos.X-a.x) < 24 && math.Abs(p.pos.Y-a.y) < 10 {
-			g.die("Te ha atropellado un coche")
-		}
-	})
+	foot = vehScaleFoot(foot, g.vehSc) // smaller vehicles (the circuit) hit a smaller zone
+	g.runOverAll(func(p Vec) bool { return runFootBox(p).Hits(foot) }, "Un coche", "Te ha atropellado un coche")
 }
 
 // ambAirborne: the DeLorean that took off (driveAmbient, "delorean": odd colour) climbs into the sky with its wheels
@@ -5196,21 +5246,8 @@ func (g *Game) horseTrample(a *Ambient) {
 	if math.Abs(a.vx) < 30 {
 		return
 	}
-	for _, gu := range g.guests {
-		if gu.out() {
-			continue
-		}
-		if math.Abs(gu.pos.X-a.x) < 20 && math.Abs(gu.pos.Y-a.y) < 10 {
-			g.killGuest(gu, false)
-			g.sayNews("kill", map[string]string{"actor": "Un caballo", "victim": guestLabel(gu)})
-			g.snd.Play("thud")
-		}
-	}
-	g.eachPlayer(func(p *Player) {
-		if !p.dead && !p.hidden && math.Abs(p.pos.X-a.x) < 18 && math.Abs(p.pos.Y-a.y) < 9 {
-			g.die("Te ha pisoteado un caballo")
-		}
-	})
+	// whoever is in its path (v1.6.1: guards, police and killers too, runover.go)
+	g.runOverAll(func(p Vec) bool { return math.Abs(p.X-a.x) < 19 && math.Abs(p.Y-a.y) < 9.5 }, "Un caballo", "Te ha pisoteado un caballo")
 }
 
 func ambLength(a *Ambient) float64 {

@@ -12,11 +12,11 @@ import (
 func TestRocketInterludeAfterParty23(t *testing.T) {
 	g := testGame()
 	builtinLevels()
-	disco := campaignIdx("pirate") // the last party before the space station (it was the 70s disco before the pirate ship)
-	if k, ok := g.interludeAfter(disco); !ok || k != interRocket || disco != len(campaignLevels)-2 {
-		t.Fatal("after the pirate ship (party 25, the last before the space station) there must be the rocket interlude")
+	disco := campaignIdx("festival") // the last row before the space station (v1.7.0: the COMISARÍA; it was the pirate ship)
+	if k, ok := g.interludeAfter(disco); !ok || k != interRocket || campaignSlotOf(disco) != campaignShown()-2 {
+		t.Fatal("after the COMISARÍA (row 24, the last before the space station) there must be the rocket interlude")
 	}
-	for _, i := range []int{18, 19, 20, 21, 22, 23, disco + 1} {
+	for _, i := range []int{campaignIdx("pirate"), campaignIdx("grave"), campaignIdx("disco70"), campaignIdx("roof"), campaignIdx("train"), campaignIdx("station")} {
 		if _, ok := g.interludeAfter(i); ok {
 			t.Errorf("level %d should not have an interlude", i)
 		}
@@ -26,7 +26,7 @@ func TestRocketInterludeAfterParty23(t *testing.T) {
 		t.Error("the rocket interlude shows again after being seen")
 	}
 	// the other two are not affected
-	if _, ok := g.interludeAfter(4); !ok {
+	if _, ok := g.interludeAfter(campaignAtSlot(4)); !ok {
 		t.Error("seeing the rocket marked the car interlude as seen")
 	}
 }
@@ -49,16 +49,31 @@ func TestRocketInterludeIsListed(t *testing.T) {
 	}
 	// the memories are the last five parties of the campaign, all of them beaten before the interlude
 	pl := interludePlaces(interRocket)
-	if len(pl) != 5 || pl[0] != campaignIdx("train") || pl[4] != campaignIdx("pirate") {
+	if len(pl) != 5 || pl[0] != campaignIdx("roof") || pl[4] != campaignIdx("festival") { // (v1.7.0: rows 20-24)
 		t.Errorf("memories: %v", pl)
 	}
 }
 
 func TestRocketTimeline(t *testing.T) {
-	if !(itStop < rkGuard && rkGuard < rkAsk && rkAsk < rkTicket && rkTicket < rkBoard && rkBoard < rkCount0 &&
-		rkCount0+5*rkTick0 <= rkFizzle && rkFizzle < rkKick && rkKick < rkCount1 && rkCount1+3*rkTick1 <= rkLift &&
-		rkLift < rkSpace && rkSpace < rkFlash && rkFlash < rocketLen && rocketLen <= 20) {
+	if !(rkScrollEnd < rkStop && rkGuard < rkStop && rkStop < rkAsk && rkAsk < rkTicket && rkTicket < rkLook && rkLook < rkCard &&
+		rkCard < rkStamp && rkStamp < rkPum && rkPum < rkPass && rkPass < rkBoard && rkBoard+0.9 < rkCount0 &&
+		rkCount0+5*rkTick0 <= rkLift && rkLift < rkSpace && rkSpace < rkLoop && rkLoop < rkRoll && rkRoll < rkTumble &&
+		rkTumble < rkDock && rkDock < rkHit && rkHit < rkFade && rkFade < rocketLen) {
 		t.Fatal("the rocket timeline is out of order")
+	}
+	if rocketLen < 20 || rocketLen > 25 {
+		t.Errorf("the interlude lasts %.1f s: it must be 20-25 s", rocketLen)
+	}
+	// the walk is one constant pace: the hero ends exactly where the guard waits for him
+	g := testGame()
+	if x, _, _ := g.rocketHeroPos(rkStop); x != rkHeroX {
+		t.Errorf("the hero stops at %.1f, not at %.1f", x, rkHeroX)
+	}
+	for _, c := range [][2]float64{{0.5, 1.5}, {2, 3}, {4, 4.9}, {5.1, 5.9}} {
+		d := (rocketDist(c[1]) - rocketDist(c[0])) / (c[1] - c[0])
+		if math.Abs(d-rkWalkV) > 1e-6 {
+			t.Errorf("the pace between %.1f and %.1f is %.1f, not %.1f", c[0], c[1], d, rkWalkV)
+		}
 	}
 	if rocketHeight(rkLift-1) != 0 || rocketCam(rkLift+0.5) != 0 {
 		t.Error("it moves before the lift off")
@@ -72,7 +87,92 @@ func TestRocketTimeline(t *testing.T) {
 		prev = h
 	}
 	if rocketHeight(rkSpace) < 600 {
-		t.Error("it is not high enough to be in space when the stars come")
+		t.Error("it is not high enough to be in space when the free flight starts")
+	}
+}
+
+// the flight: it never leaves the screen (with a margin), it makes a full loop, rolls and tumbles, and it ends in the port
+func TestRocketFlightPath(t *testing.T) {
+	var rotMin, rotMax, sqMin float64
+	sqMin = 1
+	for x := rkSpace; x <= rocketLen; x += 1.0 / 60 {
+		px, py, rot, sq, sc := rocketPose(x)
+		if px < 80 || px > 880 || py < 90 || py > 450 {
+			t.Fatalf("t=%.2f: the rocket is at %.0f,%.0f, too close to the edge", x, px, py)
+		}
+		if sc < rkFlyScale-1e-9 || sc > 1+1e-9 {
+			t.Fatalf("t=%.2f: scale %.2f", x, sc)
+		}
+		rotMin, rotMax = math.Min(rotMin, rot), math.Max(rotMax, rot)
+		sqMin = math.Min(sqMin, sq)
+	}
+	if rotMin > -2*math.Pi+0.1 {
+		t.Errorf("the loop is not complete (min rotation %.2f)", rotMin)
+	}
+	if rotMax < 2*math.Pi {
+		t.Errorf("no somersault (max rotation %.2f)", rotMax)
+	}
+	if sqMin > -0.9 {
+		t.Errorf("no barrel roll (min squash %.2f)", sqMin)
+	}
+	// it is continuous: no jump of more than 12 px between two frames
+	px, py, _, _, _ := rocketPose(rkSpace)
+	for x := rkSpace + 1.0/60; x <= rocketLen; x += 1.0 / 60 {
+		nx, ny, _, _, _ := rocketPose(x)
+		if math.Hypot(nx-px, ny-py) > 14 {
+			t.Fatalf("t=%.2f: the rocket jumps %.1f px in one frame", x, math.Hypot(nx-px, ny-py))
+		}
+		px, py = nx, ny
+	}
+	hx, hy, _, _, _ := rocketPose(rkHit + 1)
+	if math.Abs(hx-rkHitX) > 2 || math.Abs(hy-rkPortY) > 4 {
+		t.Errorf("it does not rest in the port: %.1f,%.1f", hx, hy)
+	}
+	// where the roof scene ends it is where the flight starts (no cut)
+	sx, sy, _, _, ss := rocketPose(rkSpace)
+	if sx != rkX || ss != 1 || math.Abs(sy-(rkBase-170-110)) > 1 {
+		t.Errorf("the flight starts at %.1f,%.1f scale %.2f, not where the climb ends", sx, sy, ss)
+	}
+}
+
+// one key skips it (the usual interlude needs two), and after the end the next party starts without touching the save
+func TestRocketSkipAndEnd(t *testing.T) {
+	g := auditGame(t)
+	oldFrozen := progressFrozen
+	progressFrozen = true
+	t.Cleanup(func() { progressFrozen = oldFrozen })
+	t.Cleanup(func() { navFake = nil })
+	if got := rocketSkipHint(); got == "" {
+		t.Error("no skip hint")
+	}
+	for _, mode := range []string{"skip", "end"} {
+		g.startInterlude(interRocket, 5)
+		for len(g.inter.bgs) < len(interludePlaces(interRocket)) {
+			g.inter.bgs = append(g.inter.bgs, ebiten.NewImage(8, 8))
+		}
+		in := g.inter
+		if mode == "skip" {
+			in.t = 3
+			// one press of the confirm key: finished
+			navFake = map[Action]bool{actConfirm: true}
+			g.updateInterlude()
+			navFake = nil
+			if g.inter != nil {
+				t.Fatal("one press must skip the rocket interlude")
+			}
+			continue
+		}
+		frames := 0
+		for g.inter != nil && frames < 60*30 {
+			g.updateInterlude()
+			frames++
+		}
+		if g.inter != nil {
+			t.Fatal("the rocket interlude never ends")
+		}
+		if s := float64(frames) / 60; s < 20 || s > 25.1 {
+			t.Errorf("it took %.1f s", s)
+		}
 	}
 }
 
@@ -131,7 +231,7 @@ func TestRocketBodyDrawsInsideCanvas(t *testing.T) {
 	}
 	for _, two := range []bool{false, true} {
 		c := ebiten.NewImage(960, 540)
-		for _, tt := range []float64{rkGuard, rkBoard + 2, rkCount0 + 1, rkFizzle + 0.2, rkKick + 0.6, rkCount1 + 2, rkLift + 0.3, rkLift + 3} {
+		for _, tt := range []float64{rkGuard, rkBoard + 2, rkCount0 + 1, rkPum + 0.2, rkCount0 + 2.5, rkLift + 0.3, rkLift + 3} {
 			in := &interState{kind: interRocket, t: tt, two: two}
 			g.drawRocketBody(c, in, rkX, rkBase-rocketHeight(tt), func() {})
 			g.drawRocketBody(c, in, rkX, rkBase, nil)

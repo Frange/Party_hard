@@ -51,9 +51,10 @@ func ambGame(t *testing.T, level int, seed int64, two bool) *Game {
 	return g
 }
 
-// ambLevels: an ordinary road party, the funfair, the pirate ship, the space station and the island.
+// ambLevels: an ordinary road party, the ski resort (v1.7.0: the funfair left the campaign), the pirate ship, the
+// space station and the island.
 func ambLevels(t *testing.T) []int {
-	return []int{0, campaignIdx("funfair"), pirateIdx, specialJurassic, len(campaignLevels) - 1}
+	return []int{0, campaignIdx("snow"), pirateIdx, specialJurassic, len(campaignLevels) - 1}
 }
 
 // ambBodies kills n ordinary guests where they stand and has them found.
@@ -238,6 +239,7 @@ func TestPoliceOnlyCoverNeverCarry(t *testing.T) {
 	for _, lv := range []int{0, 7, specialJurassic} {
 		for seed := int64(1); seed <= 2; seed++ {
 			g := ambGame(t, lv, seed, seed == 2)
+			g.amb, g.ambT = nil, 1e9 // no street traffic: since v1.6.1 a car runs over the officers too (runover.go)
 			orig := ambBodies(g, 5)
 			g.p.pos = g.lvl.Def.Start
 			g.raisePolice(orig[0].pos, false)
@@ -277,6 +279,8 @@ func TestPoliceOnlyCoverNeverCarry(t *testing.T) {
 // when nobody is suspected.
 func TestPoliceSearch10to15sThenLeave(t *testing.T) {
 	for _, lv := range []int{0, 7, 12} {
+		pinSession(t, layerGame(t, false), int64(lv+3)) // BEFORE pinDice and before loading the party (testiso_test.go):
+		pinDice(t, int64(lv+3))                         // it failed 1 run in ~6 with the dice and the session left to the clock
 		g := ambGame(t, lv, 3, false)
 		for i := 0; i < 3; i++ {
 			g.bodies = append(g.bodies, &Body{pos: g.lvl.RandomRoam(g.rng), reported: true, byRex: true})
@@ -519,38 +523,37 @@ func TestCloseCaseFreshCopsStay20s(t *testing.T) {
 	}
 }
 
-// A higher group takes over: the old one stays its 20 s (sealing off, not hunting), then goes.
-func TestEscalationOldTierStaysMinimum(t *testing.T) {
+// A higher group takes over (v1.7.0, owner point 13): the old one stops searching and goes back to its car at
+// once, whatever its time on scene, and the ones sealing off an earlier closed case go too; never back on the case.
+func TestEscalationOldTierLeavesAtOnce(t *testing.T) {
 	g, cops := policeScene(t, 0, 8)
 	for _, c := range cops {
 		c.onSceneT = 3
 	}
+	cordon := &Cop{pos: cops[0].pos, kind: unitPolice, state: cCordon, onSceneT: 5, veh: cops[0].veh}
+	g.cops = append(g.cops, cordon)
+	fbi := &Cop{pos: cops[0].pos, kind: unitFBI, state: cSweep, onSceneT: 0, veh: cops[0].veh}
+	g.cops = append(g.cops, fbi)
 	g.changeResponse(unitFBI)
-	for _, c := range cops {
-		if c.state != cCordon {
-			t.Fatalf("relieved after 3 s the officer must stay sealing off the place (state %d)", c.state)
+	for _, c := range append(cops, cordon) {
+		if c.state != cLeave {
+			t.Fatalf("relieved after %.0f s the officer must go back at once (state %d)", c.onSceneT, c.state)
+		}
+		if c.target != nil || c.carry != nil {
+			t.Fatal("a relieved officer drops what he was doing")
 		}
 	}
+	if fbi.state == cLeave {
+		t.Fatal("the new type stays on the case")
+	}
 	g.p.pos = cops[0].pos // right in front of them: they are off the case and do not chase
-	hist := map[*Cop]string{}
 	for i := 0; i < 20*60; i++ {
 		g.updatePlay(1.0 / 60)
 		g.mode = ModePlay
-		for _, c := range cops {
-			if h := hist[c]; len(h) == 0 || h[len(h)-1] != byte('A'+int(c.state)) {
-				hist[c] += string(rune('A' + int(c.state)))
-			}
-			if c.state == cChase || c.state == cSweep {
+		for _, c := range append(cops, cordon) {
+			if containsCop(g.cops, c) && c.state != cLeave {
 				t.Fatalf("a relieved officer is back on the case (state %d)", c.state)
 			}
-			if c.state == cLeave && c.onSceneT < copMinStay-0.05 {
-				t.Fatalf("a relieved officer went back after %.1fs", c.onSceneT)
-			}
-		}
-	}
-	for _, c := range cops {
-		if containsCop(g.cops, c) && c.state != cLeave {
-			t.Fatalf("after its 20 s the old group goes back (state %d, states %s, scene %.1f)", c.state, hist[c], c.onSceneT)
 		}
 	}
 }

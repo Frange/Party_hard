@@ -36,15 +36,18 @@ func TestReviveNoticeShownOnlyWhenItHelps(t *testing.T) {
 	if !ok || b.dead != g.p2 || b.caller != g.p {
 		t.Fatal("J2 dead and revivable: the notice must be on and J1 is the one who calls")
 	}
-	if b.l1 != "Tu compañero J2 ha muerto" || !strings.HasPrefix(b.l2, "Llama a la ambulancia en un teléfono [") {
+	if b.l1 != "Tu compañero J2 está herido" || !strings.HasPrefix(b.l2, "Llama a la ambulancia en la cabina amarilla [") || b.l3 != "Le quedan 1:00" {
 		t.Errorf("Spanish notice: %q / %q", b.l1, b.l2)
 	}
 	setLang(t, "en")
-	if got := tr(b.l1); got != "Your partner P2 is dead" && got != "Your partner J2 is dead" {
+	if got := tr(b.l1); got != "Your partner P2 is hurt" && got != "Your partner J2 is hurt" {
 		t.Errorf("English line 1: %q", got)
 	}
-	if got := tr(b.l2); !strings.HasPrefix(got, "Call the ambulance from a phone [") {
+	if got := tr(b.l2); !strings.HasPrefix(got, "Call the ambulance from the yellow booth [") {
 		t.Errorf("English line 2: %q", got)
+	}
+	if got := tr(b.l3); got != "Time left: 1:00" {
+		t.Errorf("English line 3: %q", got)
 	}
 	if got := tr("Llamar a la ambulancia"); got != "Call the ambulance" {
 		t.Errorf("English phone prompt: %q", got)
@@ -64,7 +67,7 @@ func TestReviveNoticeShownOnlyWhenItHelps(t *testing.T) {
 
 // Deaths without remedy: no notice, a short grey line instead; the phone keeps cutting the line.
 func TestReviveNoticeBlockedDeaths(t *testing.T) {
-	for _, why := range []string{"Te ha comido el T-Rex", "Te has achicharrado", "Has saltado por los aires con tu propia trampa", "Un zombi te ha mordido"} {
+	for _, why := range []string{"Te ha comido el T-Rex", "Te has achicharrado", "Un zombi te ha mordido"} {
 		g := reviveGame()
 		kill(g, g.p2, why)
 		if _, ok := g.reviveNoticeBox(0); ok {
@@ -144,7 +147,7 @@ func TestReviveNoticeMargins(t *testing.T) {
 					lines = append(lines, tx)
 				}
 			}
-			if len(lines) != 2 {
+			if len(lines) != 2 { // v1.8.0: two lines (the clock shows over the hurt player)
 				t.Fatalf("two lines in the box, got %d", len(lines))
 			}
 			for _, tx := range lines {
@@ -159,14 +162,14 @@ func TestReviveNoticeMargins(t *testing.T) {
 				}
 			}
 			if lines[1].y-(lines[0].y+lines[0].h) < 2 {
-				t.Error("the two lines touch")
+				t.Error("the lines touch")
 			}
 		})
 	}
 }
 
 // The phone: the prompt "[E] Llamar a la ambulancia" and the label "AMBULANCIA" sit in a box 12 px over the
-// green badge of the same red booth (the "phone" prop), inside the screen margins.
+// badge of the yellow booth (the "techphone" prop), inside the screen margins.
 func TestRevivePhonePromptAndLabel(t *testing.T) {
 	for _, l := range []string{"es", "en"} {
 		t.Run(l, func(t *testing.T) {
@@ -177,8 +180,8 @@ func TestRevivePhonePromptAndLabel(t *testing.T) {
 			if ph == nil {
 				t.Skip("the level has no phone booth")
 			}
-			if ph.K != propKinds["phone"] || !ph.K.Phone {
-				t.Fatal("the ambulance phone must be the red booth that cuts the police line")
+			if ph.K != propKinds["techphone"] || !ph.K.TechPhone {
+				t.Fatal("the ambulance phone must be the yellow booth of the technicians")
 			}
 			// far from it: the label over the nearest phone
 			g.p.pos = Vec{ph.X + 200, ph.Y + 120}

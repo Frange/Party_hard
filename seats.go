@@ -310,6 +310,11 @@ func (l *Level) seatKitSpotOK(p Vec, pieces []seatPiece, others, avoid []Vec, ed
 			return false
 		}
 	}
+	for _, r := range d.Roam { // the middle of each wandering area stays clear (v1.7.0: the idle player of the BANCO waits there)
+		if c := r.Center(); box.Grow(12).Has(c.X, c.Y) {
+			return false
+		}
+	}
 	return true
 }
 

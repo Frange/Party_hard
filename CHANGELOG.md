@@ -1,5 +1,135 @@
-# Registro de cambios de Party Hardy
+# Registro de cambios de Party Rock!
 ---
+
+## [v1.8.0] - 2026-11-18 - medio
+
+### Añadido
+- **El juego pasa a llamarse PARTY ROCK!**: logo nuevo (amarillo, rojo y morado), icono nuevo, ejecutables `PartyRock` y
+  `PartyRockEditor` y zips `PartyRock-*`. Tu partida y tus ajustes se conservan. Al aplicar el parche hay que borrar los
+  `PartyHardy*` antiguos (ya no hacen falta).
+- **Trofeos**: más gatos por encontrar, trofeos Veterano (25) e Imbatible (26) con escenarios distintos, pistas en los
+  trofeos secretos, "Bañado en oro" sin spoiler y un aviso lateral al ganar uno dentro de la pantalla de trofeos.
+- **BARCO**: fondo fijo y fauna marina (peces, delfines, focas y tiburones) sin repetir animales.
+- **DEBUG**: premio al completar la Isla Nublada (en esa partida el modo DEBUG está siempre activo) y menú DEBUG
+  actualizado.
+- **Marca de fiesta completada** por fila en el selector; las estadísticas van ligadas al selector.
+- **2 jugadores**: la cabina amarilla cura una vez por jugador, con pantalla de 60 s y reloj visible; el atado por la
+  policía solo escapa si su compañero le da las ganzúas (20 s); si lo recapturan, queda como disparo sin resurrección;
+  trofeos de ayuda entre compañeros.
+- **Interludio del cohete rehecho**: billete de 1987, sello, loopings y llegada a la estación.
+- **CRUCERO NOCTURNO**: mar abierto alrededor del barco (puesta de sol, nubes, gaviotas, faro que parpadea, velero, brillo
+  del sol, estela y espuma, boyas con luz y guirnaldas en la cubierta) sin mover la cámara.
+- **BANCO, detectores de metales**: todos los arcos pitan cuando pasan J1 y J2 (también el de la puerta interior de la
+  cámara), y un guardia o un policía acude a mirar; si se repite, se llama a la policía (sin esposas).
+- **Trofeos secretos con pista**: debajo de "???" aparece una pista vaga; con 10 victorias o más pasa a ser una pista
+  concreta.
+- **PLAZA DE TOROS**: el toro salvaje empieza dentro del ruedo, sin caballo, con la vista limitada, y embiste también a
+  los policías.
+- **CIRCUITO DE NASHCAR**: la calle normal (acera, asfalto y línea discontinua) ocupa el sitio de la grada inferior, por
+  donde van la policía y las ambulancias; las gradas de arriba están animadas (flashes de cámara y la ola); de vez en
+  cuando algunos invitados cruzan por el paso de cebra, con balizas y riesgo de atropello; las personas miden 0,9 y los
+  vehículos de la calle 0,45; los coches de carreras van más lentos y todos en un solo sentido.
+
+### Arreglado
+- **Invitados dentro de paredes o muebles**: al generar la fiesta y mientras caminan o esperan, nunca se quedan dentro de
+  una celda sólida (se recolocan en el punto libre más cercano).
+- **2 jugadores**: un jugador ya no puede golpear a su compañero (el herido ya no aparecía duplicado); morir con tu propia
+  trampa (explosión, cohete, gas) te deja herido y revivible, y el compañero inocente ya no recibe las esposas; la policía
+  no se va mientras alguien sigue detenido, y el aviso de "ya gastó su ambulancia" ya no sale al intentar liberarle.
+
+### Cambiado
+- **Trofeo "Exterminador" (15 asesinos especiales) retirado**: el trofeo ya no existe (quedan 71) y su premio, el asesino
+  El Rey Calavera, se consigue ahora con el trofeo secreto "Mina perfecta" (3 muertes con una sola trampa).
+  "Matamonstruos" sigue dando la Guadaña. Los guardados con el trofeo antiguo siguen cargando.
+- El **traje de inmunidad** bloquea toda muerte.
+- **Zombis dispersos** por el mapa en lugar de agrupados.
+- Las **estrellas de policía y la unidad de policía** siempre coinciden; solo una captura (caso cerrado) lo reinicia:
+  si escapas, la siguiente llamada envía directamente la unidad ya alcanzada (militares otra vez, sin repetir la escalera).
+- **2 jugadores**: una sola pulsación de E entrega las ganzúas (ya no hay que mantenerla); el compañero esposado lleva
+  el traje de preso desde que lo atrapan (J1 rayas blanco y negro, J2 al revés); la bola y cadena ya no suena; el cartel
+  de "compañero herido" es más pequeño, semitransparente y se aparta si un jugador queda debajo.
+- **Objetivos más asequibles** (21 de 25 fiestas): casa 5 a 3, París 8 a 5, Miami socorristas 5 a 8 primeras bajas,
+  Rancho 4 a 3, Alcalá 5 a 3, Crucero visto 2 a 3, Estadio 8 a 5, Guadalajara DJ entre los 3 últimos, Circuito 6:00 a
+  8:00, Esquí 4 a 3, Azotea 5 a 3, Autopista hasta 2 estrellas, Italia 6 a 4, Tren 4 a 3, Oktoberfezt 6 a 4, Disco 8 a 5,
+  Pirata 5 a 3, Estación espacial 5 a 3 y Las Vegas hasta 3 bajas extra.
+- **Estrellas de policía**: el suelo de estrellas se mantiene por caso (nunca baja dentro del mismo caso) y una unidad
+  más lenta que llega después de otra superior no rebaja el caso.
+- **Halos** de policías, guardias y asesinos más altos e intensos.
+- La **barra de correr** se recupera el doble escondido.
+- **Vestuario**: el uniforme de Rangers respeta el color elegido.
+- **Asesinos**: aparecen con probabilidad 0,85 por fiesta (unas 1,5 veces más) y se desbloquean también si los esposa la
+  policía o los aplasta un vehículo.
+
+## [v1.7.0] - 2026-11-17 - medio
+
+### Añadido
+- **ESTACIÓN ESPACIAL con aliens**: muchos invitados alienígenas de formas y colores variados.
+- **BARCO PIRATA** convertido en galeón (forma y fondo distintos del crucero) con kraken, ruleta y loro.
+- **Música temática**: 3 canciones distintas por fiesta según su temática.
+- **Idiomas locales**: en París algunos invitados hablan francés, en Italia italiano y en los sitios de España español
+  (cuando el juego no está en español).
+- **Animales atropellables**: coches y trenes también se llevan por delante a los animales.
+
+### Cambiado
+- **Nuevo orden de la campaña (25 fiestas)**: 1 Fiesta en casa, 2 Crucero nocturno, 3 Barcelona, 4 Estadio, 5 Circuito
+  de Nashcar, 6 Miami Beach, 7 Guadalajara, 8 Plaza de toros, 9 Banco, 10 Las Vegas, 11 Estación de esquí, 12 Alcalá,
+  13 Autopista, 14 Italia, 15 Skate park, 16 Pista de hockey, 17 París, 18 Estación de tren, 19 Oktoberfezt, 20 Fiesta
+  en la azotea, 21 Barco pirata, 22 Cementerio, 23 Disco setentera, 24 Comisaría, 25 Estación espacial (y la isla
+  secreta). Se **retira el PARQUE DE ATRACCIONES**: sus victorias y medalla guardadas se conservan; la partida guardada
+  se adapta sola al nuevo orden (las fiestas que ya tenías abiertas siguen abiertas).
+- **MIAMI BEACH** rehecha: azotea con piscina, DJ entre palmeras y Ocean Drive art déco con neones.
+- **LAS VEGAS**: menos luz (fuente y tragaperras), carteles más pequeños que no tapan el mapa y tragaperras animadas.
+- **Mensajes de eventos** en una sola barra abajo del todo (zona de la carretera), con prioridad para el objetivo al
+  empezar; si pasas por ahí no te tapa.
+- **Zonas VIP**: si un guardia te pilla fuera, te tira al suelo donde estés; si estás dentro, te arrastra y te tira
+  fuera de la entrada (ya no te teletransporta).
+- **COMISARÍA**: nadie llama por teléfono (sin cabinas), solo avisan los polis que te ven; se les puede matar y un
+  mensaje al empezar lo explica.
+- **PLAZA DE TOROS**: el objetivo es no matar a nadie con el cuchillo (trampas y veneno valen) y ya no tiene límite de
+  tiempo.
+- **Policías**: al llegar un tipo nuevo, los anteriores dejan de buscarte y se van.
+- **Ponches** más visibles: 2 por fiesta, bien separados y uno cerca del DJ. Cabinas, armarios y demás guardan una
+  distancia mínima entre sí.
+- **Selector de fiestas**: título y descripción con letras más grandes.
+- Brillo general de las luces de los niveles reducido.
+
+### Arreglado
+- **BANCO**: el rótulo dice BANCO, detectores de metales en las dos puertas de la caja fuerte, coger el oro da puntos
+  pero los guardias van a por ti, la gente repartida por todo el banco y el reloj marca la hora real.
+- El disfraz (traje de policía) ahora sí quita las esposas y cambia el aspecto.
+- Pruebas automáticas al día con el nuevo orden y la fiesta retirada.
+
+### Nota (depuración)
+- La bandera `-level N` va por el índice interno de la fiesta (el de las partidas guardadas, 1 a 28), NO por la fila de
+  la lista: 7 Alcalá, 16 Guadalajara, 27 Barco pirata, 28 Estación espacial; 9 (Parque de atracciones), 10 y 15 son
+  fiestas retiradas.
+
+## [v1.6.1] - 2026-11-17 - menor
+
+### Añadido
+- **Periódicos por fiesta**: cada fiesta tiene su portada, sus noticias propias y su foto del día en el periódico del
+  final de la noche.
+- **Globos de detalle en el HUD**: al pulsar los chips RETO y OBJ (o con la tecla Q) se abre un globo que explica el reto
+  y el objetivo de la fiesta.
+- **Mini iconos en todas las filas** del selector de fiestas.
+
+### Cambiado
+- **PLAZA DE TOROS** rehecha: 4 salidas, gradas sólidas, la zona VIP en la explanada y miniatura nueva.
+- **LAS VEGAS** rehecha: la pista de baile en pleno bulevar, con atasco de taxis y limusinas, carteles de neón y
+  decorados nuevos. Ya no lleva bola de espejos (está al aire libre y tapaba al DJ).
+- **ESTACIÓN DE TREN**: los trenes pasan mucho más a menudo.
+- **Álbum**: Personajes, VIPs, Asesinos y Policías en rejilla de 7 por fila, como los trofeos.
+
+### Arreglado
+- **Atropellos**: el golpe usa el dibujo real del vehículo y atropella a todos (también a los Pawer Rangers, a los
+  policías...).
+- El tirón (parón de un momento) al reiniciar una fiesta.
+- En el BANCO, un VIP de la caja fuerte muerto por un coche, un tren o un asesino ya no te da su bonus ni su cromo (la
+  medalla sigue contando a los VIP caídos por cualquiera).
+- LAS VEGAS: una silla podía aparecer encima del punto de salida del jugador (ahora nada se coloca ahí) y la esquina
+  de la capilla cerraba su puerta derecha.
+- Pruebas automáticas al día (idioma restaurado tras los tests de iconos, cohete probado en solitario, textos de la isla
+  sin nombres de la película).
 
 ## [v1.6.0] - 2026-11-16 - medio
 

@@ -6,13 +6,13 @@ import (
 	"testing"
 )
 
-// BARCELONA is the 4th row of the list: it took the place (index, icon "ranch", editor key, won_N, medal) of the old
+// BARCELONA is the 3rd row of the list (v1.7.0 order; it was the 4th): it took the place (index, icon "ranch", editor key, won_N, medal) of the old
 // ranch party, so the saves keep everything without a migration.
 func TestBarcelonaFourthOfTheList(t *testing.T) {
 	_ = layerGame(t, false)
 	bi := campaignIdx(bcnIcon)
-	if bi != 3 || campaignSlotOf(bi) != 3 || campaignNumber(bi) != 4 || campaignAtSlot(3) != bi {
-		t.Fatalf("BARCELONA at index %d, row %d: want index 3, row 4", bi, campaignSlotOf(bi)+1)
+	if bi != 3 || campaignSlotOf(bi) != 2 || campaignNumber(bi) != 3 || campaignAtSlot(2) != bi {
+		t.Fatalf("BARCELONA at index %d, row %d: want index 3, row 3", bi, campaignSlotOf(bi)+1)
 	}
 	e := campaignLevels[bi]
 	if e.kind != "barcelona" || e.title != barcelonaTitle || e.level != nil || e.retired {

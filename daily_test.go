@@ -35,7 +35,7 @@ func TestDailyPickDeterministicAndUnlocked(t *testing.T) {
 					t.Fatalf("%s: mods differ", date)
 				}
 			}
-			if a.level < 0 || a.level >= unlocked {
+			if s := campaignSlotOf(a.level); s < 0 || s >= unlocked { // (CampaignRev 7: unlocked = open rows)
 				t.Fatalf("%s unlocked=%d: level %d is not unlocked", date, unlocked, a.level)
 			}
 			if len(a.mods) < 2 || len(a.mods) > 3 {
@@ -65,6 +65,11 @@ func TestDailyVIPPrefersMissing(t *testing.T) {
 	prev := dailyVIPRoom
 	dailyVIPRoom = func(int) bool { return true }
 	t.Cleanup(func() { dailyVIPRoom = prev })
+	// the session's "eliminated" marks count as got (vipGot): an earlier test that killed the missing VIP left his
+	// (full run only); this test is about the album, so it starts with none and puts them back
+	prevElim := vipEliminated
+	vipEliminated = map[string]bool{}
+	t.Cleanup(func() { vipEliminated = prevElim })
 	album := map[string]int{}
 	var missing string
 	for i, d := range vipRegistry() {

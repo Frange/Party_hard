@@ -70,6 +70,8 @@ type Animal struct {
 	bites  int     // wild hunters (animals6.go): kills so far (a crocodile or a big cat never makes more than one)
 	huntT  float64 // big cats: seconds until their one hunt; crocodile: rest after a snap
 	gone   bool    // left the party (a big cat after its hunt): removed at the end of updateAnimals
+	// squashed: run over by a car, motorbike, truck or train (runover.go): drawn flat, never the player's kill
+	squashed bool
 }
 
 // frames of each animal sprite
@@ -351,6 +353,7 @@ func (g *Game) spawnAnimals() {
 		}
 		g.animals = append(g.animals, a)
 	}
+	g.scatterCats() // about one cat per party (animals_cats.go)
 	g.scatterWild() // animals6.go: frogs, squirrels, boars, crocodiles and (rarely) a big cat; own dice
 	g.scatterCritters()
 	g.scatterRiders()

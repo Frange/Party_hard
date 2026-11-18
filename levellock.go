@@ -8,9 +8,11 @@ package main
 // lockedPartyLabel: the text of a hidden row (the same in ES and EN).
 const lockedPartyLabel = "???"
 
-// partyReached: campaign party idx can be played already (the save's Unlocked; retired ones are never listed).
+// partyReached: campaign party idx can be played already (its row is open: the save's Unlocked counts rows of the list
+// since CampaignRev 7; retired ones are never listed).
 func (g *Game) partyReached(idx int) bool {
-	return idx >= 0 && idx < g.progress.Unlocked && idx < campaignLen() && !campaignRetired(idx)
+	s := campaignSlotOf(idx) // -1 for a retired party (CampaignRev 7: Unlocked counts rows of the list)
+	return s >= 0 && s < g.progress.Unlocked
 }
 
 // randomRollOf: the campaign party whose venue the random-mode level j rerolls (same kind and title, campaign.go

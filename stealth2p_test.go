@@ -22,6 +22,9 @@ func stealth2Game(t *testing.T) *Game {
 	t.Cleanup(func() {
 		g.snd = oldSnd
 		g.stealth, g.stealth2, g.stealthNext, g.stealth2Next, g.sth = false, false, false, false, stealthState{}
+		// the shared game was left inside the stealth party (a 2P layer, guests gone): the next test that draws it
+		// (TestUITextAudit) panicked in CharSet.img. Back to the normal first party, as medalGame does.
+		g.loadLevel(0)
 	})
 	g.snd = &Sounds{muted: true, sfx: map[string][]byte{}}
 	g.startStealth2P(0)

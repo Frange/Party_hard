@@ -199,7 +199,9 @@ func TestSuitcaseOpensOnceAndGivesAPrize(t *testing.T) {
 				t.Error("no party hat")
 			}
 		}
-		// once: E again does nothing, the label is gone
+		// once: E again does nothing, the label is gone (empty hands: v1.7.0 puts a punch bowl near the DJ, and E with the
+		// poison of the "item" prize poisoned it for +15, a legit use of the item, not a second prize)
+		g.p.item, g.p.spare = "", ""
 		pts = g.points
 		if lab, _ := g.useLabel(s.pr); lab != "" {
 			t.Errorf("an open suitcase still says %q", lab)

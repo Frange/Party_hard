@@ -98,9 +98,9 @@ func oldSave(unlocked int, wonUpTo int) Progress {
 // before the station)
 func TestMigrationStationOpenAndWon(t *testing.T) {
 	p := oldSave(21, 20) // had finished the whole old campaign, station included
-	migrateProgress(&p)
-	if p.Unlocked != 28 || p.CampaignRev != campaignRev {
-		t.Fatalf("unlocked %d rev %d, want 28 and %d: the station and the new parties stay open", p.Unlocked, p.CampaignRev, campaignRev)
+	migrateProgressTo(&p, 6)
+	if p.Unlocked != 28 || p.CampaignRev != 6 { // (rev 7, v1.7.0: campaign_order_test.go)
+		t.Fatalf("unlocked %d rev %d, want 28 and 6: the station and the new parties stay open", p.Unlocked, p.CampaignRev)
 	}
 	// (rev 5: ALCALÁ DE HENARES at 6, the old 6..18 are 7..19; rev 6: GUADALAJARA at 15, those from 15 on one more)
 	for i := 0; i <= 20; i++ {
@@ -131,7 +131,7 @@ func TestMigrationStationOpenAndWon(t *testing.T) {
 
 func TestMigrationStationOpenButNotWon(t *testing.T) {
 	p := oldSave(21, 19)
-	migrateProgress(&p)
+	migrateProgressTo(&p, 6)
 	if p.Unlocked != 28 {
 		t.Errorf("unlocked %d, want 28", p.Unlocked)
 	}
@@ -148,7 +148,7 @@ func TestMigrationNeverReachedTheStation(t *testing.T) {
 	for _, un := range []int{1, 7, 15, 20} {
 		p := oldSave(un, un-2)
 		before := cloneProgress(p)
-		migrateProgress(&p)
+		migrateProgressTo(&p, 6)
 		want := un
 		if un > rev2ItalyIdx { // the highway was beaten: ITALIA opens and the frontier moves with its party
 			want++
@@ -181,17 +181,17 @@ func TestMigrationNeverReachedTheStation(t *testing.T) {
 
 func TestMigrationOnlyOnce(t *testing.T) {
 	p := oldSave(21, 20)
-	migrateProgress(&p)
+	migrateProgressTo(&p, 6)
 	// the player then plays the new layout: frontier at the disco (26) with won_23, won_24 earned in the new campaign
 	p.Unlocked = 26
 	p.Stats["won_23"], p.Stats["won_24"] = 1, 1
-	migrateProgress(&p)
+	migrateProgressTo(&p, 6)
 	if p.Unlocked != 26 || p.Stats["won_23"] != 1 || p.Stats["won_24"] != 1 || p.Stats["won_27"] != 1 {
 		t.Errorf("a save in the new layout was migrated again: %+v", p)
 	}
 	var fresh Progress
 	json.Unmarshal([]byte(`{"unlocked":22,"stats":{"won_20":1}}`), &fresh)
-	migrateProgress(&fresh) // rev 0 and 22: it IS old (the frontier was past party 21? no: 22 > 21)
+	migrateProgressTo(&fresh, 6) // rev 0 and 22: it IS old (the frontier was past party 21? no: 22 > 21)
 	if fresh.Unlocked != 28 || fresh.Stats["won_27"] != 1 {
 		t.Errorf("an old save cannot have more than 21 unlocked; whatever it says it keeps the station open: %d %v", fresh.Unlocked, fresh.Stats)
 	}
@@ -228,26 +228,27 @@ func TestStationKeepsItsOldOverride(t *testing.T) {
 	}
 }
 
-// the frontier moves through the new parties and stops at the station
+// the frontier moves row by row (v1.7.0: Unlocked counts rows of the list) and stops at the station
 func TestUnlockWalksThroughTheNewParties(t *testing.T) {
 	builtinLevels()
 	g := testGame()
-	g.progress.Unlocked = 24 // the birthday party is the frontier
-	for _, idx := range []int{23, 24, 25} {
-		g.levelIdx = idx
+	g.progress.Unlocked = 21 // the pirate ship (row 21) is the frontier
+	for _, ic := range []string{"pirate", "grave", "disco70"} {
+		g.levelIdx = campaignIdx(ic)
+		before := g.progress.Unlocked
 		g.unlockNext()
-		if g.progress.Unlocked != idx+2 {
-			t.Fatalf("after party %d the frontier is %d, want %d", idx+1, g.progress.Unlocked, idx+2)
+		if g.progress.Unlocked != before+1 {
+			t.Fatalf("after %s the frontier is %d, want %d", ic, g.progress.Unlocked, before+1)
 		}
 	}
-	g.levelIdx = 26 // the pirate ship opens the station
+	g.levelIdx = campaignIdx("festival") // the COMISARÍA opens the station
 	g.unlockNext()
-	if g.progress.Unlocked != 28 {
-		t.Errorf("after the pirate ship the frontier is %d, want 28 (the station)", g.progress.Unlocked)
+	if g.progress.Unlocked != 25 || !g.partyReached(campaignIdx("station")) {
+		t.Errorf("after the COMISARÍA the frontier is %d, want 25 (the station)", g.progress.Unlocked)
 	}
-	g.levelIdx = 27
+	g.levelIdx = campaignIdx("station")
 	g.unlockNext()
-	if g.progress.Unlocked != 28 {
+	if g.progress.Unlocked != 25 {
 		t.Errorf("the station is the last: frontier %d", g.progress.Unlocked)
 	}
 }

@@ -62,10 +62,15 @@ func (g *Game) hasLegend() bool { return g.dbg.powers || g.progress.Trophies[leg
 
 func (g *Game) invulnerable() bool { return g.god || g.powerImmune || g.dbg.immune }
 
+// safeFrom: nothing can kill this player: immunity (god/power/debug) or the gold suit (vip.go) while it lasts.
+// Non-lethal effects (knock-back, cuffs) are NOT blocked by the suit; only death is. Every lethal route
+// goes through die() or checks this (rex.go, fire.go); suit_immune_test.go walks them all.
+func (g *Game) safeFrom(p *Player) bool { return g.invulnerable() || g.suitOn(p) }
+
 // haloOn: the golden halo shows while the immunity power (or the debug one) is on.
 func (g *Game) haloOn() bool { return g.powerImmune || g.dbg.immune }
 
-func (g *Game) canKillCops() bool { return g.powerImmune || g.dbg.killCops }
+func (g *Game) canKillCops() bool { return g.powerImmune || g.dbg.killCops || g.comisariaNow() } // COMISARÍA: here they can be killed
 
 func (g *Game) needLegend() bool {
 	if g.hasLegend() {

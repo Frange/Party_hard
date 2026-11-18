@@ -145,8 +145,12 @@ func newPaperData(f paperFacts, fin finishBreak, pl []paperPlayer, endTime float
 	d.date = tr(fmt.Sprintf("Sábado, %d de noviembre", day))
 	d.motto = tr("Todas las noticias que caben en una página")
 	d.dateR = tr("Páginas: 1 (la única)")
-	d.head = tr(paperHeadline(f))
-	d.dek = fmt.Sprintf("%s %d  ·  %s %d  ·  %s %s  ·  %s %d", tr("Bajas"), f.kills, tr("Otras muertes"), other, tr("Tiempo"), lsFmtTime(endTime), tr("Te han visto"), f.seen)
+	stats := fmt.Sprintf("%s %d  ·  %s %d  ·  %s %s  ·  %s %d", tr("Bajas"), f.kills, tr("Otras muertes"), other, tr("Tiempo"), lsFmtTime(endTime), tr("Te han visto"), f.seen)
+	if fp := paperFrontChoose(f); fp.ok { // the front page of THIS party: headline + subtitle; the numbers go up to the date line
+		d.head, d.dek, d.motto = paperLang(fp.head, fp.headEN), paperLang(fp.sub, fp.subEN), stats
+	} else {
+		d.head, d.dek = tr(paperHeadline(f)), stats
+	}
 	for _, s := range paperSentences(f) {
 		d.story = append(d.story, tr(s))
 	}
@@ -262,6 +266,10 @@ func (g *Game) paperDataNow() *paperData {
 		day = 1
 	}
 	d := newPaperData(f, fin, pl, g.endTime, day, levelDoneHint(g), other)
+	if shot := g.paperShotFor(); shot != nil { // the real photo of this party (newspaper_shot.go) and a caption about its place
+		d.shot = shot
+		d.caption = paperLang(paperFrontCaption(f))
+	}
 	g.paperMedal(d) // the medal of a campaign party, in the head of the points table (medals.go)
 	return d
 }

@@ -58,7 +58,7 @@ var killerTrophy = []struct {
 	trophy string
 }{
 	{killerInfo{"tr_k_sombra", "La Sombra", "The Shadow", "", ""}, "t_ki1"},
-	{killerInfo{"tr_k_rey_calavera", "El Rey Calavera", "The Skull King", "Rey Calavera", "Skull King"}, "t_ki15"},
+	{killerInfo{"tr_k_rey_calavera", "El Rey Calavera", "The Skull King", "Rey Calavera", "Skull King"}, "s_mine"},
 	{killerInfo{"tr_k_vendedor", "El Vendedor de Seguros", "Insurance Salesman", "Vendedor", "Salesman"}, "t_b30"},
 	{killerInfo{"tr_k_dios_oscuro", "El Dios Oscuro", "The Dark God", "Dios Oscuro", "Dark God"}, "t_pts8k"},
 }

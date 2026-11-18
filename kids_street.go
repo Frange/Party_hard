@@ -10,12 +10,12 @@ import (
 // ---------------------------------------------------------------------------
 // The three kids on wheels (Diego, César and Sam-sam) ride OUTSIDE every other party (2026-11-11, owner: "tienen que
 // salir 1 de cada 2 pantallas FIJO"):
-//   - WHICH parties: a fixed rule, no dice. The campaign is walked in order; a party gets them when it is at least
+//   - WHICH parties: a fixed rule, no dice. The campaign is walked in the order of the list (v1.7.0: campaignOrder); a party gets them when it is at least
 //     two after the last one that had them (1, 3, 5...) AND the kids have somewhere reasonable to ride there
 //     (kidStreetFit: open ground connected to the party; never the space station, the pirate ship or the island). A
 //     party with no room passes the turn to the next one, and the count goes on from there. The SKATE PARK always
-//     has them (its bowls, skater_park.go), outside the rhythm. Today (26 parties): 1 3 5 7 9 11 (12 skate) 13 15
-//     17 19 22 24 (the train station has no open ground: 21 passes to 22; the pirate ship none; the hockey rink has ground since v1.4.0 but falls right after 24). Random mode: the same answer as the
+//     has them (its bowls, skater_park.go), outside the rhythm. Today (v1.7.0, 25 rows): 1 3 5 7 9 11 13 (15
+//     skate) 16 19 22 24 (the train station, row 18, has no open ground: its turn passes to 19; the pirate ship none). Random mode: the same answer as the
 //     campaign party of the same title; a venue that is not in the campaign gets them when its title hashes odd and
 //     it has room (kidStreetOnFor).
 //   - WHERE: on the open ground of the level (pavements, squares, gardens, beach...: Level.Outdoor), never on a
@@ -56,13 +56,17 @@ var kidStreetFit = map[string]bool{"house": true, "beach": true, "neon": true, "
 func kidStreetCampaign() []bool {
 	on := make([]bool, len(campaignLevels))
 	next := 0
-	for i, e := range campaignLevels {
+	for s, i := range campaignSlots() { // the rows of the list, in their order (v1.7.0 campaignOrder); retired: never
+		if i >= len(campaignLevels) {
+			continue
+		}
+		e := campaignLevels[i]
 		if e.icon == "skate" { // the bowls: always, outside the rhythm (the odd parties stay odd)
 			on[i] = true
 			continue
 		}
-		if i >= next && kidStreetFit[e.icon] && !kidStreetNo[e.icon] {
-			on[i], next = true, i+2
+		if s >= next && kidStreetFit[e.icon] && !kidStreetNo[e.icon] {
+			on[i], next = true, s+2
 		}
 	}
 	return on

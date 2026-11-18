@@ -452,6 +452,9 @@ func (g *Game) reactTell(b *reactRun, n rxNote) bool {
 		if line == "" {
 			break // nothing new to say about it
 		}
+		if ll := g.localShout(gu, n.kind); ll != "" { // locallang.go: a local shouts in his language
+			line = ll
+		}
 		gu.icon, gu.iconT = line, rxLine
 		if !n.global && gu.state != gGoto {
 			gu.dir = faceTo(gu.pos, pos)

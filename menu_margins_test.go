@@ -72,11 +72,11 @@ func drawRec(g *Game) []textRect {
 	return out
 }
 
-// logoBlock: the PARTY / HARDY letters with the bob (+-3 px) and the outline counted.
+// logoBlock: the PARTY / ROCK! letters with the bob (+-3 px) and the outline counted.
 func logoBlock(texts []textRect) (mBlock, bool) {
 	var bs []mBlock
 	for _, r := range texts {
-		if r.kind == "gradText" && (r.s == "PARTY" || r.s == "HARDY") {
+		if r.kind == "gradText" && (r.s == "PARTY" || r.s == "ROCK!") {
 			b := inkBlock("logo", r)
 			b.w += 2
 			b.h += 2

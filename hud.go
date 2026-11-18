@@ -52,6 +52,7 @@ type hudState struct {
 	hold   float64 // seconds left before the panel may come back
 	hide   float64 // 0 = fully shown, 1 = hidden (zero value: shown)
 	armed  bool    // a player is being drawn: hudTouch counts (hudhide.go)
+	info   int     // the detail box of a chip that is open (hudinfo.go): hudInfoNone / hudInfoReto / hudInfoObj
 }
 
 func (h *hudState) reset(g *Game) {
@@ -125,6 +126,7 @@ func (g *Game) updateHUD(dt float64) {
 		h.pop -= dt
 	}
 	h.stepHide(dt)
+	g.updateHUDInfo() // a click on the RETO / OBJ chip: its detail box (hudinfo.go)
 }
 
 // hudLerp mixes two colours.
@@ -309,6 +311,7 @@ type hudChip struct {
 	c     color.RGBA
 	flag  bool
 	medal bool // the objective of the level (levelobjectives.go): a tiny medal instead of the flag
+	info  int  // hudInfoReto / hudInfoObj: a click on the chip opens its detail box (hudinfo.go); 0 = not clickable
 }
 
 const hudChipGap = 10.0
@@ -331,10 +334,10 @@ func (g *Game) hudChips() []hudChip {
 		out = append(out, hudChip{s: s, c: col, flag: true})
 	}
 	if s, c := g.retoChip(); s != "" { // the RETO of every 2 or 3 parties (reto.go)
-		out = append(out, hudChip{s, color.RGBA{c[0], c[1], c[2], 255}, true, false})
+		out = append(out, hudChip{s: s, c: color.RGBA{c[0], c[1], c[2], 255}, flag: true, info: hudInfoReto})
 	}
 	if s, c := g.objChip(); s != "" { // the objective of the level, for its medal (levelobjectives.go)
-		out = append(out, hudChip{s: s, c: c, medal: true})
+		out = append(out, hudChip{s: s, c: c, medal: true, info: hudInfoObj})
 	}
 	if n := maxI(g.chainNow(0), g.chainNow(1)); n >= 2 {
 		out = append(out, hudChip{s: fmt.Sprintf("CADENA x%d", n), c: rgb(0x60e0ff)})
@@ -408,6 +411,7 @@ func (g *Game) drawChipList(dst *ebiten.Image, chips []hudChip, x, y float64, al
 		x -= g.hudChipsW(chips)
 	}
 	for _, c := range chips {
+		g.drawChipHot(dst, c, x, y) // hover / open: the chip lights up (hudinfo.go)
 		tx := x
 		if c.flag {
 			drawChallengeFlag(dst, x, y+2, c.c) // centred on the capitals of the chip

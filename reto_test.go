@@ -255,12 +255,13 @@ func TestRetoCardLayout(t *testing.T) {
 			for _, done := range []bool{false, true} {
 				tt := trophyToast{reto: i + 1, retoDone: done, t: 2, lvl: g.lvl}
 				g.toasts = []trophyToast{tt}
+				g.lh.closed = true   // the hint of the start would have the bar first
+				barPlayersAway(t, g) // nobody under the bar
 				textRec = &textRecorder{}
-				g.drawToast(img)
-				w := g.retoToastW(tt)
-				x := float64(int(screenW/2 - w/2))
-				if x < hudX+hudW+12 {
-					t.Errorf("[%s] %s: the card (x %.0f) is within 12 px of the HUD panel", lang, retoBank[i].id, x)
+				g.drawMsgBar(img) // v1.7.0: the card is in the message bar at the bottom (msgbar.go)
+				x, w := g.bar.rect[0], g.bar.rect[2]
+				if !g.bar.drawn || x < 16 || x+w > screenW-16 || g.bar.rect[1] < screenH/2 {
+					t.Errorf("[%s] %s: the card is not in the bar at the bottom: %v", lang, retoBank[i].id, g.bar.rect)
 				}
 				if len(textRec.texts) != 2 {
 					t.Fatalf("[%s] %d texts", lang, len(textRec.texts))

@@ -4,7 +4,7 @@ import "testing"
 
 func vipAlbumGame(t *testing.T) *Game {
 	t.Helper()
-	g := vipGame(t, "PARQUE DE ATRACCIONES", false)
+	g := vipGame(t, vegasTitle, false)
 	oldF := progressFrozen
 	progressFrozen = true
 	g.progress.Album = nil
