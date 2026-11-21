@@ -1,0 +1,9 @@
+{
+  "name": "esqueleto_bailarin",
+  "display_name": "Esqueleto Bailarín",
+  "category": "special_people",
+  "gender": "m",
+  "width": 24,
+  "height": 44,
+  "shop_only": true
+}

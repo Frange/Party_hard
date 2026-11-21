@@ -19,7 +19,7 @@ CONSÉRVALOS: no borres ni sustituyas la carpeta assets entera. Si instalas el j
 copia antes esos dos ficheros a la carpeta assets nueva. Una partida de una versión anterior se actualiza sola al
 cargarla, sin perder nada.
 
-Versión v.1.8.0 - Frange (abajo a la derecha del menú principal, con el homenaje a Party Hard; también en Créditos,
+Versión v.1.9.1 - Frange 2k26 (abajo a la derecha del menú principal, con el homenaje a Party Hard; también en Créditos,
 en el título de la ventana y en VERSION.txt). Todo lo que trae cada versión está en CHANGELOG.md: cambio menor = x.y.Z,
 medio = x.Y.0, grande = X.0.0. Las teclas fijas (R, M, F11, Enter/Esc) ya no se rotulan en el menú: están en la ventana
 de ayuda, el botón "?" (o F1).
@@ -27,7 +27,7 @@ de ayuda, el botón "?" (o F1).
 ACTUALIZAR CON UN PARCHE
 ------------------------
 En vez del juego completo puede llegarte un parche, PartyRock-Parche-<Mac|Windows>-1.0.0-a-<a>.zip (por ejemplo
-PartyRock-Parche-Mac-1.0.0-a-1.8.0.zip), con SÓLO lo que cambia. Sólo hay UN parche por versión y siempre parte de la
+PartyRock-Parche-Mac-1.0.0-a-1.9.1.zip), con SÓLO lo que cambia. Sólo hay UN parche por versión y siempre parte de la
 1.0.0 (no hay parches entre versiones intermedias): sirve únicamente sobre la 1.0.0 (mírala en VERSION.txt o abajo a la
 derecha del menú); si tienes otra versión, descarga el juego completo. Sigue su LEEME_ACTUALIZAR.txt.
 - Qué incluye: los ficheros nuevos y cambiados (ejecutables, .app, assets, música, LEEME, CHANGELOG, VERSION.txt) en
@@ -126,7 +126,7 @@ se cambia en AJUSTES): máximo 2 por fiesta, separados 30 segundos.
 
 NIÑOS SOBRE RUEDAS
 ------------------
-Sam-sam y César (patinete) y Diego (monopatín): pequeños y más rápidos que nadie. Si te ven
+KaiserJabali y PixelKing (patinete) y MuppetNotFound (monopatín): pequeños y más rápidos que nadie. Si te ven
 de frente, huyen; hay que pillarlos por la espalda. También están en la tienda.
 
 25 FIESTAS
@@ -148,12 +148,12 @@ Donde no hay carretera (el crucero, el barco pirata y la estación espacial) la 
 nuevos, el coche fúnebre y los técnicos llegan en lancha motora o en nave, cada uno con el color de su
 coche. En la azotea siguen llegando los helicópteros y el ascensor.
 
-SAM-SAM, CÉSAR Y DIEGO
+KAISERJABALI, PIXELKING Y MUPPETNOTFOUND
 -----------------------
 Pueden llegar a la fiesta ya empezada, en su patinete / monopatín por la acera (o en su lancha o nave).
 Si los compras en la tienda llegan siempre, poco después de empezar. Matar a cada uno da un trofeo
-con un suceso nuevo: Desfile de patinetes (Sam-sam), Lluvia de globos de agua (César) y Exhibición de
-skate (Diego). Esos sucesos salen solos de vez en cuando y también con la tecla de sucesos.
+con un suceso nuevo: Desfile de patinetes (KaiserJabali), Lluvia de globos de agua (PixelKing) y Exhibición de
+skate (MuppetNotFound). Esos sucesos salen solos de vez en cuando y también con la tecla de sucesos.
 
 TROFEO FINAL Y PODERES
 ----------------------
@@ -169,12 +169,21 @@ ventana están muertos.
 
 MODO DEBUG
 ----------
-Es el PREMIO de terminar la Isla Nublada (Parque Fiestásico): al volver al menú sale un aviso y, desde entonces,
-DEBUG aparece siempre encima de las opciones del menú principal (mientras dure esa partida: si borras el progreso,
-desaparece con todos tus datos). Sin ese premio no hay DEBUG (salvo las banderas -menudebug y -debugscreen).
-Opciones: inmunidad, matar policías, poderes de los botones, todas las fiestas, toda la tienda, todos o ningún
-trofeo, +10.000 puntos, velocidad x2, sin policía, sucesos rápidos, jugar cualquier fiesta (también la isla) con un
-suceso forzado (aviones, ovnis, zombis, toros, taxis...), ver cualquier escena y el modo sigilo.
+Es un SECRETO: en el menú principal pulsa ARRIBA, ARRIBA, ABAJO, ABAJO, IZQUIERDA, DERECHA, IZQUIERDA, DERECHA (teclado o
+cruceta del mando) y aparece la fila DEBUG encima de las demás, con cualquier partida, hayas ganado o no. Dura hasta que
+cierres el juego y no se guarda. Al conseguir el MODO ORO del menú (campaña terminada + todos los trofeos + toda la tienda)
+sale, una sola vez, un aviso de enhorabuena que enseña la secuencia con flechas (si sale justo al terminar el final, va
+después de la animación; si coincide con la celebración del último trofeo, espera a que acabe). Atajo del desarrollador:
+un archivo vacío debug.flag junto a progress.json (no va en los parches). Banderas: -menudebug y -debugscreen.
+La pantalla tiene 6 páginas con pestañas (cámbialas con Tab / RePág / AvPág, con un clic, o con ARRIBA / ABAJO al llegar
+al final de la lista): REGLAS (inmunidad, matar policías, poderes de los botones, velocidad x2, sin policía, sucesos
+rápidos, policía con memoria, grupos de policía), PROGRESO (todas las fiestas, toda la tienda, todos o ningún trofeo,
+puntos de la cartera, álbum de objetivos, lo que falta por conseguir, reto de hoy libre), FIESTAS (jugar cualquier fiesta,
+también la isla, con un suceso forzado, invitados mínimo y máximo, modo sigilo), MENÚ (estado del menú
+Básico/Bronce/Plata/Oro y aviso ORO con el código secreto), INFIERNO (desbloquearlo en la lista, ir al Infierno, Satán se
+levanta, golpearle, efecto esqueleto) y ESCENAS (UNA sola lista numerada con todas las animaciones una vez: las 11 de
+ESCENAS del menú con los mismos números, más la transición de sangre, la oferta de Murrey y la celebración del último trofeo).
+En cualquier animación, ENTER pasa al siguiente paso y ESC sale de golpe.
 Todo es temporal: no se guarda nada mientras dura y "Salir del DEBUG" restaura tu partida real.
 Dos opciones más, solo aquí (apagadas por defecto):
 - Policía con memoria (bandera -copmemory): el testigo que te vio matar y huyó asustado ya no lo olvida; si se cruza con
@@ -238,10 +247,33 @@ Dos opciones más, solo aquí (apagadas por defecto):
 
 NOVEDADES DE LA ÚLTIMA VERSIÓN
 ------------------------------
+- v1.9.1: bazoka de la policía; asesinos especiales garantizados (a veces 2 o 3) y TOC TOC en el WC portátil; furgoneta y coche
+  negros con personajes famosos nuevos (y el Doctor Eggmon); Infierno con guardias, Satán con 25 de vida, caída con música metal,
+  final gracioso y trajes de Satán; al llegar al 100 % Murrey propone el "110 %" (icono persistente en el menú) y el código de
+  DEBUG solo se cuenta tras vencer a Satán; habitación y cama con 8 posturas de dormir, ambientes y más gags; el durmiente de la cama es el propio sprite del skin (con cuernos, alas, capa...) y la sábana sigue su silueta, y márgenes de la habitación corregidos; intro sin spoilers;
+  animaciones sin "cri cri", con tiempos de lectura, ESC sale y ENTER avanza; invitación en la estación espacial rehecha; la estación tiene cámaras y alijos propios, y los pies de texto de intro/llegadas/invitación respetan el margen;
+  selector con miniaturas; ESCENAS y DEBUG con lista única; conseguir un famoso exige 3 muertes (antes 5); nombres de los niños
+  cambiados; Beabis y Butt-Hed redibujados; textos editables en assets/text (ver LEEME_TEXTOS.txt); y varios arreglos (cola del WC,
+  Las Vegas, Skate Park, Rey Calavera); estación espacial con props, suelo, mesas y cabina propios (sin muebles domésticos); rótulo del primer
+  escenario visible; nubes de la habitación dentro de la ventana, intro con la habitación nueva y periquito, y estantería en el suelo.
+- v1.9.0: EL INFIERNO, pantalla secreta final (1 jugador): Murrey te hace una oferta en el menú ORO (el menú se tiñe de sangre) y,
+  si aceptas, mata a todos los demonios y esqueletos, Satán se levanta del trono y hay que golpearle 10 veces; su primer
+  golpe te vuelve esqueleto y el segundo te mata. Si ganas, te sientas en el trono. También: aviso con el código secreto
+  del DEBUG al llegar a ORO, nombre del modo en el menú, "Frange 2k26", famosos y asesinos que faltan con más prioridad
+  (12 por fiesta), arreglado el trofeo Amigo de los poderosos con pocos VIP y los invitados que desaparecían en la
+  puerta sur de la plaza de toros. DEBUG reorganizado en 5 páginas con pestañas y filas propias para el Infierno, Murrey y el menú.
+- v1.8.2: contador de trofeos siempre visible (dorado al llegar a 71/71) y celebración con sombrero al conseguir el
+  último trofeo; arreglados invitados que se quedaban atascados; el tiempo se congela al morir o ser capturado;
+  Nashcar con la gente más pequeña; los famosos que te faltan aparecen más; el menú cambia frases, colores, sábana y
+  vitrina según tu modo (bronce, plata u oro) en 1 y 2 jugadores; el trofeo Amigo de los poderosos pide bailar con un
+  VIP en su zona; Las Vegas con el objetivo aclarado y el chip "extra n/3"; la leyenda dorada se explica en la ayuda.
+- v1.8.1: las estrellas de policía solo suben en toda la partida (si vinieron los Rangers, vuelven a venir los Rangers); 2 jugadores: si cae el segundo mientras el primero espera atado, ya no se acaba la partida (ganzúas de
+  emergencia de 20 s al primero, que puede rescatar al otro); el periódico del final lleva un sello CAZADO / MUERTO si
+  alguien acabó capturado o muerto.
 - v1.8.0: el juego pasa a llamarse PARTY ROCK! (logo e icono nuevos; tu partida se conserva; borra los PartyHardy* viejos);
   trofeos nuevos (gatos, Veterano 25 e Imbatible 26) con pistas; barco con fauna marina; traje de inmunidad que bloquea
   toda muerte; objetivos más asequibles; 2 jugadores con cabina que cura, ganzúas del compañero y trofeos de ayuda;
-  asesinos más frecuentes (0,85 por fiesta); DEBUG como premio de la Isla Nublada; interludio del cohete rehecho.
+  asesinos más frecuentes (0,85 por fiesta); DEBUG secreto (código secreto con flechas) con aviso al llegar al modo oro; interludio del cohete rehecho.
   CRUCERO con mar abierto; BANCO con todos los detectores pitando; trofeos secretos con pista (concreta con 10
   victorias); toro del ruedo sin caballo y con vista limitada; CIRCUITO DE NASHCAR con calle, gradas animadas, paso de
   cebra y coches más lentos en un solo sentido; estrellas de policía por caso.
@@ -422,7 +454,7 @@ Causas encontradas y arregladas: (1) al salir de un escondite o saltar una venta
 dentro de un objeto o pared y no se movía; (2) el objeto que cogías (veneno, disfraz) dejaba un bloque sólido invisible;
 (3) algunos objetos (halfpipe, chalet, jaula, caballo, lápida, coche de choque) tenían la zona sólida más abajo de su
 dibujo. Además, si alguna vez el personaje queda dentro de algo sólido, el juego lo saca solo al sitio libre más cercano.
-Prueba automática: `go test .` (collision_test.go) y el robot `-walkbot` (camina solo y avisa dónde se atasca).
+Prueba automática: `go test ./game/` (game/collision_test.go) y el robot `-walkbot` (camina solo y avisa dónde se atasca).
 
 EDITOR RENOVADO
 ---------------

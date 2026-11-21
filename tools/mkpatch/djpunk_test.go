@@ -15,7 +15,7 @@ import (
 var djPunk = regexp.MustCompile(`^DJ/punk_\d+\.mp3$`)
 
 func TestOldDJPunkFilesBecomeRemovedInPatches(t *testing.T) {
-	files, _ := filepath.Glob(filepath.Join("..", "..", "releases", "manifest-*.json"))
+	files, _ := filepath.Glob(filepath.Join("..", "..", "dev", "releases", "manifest-*.json"))
 	if len(files) == 0 {
 		t.Fatal("no manifests in releases/")
 	}

@@ -61,14 +61,14 @@ Each party starts with 45 to 60 guests (random; *Settings > minimum / maximum gu
 
 ## Building
 
-Requires Go. `./build.sh` builds the game and the editor for Windows and macOS into `dist/` and zips them (the editor is the same code built with `-tags editor`).
+Requires Go. `./scripts/build.sh` builds the game and the editor for Windows and macOS into `dist/` and zips them (the editor is the same code built with `-tags editor`).
 
 Debug flags: `-level N`, `-event N`, `-mute`, `-check`, `-selftest N`, `-shot f.png`, `-noassets`, `-editor`, `-immune`, `-fastevents`, `-with slug,slug`.
 
-Tests: `go test .`
+Tests: `go test ./game/` (the code of the game is the `game/` package; the root only has a tiny `main.go`)
 
 The version lives in `version.go` (`gameVersion`) and must match the first entry of [`CHANGELOG.md`](CHANGELOG.md) (`build.sh` refuses to build otherwise).
-`build.sh` also writes `releases/manifest-<version>-<mac|win>.json`; after it, `./mkpatch.sh` makes the ONE update patch with only the files that changed since 1.0.0 (`PartyRock-Parche-<Mac|Windows>-1.0.0-a-<version>.zip`); there are no patches between intermediate versions, and the script deletes the older patch zips. A patch never carries the player's save (`assets/progress.json`) or settings; how to apply it is in `LEEME.txt` and in the `LEEME_ACTUALIZAR.txt` inside the patch.
+`build.sh` also writes `dev/releases/manifest-<version>-<mac|win>.json`; after it, `./scripts/mkpatch.sh` makes the ONE update patch with only the files that changed since 1.0.0 (`PartyRock-Parche-<Mac|Windows>-1.0.0-a-<version>.zip`); there are no patches between intermediate versions, and the script deletes the older patch zips. A patch never carries the player's save (`assets/progress.json`) or settings; how to apply it is in `LEEME.txt` and in the `LEEME_ACTUALIZAR.txt` inside the patch.
 
 ### One or two players
 

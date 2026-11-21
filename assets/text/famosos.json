@@ -1,0 +1,850 @@
+{
+  "_ayuda": [
+    "FAMOSOS: lo que dicen los personajes con nombre (los de la tarjeta de personajes).",
+    "'situaciones' = frases de globo de cualquier famoso. 'muletillas' = frases propias de CADA famoso (clave = su identificador interno, el 'slug').",
+    "'manias' = frases de los personajes con tic que las gritan de vez en cuando. 'cuarta_pared' = lo que dice el que rompe la cuarta pared (te habla a ti, el jugador).",
+    "Cada grupo es una LISTA: si la cambias, sustituye a la de fábrica entera. Para volver a la de fábrica, borra el grupo.",
+    "Las claves que empiezan por _ son comentarios y el juego las ignora. Más ayuda: assets/text/LEEME_TEXTOS.txt."
+  ],
+  "situaciones": {
+    "_ayuda": "Frases por situación (globos sobre la cabeza).",
+    "_chatter": "Charla suelta mientras está de pie (la más frecuente).",
+    "chatter": [
+      {"es": "Firmo autógrafos... o servilletas", "en": "I sign autographs... or napkins"},
+      {"es": "Soy famoso, ¿no me reconoces?", "en": "I'm famous. Ring any bells?"},
+      {"es": "No, no hago fotos. Bueno, una", "en": "No, I don't take photos. Well, one"},
+      {"es": "Mi agente me ha dicho que viniera", "en": "My agent told me to come"},
+      {"es": "¡Que no me toquen el peinado!", "en": "Don't touch the hair!"},
+      {"es": "Mi equipo está en la puerta", "en": "My crew is at the door"},
+      {"es": "Hoy me siento con mucho personaje", "en": "I'm feeling very in character today"},
+      {"es": "¡Esto sale en la prensa mañana!", "en": "This'll make tomorrow's headlines!"}
+    ]
+  },
+  "muletillas": {
+    "_ayuda": "Muletillas de cada famoso (clave = identificador interno del personaje). Salen al acercarte a él.",
+    "_alf": "Muletillas de este personaje.",
+    "alf": [
+      {"es": "¡Ja, ja, ja! ¡Gatos!", "en": "Ha, ha, ha! Cats!"},
+      {"es": "No soy de aquí.", "en": "I'm not from here."}
+    ],
+    "_asterix": "Muletillas de este personaje.",
+    "asterix": [
+      {"es": "¡Por Tutatix!", "en": "By Toutatix!"}
+    ],
+    "_bart": "Muletillas de este personaje.",
+    "bart": [
+      {"es": "¡Ay, caramba!", "en": "Oh, my!"},
+      {"es": "¡Cómete mis pantalones!", "en": "Eat my shirts!"}
+    ],
+    "_batman": "Muletillas de este personaje.",
+    "batman": [
+      {"es": "Soy Buttman.", "en": "I'm Buttman."},
+      {"es": "Soy la venganza.", "en": "I am vengeance."}
+    ],
+    "_beavis": "Muletillas de este personaje.",
+    "beavis": [
+      {"es": "¡Heh heh!", "en": "Heh heh!"},
+      {"es": "¡Soy Cornolio!", "en": "I am Cornolio!"}
+    ],
+    "_beetlejuice": "Muletillas de este personaje.",
+    "beetlejuice": [
+      {"es": "¡Es la hora del espectáculo!", "en": "It's showtime!"},
+      "Bettlejuice, Bettlejuice..."
+    ],
+    "_bender": "Muletillas de este personaje.",
+    "bender": [
+      {"es": "¡Muerde mi brillante culo metálico!", "en": "Bite my shiny metal ass!"},
+      {"es": "¡Una cerveza!", "en": "A beer!"}
+    ],
+    "_bob_esponja": "Muletillas de este personaje.",
+    "bob_esponja": [
+      {"es": "¡Estoy listo!", "en": "I'm ready!"},
+      {"es": "¡Soy feliz!", "en": "I'm happy!"}
+    ],
+    "_bond": "Muletillas de este personaje.",
+    "bond": [
+      {"es": "Agitado, no mezclado.", "en": "Shaken, not stirred."},
+      "Blond. James Blond."
+    ],
+    "_burns": "Muletillas de este personaje.",
+    "burns": [
+      {"es": "Excedente...", "en": "Eggcellent..."},
+      {"es": "Smitters, suelte a los perros.", "en": "Smitters, release the hounds."}
+    ],
+    "_burro_shrek": "Muletillas de este personaje.",
+    "burro_shrek": [
+      {"es": "¡No me abandones!", "en": "Don't leave me!"},
+      {"es": "¿Quieres waffles?", "en": "Want some waffles?"}
+    ],
+    "_butthead": "Muletillas de este personaje.",
+    "butthead": [
+      "Huh huh.",
+      {"es": "Esto es un rollo.", "en": "This is a drag."}
+    ],
+    "_buzz": "Muletillas de este personaje.",
+    "buzz": [
+      {"es": "¡Hasta el infinito y más allí!", "en": "To infinite and beyond!"}
+    ],
+    "_capitan_calavera": "Muletillas de este personaje.",
+    "capitan_calavera": [
+      {"es": "¡Arr! No tengo ni ron ni carne.", "en": "Arr! No rum, no flesh."},
+      {"es": "¡Todos a bordo de la fiesta!", "en": "All aboard the party!"},
+      {"es": "Mi barco se hundió. Yo no.", "en": "My ship sank. I didn't."},
+      {"es": "¡Navegamos con huesos y valor!", "en": "We sail on bones and courage!"},
+      {"es": "Tengo hueso para rato.", "en": "I've got bone to spare."},
+      {"es": "¿Dónde dejé el tesoro? Ah, no tengo bolsillos.", "en": "Where's my treasure? Oh, no pockets."},
+      {"es": "¡Yo nunca pierdo la cabeza!", "en": "I never lose my head!"}
+    ],
+    "_cartman": "Muletillas de este personaje.",
+    "cartman": [
+      {"es": "¡Respeto mi autoridad!", "en": "Respect my authoritay!"},
+      {"es": "¡Me largo a casa!", "en": "I'm outta here!"}
+    ],
+    "_cesar": "Muletillas de este personaje.",
+    "cesar": [
+      {"es": "¿Quién se ha comido mi bocadillo? Je je.", "en": "Who ate my sandwich? Heh heh."},
+      {"es": "He hecho una travesura...", "en": "I've done something naughty..."}
+    ],
+    "_chewbacca": "Muletillas de este personaje.",
+    "chewbacca": [
+      {"es": "¡Uuurrr!", "en": "Uuurrr!"}
+    ],
+    "_conan": "Muletillas de este personaje.",
+    "conan": [
+      {"es": "¿Qué es lo mejor de la vida?", "en": "What's the best thing in life?"}
+    ],
+    "_cristiano_ronaldo": "Muletillas de este personaje.",
+    "cristiano_ronaldo": [
+      {"es": "¡SIIUU!", "en": "SIIUU!"},
+      {"es": "¿Habéis visto mis abdominales?", "en": "Have you seen my abs?"},
+      {"es": "Agua, por favor. Nada de refrescos.", "en": "Water, please. No fizzy drinks."}
+    ],
+    "_deadpool": "Muletillas de este personaje.",
+    "deadpool": [
+      {"es": "¡Hey, tú, el que lees!", "en": "Hey, you, the one reading!"},
+      "Maximum effort."
+    ],
+    "_diego": "Muletillas de este personaje.",
+    "diego": [
+      {"es": "¡Mira este truco!", "en": "Watch this! Hold my beer!"},
+      {"es": "Mi skate no frena.", "en": "My skateboard won't stop."}
+    ],
+    "_doc_brown": "Muletillas de este personaje.",
+    "doc_brown": [
+      {"es": "¡Gran Scott!", "en": "Great Scott!"},
+      {"es": "1,21 gigavatios...", "en": "1.21 gigawatts..."}
+    ],
+    "_doctor_huevo": "Muletillas de este personaje.",
+    "doctor_huevo": [
+      {"es": "¡Voy a dominar esta fiesta!", "en": "I will rule this party!"},
+      {"es": "Mi plan es perfecto... casi.", "en": "My plan is perfect... almost."},
+      {"es": "¡Mis bigotes, mi fiesta!", "en": "My moustache, my party!"},
+      {"es": "¿Quién quiere ser mi robot?", "en": "Who wants to be my robot?"},
+      {"es": "Ja, ja, ja. ¡Todo según lo previsto!", "en": "Ha ha ha. All according to plan!"}
+    ],
+    "_don_pimpon": "Muletillas de este personaje.",
+    "don_pimpon": [
+      {"es": "¡Hola, Espinote!", "en": "Hello, Espinote!"}
+    ],
+    "_doraemon": "Muletillas de este personaje.",
+    "doraemon": [
+      {"es": "¡Saco algo de mi bolsillo!", "en": "Go-go-gadget pocket!"}
+    ],
+    "_dracula": "Muletillas de este personaje.",
+    "dracula": [
+      {"es": "Bleh... ¡buenas noches!", "en": "Bleh... good night!"},
+      {"es": "Quiero chupar tu sangre.", "en": "I want to suck your blood."}
+    ],
+    "_elaine_marley": "Muletillas de este personaje.",
+    "elaine_marley": [
+      {"es": "Guybrush Treepwood, ¿otra vez tú?", "en": "Guybrush Treepwood, you again?"},
+      {"es": "Soy la gobernadora, ¿recuerdas?", "en": "I'm the governor, remember?"},
+      {"es": "No me hables de LeChuk.", "en": "Don't talk to me about LeChuk."},
+      {"es": "Guybrush, ¡eres un desastre!", "en": "Guybrush, you're a disaster!"},
+      {"es": "Gobernadora Marli, a su servicio.", "en": "Governor Marli, at your service."},
+      {"es": "Dime que no has roto nada.", "en": "Tell me you haven't broken anything."},
+      {"es": "Basta de piratas por hoy.", "en": "Enough pirates for today."},
+      {"es": "¡Esta isla necesita orden!", "en": "This island needs order!"}
+    ],
+    "_elsa": "Muletillas de este personaje.",
+    "elsa": [
+      {"es": "Suéltalo...", "en": "Drop it like it's hot..."},
+      {"es": "¡Hace frío!", "en": "It's cold!"}
+    ],
+    "_elvis": "Muletillas de este personaje.",
+    "elvis": [
+      "Thank you, thank you very much.",
+      {"es": "¡Uh-huh!", "en": "Uh-huh!"}
+    ],
+    "_equipo_coronel": "Muletillas de este personaje.",
+    "equipo_coronel": [
+      {"es": "Cuando todo sale bien, me río.", "en": "When everything works out, I laugh."},
+      {"es": "Pásame un puro, ¡y rápido!", "en": "Pass me a cigar, and quick!"},
+      {"es": "Tengo un plan para la pista.", "en": "I have a plan for the dance floor."}
+    ],
+    "_equipo_galan": "Muletillas de este personaje.",
+    "equipo_galan": [
+      {"es": "Déjamelo a mí, lo consigo.", "en": "Leave it to me, I'll get it."},
+      {"es": "¿Una copa? Invito yo, creo.", "en": "A drink? My treat, I think."},
+      {"es": "Soy encantador, ¿lo sabías?", "en": "I'm charming, did you know?"}
+    ],
+    "_equipo_mohicano": "Muletillas de este personaje.",
+    "equipo_mohicano": [
+      {"es": "¡Yo prefiero ir en tren!", "en": "I prefer to go by train!"},
+      {"es": "Más duro que el pan de ayer.", "en": "Tougher than yesterday's bread."},
+      {"es": "Mis cadenas pesan, ¡pero brillan!", "en": "My chains are heavy, but they shine!"}
+    ],
+    "_equipo_piloto": "Muletillas de este personaje.",
+    "equipo_piloto": [
+      {"es": "¡Puedo pilotar la pista de baile!", "en": "I can fly the dance floor!"},
+      {"es": "Mi gorra me dice cosas raras.", "en": "My cap tells me odd things."},
+      {"es": "¡Aterrizo donde haga falta!", "en": "I'll land wherever needed!"}
+    ],
+    "_espinete": "Muletillas de este personaje.",
+    "espinete": [
+      {"es": "¡Hola, Don Pinpón!", "en": "Hello, Don Pinpón!"}
+    ],
+    "_esqueleto_bailarin": "Muletillas de este personaje.",
+    "esqueleto_bailarin": [
+      {"es": "¡Hoy muevo el esqueleto de verdad!", "en": "Tonight I really shake my skeleton!"},
+      {"es": "Bailo hasta desmontarme.", "en": "I dance until I fall apart."},
+      {"es": "Siento el ritmo en la médula.", "en": "I feel the beat in my marrow."},
+      {"es": "¡Esta pista es mía!", "en": "This dance floor is mine!"},
+      {"es": "No tengo caderas, ¡pero las muevo!", "en": "No hips, but I move them!"},
+      {"es": "¡Música! ¡Se me enfrían los huesos!", "en": "Music! My bones are getting cold!"},
+      {"es": "Me falta carne, no ritmo.", "en": "I lack flesh, not rhythm."}
+    ],
+    "_esqueleto_ejecutivo": "Muletillas de este personaje.",
+    "esqueleto_ejecutivo": [
+      {"es": "Tengo una reunión... eterna.", "en": "I have a meeting... eternal."},
+      {"es": "Trabajo hasta los huesos.", "en": "I work to the bone."},
+      {"es": "Mi jefe me dejó en los huesos.", "en": "My boss left me down to the bone."},
+      {"es": "¿Podemos hacerlo por email?", "en": "Can we do this by email?"},
+      {"es": "Estoy en los huesos. Presupuesto.", "en": "I'm down to the bone. Budget."},
+      {"es": "Necesito vacaciones. De la tumba.", "en": "I need a vacation. From the grave."},
+      {"es": "Mi cuenta está en números muertos.", "en": "My account is in dead numbers."}
+    ],
+    "_esqueleto_rockero": "Muletillas de este personaje.",
+    "esqueleto_rockero": [
+      {"es": "¡Rock hasta los huesos!", "en": "Rock to the bone!"},
+      {"es": "Mi solo es mortal.", "en": "My solo is deadly."},
+      {"es": "Me gusta el metal. Y el calcio.", "en": "I like metal. And calcium."},
+      {"es": "¡Esta va por los muertos!", "en": "This one's for the dead!"},
+      {"es": "Toco con los dedos... de hueso.", "en": "I play with my... bone fingers."},
+      {"es": "¡Más volumen, que no oigo!", "en": "Louder, I can't hear!"},
+      {"es": "No tengo oídos. ¡Más alto!", "en": "No ears. Louder!"}
+    ],
+    "_farnsworth": "Muletillas de este personaje.",
+    "farnsworth": [
+      {"es": "¡Buenas noticias, a todos!", "en": "Good news, everybody!"}
+    ],
+    "_filemon": "Muletillas de este personaje.",
+    "filemon": [
+      {"es": "¡Mortadelaaaa!", "en": "Mortadelaaaa!"}
+    ],
+    "_flanders": "Muletillas de este personaje.",
+    "flanders": [
+      {"es": "¡Hola, vecinerino!", "en": "Hi-doodly-ho, neighborino!"},
+      {"es": "¡Qué diddly bien!", "en": "Diddly-darn good!"}
+    ],
+    "_freddie": "Muletillas de este personaje.",
+    "freddie": [
+      {"es": "¡Ay-oh!", "en": "Ay-oh!"},
+      {"es": "Los campeones...", "en": "The champions..."}
+    ],
+    "_frodo": "Muletillas de este personaje.",
+    "frodo": [
+      {"es": "No quiero este anillo.", "en": "I don't want this ring."}
+    ],
+    "_fry": "Muletillas de este personaje.",
+    "fry": [
+      {"es": "¡Cállate y toma mi dinero!", "en": "Shut up and take my money!"},
+      {"es": "No sé qué es eso.", "en": "I don't know what that is."}
+    ],
+    "_gandalf": "Muletillas de este personaje.",
+    "gandalf": [
+      {"es": "¡No puedes posar!", "en": "You shall not bass!"},
+      {"es": "Un mago nunca llega tarde.", "en": "A wizard is never late."}
+    ],
+    "_goku": "Muletillas de este personaje.",
+    "goku": [
+      {"es": "¡Kame jame ja!", "en": "Kame jame ja!"},
+      {"es": "¡Tengo hambre!", "en": "I'm hungry!"}
+    ],
+    "_gru": "Muletillas de este personaje.",
+    "gru": [
+      {"es": "¡Minyons!", "en": "Minyons!"},
+      {"es": "Vaya, vaya...", "en": "Well, well..."}
+    ],
+    "_guybrush": "Muletillas de este personaje.",
+    "guybrush": [
+      {"es": "¡Soy Guybrush Treepwood, y quiero ser pirata!", "en": "I'm Guybrush Treepwood, and I want to be a pirate!"},
+      {"es": "Soy un pirata.", "en": "I'm a pirate."},
+      {"es": "Mmm... no llego.", "en": "Hmm... I can't reach."},
+      {"es": "Mmm... no.", "en": "Hmm... no."},
+      {"es": "Mmm... no puedo.", "en": "Hmm... I can't."},
+      {"es": "No puedo usar eso con eso.", "en": "I can't use that with that."},
+      {"es": "Aguanto la respiración diez minutos.", "en": "I can hold my breath for ten minutes."},
+      {"es": "¡Peleas como un granjero!", "en": "You fight like a dairy farmer!"},
+      {"es": "¿Un pollo de goma con una polea?", "en": "A rubber chicken with a pulley in it?"},
+      {"es": "¡Mira detrás de ti! ¡Un mono de tres cabezas!", "en": "Look behind you! A three-headed monkey!"},
+      {"es": "Esto no se abre. Qué raro.", "en": "It won't open. How odd."},
+      {"es": "¿Alguien tiene un pirata de repuesto?", "en": "Anyone got a spare pirate?"},
+      {"es": "Tengo una idea. Es mala, pero es una idea.", "en": "I have an idea. It's bad, but it's an idea."}
+    ],
+    "_han_solo": "Muletillas de este personaje.",
+    "han_solo": [
+      {"es": "Disparé yo primero.", "en": "I shot first."},
+      {"es": "Tengo un mal presentimiento.", "en": "I have a bad feeling about this."}
+    ],
+    "_harry_potter": "Muletillas de este personaje.",
+    "harry_potter": [
+      {"es": "¡Expecto petronum!", "en": "Expecto petronum!"},
+      {"es": "¿Has visto mi varita?", "en": "Have you seen my wand?"}
+    ],
+    "_he_man": "Muletillas de este personaje.",
+    "he_man": [
+      {"es": "¡Por el poder de Greyskull!", "en": "By the power of Greyskull!"},
+      {"es": "¡Tengo la fuerza!", "en": "I HAVE THE POWER!"}
+    ],
+    "_hermione": "Muletillas de este personaje.",
+    "hermione": [
+      {"es": "Es 'Levitosa', no 'levitosá'.", "en": "It's 'Levitosa', not 'levitosah'."}
+    ],
+    "_homer": "Muletillas de este personaje.",
+    "homer": [
+      {"es": "¡D'ohh!", "en": "D'ohh!"},
+      {"es": "Mmm... rosquillas.", "en": "Mmm... donuts."},
+      {"es": "¡Cerveza!", "en": "Beer!"}
+    ],
+    "_hulk": "Muletillas de este personaje.",
+    "hulk": [
+      {"es": "¡BULK APLASTA!", "en": "BULK SMASH!"}
+    ],
+    "_indy": "Muletillas de este personaje.",
+    "indy": [
+      {"es": "¿Serpientes? Odio las serpientes.", "en": "Snakes? Why'd it have to be snakes?"},
+      {"es": "Eso va a un museo.", "en": "That belongs in a museum."}
+    ],
+    "_inspector_gadget": "Muletillas de este personaje.",
+    "inspector_gadget": [
+      {"es": "¡Vamos, Gadjet!", "en": "Go, Gadjet!"},
+      {"es": "¡Sacaré un gadget!", "en": "I'll pull out a gadget!"}
+    ],
+    "_ironman": "Muletillas de este personaje.",
+    "ironman": [
+      {"es": "Soy Ironmon.", "en": "I am Ironmon."},
+      {"es": "Jarbis, ¿qué hora es?", "en": "Jarbis, what time is it?"}
+    ],
+    "_jack_rey_calabaza": "Muletillas de este personaje.",
+    "jack_rey_calabaza": [
+      {"es": "¡Soy el Rey de Halloween!", "en": "I'm the King of Halloween!"},
+      {"es": "Este año me disfrazo de Navidad.", "en": "This year I'm dressing as Christmas."},
+      {"es": "Las calabazas me adoran.", "en": "Pumpkins adore me."},
+      {"es": "¡Qué pesadilla de fiesta!", "en": "What a nightmare of a party!"},
+      {"es": "No tengo corazón, pero sí ritmo.", "en": "No heart, but plenty of rhythm."},
+      {"es": "¿Alguien tiene hilo y aguja?", "en": "Anyone got a needle and thread?"},
+      {"es": "Todo me da miedo menos yo.", "en": "I fear everything but myself."}
+    ],
+    "_jack_sparrow": "Muletillas de este personaje.",
+    "jack_sparrow": [
+      {"es": "¿Dónde está el ron?", "en": "Where's the rum?"},
+      {"es": "Capitán Jack Esparrow.", "en": "Captain Jack Esparrow."}
+    ],
+    "_john_wick": "Muletillas de este personaje.",
+    "john_wick": [
+      "Yeah.",
+      {"es": "Mi perro...", "en": "My dog..."}
+    ],
+    "_johnny5": "Muletillas de este personaje.",
+    "johnny5": [
+      {"es": "¡Necesito más datos!", "en": "Need more input!"},
+      {"es": "¡Vivo!", "en": "Alive!"}
+    ],
+    "_johnny_bravo": "Muletillas de este personaje.",
+    "johnny_bravo": [
+      {"es": "¡Eh, nena!", "en": "Hey, good lookin'!"},
+      {"es": "Qué guapo soy.", "en": "I'm so handsome."}
+    ],
+    "_judia_animadora": "Muletillas de este personaje.",
+    "judia_animadora": [
+      {"es": "¡Vamos, vamos, flanes!", "en": "Go, go, flans!"},
+      {"es": "¡Dame una F!", "en": "Give me an F!"}
+    ],
+    "_judia_azul": "Muletillas de este personaje.",
+    "judia_azul": [
+      {"es": "¡Uooooh!", "en": "Whoooa!"},
+      {"es": "¿Dónde está la corona?", "en": "Where's the crown?"}
+    ],
+    "_judia_callejera": "Muletillas de este personaje.",
+    "judia_callejera": [
+      {"es": "¡Me piro, vampiro!", "en": "Later, alligator!"},
+      {"es": "¿Una carrera de obstáculos?", "en": "Obstacle race, anyone?"}
+    ],
+    "_judia_gallina": "Muletillas de este personaje.",
+    "judia_gallina": [
+      {"es": "¡Coc, coc, cocoooc!", "en": "Bawk, bawk, bawk!"},
+      {"es": "¡Yo no he puesto ese huevo!", "en": "I didn't lay that egg!"}
+    ],
+    "_judia_hamburguesa": "Muletillas de este personaje.",
+    "judia_hamburguesa": [
+      {"es": "¿Con queso o sin queso?", "en": "With or without cheese?"},
+      {"es": "¡No me pongáis kétchup!", "en": "No ketchup on me!"}
+    ],
+    "_judia_lima": "Muletillas de este personaje.",
+    "judia_lima": [
+      {"es": "¡Que no me empujen!", "en": "Stop pushing me!"},
+      {"es": "¡Hoy sí que gano!", "en": "Today I win for sure!"}
+    ],
+    "_judia_pelofuego": "Muletillas de este personaje.",
+    "judia_pelofuego": [
+      {"es": "¡Estoy que ardo!", "en": "I'm on fire!"},
+      {"es": "¿Alguien huele a quemado?", "en": "Anyone smell burning?"}
+    ],
+    "_judia_pinguino": "Muletillas de este personaje.",
+    "judia_pinguino": [
+      {"es": "¡Qué calor hace aquí!", "en": "It's so hot in here!"},
+      {"es": "¡Me resbalo! ¡Me resbalooo!", "en": "I'm slipping! Slippiiing!"}
+    ],
+    "_judia_zanahoria": "Muletillas de este personaje.",
+    "judia_zanahoria": [
+      {"es": "¡Soy muy bueno para la vista!", "en": "I'm very good for your eyes!"},
+      {"es": "¡Ni se te ocurra pelarme!", "en": "Don't you dare peel me!"}
+    ],
+    "_kenny": "Muletillas de este personaje.",
+    "kenny": [
+      {"es": "¡Mmmph mmph!", "en": "Mmmph mmph!"},
+      "Mph mph mph."
+    ],
+    "_kirk": "Muletillas de este personaje.",
+    "kirk": [
+      {"es": "¡Sullu, adelante!", "en": "Engage, Sullu!"},
+      {"es": "¡Spook!", "en": "Spook!"}
+    ],
+    "_knuckles": "Muletillas de este personaje.",
+    "knuckles": [
+      {"es": "¡Esta esmeralda es mía!", "en": "This emerald is mine!"}
+    ],
+    "_korben": "Muletillas de este personaje.",
+    "korben": [
+      {"es": "¡Multipas!", "en": "Multipas!"}
+    ],
+    "_kyle": "Muletillas de este personaje.",
+    "kyle": [
+      {"es": "¡Eso no es justo!", "en": "That's not fair!"}
+    ],
+    "_kylian_mbappe": "Muletillas de este personaje.",
+    "kylian_mbappe": [
+      {"es": "¡Allez!", "en": "Allez!"},
+      {"es": "¿Una carrera hasta la barra?", "en": "Race you to the bar?"}
+    ],
+    "_la_calaca": "Muletillas de este personaje.",
+    "la_calaca": [
+      {"es": "¡Que viva el Día de Muertos!", "en": "Long live the Day of the Dead!"},
+      {"es": "Traigo flores y mala idea.", "en": "I bring flowers and bad ideas."},
+      {"es": "Estoy en los huesos, ¿y tú?", "en": "I'm down to the bone, how about you?"},
+      {"es": "¡Baila conmigo, mortal!", "en": "Dance with me, mortal!"},
+      {"es": "Me caigo de risa. Literalmente.", "en": "I'm cracking up. Literally."},
+      {"es": "¿Una calaverita de azúcar?", "en": "A little sugar skull?"},
+      {"es": "Hasta la muerte... ¡y después!", "en": "Until death... and after!"}
+    ],
+    "_la_mascara": "Muletillas de este personaje.",
+    "la_mascara": [
+      {"es": "¡SSSMOKIN'!", "en": "SSSMOKIN'!"},
+      {"es": "¡Alegría, alegría!", "en": "Yippie-ki-yay!"}
+    ],
+    "_lamine_yamal": "Muletillas de este personaje.",
+    "lamine_yamal": [
+      {"es": "Mañana tengo clase...", "en": "I've got school tomorrow..."},
+      {"es": "¡Regate por la banda!", "en": "Dribble down the wing!"}
+    ],
+    "_lechuck": "Muletillas de este personaje.",
+    "lechuck": [
+      {"es": "¡Argg!", "en": "Argh!"},
+      {"es": "¡Maldito seas, Guybrush!", "en": "Curse you, Guybrush!"},
+      {"es": "¡Guybrush Treepwood!", "en": "Guybrush Treepwood!"},
+      {"es": "¡Elaine será mía!", "en": "Elaine will be mine!"},
+      {"es": "¡Ja, ja, ja, ja!", "en": "Ha, ha, ha, ha!"},
+      {"es": "Soy un fantasma, ¿qué esperabas?", "en": "I'm a ghost, what did you expect?"},
+      {"es": "¡Te voy a despedazar! Luego, si eso.", "en": "I'll tear you apart! Later, maybe."},
+      {"es": "¡El vudú es mi aliado!", "en": "Voodoo is my ally!"},
+      {"es": "¡Mi barco es el más aterrador!", "en": "My ship is the scariest!"},
+      {"es": "¡Todos pagaréis por esto!", "en": "You'll all pay for this!"}
+    ],
+    "_leela": "Muletillas de este personaje.",
+    "leela": [
+      {"es": "¡Fray, no!", "en": "Fray, no!"}
+    ],
+    "_leeloo": "Muletillas de este personaje.",
+    "leeloo": [
+      {"es": "¡Multipas!", "en": "Multipas!"}
+    ],
+    "_legolas": "Muletillas de este personaje.",
+    "legolas": [
+      {"es": "¡Tienen un troll de las cavernas!", "en": "They have a cave troll!"}
+    ],
+    "_lennon": "Muletillas de este personaje.",
+    "lennon": [
+      {"es": "Imagina.", "en": "Imagine."},
+      "All you need is love."
+    ],
+    "_lionel_messi": "Muletillas de este personaje.",
+    "lionel_messi": [
+      {"es": "Perdón, solo pasaba...", "en": "Sorry, just passing..."},
+      {"es": "¿Me pasás la pelota?", "en": "Pass me the ball?"}
+    ],
+    "_lisa": "Muletillas de este personaje.",
+    "lisa": [
+      {"es": "Eso no es correcto.", "en": "That is not correct."},
+      {"es": "Soy más lista que tú.", "en": "I'm smarter than you."}
+    ],
+    "_luffy": "Muletillas de este personaje.",
+    "luffy": [
+      {"es": "¡Voy a ser el Rey de los Piratas!", "en": "I'm going to be the King of the Pirates!"},
+      {"es": "¡Tengo hambre!", "en": "I'm hungry!"}
+    ],
+    "_luigi": "Muletillas de este personaje.",
+    "luigi": [
+      {"es": "¡Mama mia!", "en": "Mama mia!"},
+      {"es": "No me dejes solo.", "en": "Don't leave me alone."}
+    ],
+    "_luke": "Muletillas de este personaje.",
+    "luke": [
+      {"es": "Tengo un mal presentimiento.", "en": "I have a bad feeling about this."}
+    ],
+    "_marge": "Muletillas de este personaje.",
+    "marge": [
+      "Mmmmh...",
+      {"es": "Jomer, por favor...", "en": "Jomer, please..."}
+    ],
+    "_mario": "Muletillas de este personaje.",
+    "mario": [
+      {"es": "¡It's-a mee, Marrio!", "en": "It's-a mee, Marrio!"},
+      {"es": "¡Mama mia!", "en": "Mama mia!"}
+    ],
+    "_marty_mcfly": "Muletillas de este personaje.",
+    "marty_mcfly": [
+      {"es": "¡Esto es pesado!", "en": "This weighs a ton!"},
+      {"es": "¿A dónde vamos?", "en": "Where are we going?"}
+    ],
+    "_mccartney": "Muletillas de este personaje.",
+    "mccartney": [
+      "Yesterday...",
+      "Hey Jode."
+    ],
+    "_meathook": "Muletillas de este personaje.",
+    "meathook": [
+      {"es": "¡Mi loro se llama Marcel!", "en": "My parrot's called Marcel!"},
+      {"es": "¡Los ganchos no se lavan solos!", "en": "Hooks don't wash themselves!"},
+      {"es": "Yo tenía manos... creo.", "en": "I had hands... I think."},
+      {"es": "¡Arr! Cuidado con mis ganchos.", "en": "Arr! Mind my hooks."},
+      {"es": "Rascarse con ganchos duele.", "en": "Scratching with hooks hurts."},
+      {"es": "¡Aplaudir es un reto!", "en": "Clapping is a challenge!"}
+    ],
+    "_michael_jackson": "Muletillas de este personaje.",
+    "michael_jackson": [
+      {"es": "¡Hee-hee!", "en": "Hee-hee!"},
+      {"es": "¡Chamone!", "en": "Chamone!"}
+    ],
+    "_michael_night": "Muletillas de este personaje.",
+    "michael_night": [
+      {"es": "¡Mi coche conduce mejor que yo!", "en": "My car drives better than me!"},
+      {"es": "Una misión, un coche, un amigo.", "en": "One mission, one car, one friend."},
+      {"es": "Aparco en la puerta, ¿vale?", "en": "I'll park at the door, OK?"},
+      {"es": "¿Quién tiene un cargador?", "en": "Anyone got a charger?"}
+    ],
+    "_minion": "Muletillas de este personaje.",
+    "minion": [
+      {"es": "¡Bello! ¡Banana!", "en": "Bello! Banana!"},
+      {"es": "¡Tulaliloo ti babidi!", "en": "Tulaliloo ti babidi!"}
+    ],
+    "_mortadelo": "Muletillas de este personaje.",
+    "mortadelo": [
+      {"es": "¡Soy un armario!", "en": "I'm a wardrobe!"},
+      {"es": "Ya está ahí el jefe...", "en": "The boss is here. Look busy..."}
+    ],
+    "_morty": "Muletillas de este personaje.",
+    "morty": [
+      {"es": "¡Oh, cielos!", "en": "Oh, heavens!"}
+    ],
+    "_nami": "Muletillas de este personaje.",
+    "nami": [
+      {"es": "¿Quién paga?", "en": "Who's paying?"},
+      {"es": "Eso son 100.000 berries.", "en": "That's 100,000 berries."}
+    ],
+    "_naruto": "Muletillas de este personaje.",
+    "naruto": [
+      {"es": "¡Datebayo!", "en": "Datebayo!"},
+      {"es": "¡Voy a ser Hokaje!", "en": "I'm going to be Hokaje!"}
+    ],
+    "_neo": "Muletillas de este personaje.",
+    "neo": [
+      "Whoa.",
+      {"es": "No hay cuchara.", "en": "There is no spoon."}
+    ],
+    "_nobita": "Muletillas de este personaje.",
+    "nobita": [
+      {"es": "¡Doramon, ayúdame!", "en": "Doramon, help me!"}
+    ],
+    "_obelix": "Muletillas de este personaje.",
+    "obelix": [
+      {"es": "¡Están locos estos romanos!", "en": "These Romans are crazy!"},
+      {"es": "¿Hay jabalí?", "en": "Any wild boar?"}
+    ],
+    "_panoramix": "Muletillas de este personaje.",
+    "panoramix": [
+      {"es": "Esta poción es muy fuerte.", "en": "This potion is very strong."}
+    ],
+    "_pantera_rosa": "Muletillas de este personaje.",
+    "pantera_rosa": [
+      "..."
+    ],
+    "_papa_pitufo": "Muletillas de este personaje.",
+    "papa_pitufo": [
+      {"es": "Los Pitubos son muy buenos.", "en": "The Pitubos are very good."}
+    ],
+    "_pedro_picapiedra": "Muletillas de este personaje.",
+    "pedro_picapiedra": [
+      {"es": "¡Yabba dabba duu!", "en": "Yabba dabba duu!"},
+      {"es": "¡Willma!", "en": "Willma!"}
+    ],
+    "_peter": "Muletillas de este personaje.",
+    "peter": [
+      {"es": "¡Jejejeje!", "en": "Hehehehe!"}
+    ],
+    "_picard": "Muletillas de este personaje.",
+    "picard": [
+      "Engage.",
+      {"es": "Té, Earl Grey, caliente.", "en": "Tea, Earl Grey, hot."}
+    ],
+    "_pirata_importante": "Muletillas de este personaje.",
+    "pirata_importante": [
+      {"es": "Somos piratas importantes.", "en": "We are important pirates."},
+      {"es": "Hablas con un pirata importante.", "en": "You're talking to an important pirate."},
+      {"es": "¡Arr! ¿Dónde está el grog?", "en": "Arr! Where's the grog?"},
+      {"es": "El grog se acaba. Casi nunca.", "en": "The grog runs out. Almost never."},
+      {"es": "Los piratas de verdad no hacen cola.", "en": "Real pirates don't queue."}
+    ],
+    "_pitufo": "Muletillas de este personaje.",
+    "pitufo": [
+      {"es": "¡La la la la la la!", "en": "La la la la la la!"},
+      {"es": "¡Pitubo pitubo!", "en": "Pitubo pitubo!"}
+    ],
+    "_rey_cerdo": "Muletillas de este personaje.",
+    "rey_cerdo": [
+      {"es": "Los cerdos reales nunca se jubilan.", "en": "Royal pigs never retire."},
+      {"es": "¡Saludos, plebeyos! Hoy invito yo.", "en": "Greetings, peasants! Drinks are on me."},
+      {"es": "¿Patatas? Las cultivo yo mismo.", "en": "Potatoes? I grow them myself."},
+      {"es": "Una corona, una espada y buen humor.", "en": "A crown, a sword and good humour."}
+    ],
+    "_rick": "Muletillas de este personaje.",
+    "rick": [
+      "*burp* Wubba lubba dub dab.",
+      {"es": "Nada importa, Morti.", "en": "Nothing matters, Morti."}
+    ],
+    "_robocop": "Muletillas de este personaje.",
+    "robocop": [
+      {"es": "Tienes 20 segundos para cumplir.", "en": "You have 20 seconds to comply."},
+      {"es": "Muerto o vivo.", "en": "Dead or alive."}
+    ],
+    "_ron": "Muletillas de este personaje.",
+    "ron": [
+      {"es": "¿Por qué arañas? ¿Por qué no mariposas?", "en": "Why spiders? Why not butterflies?"},
+      {"es": "¡Sangre de dragón!", "en": "Dragon's blood!"}
+    ],
+    "_sam_sam": "Muletillas de este personaje.",
+    "sam_sam": [
+      {"es": "¡Mi patinete es el más rápido!", "en": "My scooter is the fastest!"},
+      {"es": "¡Ven, corre!", "en": "Come on, run!"}
+    ],
+    "_sanji": "Muletillas de este personaje.",
+    "sanji": [
+      {"es": "¡Mi amor!", "en": "My love!"},
+      {"es": "Cocinaré para ti.", "en": "I'll cook for you."}
+    ],
+    "_santa": "Muletillas de este personaje.",
+    "santa": [
+      {"es": "¡Jo, jo, jo!", "en": "Ho, ho, ho!"},
+      {"es": "¿Has sido bueno?", "en": "Have you been good?"}
+    ],
+    "_shrek": "Muletillas de este personaje.",
+    "shrek": [
+      {"es": "¡Salid de mi pantano!", "en": "Get out of my swamp!"},
+      {"es": "Los ogros son como las cebollas.", "en": "Ogres are like onions."}
+    ],
+    "_sonic": "Muletillas de este personaje.",
+    "sonic": [
+      {"es": "¡Demasiado lento!", "en": "Too slow!"},
+      {"es": "¡Voy a toda velocidad!", "en": "Full speed ahead!"}
+    ],
+    "_spiderman": "Muletillas de este personaje.",
+    "spiderman": [
+      {"es": "¡Con gran poder...!", "en": "With great power...!"},
+      {"es": "Amistoso vecino.", "en": "Friendly neighbour."}
+    ],
+    "_spock": "Muletillas de este personaje.",
+    "spock": [
+      {"es": "Fascinante.", "en": "Fascinating."},
+      {"es": "Es ilógico.", "en": "It's illogical."}
+    ],
+    "_stan": "Muletillas de este personaje.",
+    "stan": [
+      {"es": "Hostia, tío.", "en": "Holy crap, dude."},
+      {"es": "Esto es una locura.", "en": "This is madness."}
+    ],
+    "_stan_barcos": "Muletillas de este personaje.",
+    "stan_barcos": [
+      {"es": "¡Un barco de segunda mano! ¡Casi nuevo!", "en": "A second-hand ship! Almost new!"},
+      {"es": "¡Cuenta conmigo, amigo!", "en": "Count on me, buddy!"},
+      {"es": "Este chollo no se repite. ¡Compra ya!", "en": "This bargain won't come twice. Buy now!"},
+      {"es": "¡Solo lo usó una abuelita pirata!", "en": "Only driven by a pirate granny!"},
+      {"es": "Te hago un precio de locura.", "en": "I'll give you a crazy price."},
+      {"es": "¿Qué hace falta para que te lleves este barco?", "en": "What will it take to get you into this ship?"},
+      {"es": "¡Lo tengo en tu talla!", "en": "I have it in your size!"},
+      {"es": "¡Ven, siéntate! Hablemos de barcos.", "en": "Come, sit! Let's talk ships."},
+      {"es": "Garantía de tres días... o menos.", "en": "Three-day warranty... or less."}
+    ],
+    "_stewie": "Muletillas de este personaje.",
+    "stewie": [
+      {"es": "¡Mundo cruel!", "en": "Cruel world!"},
+      {"es": "Victoria será mía.", "en": "Victory will be mine."}
+    ],
+    "_superman": "Muletillas de este personaje.",
+    "superman": [
+      {"es": "¡Arriba, arriba!", "en": "Up, up!"},
+      {"es": "¿Es un pájaro?", "en": "Is it a bird?"}
+    ],
+    "_tails": "Muletillas de este personaje.",
+    "tails": [
+      {"es": "¡Espérame, Zonic!", "en": "Wait for me, Zonic!"}
+    ],
+    "_taz": "Muletillas de este personaje.",
+    "taz": [
+      {"es": "¡Rrrrgh!", "en": "Rrrrgh!"}
+    ],
+    "_terminator": "Muletillas de este personaje.",
+    "terminator": [
+      {"es": "Volveré.", "en": "I'll be baack."},
+      "Hasta la pista, baby."
+    ],
+    "_thor": "Muletillas de este personaje.",
+    "thor": [
+      {"es": "¡Por Odín!", "en": "By Odin!"},
+      {"es": "¿Otra ronda?", "en": "Another round?"}
+    ],
+    "_vader": "Muletillas de este personaje.",
+    "vader": [
+      {"es": "Yo soy tu madre.", "en": "I am your feather."},
+      {"es": "No me falta fe.", "en": "I don't lack faith."}
+    ],
+    "_vegeta": "Muletillas de este personaje.",
+    "vegeta": [
+      {"es": "¡Soy el príncipe de los Sayans!", "en": "I'm the prince of all Sayans!"}
+    ],
+    "_voodoo_lady": "Muletillas de este personaje.",
+    "voodoo_lady": [
+      {"es": "Ah, ¡el muchacho!", "en": "Ah, the young man!"},
+      {"es": "Cuidado con el vudú.", "en": "Careful with the voodoo."},
+      {"es": "Pronto lo entenderás.", "en": "You'll soon understand."},
+      {"es": "¿Quieres que te lea el futuro?", "en": "Shall I read your future?"},
+      {"es": "Mmm... veo piratas. Muchos.", "en": "Hmm... I see pirates. Many."},
+      {"es": "¡Cuidado con LeChuk!", "en": "Beware of LeChuk!"},
+      {"es": "Necesitas un amuleto... o dos.", "en": "You need an amulet... or two."},
+      {"es": "Todo tiene su precio.", "en": "Everything has its price."}
+    ],
+    "_wally": "Muletillas de este personaje.",
+    "wally": [
+      {"es": "¿Me has encontrado?", "en": "Did you find me?"},
+      {"es": "Shhh, escóndete conmigo.", "en": "Shhh, hide with me."}
+    ],
+    "_wario": "Muletillas de este personaje.",
+    "wario": [
+      {"es": "¡Wahaha!", "en": "Wahaha!"}
+    ],
+    "_wonka": "Muletillas de este personaje.",
+    "wonka": [
+      {"es": "Una fábrica de chocolate...", "en": "A chocolate factory..."},
+      {"es": "¡Pasen, pasen!", "en": "Step right up!"}
+    ],
+    "_woody": "Muletillas de este personaje.",
+    "woody": [
+      {"es": "¡Hay una serpiente en mi bota!", "en": "There's a snake in my boot!"}
+    ],
+    "_yoda": "Muletillas de este personaje.",
+    "yoda": [
+      {"es": "Hazlo o no lo hagas.", "en": "Do or do not."},
+      {"es": "Mucho que aprender tienes.", "en": "Much to learn, you have."}
+    ],
+    "_zoidberg": "Muletillas de este personaje.",
+    "zoidberg": [
+      {"es": "¡Woop woop woop!", "en": "Woop woop woop!"},
+      {"es": "¿Por qué yo?", "en": "Why me?"}
+    ],
+    "_zoro": "Muletillas de este personaje.",
+    "zoro": [
+      {"es": "¿Dónde estoy?", "en": "Where am I?"},
+      {"es": "¿Por dónde era?", "en": "Which way was it?"}
+    ]
+  },
+  "manias": {
+    "_ayuda": "Frases de personajes con tic (los que gritan de vez en cuando por su cuenta).",
+    "_beavis": "Frases de este personaje con tic.",
+    "beavis": [
+      {"es": "¡Heh heh!", "en": "Heh heh!"},
+      {"es": "¡Soy Cornolio!", "en": "I am Cornolio!"},
+      {"es": "¡Necesito papel higiénico!", "en": "I need toilet paper!"},
+      {"es": "¡Fuego! ¡Fuego!", "en": "Fire! Fire!"},
+      {"es": "¡Heh heh, dijo 'mojar'!", "en": "Heh heh, he said 'moist'!"}
+    ],
+    "_butthead": "Frases de este personaje con tic.",
+    "butthead": [
+      {"es": "Huh huh... mola.", "en": "Huh huh... cool."},
+      {"es": "Huh huh huh, dijo 'culo'.", "en": "Huh huh huh, he said 'butt'."},
+      {"es": "Eres idiota, Beabis.", "en": "You're an idiot, Beabis."},
+      {"es": "Esto es un rollo.", "en": "This is a drag."},
+      {"es": "Huh huh, qué asco.", "en": "Huh huh, gross."}
+    ],
+    "_kid": "Frases de este personaje con tic.",
+    "kid": [
+      {"es": "¡Wiiii!", "en": "Wheee!"},
+      {"es": "¡Más rápido!", "en": "Faster!"},
+      {"es": "¡A que no me pillas!", "en": "Bet you can't catch me!"},
+      {"es": "Je je je...", "en": "Heh heh heh..."},
+      {"es": "¡Mira cómo voy!", "en": "Look at me go!"},
+      {"es": "¡Brrrum!", "en": "Vroom!"}
+    ],
+    "_mask": "Frases de este personaje con tic.",
+    "mask": [
+      {"es": "¡SSSMOKIN'!", "en": "SSSMOKIN'!"},
+      {"es": "¡Fiuuu!", "en": "Whew!"},
+      {"es": "¡Me gusta!", "en": "I like it!"},
+      {"es": "¡Estoy de lujo!", "en": "I'm looking fabulous!"},
+      {"es": "¡Alegría!", "en": "Woo-hoo!"}
+    ],
+    "_mj": "Frases de este personaje con tic.",
+    "mj": [
+      {"es": "¡Hee-hee!", "en": "Hee-hee!"},
+      {"es": "¡Chamone!", "en": "Chamone!"},
+      {"es": "¡Auuu!", "en": "Awooo!"},
+      {"es": "¡Moonwalk!", "en": "Moonwalk!"}
+    ],
+    "_taz": "Frases de este personaje con tic.",
+    "taz": [
+      {"es": "¡Grrrr!", "en": "Grrrr!"},
+      {"es": "¡Aaarrgh!", "en": "Aaarrgh!"},
+      {"es": "¡Rrrr!", "en": "Rrrr!"}
+    ]
+  },
+  "cuarta_pared": {
+    "_ayuda": "El personaje que rompe la cuarta pared habla contigo (el jugador).",
+    "_cuarta_pared": "Frases dirigidas al jugador.",
+    "cuarta_pared": [
+      {"es": "¡Hey, tú, el que mueve el ratón!", "en": "Hey, you, the one moving the mouse!"},
+      {"es": "¿Sigues jugando? Qué dedicación.", "en": "Still playing? Go outside, maybe."},
+      {"es": "Esto es un videojuego, ¿lo sabías?", "en": "This is a video game, did you know?"},
+      {"es": "Cuarta pared: rota.", "en": "Fourth wall: broken."},
+      {"es": "Maximum effort... y poca cordura.", "en": "Maximum effort... and little sanity."},
+      {"es": "¿Me cobras por salir en pantalla?", "en": "Do you charge me for being on screen?"}
+    ]
+  }
+}

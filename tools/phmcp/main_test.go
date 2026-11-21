@@ -12,6 +12,7 @@ import (
 // a tiny fake project so the tests do not depend on the real one
 func fakeProject(t *testing.T) string {
 	root := t.TempDir()
+	os.MkdirAll(filepath.Join(root, "game"), 0o755)
 	must := func(err error) {
 		if err != nil {
 			t.Fatal(err)
@@ -21,16 +22,16 @@ func fakeProject(t *testing.T) string {
 	must(os.MkdirAll(filepath.Join(root, "assets", "sprites", "people", "becario"), 0o755))
 	must(os.MkdirAll(filepath.Join(root, "imports", "sprites", "people", "amigo"), 0o755))
 	must(os.MkdirAll(filepath.Join(root, "assets", "backgrounds"), 0o755))
-	must(os.WriteFile(filepath.Join(root, "campaign.go"), []byte(`package main
+	must(os.WriteFile(filepath.Join(root, "game", "campaign.go"), []byte(`package game
 var campaignLevels = []campaignEntry{
 	{level: level1, icon: "house"},
 	{kind: "bullring", seed: 11, title: "PLAZA DE TOROS", icon: "bull"},
 }
 `), 0o644))
-	must(os.WriteFile(filepath.Join(root, "jokes.go"), []byte(`package main
+	must(os.WriteFile(filepath.Join(root, "game", "jokes.go"), []byte(`package game
 var a = []string{"Corta", "Esta frase es demasiado larga para un bocadillo de la fiesta, de verdad"}
 `), 0o644))
-	must(os.WriteFile(filepath.Join(root, "presets.go"), []byte(`package main
+	must(os.WriteFile(filepath.Join(root, "game", "presets.go"), []byte(`package game
 func f() { def("sonic", x); def("shrek", y) }
 `), 0o644))
 	return root

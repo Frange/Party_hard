@@ -2,8 +2,8 @@
 //
 //	go run ./tools/mkicon            (from the project root)
 //
-// Writes icon/icon_{16,32,48,64,128,256,512}.png, icon/icon.ico,
-// icon/AppIcon.icns and, when `rsrc` is installed
+// Writes dev/icon/icon_{16,32,48,64,128,256,512}.png, icon/icon.ico,
+// dev/icon/AppIcon.icns and, when `rsrc` is installed
 // (go install github.com/akavel/rsrc@latest), rsrc_windows_amd64.syso, which
 // Go links into the Windows executables. No other dependencies. build.sh only
 // copies the files; run this tool again if the logo changes.
@@ -178,12 +178,12 @@ func main() {
 			os.Exit(1)
 		}
 	}
-	must(os.MkdirAll("icon", 0o755))
+	must(os.MkdirAll("dev/icon", 0o755))
 	data := map[int][]byte{}
 	for _, s := range []int{16, 32, 48, 64, 128, 256, 512, 1024} {
 		data[s] = pngBytes(scale(m, s))
 		if s <= 512 {
-			must(os.WriteFile(filepath.Join("icon", fmt.Sprintf("icon_%d.png", s)), data[s], 0o644))
+			must(os.WriteFile(filepath.Join("dev/icon", fmt.Sprintf("icon_%d.png", s)), data[s], 0o644))
 		}
 	}
 	// .ico with PNG entries
@@ -204,7 +204,7 @@ func main() {
 	for _, s := range sizes {
 		ico.Write(data[s])
 	}
-	must(os.WriteFile("icon/icon.ico", ico.Bytes(), 0o644))
+	must(os.WriteFile("dev/icon/icon.ico", ico.Bytes(), 0o644))
 	// .icns with PNG entries
 	type ent struct {
 		typ string
@@ -220,7 +220,7 @@ func main() {
 	icns.WriteString("icns")
 	binary.Write(&icns, binary.BigEndian, uint32(8+body.Len()))
 	icns.Write(body.Bytes())
-	must(os.WriteFile("icon/AppIcon.icns", icns.Bytes(), 0o644))
+	must(os.WriteFile("dev/icon/AppIcon.icns", icns.Bytes(), 0o644))
 	// Windows resource for the .exe (needs rsrc; optional)
 	p, err := exec.LookPath("rsrc")
 	if err != nil {
@@ -229,7 +229,7 @@ func main() {
 		}
 	}
 	if err == nil {
-		out, err := exec.Command(p, "-ico", "icon/icon.ico", "-arch", "amd64", "-o", "rsrc_windows_amd64.syso").CombinedOutput()
+		out, err := exec.Command(p, "-ico", "dev/icon/icon.ico", "-arch", "amd64", "-o", "rsrc_windows_amd64.syso").CombinedOutput()
 		if err != nil {
 			fmt.Println("rsrc:", err, string(out))
 		}

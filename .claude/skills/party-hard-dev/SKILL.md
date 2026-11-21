@@ -5,7 +5,7 @@ description: Conocimiento y reglas del proyecto Party Hard (clon en Go/Ebiten co
 
 # Party Hard: cómo se trabaja en este proyecto
 
-Lee primero `docs/EQUIPO/LECCIONES.md` (reglas y checklist de lo que el usuario ya corrigió).
+Lee primero `dev/docs/EQUIPO/LECCIONES.md` (reglas y checklist de lo que el usuario ya corrigió).
 
 ## GIT: NADIE LO TOCA
 GIT: NADIE LO TOCA. Solo el usuario hace commits, push y cambios del índice. Ningún agente (implementación, QA, build, limpieza, orquestador) ejecuta git salvo LECTURAS (status, diff, log, ls-files, check-ignore, stash list). PROHIBIDO: commit, push, add, rm (también `git rm --cached`), stash (y stash pop), reset, checkout/restore, clean, rebase, merge, branch, tag, y editar .gitignore sin que el usuario lo pida. Si algo requiere git (p. ej. dejar de seguir un archivo, borrar binarios antiguos del repo), díselo al usuario con el comando exacto y que lo ejecute él. Motivo: un agente hizo `git stash` por error y tocó el índice; el usuario dijo "el GIT no tiene que tocarlo nadie". Todo brief a un agente debe incluir esta regla.
@@ -31,7 +31,7 @@ Orden de una entrega: implementación -> QA -> Build -> Limpieza -> informe al u
 1. Lee tu encargo: objetivo, contexto, **archivos propios**, reglas y **criterio de hecho**. Si algo falta, supónlo con criterio y dilo en el informe (no puedes preguntar al usuario).
 2. Trabaja sólo en tus archivos; en los compartidos (`game.go`, `draw.go`, `lang_data.go`...) usa Edit quirúrgico releyendo antes (sección 8).
 3. Escribe **tests que prueben de verdad** lo pedido (no vacíos, sin `t.Skip` para esquivar fallos, sin debilitar tests existentes) y haz capturas con las banderas de la sección 6 (con vigilante, sección 7). Léelas.
-4. Compruébalo tú: `gofmt -l`, `go vet .`, tus tests y los relacionados. Un error de compilación de otro agente concurrente es transitorio: espera y repite.
+4. Compruébalo tú: `gofmt -l`, `go vet ./game/ .`, tus tests y los relacionados. Un error de compilación de otro agente concurrente es transitorio: espera y repite.
 5. **Informe obligatorio** (si falta algo, el orquestador te lo devolverá):
    - QUÉ HICE (en pocas líneas, con nombres de archivos).
    - EVIDENCIAS: comandos ejecutados y su resultado real (copia la línea `ok  partyhard 12.3s` o el fallo), tests nuevos por nombre, rutas de las capturas y qué se ve en ellas.
@@ -41,7 +41,8 @@ Orden de una entrega: implementación -> QA -> Build -> Limpieza -> informe al u
 
 ## 1. Estructura (lo importante)
 
-- **Un solo `package main`** en la raíz (Go + Ebiten). Todos los `.go` están en la raíz; no hay subpaquetes del juego.
+- **Estructura del repo (reorganización v1.9.1)**: raíz = `main.go` fino (embebe el icono y llama a `game.Main()`), `rsrc_windows_amd64.syso`, `go.mod`/`go.sum`, los ejecutables, `.app`, zips, README/LEEME/CHANGELOG/ASSETS.md y las carpetas que el juego carga o viajan en los zips (`assets/`, `music/`, `bands/`, `DJ/`, `more/`, `intros/`, `dist/`) + `game/`, `scripts/`, `tools/`, `dev/`. TODO el código del juego es el paquete `game/` (`package game`, un solo paquete; ejemplos de este skill que dicen "archivo.go" viven en `game/`). `dev/` = solo desarrollo: `docs/`, `releases/` (manifiestos), `icon/`, `AI_with_Claude/`, `music_anteriores/`, `assets_backup_*/`, `PartyHard/`. Scripts: `./scripts/build.sh`, `./scripts/mkpatch.sh`. Comandos: `go vet ./game/ .`, `go test -count=1 ./game/`, `go build -o PartyRock .`, `go run . <banderas>`. Los tests arrancan con el cwd en la RAÍZ del repo (TestMain en `testiso_test.go` hace `os.Chdir("..")`): `assets/`, `CHANGELOG.md` se leen como siempre; los tests que leen fuentes `.go` usan `srcPath`/`readSrcOrDie`/`globSrc` (carpeta `game/`).
+- (histórico) El juego es un solo paquete Go + Ebiten; antes `package main` en la raíz.
 - **Todo el arte es procedural**: los personajes, objetos, animales y fondos se dibujan por código (`pixBuf`, `genChar`, `Draw: func(b *pixBuf, v int)` de cada prop). No hay hojas de sprites hechas a mano.
 - **`assets/`** guarda lo que el editor exporta o edita (`assets/sprites/<categoría>/<nombre>/`, `assets/backgrounds/`). Se sube al repositorio.
 - **`imports/`** (junto a `assets/`) guarda lo que el usuario crea importando fotos o dibujos. **Nunca se sube al repositorio** (está en `.gitignore`). El juego y el editor leen las dos carpetas.
@@ -88,7 +89,7 @@ Orden de una entrega: implementación -> QA -> Build -> Limpieza -> informe al u
 
 - Todo texto visible pasa por `tr()` (se aplica solo en `drawText`, `textW`...). Escribe los textos en español.
 - Cada texto español nuevo necesita su entrada en `lang_data.go` (`es -> en`), graciosa también en inglés. Si cambias un texto español, cambia la **clave** en `lang_data.go`: no dejes claves huérfanas.
-- Comprueba con `go test -count=1 -run Lang .`.
+- Comprueba con `go test -count=1 -run Lang ./game/`.
 
 ## 6. Banderas de depuración (todas con `./PartyHard ...` o `go run . ...`)
 
@@ -124,7 +125,7 @@ Compila a una ruta temporal (`go build -o /tmp/ph_chk .`) y bórrala al terminar
 - **`assets/progress.json` es la partida real del usuario**: ningún test, captura o agente lo modifica nunca (usa progreso congelado, `t.TempDir()` o copias).
 - **La música (mp3, ogg...) no se sube** al repositorio. **`imports/` tampoco.** El repositorio de GitHub es **público**: nada personal (rutas locales, correos, nombres reales, fotos). Compila con `-trimpath` (ya está en `build.sh`).
 - Los **zips** salen sin `progress.json` ni `editor_prefs.json` (lo hace `build.sh`).
-- **Parches**: `releases/manifest-*.json` (los escribe `build.sh`, no se editan a mano) y `./mkpatch.sh` hace el zip con sólo los cambios (`tools/mkpatch`, módulo Go aparte; es cosa de Build). **Política del usuario (2026-11-12): NO hay parches entre versiones; cada release lleva los zips completos y UN parche por plataforma desde 1.0.0 hasta la última versión** (`PartyHardy-Parche-<Mac|Windows>-1.0.0-a-<ver>.zip`; el script borra los parches antiguos; el manifiesto de una versión ya repartida no se sobrescribe nunca). El `VERSION.txt` de los zips sale de `gameVersion`. Un fichero NUEVO que los usuarios generen en la carpeta del juego debe quedar fuera de los zips (y de `forbiddenReason` en tools/mkpatch/manifest.go), como progress/settings.
+- **Parches**: `dev/releases/manifest-*.json` (los escribe `build.sh`, no se editan a mano) y `./scripts/mkpatch.sh` hace el zip con sólo los cambios (`tools/mkpatch`, módulo Go aparte; es cosa de Build). **Política del usuario (2026-11-12): NO hay parches entre versiones; cada release lleva los zips completos y UN parche por plataforma desde 1.0.0 hasta la última versión** (`PartyHardy-Parche-<Mac|Windows>-1.0.0-a-<ver>.zip`; el script borra los parches antiguos; el manifiesto de una versión ya repartida no se sobrescribe nunca). El `VERSION.txt` de los zips sale de `gameVersion`. Un fichero NUEVO que los usuarios generen en la carpeta del juego debe quedar fuera de los zips (y de `forbiddenReason` en tools/mkpatch/manifest.go), como progress/settings.
 - Informa con honestidad: di qué verificaste (tests, capturas) y qué no pudiste verificar.
 - Si ves algo fuera de tu encargo, menciónalo en una frase y no lo toques.
 - Tests aislados: los tests que mutan propKinds/Progress/globales (dbg*, progressFrozen, god, lang) deben restaurarlos con t.Cleanup (helper `snapshotPropKinds(t)` y `snapshotGlobals(t)` en `testiso_test.go`); verifica con `-shuffle=N`.
@@ -142,4 +143,4 @@ Regla del usuario, fija para siempre: **SIEMPRE MARGEN: ninguna caja, cuadro, pe
 Como agente de implementación entregas **tu informe** (sección 0), no un build. Sigue la parte A de `checklist.md` (en esta misma carpeta). El build, los zips, los binarios de la raíz y la limpieza los hacen sus agentes (`party-hard-release`, `party-hard-limpieza`) cuando QA ha dado el visto bueno.
 - Regla de datos (2026-11-04): toda bandera de depuración/captura congela el progreso antes de cargar niveles (debugFlagsActive en main.go); las capturas se hacen desde una carpeta temporal con COPIA de assets, nunca desde el proyecto.
 
-- Las capturas/ejecuciones con ventana solo se lanzan cuando el orquestador/usuario lo autoriza, en UNA tanda anunciada; el usuario puede estar jugando; preferir tests sin ventana (origen: QA abrió ventanas continuamente mientras el usuario jugaba, 2026-11-04). Usa el modo silencioso (automático con banderas de depuración o PH_QUIET=1: ventana fuera de pantalla, sin foco, prioridad baja) y -visible para lo contrario. Pasadas pesadas: `nice -n 19 go test -count=1 -p 2 -timeout 20m .`, `GOMAXPROCS=4`, `nice -n 19 ./build.sh`, o `tools/ph_quiet.sh <cmd>` (tardan más pero no bloquean el PC).
+- Las capturas/ejecuciones con ventana solo se lanzan cuando el orquestador/usuario lo autoriza, en UNA tanda anunciada; el usuario puede estar jugando; preferir tests sin ventana (origen: QA abrió ventanas continuamente mientras el usuario jugaba, 2026-11-04). Usa el modo silencioso (automático con banderas de depuración o PH_QUIET=1: ventana fuera de pantalla, sin foco, prioridad baja) y -visible para lo contrario. Pasadas pesadas: `nice -n 19 go test -count=1 -p 2 -timeout 20m ./game/`, `GOMAXPROCS=4`, `nice -n 19 ./scripts/build.sh`, o `tools/ph_quiet.sh <cmd>` (tardan más pero no bloquean el PC).

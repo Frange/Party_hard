@@ -1,6 +1,122 @@
 # Registro de cambios de Party Rock!
 ---
 
+## [v1.9.1] - 2026-11-20 - menor
+
+### Añadido
+- **Bazoka de la policía**: si 2 policías te persiguen y te ven esconderte, 1 de cada 10 veces uno apunta y vuela el escondite; sales despedido y tienes 2 s para escapar.
+- **Asesinos especiales garantizados**: si pasan 2:30 de partida sin asesino y hay 8 o más invitados, aparece uno (prioriza los que faltan por desbloquear); a veces llega un 2º (~18 % de las partidas con asesino) y rarísimo un 3º (~4 %), siempre distintos, máximo 3 a la vez, respetando el tope de invitados y la cuota de policía; no en Infierno, Isla ni sigilo; bandera `-killers 2|3`. Deben matar entre 3 y 6 invitados antes de que la policía vaya a por ellos.
+- **TOC, TOC en el WC portátil**: si llevas 25-40 s escondido en un WC portátil, un invitado con ganas llama y te saca para entrar él; sales aturdido 0,8 s, sin daño ni estrellas; no ocurre con la policía persiguiéndote.
+- **Furgoneta negra y coche negro** (raros de calle): la furgoneta pasa a veces por la carretera y otras llega con el equipo de cuatro; el coche de luz roja deja a un invitado famoso en la puerta y se marcha. 5 personajes famosos nuevos (Michael Night, Hannibal Smoth, Facemon, B.A. Barakus, Murdack) más el Doctor Eggmon (álbum 326), cada uno con ficha. Bandera `-ateam car|van|pass`.
+- **Flujo del 100 % y "110 %"**: al llegar al 100 % COMPLETADO sale un aviso (en la partida o en la pantalla de resultado) y en el menú Murrey propone el "110 %", una fiesta que no es de este mundo ("Big Whoop"), sin dar el código. Su icono se queda en el menú, en 1P y 2P y sin insignia parpadeante, para repetirlo cuando se quiera; en 2P baja solo J1. EL INFIERNO solo aparece en el selector tras completarlo.
+- **Infierno**: caída con música metal procedural y Murrey de espectador con comentarios. Final gracioso de 30 s: el cofre "Big Whoop" que no era, el mando del modo DEBUG y una conga de diablillos con los trajes de Satán.
+- **Trajes de Satán**: dos trajes (rojo J1, morado J2) que se desbloquean al acabar el Infierno la primera vez; la tarjeta de trajes al final solo sale esa primera vez.
+- **Código secreto de DEBUG**: solo funciona tras vencer a Satán; Murrey lo cuenta al volver al menú, con la oferta de repetir el Infierno.
+- **Habitación y cama**: 8 posturas de dormir dibujadas, giros con fotogramas intermedios, entrada bajo la manta y despertar sentándose; ambientes por nivel del menú (noche lluviosa, ciudad de noche, amanecer, atardecer); cuadros, consola retro, alfombra, planta, periquito amaestrado con jaula y 14 gags; textos del durmiente reescritos.
+- **Personajes**: nombres visibles de los tres niños cambiados (MuppetNotFound, PixelKing, KaiserJabali; el guardado no se toca); Beabis y Butt-Hed redibujados con un dueto nuevo.
+- **Estación espacial**: la estación tiene 2 cámaras de seguridad y alijos propios (taquilla y contenedor espacial); los pies de texto de intro, llegadas e invitación respetan el margen del borde.
+- **Textos editables**: carpeta `assets/text/` con 17 ficheros en español (invitados, famosos, vips, policía, fbi, power_rangers, asesinos, enemigos, duetos, locales, animaciones, murrey, infierno, dormitorio, eventos, prensa, nombres) y `LEEME_TEXTOS.txt`. El juego los lee al arrancar, con las frases de fábrica de respaldo, y avisa si una frase no cabe en su ventana.
+- **Selector de pantallas**: miniatura de Isla Nublada y de ALEATORIO (un dado); todas las filas tienen imagen.
+- **ESCENAS y DEBUG**: lista única numerada (14 filas; las 11 primeras coinciden con ESCENAS del menú, con caída al Infierno y nuevo Satán). DEBUG con las 21 animaciones por orden, reproducibles sin tocar la partida; pestaña MENÚ.
+
+### Cambiado
+- **Infierno**: los invitados actúan como guardias (te persiguen y atacan; máximo 3 a la vez, con aviso); su golpe te vuelve esqueleto la 1ª vez y te mata la 2ª. Satán tiene 25 de vida (barra de 25 segmentos) y 4 ataques con aviso en el suelo (zarpazo, embestida, abanico de fuego y lluvia de bolas de fuego); cara seria, ojos al frente.
+- **Intro**: ya no muestra a los vecinos muertos ni la habitación dorada con la historia terminada (usa siempre el nivel normal).
+- **Animaciones**: sin el "cri cri" (luciérnaga silenciosa); la ventana de "En casa" vuelve a mostrar la fiesta del vecino (muda). ESC sale de todas y ENTER pasa al siguiente paso; la tarjeta final con Murrey y el FIN se cierra a los 0,4 s; salir antes concede lo mismo que verla entera. Tiempos de lectura en todas, también en 2 jugadores, con relojes por escena.
+- **Invitación**: empieza en la cabina de la estación espacial rehecha con solo piezas de estación (estrellas, la Tierra, astronautas, el sobre rebotando en gravedad cero); sin rótulo de buzón.
+- **Selector de pantallas**: panel de información en una columna alineada a la izquierda con jerarquía (título, tipo de fiesta, medalla con su objetivo y pista).
+- **Final secreto y foto de familia**: los tres niños dan vueltas y saludan a cámara.
+- **Variedad de fiestas**: el espontáneo en calzoncillos solo en ~la mitad de las fiestas; en la Isla Nublada no salen sucesos raros, espontáneo ni animadoras; OVNI, fantasma y T-Rex más probables tras 6 fiestas sin verlos (no se guarda).
+- **Personajes famosos**: conseguir uno exige 3 muertes de la misma cara (antes 5); fichas, pistas y contadores muestran n/3. Con muchos pendientes llegan hasta 8 famosos más por fiesta (sin pasar del tope de invitados).
+- **Isla Nublada, T-Rex**: ya no atraviesa vallas, rocas ni props y recorre toda la isla; tiene mucha vida (barra al ser herido) y la policía le dispara si lo ve; con 0 de vida cae 30 s y se levanta con la vida completa; la cola también mata (aviso con anillo rojo).
+- **Repositorio**: reorganizado (código en game/, scripts en scripts/, documentación en dev/); el juego no cambia.
+
+### Arreglado
+- Estación espacial: props propios de estación (sin muebles domésticos), suelos de panel y rejilla, mesas, sillas y cabina técnica de acero, y miniatura nueva en el selector.
+- Rótulo del primer escenario subido para que se vea entero.
+- Habitación: las nubes quedan dentro del cristal de la ventana, la intro usa la habitación nueva con el periquito (dibujado sobre la vitrina de trofeos), la estantería apoya en el suelo y el relieve de la manta se recorta a la cama.
+- Habitación y cama: el durmiente de la cama es el propio sprite del skin (con cuernos, alas, capa...) y la sábana sigue su silueta; márgenes corregidos en la habitación (panel "COMPLETADO/Faltan", bocadillo 2P, vaso y reloj de la intro).
+- Cola del WC portátil: quien se cuela ya llega caminando (camino de 260 px como máximo).
+- Las Vegas "Grandes apostadores" y el rey cerdo del Skate Park ya no se quedan sin VIP o sin rey por el tope de invitados.
+- El premio de un trofeo ya ganado (p. ej. el Rey Calavera de "Mina perfecta") se entrega al abrir el juego.
+- Un asesino de trofeo pendiente puede aparecer y se gana matándolo, con pista en OBJETIVOS; los personajes con 3 o más muertes quedan conseguidos al arrancar.
+- En el Infierno, el primer golpe de Satán convierte en esqueleto con cualquier skin; las bajas del Infierno no cuentan para trofeos ni estadísticas.
+- DEBUG: la demo de Murrey y la sangre ya no hace bucle y la sangre cubre toda la pantalla.
+
+---
+
+## [v1.9.0] - 2026-11-20 - medio
+
+### Añadido
+- **Oferta de Murrey y transición de sangre**: en el menú ORO, tras cerrar el aviso del DEBUG y unos segundos de calma, Murrey habla de una fiesta más "solo para valientes" (ACEPTAR / CANCELAR, teclado, mando y ratón). Aceptar guarda el desbloqueo del Infierno (campo nuevo opcional `hellUnlocked`, los guardados antiguos no cambian) y el menú se tiñe de rojo sangre con chorros y goteo hasta llenar la pantalla; entonces empieza EL INFIERNO. Cancelar no se repite hasta abrir el juego otra vez (menu_murray.go, menu_blood.go). DEBUG: fila "Murrey y el Infierno".
+- **EL INFIERNO** (pantalla secreta final, después de la Isla Nublada; solo con 1 jugador): invitados nuevos (esqueletos, demonios, vampiros, súcubos, diablillos y la Muerte), tierra roja agrietada, ríos de lava, estacas con calaveras, antorchas, jaulas y pentagrama. Satán, grande, está sentado en su trono; al matar a todos se levanta y te persigue (aviso rojo en el suelo antes de cada golpe). 10 golpes lo derrotan; su primer golpe te convierte en ESQUELETO y el segundo te mata (la pantalla se reinicia). Al ganar te sientas en el trono y te conviertes en el nuevo Satán, fundido a negro, 3 s de espera y vuelta al menú ORO. No cuenta para trofeos, medallas ni los objetivos; aparece al final de la lista de fiestas una vez aceptada la oferta del menú ORO. DEBUG: ir al Infierno, hacer que Satán se levante, golpearle, efecto esqueleto y ver el final (fila "… y el Infierno", bandera `-hell N`) (hell*.go).
+- **Menú**: junto al autor ahora pone el año, "Frange 2k26" (help.go).
+- **Faltantes con prioridad muy alta**: los asesinos Calabaza, Bebé gigante y Doctor Pico no salían nunca con la carpeta assets (no tenían archivo y el juego solo sacaba los exportados); ahora salen. Los famosos que faltan (95 de 97 solo entraban como "visitantes") vienen 12 por fiesta (antes 4), primero los que ya llevan muertes (las 5 muertes del mismo personaje); peso de aparición 3 a 12 (killer.go, goalkillers.go, goalchars.go, famousprio.go). El Rey Calavera sigue siendo premio del trofeo "Mina perfecta".
+- **Plaza de toros**: los invitados que huyen del toro por la puerta sur (y las demás) ya no se esfuman justo en la boca de la puerta; siguen caminando unos px por la explanada antes de irse (bullwild.go).
+- **DEBUG reorganizado en 5 páginas** (REGLAS · PROGRESO · FIESTAS · MENÚ Y MURREY · INFIERNO, con pestañas; ↑ ↓ pasan de página al llegar al final, también Tab / RePág / AvPág y clic): filas propias para Ir al INFIERNO, Satán (levantarse, golpear +1, esqueleto, final del trono), Infierno desbloqueado, oferta de Murrey, transición de sangre, aviso ORO con el código secreto, celebración del último trofeo, estado del menú (Básico/Bronce/Plata/Oro) y "Faltan por conseguir" (personajes, VIPs, asesinos, policías). Las dos filas de puntos pasan a una. Todo sigue siendo solo de sesión (debugmode.go, menu_murray_debug.go, hell_debug.go).
+- **DEBUG secreto recuperado**: ↑ ↑ ↓ ↓ ← → ← → en el menú principal (teclado o mando) abre la fila DEBUG en cualquier
+  partida. Al llegar al modo ORO por primera vez sale un aviso de enhorabuena con la secuencia dibujada con flechas
+  (una sola vez, tras el final y la celebración del último trofeo). Ya no depende de la Isla Nublada.
+- **Menú**: el nombre del modo (Básico, Bronce, Plata, Oro) bajo la ventana, con el color del modo, en 1 y 2 jugadores.
+
+### Arreglado
+- **Trofeo Amigo de los poderosos**: la meta ahora es el menor entre 2 y los VIP que hay en la fiesta, así que se puede conseguir aunque solo haya un VIP.
+
+---
+
+## [v1.8.2] - 2026-11-19 - menor
+
+### Añadido
+- **Trofeos**: el contador de trofeos está siempre visible y se pone dorado al llegar a 71/71. Al conseguir el último
+  trofeo hay una celebración con sombrero. Depuración: bandera `-alltrophiesdemo` para verla.
+- **Menú por modo**: frases, colores, sábana y vitrina del menú cambian según el modo (bronce, plata u oro) en 1 y 2
+  jugadores. Depuración: bandera `-menumode`.
+- **Menú**: todo el menú sigue un único modo (letras, logo, vitrina, sábanas); plata = campaña + (todos los trofeos o toda la tienda); oro = todo al 100 %.
+- **Famosos que faltan**: tienen más peso (3) al elegir quién llega a la fiesta; excepciones: Sam-sam, César, Diego y
+  los niños. Los asesinos ya priorizaban a los que faltan.
+- **Las Vegas**: el chip del objetivo muestra "extra n/3". La etiqueta dorada de la leyenda se explica en la ayuda.
+- **Nota interna (solo desarrollo)**: el fichero `debug.flag` activa atajos de desarrollo; no se distribuye (build.sh y
+  mkpatch lo excluyen de zips y parches).
+
+### Cambiado
+- **Nashcar**: la gente es más pequeña (escala 0,72); sin paraguas por ser demasiado grandes para ellos.
+- **Trofeo Amigo de los poderosos**: ahora se consigue bailando con un VIP dentro de su zona.
+- **Las Vegas**: texto del objetivo aclarado.
+
+### Arreglado
+- **Invitados atascados**: un vigilante de caminata (`walkWatchdog`) los libera y los invitados parados ya no se
+  teletransportan (`settleIdleGuest`).
+- **Tiempo**: se congela al morir o ser capturado.
+- **Pruebas**: `TestTestsRestoreLanguage` (idioma restaurado en la prueba de la celebración) y la prueba del paraguas,
+  que ahora comprueba que la gente pequeña no lleva paraguas.
+
+---
+
+## [v1.8.1] - 2026-11-18 - menor
+
+### Arreglado
+- **Estrellas y policía (5.ª vez reportado)**: el nivel máximo de estrellas alcanzado en la partida es ahora un suelo
+  PERMANENTE hasta cargar otra pantalla. Antes, al cerrarse un caso (captura, disfraz) se olvidaba el suelo y la
+  unidad, y la siguiente llamada volvía a empezar con la policía local aunque ya hubieran venido los Power Rangers.
+  Ahora cualquier llamada nueva envía directamente la unidad del suelo (Rangers si se llegó a 5), las estrellas del HUD
+  nunca bajan (también se ven mientras no hay unidad en escena) y solo pueden seguir subiendo.
+
+### Cambiado
+- **2 jugadores, la policía**: si cae el segundo jugador mientras el primero está atado esperando ayuda (o con las
+  ganzúas ya puestas), la partida YA NO se acaba al instante. El primero recibe unas ganzúas de emergencia: su
+  temporizador de 20 s aparece sobre él, las cadenas se rompen solas al terminar y sale con el traje de preso. Si se
+  libera, puede rescatar al segundo con una pulsación de E. Si el que se liberó vuelve a ser capturado antes de rescatar
+  al otro, o si el primero ya había gastado su oportunidad, pierden los dos. Mensajes nuevos en español e inglés.
+
+### Añadido
+- **Periódico del final de la fiesta**: si al terminar hay un jugador capturado o muerto, la portada lleva un sello de
+  goma rojo, inclinado y de borde doble, estampado con un golpe: CAZADO (BUSTED) si lo atrapó la policía o MUERTO (DEAD)
+  si murió (si hay de las dos, MUERTO; con dos jugadores cuenta cualquiera de los dos). No tapa el titular ni la foto y
+  no aparece en una victoria normal.
+- **Depuración**: bandera `-paperstamp 1|2` (con `-leveldonedemo`) para ver el sello de CAZADO / MUERTO.
+
+---
+
 ## [v1.8.0] - 2026-11-18 - medio
 
 ### Añadido

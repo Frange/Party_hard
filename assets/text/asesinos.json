@@ -1,0 +1,27 @@
+{
+  "_ayuda": [
+    "ASESINOS: lo que dicen los asesinos (los enemigos que matan) al ser golpeados o capturados.",
+    "Las claves que empiezan por _ son comentarios y el juego las ignora. Más ayuda: assets/text/LEEME_TEXTOS.txt."
+  ],
+  "situaciones": {
+    "_ayuda": "Frases por situación (globos sobre la cabeza).",
+    "_caught": "Le han atrapado.",
+    "caught": [
+      "...",
+      {"es": "MALDICIÓN...", "en": "DRAT AND DOUBLE DRAT..."},
+      {"es": "ESTO NO HA TERMINADO", "en": "THIS ISN'T OVER"},
+      {"es": "Estaba a punto de cenar...", "en": "I was about to have dinner..."},
+      {"es": "¡Qué mala suerte!", "en": "What bad luck!"},
+      {"es": "Lo que hay que ver...", "en": "Well, I never..."}
+    ],
+    "_pain": "Le han golpeado.",
+    "pain": [
+      "!!!",
+      "¡AAAGH!",
+      "GRRR...",
+      "¡AAAY!",
+      {"es": "¡Eso me ha dolido!", "en": "That hurt!"},
+      "HNNNG"
+    ]
+  }
+}

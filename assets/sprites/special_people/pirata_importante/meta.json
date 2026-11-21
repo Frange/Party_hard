@@ -1,0 +1,10 @@
+{
+  "name": "pirata_importante",
+  "display_name": "Pirata Importante",
+  "category": "special_people",
+  "gender": "m",
+  "carry": "knife",
+  "width": 24,
+  "height": 44,
+  "shop_only": true
+}

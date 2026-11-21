@@ -23,7 +23,8 @@ func zipWithVersion(t *testing.T, path, entry, text string) {
 // the version of version.go, the first CHANGELOG entry and the VERSION.txt of each zip must agree
 func TestVersionCheck(t *testing.T) {
 	root := t.TempDir()
-	os.WriteFile(filepath.Join(root, "version.go"), []byte("package main\n\nconst gameVersion = \"1.2.3\"\n"), 0o644)
+	os.MkdirAll(filepath.Join(root, "game"), 0o755)
+	os.WriteFile(filepath.Join(root, "game", "version.go"), []byte("package game\n\nconst gameVersion = \"1.2.3\"\n"), 0o644)
 	os.WriteFile(filepath.Join(root, "CHANGELOG.md"), []byte("# x\n\n## [v1.2.3] - 2026-11-10 - menor\n\n## [v1.2.2] - 2026-11-09 - menor\n"), 0o644)
 	mac, win := filepath.Join(root, "m.zip"), filepath.Join(root, "w.zip")
 	zipWithVersion(t, mac, "mac/VERSION.txt", "Party Rock! v1.2.3\n")

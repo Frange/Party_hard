@@ -1,0 +1,166 @@
+PARTY ROCK! - TEXTOS EDITABLES (gente, VIP, policía, enemigos, animaciones, Murrey, Infierno, dormitorio, sucesos, portadas...)
+=========================================================================================
+
+Aquí están las frases que dicen los personajes del juego, en ficheros JSON separados por "quién habla".
+Puedes cambiarlas con cualquier editor de texto (Bloc de notas, TextEdit en modo texto plano, VS Code...).
+Si algo sale mal (un fichero roto, una frase mal escrita), el juego NO se rompe: usa las frases de fábrica
+de esa parte y lo apunta en el registro de la consola.
+
+
+1) QUÉ HAY EN CADA FICHERO
+--------------------------
+  QUIÉN HABLA (en las fiestas)
+  invitados.json       La gente normal: "situaciones" (bailar, beber, asustarse, ver un cuerpo, llamar a la
+                       policía, charla suelta...), "saludos" (al acercarte), "gritos" (fuego, apagón,
+                       cementerio, animadora) y "excusas" (el testigo que no quiere acusar).
+  famosos.json         Los famosos: "situaciones", "muletillas" (frases propias de CADA famoso, la clave es su
+                       identificador interno), "manias" (los que gritan por su tic) y "cuarta_pared" (el que
+                       te habla a ti).
+  vips.json            Los VIP: exactamente TRES frases por VIP (las dos primeras al hablar, la tercera es
+                       la de alarma).
+  policia.json         La policía (también militares y SWAT): "situaciones" y "radio" (los refuerzos,
+                       en inglés a propósito).
+  fbi.json             Los agentes del FBI.
+  power_rangers.json   Los Rangers.
+  asesinos.json        Los asesinos (cuando les golpean o los atrapan).
+  enemigos.json        Guardias (lo que gritan en la zona VIP). Los zombis, el T-Rex y los demonios no hablan.
+  duetos.json          Lo que se dicen dos famosos cuando se encuentran (clave "personaje1+personaje2").
+  locales.json         Frases de cada fiesta ("por_fiesta"), de los locales en su idioma, de los patinadores
+                       del skate park, los gritos de truco y los alienígenas de la estación espacial.
+  eventos.json         Los SUCESOS de las fiestas: perro, mago, póker, karaoke, vendedores, equipo de limpieza,
+                       detector de metales, guardias, animales, escenas de la calle... 64 secciones (una por
+                       cada fichero de código) y 264 grupos. Frases cortas de globo. Número de frases FIJO.
+  nombres.json         Los nombres graciosos de invitados, guardias, policías y médicos (hombres / mujeres).
+
+  ANIMACIONES Y ESCENAS
+  animaciones.json     La intro, los interludios (coche, barca, globo, cohete), los preludios de la isla, la
+                       llegada en helicóptero, la fiesta de la isla (globos y DJ), los finales (calle, puerta,
+                       cama, "mientras, en casa") y la invitación.
+  murrey.json          Murrey en la estaca (al azar), su propuesta del 110 % (burbujas con ENTER) y lo que
+                       suelta en la última tarjeta de los dos finales.
+  infierno.json        Murrey en el combate contra Satán, los pies de la caída y del trono y el final gracioso.
+  dormitorio.json      El durmiente de la ventana del menú (con la fiesta viva y con cada premio), los de la cama
+                       doble (2 jugadores), el periquito y los gags de la ventana de la habitación.
+  prensa.json          Los titulares y subtítulos de las PORTADAS del periódico (una sección por fiesta + las
+                       comunes), con sus HUECOS {TT}, {W}, {T}, {H}...
+
+  TABLA (frases en cada fichero, valores de fábrica)
+      animaciones.json  10 secciones   46 grupos   230 frases      murrey.json     4 secciones  15 grupos  170 frases
+      infierno.json      3 secciones    5 grupos    19 frases      dormitorio.json 1 sección    15 grupos   81 frases
+      eventos.json      64 secciones  264 grupos 1061 frases       prensa.json    28 secciones  56 grupos  480 frases
+      nombres.json       1 sección      2 grupos   300 frases      invitados.json  4 secciones  30 grupos  281 frases
+      famosos.json       4 secciones  149 grupos  382 frases       locales.json    6 secciones  56 grupos  384 frases
+      duetos.json        1 sección     44 grupos  142 frases       vips.json       1 sección    51 grupos  153 frases
+      policia.json (30), fbi.json (24), power_rangers.json (22), asesinos.json (12), enemigos.json (3)
+      TOTAL: 133 secciones, 749 grupos, 3774 frases.
+
+  LO QUE TODAVÍA NO SE PUEDE EDITAR AQUÍ (sigue dentro del código)
+   - Las escenas de 2 JUGADORES de la intro (los 13 pies y los globos) y los globos de 2 jugadores del coche y del
+     cohete: están escritos dentro de la escena.
+   - Los textos que no son frases: menús, botones, tienda, trofeos, ajustes, logros (van por la tabla de idiomas).
+   - Las NOTICIAS INTERIORES del periódico, los breves, las fotos con pie, los premios y las citas: son miles de
+     plantillas con condiciones. Solo se editan las PORTADAS (prensa.json).
+   - Los nombres de los FAMOSOS (están en el editor de personajes y en el código) y los créditos.
+   - Unas pocas frases sueltas de sucesos que el código guarda como texto único (p. ej. dogDeadLine, flashPrompt).
+   - Las pistas del editor y los avisos del juego.
+
+
+2) EL FORMATO
+-------------
+Cada fichero tiene secciones, y cada sección tiene grupos (situaciones, personajes, parejas...). Cada grupo es
+una LISTA de frases entre corchetes, separadas por comas:
+
+    "drink": [
+      "¡Salud!",
+      "Mmm, rico",
+      {"es": "Una más...", "en": "One more..."}
+    ]
+
+* Una frase es un texto entre comillas, o un objeto {"es": "...", "en": "..."} si quieres dar las dos lenguas.
+  Si pones solo el texto en español, el inglés sale de la tabla de traducciones del juego si esa frase ya
+  existe allí; si no existe, en inglés se verá en español.
+  Si usas {"es","en"}, el juego enseña la que corresponda al idioma elegido, y cambiar de idioma en pleno
+  juego funciona.
+* Las claves que empiezan por _ (como "_ayuda" o "_drink") son COMENTARIOS: el juego las ignora. Cada
+  situación lleva encima su comentario "_nombre" diciendo cuándo sale.
+* Las comillas dentro de una frase se escriben \" ; las comas entre frases NO pueden faltar y la última
+  de la lista NO lleva coma.
+
+
+3) CÓMO EDITAR
+--------------
+* CAMBIAR frases de una situación: edita su lista. Tu lista SUSTITUYE a la de fábrica de esa situación
+  (no se suma): si quieres conservar las de fábrica, déjalas en la lista y añade las tuyas.
+* AÑADIR frases: pon más elementos en la lista (separados por comas).
+* QUITAR una frase: bórrala de la lista (deja al menos una).
+* VOLVER A FÁBRICA: borra esa situación (o ese grupo) del fichero, o borra el fichero entero. Lo que no
+  aparece en un fichero sigue como viene en el juego. Para recuperar el fichero original: ejecuta
+  "go run ./tools/mktext" (si tienes el código) o vuelve a copiar assets/text del zip del juego.
+* Solo se aceptan los grupos que el juego usa (los que ya están escritos). Un nombre inventado se
+  ignora con un aviso. Extra: cualquier categoría de personaje (famosos, policía...) puede añadir
+  situaciones de las de "invitados" (por ejemplo, "drink" para famosos) escribiéndola en su fichero.
+* DUETOS, VIP, ANIMACIONES, INFIERNO, EVENTOS, PRENSA y NOMBRES: hay que dejar EL MISMO número de frases (un dueto
+  de 4 pasos = 4 frases; cada VIP = 3; un hueco de una animación = una frase). Si no coincide, el juego lo avisa y
+  usa las de fábrica de ese grupo. Solo son de largo libre las listas que el juego sortea: lo de Murrey en la
+  estaca, las tarjetas finales de Murrey, las burlas del Infierno, el durmiente y el periquito, las excusas, los
+  murmullos del coche y los saludos (el comentario "_grupo" de cada lista dice si es fija o libre).
+  Las animaciones solo cambian el TEXTO: el momento, el gesto y el color siguen en el juego.
+* Prioridad: frases de fábrica < ficheros antiguos (people.json, special_people.json, police.json,
+  killers.json, fbi.json, power_rangers.json, con el formato {situación: [frases]}, siguen
+  funcionando) < los ficheros nuevos de arriba. Si una situación está en los dos, gana el nuevo.
+
+
+4) LARGO DE LAS FRASES Y TIEMPO EN PANTALLA
+-------------------------------------------
+GLOBOS: parten la frase en palabras, con un ancho máximo de unos 170 píxeles (más o menos 28 letras por línea) y como
+mucho 2 líneas; lo que no cabe se corta con "...". Recomendado: 48 caracteres o menos. Los globitos de los
+patinadores: 28 o menos. Un globo se muestra unos 3,5 segundos y en pantalla caben 4 a la vez.
+
+ANIMACIONES (animaciones.json, murrey.json, infierno.json, dormitorio.json): cada frase sale un tiempo FIJO en
+pantalla. La regla del juego para poder leerla es: 0,9 s + 0,055 s por carácter (mínimo 2,2 s), contando la lengua
+más larga (español o inglés). Por eso cada grupo lleva en su comentario "_grupo" la LONGITUD MÁXIMA SEGURA de cada
+frase, en orden: caracteres = (ventana en segundos - 0,9) / 0,055, y la ventana ya tiene en cuenta que algunas
+escenas van más despacio. Ejemplo: una ventana de 4,0 s admite (4,0 - 0,9) / 0,055 = 56 caracteres.
+ - Si te pasas, el juego NO corta la frase ni cambia la animación: la deja entera y escribe un AVISO en la consola
+   con el tiempo que necesita y el que tiene (la frase puede solaparse con la siguiente o quitarse antes de poder
+   leerla). Una marca * junto a un número significa que esa ventana de fábrica ya es más corta que la regla: no
+   alargues esa frase.
+ - Tarjetas y burbujas que esperan a ENTER (la secuencia del 110 % de Murrey, los textos de las tarjetas) no
+   tienen ventana: cualquier largo vale, pero hasta 48 caracteres para que quepan en el globo.
+ - Los pies de pantalla (abajo del todo) admiten líneas más largas (unos 100 caracteres) pero respeta el máximo seguro.
+ - Las tarjetas finales de Murrey (7 s por frase) descuentan lo que tarda en escribirse a máquina.
+ - Los gags de la ventana de la habitación: máximo 30 caracteres (el cuadro es estrecho).
+Si cambias los segundos de una animación (no se pueden cambiar desde aquí) habría que tocar el código.
+
+
+5) DÓNDE LEE EL JUEGO ESTA CARPETA
+----------------------------------
+La carpeta es SIEMPRE "assets/text/" dentro de la carpeta "assets" que encuentra el juego, mirando por orden:
+  1. Si el ejecutable está dentro de PartyRock.app (macOS): la carpeta "assets" que está JUNTO a
+     PartyRock.app (es decir, ../../../assets respecto a Contents/MacOS). NO la de dentro del .app.
+     Con PartyRock.app en la raíz del repo: <raíz>/assets/text/.
+  2. "assets" junto al ejecutable (Windows: junto a PartyRock.exe; Linux/macOS sin .app: igual).
+  3. "assets" en la carpeta desde la que lanzas el juego (con "go run ." desde la raíz del repo:
+     <raíz>/assets/text/).
+Gana la primera de esas carpetas "assets" que exista (no se mezclan). Los cambios se leen al ARRANCAR el
+juego: cierra y vuelve a abrir. No hace falta recompilar nada.
+Estos ficheros viajan en los zips y en los parches del juego (forman parte de assets/): al aplicar un parche o
+copiar un zip encima se sobrescriben con los de fábrica, así que guarda una copia de tus cambios.
+
+
+6) TRADUCIR
+-----------
+Opción rápida: usa {"es": "...", "en": "..."} en cada frase que cambies. Si solo escribes el texto
+en español, en inglés se verá en español (a menos que esa frase ya tuviese traducción en el juego).
+Los textos de los locales (charla_por_idioma, gritos_por_idioma) están en su idioma y no se traducen.
+
+
+7) PARA QUIEN PROGRAMA
+----------------------
+Los ficheros se generan a partir de las tablas del código con "go run ./tools/mktext" (o
+PH_WRITE_TEXT=1 go test -run TestExportText ./game/). El test TestTextFilesMatchBuiltins falla si
+cambias una frase en el código y no regeneras. El cargador está en game/texts.go, la lista de tablas en
+game/texts_srcs.go y game/texts_anim.go (animaciones, Murrey, Infierno, dormitorio, prensa, nombres y sucesos;
+las ventanas de tiempo salen de las propias tablas de las animaciones), los pies que eran literales sueltos en
+game/texts_anim_vars.go y el registro de tablas de sucesos en game/texts_pev_gen.go (para añadir una tabla nueva,
+una línea ahí). Los tests (TestText*) nunca leen esta carpeta: usan las frases de fábrica o una carpeta temporal.

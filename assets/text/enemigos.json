@@ -1,0 +1,16 @@
+{
+  "_ayuda": [
+    "ENEMIGOS: guardias y demás. Los guardias VIP gritan cuando te ven entrar en la zona VIP.",
+    "Los zombis, el T-Rex y los demonios no hablan (usan sonidos). Satán y Murrey (Infierno) y los guardias del banco/comisaría tienen sus frases dentro de las escenas: llegarán en otra fase.",
+    "Las claves que empiezan por _ son comentarios y el juego las ignora. Más ayuda: assets/text/LEEME_TEXTOS.txt."
+  ],
+  "guardias": {
+    "_ayuda": "Guardias.",
+    "_zona_vip": "Gritan al verte entrar en la zona VIP (tres: sale una por guardia, en orden). Deja EXACTAMENTE 3 frases (una por hueco, en este orden).",
+    "zona_vip": [
+      {"es": "¡ALTO AHÍ!", "en": "HALT!"},
+      {"es": "¡ZONA VIP!", "en": "VIP AREA!"},
+      {"es": "¡FUERA DE AQUÍ!", "en": "GET OUT OF HERE!"}
+    ]
+  }
+}

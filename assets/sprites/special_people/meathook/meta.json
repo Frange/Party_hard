@@ -1,0 +1,10 @@
+{
+  "name": "meathook",
+  "display_name": "Gancho",
+  "category": "special_people",
+  "gender": "m",
+  "carry": "claw",
+  "width": 24,
+  "height": 44,
+  "shop_only": true
+}

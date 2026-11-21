@@ -190,7 +190,7 @@ func qaRunTests(root string, a map[string]any) (string, error) {
 	start := time.Now()
 	var sb strings.Builder
 	sb.WriteString("QA TEST REPORT\n")
-	vet, err := runLimited(root, limit, nil, "go", "vet", ".")
+	vet, err := runLimited(root, limit, nil, "go", "vet", "./game/", ".")
 	if err != nil {
 		fmt.Fprintf(&sb, "go vet: FAILED (%v)\n%s\n", err, tail(vet, 20))
 		return sb.String(), nil
@@ -200,7 +200,7 @@ func qaRunTests(root string, a map[string]any) (string, error) {
 	if f := argStr(a, "filter"); f != "" {
 		args = append(args, "-run", f)
 	}
-	args = append(args, ".")
+	args = append(args, "./game/")
 	rest := limit - time.Since(start)
 	if rest < 10*time.Second {
 		rest = 10 * time.Second

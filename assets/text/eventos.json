@@ -1,0 +1,2053 @@
+{
+  "_ayuda": [
+    "EVENTOS: las frases de los sucesos que ocurren en las fiestas: el perro, el mago, el póker, el karaoke, los vendedores, el equipo de limpieza, el detector de metales, las escenas de la calle, los guardias, los animales...",
+    "Hay una sección por cada suceso (el nombre es el del fichero del código) y cada grupo es una variable del código. Son frases cortas en globos o iconos: máximo 48 caracteres.",
+    "El número de frases de cada grupo es FIJO (el juego elige algunas por posición): cambia el texto de cada una pero no añadas ni quites.",
+    "Las claves que empiezan por _ son comentarios y el juego las ignora. Más ayuda: assets/text/LEEME_TEXTOS.txt."
+  ],
+  "cleaners": {
+    "_ayuda": "Frases de los sucesos de fiesta definidos en el fichero de código cleaners.go (animales, guardias, vendedores, juegos, escenas de la calle...). Cada grupo es una variable del código.",
+    "_cleanArrive": "Frases del suceso «cleaners»: salen en globos o iconos sobre los personajes del suceso (variable cleanArrive). Deja EXACTAMENTE 2 frases (una por hueco, en este orden). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "cleanArrive": [
+      {"es": "Equipo de limpieza, ¡paso!", "en": "Cleaning crew, coming through!"},
+      {"es": "¡Venimos a limpiar!", "en": "We came to clean!"}
+    ],
+    "_cleanLines": "Frases del suceso «cleaners»: salen en globos o iconos sobre los personajes del suceso (variable cleanLines). Deja EXACTAMENTE 6 frases (una por hueco, en este orden). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "cleanLines": [
+      {"es": "Aquí no ha pasado nada", "en": "Nothing happened here"},
+      {"es": "Otro más para la bolsa", "en": "Another one for the bag"},
+      {"es": "Esto sale con lejía", "en": "Bleach gets this out"},
+      {"es": "¡Cuidado, suelo mojado!", "en": "Careful, wet floor!"},
+      {"es": "Siempre igual en estas fiestas", "en": "Same thing every party"},
+      {"es": "Cobro por horas, eh", "en": "I charge by the hour, you know"}
+    ],
+    "_cleanSay": "Frases del suceso «cleaners»: salen en globos o iconos sobre los personajes del suceso (variable cleanSay). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "cleanSay": [
+      {"es": "Llega el equipo de limpieza", "en": "The cleaning crew arrives"}
+    ]
+  },
+  "crane": {
+    "_ayuda": "Frases de los sucesos de fiesta definidos en el fichero de código crane.go (animales, guardias, vendedores, juegos, escenas de la calle...). Cada grupo es una variable del código.",
+    "_craneLabelES": "Frases del suceso «crane»: salen en globos o iconos sobre los personajes del suceso (variable craneLabelES). Deja EXACTAMENTE 4 frases (una por hueco, en este orden). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "craneLabelES": [
+      {"es": "Soltar la carga", "en": "Drop the load"},
+      {"es": "¡Cuidado abajo!", "en": "Heads up below!"},
+      {"es": "¡Se suelta la carga de la grúa!", "en": "The crane's load comes loose!"},
+      {"es": "Te ha aplastado la carga de la grúa", "en": "The crane's load squashed you"}
+    ]
+  },
+  "duelo": {
+    "_ayuda": "Frases de los sucesos de fiesta definidos en el fichero de código duelo.go (animales, guardias, vendedores, juegos, escenas de la calle...). Cada grupo es una variable del código.",
+    "_duelAcceptTx": "Frases del suceso «duelo»: salen en globos o iconos sobre los personajes del suceso (variable duelAcceptTx). Deja EXACTAMENTE 4 frases (una por hueco, en este orden). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "duelAcceptTx": [
+      {"es": "¡Acepto!", "en": "I accept!"},
+      {"es": "¡Acepto el reto!", "en": "Challenge accepted!"},
+      {"es": "¡Prepárate a perder!", "en": "Get ready to lose!"},
+      {"es": "¡Hecho! ¡A bailar!", "en": "Deal! Let's dance!"}
+    ],
+    "_duelCrowdTx": "Frases del suceso «duelo»: salen en globos o iconos sobre los personajes del suceso (variable duelCrowdTx). Deja EXACTAMENTE 5 frases (una por hueco, en este orden). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "duelCrowdTx": [
+      {"es": "¡Corro, corro!", "en": "Circle up, circle up!"},
+      {"es": "¡Duelo a muerte!", "en": "Dance to the death!"},
+      {"es": "¡Dale, dale!", "en": "Go, go, go!"},
+      {"es": "¡Esos pasos!", "en": "Those moves!"},
+      {"es": "¡Uy, uy, uy!", "en": "Ooh, ooh, ooh!"}
+    ],
+    "_duelDareTx": "Frases del suceso «duelo»: salen en globos o iconos sobre los personajes del suceso (variable duelDareTx). Deja EXACTAMENTE 4 frases (una por hueco, en este orden). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "duelDareTx": [
+      {"es": "¡Te reto!", "en": "I challenge you!"},
+      {"es": "¡Te reto a un duelo!", "en": "I challenge you to a duel!"},
+      {"es": "¡A muerte en la pista!", "en": "To the death, on the floor!"},
+      {"es": "¡Tú y yo, ahora!", "en": "You and me, now!"}
+    ],
+    "_duelLoseTx": "Frases del suceso «duelo»: salen en globos o iconos sobre los personajes del suceso (variable duelLoseTx). Deja EXACTAMENTE 3 frases (una por hueco, en este orden). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "duelLoseTx": [
+      {"es": "Mis piernas...", "en": "My legs..."},
+      {"es": "Me falta el aire...", "en": "Can't... breathe..."},
+      {"es": "Adiós, mundo cruel", "en": "Goodbye, cruel world"}
+    ],
+    "_duelWinTx": "Frases del suceso «duelo»: salen en globos o iconos sobre los personajes del suceso (variable duelWinTx). Deja EXACTAMENTE 3 frases (una por hueco, en este orden). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "duelWinTx": [
+      {"es": "¡Invicto!", "en": "Undefeated!"},
+      {"es": "¡La pista es mía!", "en": "The floor is mine!"},
+      {"es": "¡Descansa en paz!", "en": "Rest in peace!"}
+    ]
+  },
+  "events_street": {
+    "_ayuda": "Frases de los sucesos de fiesta definidos en el fichero de código events_street.go (animales, guardias, vendedores, juegos, escenas de la calle...). Cada grupo es una variable del código.",
+    "_averiaGo": "Frases del suceso «events_street»: salen en globos o iconos sobre los personajes del suceso (variable averiaGo). Deja EXACTAMENTE 3 frases (una por hueco, en este orden). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "averiaGo": [
+      {"es": "¡Arrancó!", "en": "It started!"},
+      {"es": "¡Por fin!", "en": "At last!"},
+      {"es": "¡Perdón por el atasco!", "en": "Sorry about the jam!"}
+    ],
+    "_averiaHonk": "Frases del suceso «events_street»: salen en globos o iconos sobre los personajes del suceso (variable averiaHonk). Deja EXACTAMENTE 6 frases (una por hueco, en este orden). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "averiaHonk": [
+      {"es": "¡PIII!", "en": "HONK!"},
+      {"es": "¡PIII, PIII!", "en": "HONK, HONK!"},
+      {"es": "¡Venga ya!", "en": "Oh come on!"},
+      {"es": "¡Mueve eso!", "en": "Move that thing!"},
+      {"es": "Bueno, esperamos...", "en": "Well, we'll wait..."},
+      {"es": "Sin prisa, eh", "en": "No rush, eh"}
+    ],
+    "_averiaLook": "Frases del suceso «events_street»: salen en globos o iconos sobre los personajes del suceso (variable averiaLook). Deja EXACTAMENTE 4 frases (una por hueco, en este orden). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "averiaLook": [
+      {"es": "¡Humo! Eso no es buena señal", "en": "Smoke! That's not a good sign"},
+      {"es": "¿Y ahora qué hago?", "en": "And now what do I do?"},
+      {"es": "¿Alguien me echa una mano?", "en": "Can somebody give me a hand?"},
+      {"es": "Venga, bonito, arranca...", "en": "Come on, baby, start..."}
+    ],
+    "_averiaOut": "Frases del suceso «events_street»: salen en globos o iconos sobre los personajes del suceso (variable averiaOut). Deja EXACTAMENTE 3 frases (una por hueco, en este orden). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "averiaOut": [
+      {"es": "¡Vaya, sin gasolina!", "en": "Oh great, out of gas!"},
+      {"es": "¿Pero qué le pasa ahora?", "en": "What's wrong with it now?"},
+      {"es": "¡Me he quedado tirado!", "en": "I'm stranded!"}
+    ],
+    "_averiaPush": "Frases del suceso «events_street»: salen en globos o iconos sobre los personajes del suceso (variable averiaPush). Deja EXACTAMENTE 3 frases (una por hueco, en este orden). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "averiaPush": [
+      {"es": "Uf... cómo pesa", "en": "Ugh... it's so heavy"},
+      {"es": "¡Un poco más!", "en": "Just a bit more!"},
+      {"es": "¡Empujando, que es gerundio!", "en": "Push it, push it real good!"}
+    ],
+    "_taxiCall": "Frases del suceso «events_street»: salen en globos o iconos sobre los personajes del suceso (variable taxiCall). Deja EXACTAMENTE 5 frases (una por hueco, en este orden). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "taxiCall": [
+      {"es": "¡Taxi!", "en": "Taxi!"},
+      {"es": "Me voy, que mañana curro", "en": "I'm off, work tomorrow"},
+      {"es": "Yo me piro", "en": "I'm out of here"},
+      {"es": "¡Esperadme!", "en": "Wait for me!"},
+      {"es": "Nos vamos a otra fiesta", "en": "We're off to another party"}
+    ],
+    "_taxiSayBack": "Frases del suceso «events_street»: salen en globos o iconos sobre los personajes del suceso (variable taxiSayBack). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "taxiSayBack": [
+      {"es": "Llega un taxi con más invitados", "en": "A taxi brings more guests"}
+    ],
+    "_taxiSayGo": "Frases del suceso «events_street»: salen en globos o iconos sobre los personajes del suceso (variable taxiSayGo). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "taxiSayGo": [
+      {"es": "Un taxi se lleva a unos invitados", "en": "A taxi takes some guests away"}
+    ]
+  },
+  "events_toro": {
+    "_ayuda": "Frases de los sucesos de fiesta definidos en el fichero de código events_toro.go (animales, guardias, vendedores, juegos, escenas de la calle...). Cada grupo es una variable del código.",
+    "_toroCheer": "Frases del suceso «events_toro»: salen en globos o iconos sobre los personajes del suceso (variable toroCheer). Deja EXACTAMENTE 6 frases (una por hueco, en este orden). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "toroCheer": [
+      {"es": "¡Yihaa!", "en": "Yeehaw!"},
+      {"es": "¡Que se cae!", "en": "He's falling!"},
+      {"es": "¡Más rápido!", "en": "Faster!"},
+      {"es": "¡Agárrate fuerte!", "en": "Hold on tight!"},
+      {"es": "¡Aguanta, aguanta!", "en": "Hang on, hang on!"},
+      {"es": "¡Dale caña al toro!", "en": "Crank up the bull!"}
+    ],
+    "_toroFallL": "Frases del suceso «events_toro»: salen en globos o iconos sobre los personajes del suceso (variable toroFallL). Deja EXACTAMENTE 4 frases (una por hueco, en este orden). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "toroFallL": [
+      {"es": "¡Ay, mi espalda!", "en": "Ow, my back!"},
+      {"es": "¡JAJAJA!", "en": "HAHAHA!"},
+      {"es": "¡Otra vez!", "en": "Again!"},
+      {"es": "¡He volado!", "en": "I flew!"}
+    ],
+    "_toroFull": "Frases del suceso «events_toro»: salen en globos o iconos sobre los personajes del suceso (variable toroFull). Deja EXACTAMENTE 2 frases (una por hueco, en este orden). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "toroFull": [
+      {"es": "¡Uf, qué cola! Paso", "en": "Ugh, what a line! I'm out"},
+      {"es": "Con cuatro ya va lleno", "en": "Four in line is plenty"}
+    ],
+    "_toroJoin": "Frases del suceso «events_toro»: salen en globos o iconos sobre los personajes del suceso (variable toroJoin). Deja EXACTAMENTE 4 frases (una por hueco, en este orden). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "toroJoin": [
+      {"es": "¡Me toca el toro!", "en": "My turn on the bull!"},
+      {"es": "¡Yo también monto!", "en": "I'm riding too!"},
+      {"es": "¡A la cola del toro!", "en": "Bull line, this way!"},
+      {"es": "¡Esta vez aguanto!", "en": "This time I'll last!"}
+    ],
+    "_toroRiderL": "Frases del suceso «events_toro»: salen en globos o iconos sobre los personajes del suceso (variable toroRiderL). Deja EXACTAMENTE 4 frases (una por hueco, en este orden). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "toroRiderL": [
+      {"es": "¡Yihaaa!", "en": "Yeehaaaw!"},
+      {"es": "¡Socorro!", "en": "Help!"},
+      {"es": "¡Esto no para!", "en": "This thing won't stop!"},
+      {"es": "¡Soy un vaquero!", "en": "I'm a cowboy!"}
+    ],
+    "_toroWin": "Frases del suceso «events_toro»: salen en globos o iconos sobre los personajes del suceso (variable toroWin). Deja EXACTAMENTE 3 frases (una por hueco, en este orden). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "toroWin": [
+      {"es": "¡Lo he domado!", "en": "I tamed it!"},
+      {"es": "¡Ni me he despeinado!", "en": "Not a hair out of place!"},
+      {"es": "¡Bravo!", "en": "Bravo!"}
+    ]
+  },
+  "fursuit": {
+    "_ayuda": "Frases de los sucesos de fiesta definidos en el fichero de código fursuit.go (animales, guardias, vendedores, juegos, escenas de la calle...). Cada grupo es una variable del código.",
+    "_fursuitKillLine": "Frases del suceso «fursuit»: salen en globos o iconos sobre los personajes del suceso (variable fursuitKillLine). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "fursuitKillLine": [
+      {"es": "¡Mascota!", "en": "Mascot!"}
+    ],
+    "_fursuitLines": "Frases del suceso «fursuit»: salen en globos o iconos sobre los personajes del suceso (variable fursuitLines). Deja EXACTAMENTE 5 frases (una por hueco, en este orden). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "fursuitLines": [
+      {"es": "¡Abrazos gratis!", "en": "Free hugs!"},
+      {"es": "¡Qué calor hace aquí dentro!", "en": "It's so hot in here!"},
+      {"es": "¡Baila conmigo!", "en": "Dance with me!"},
+      {"es": "¡Foto con la mascota!", "en": "Photo with the mascot!"},
+      {"es": "No veo nada por los ojos", "en": "I can't see a thing in here"}
+    ]
+  },
+  "memory": {
+    "_ayuda": "Frases de los sucesos de fiesta definidos en el fichero de código memory.go (animales, guardias, vendedores, juegos, escenas de la calle...). Cada grupo es una variable del código.",
+    "_memLines": "Frases del suceso «memory»: salen en globos o iconos sobre los personajes del suceso (variable memLines). Deja EXACTAMENTE 24 frases (una por hueco, en este orden). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "memLines": [
+      {"es": "¡Tú otra vez!", "en": "You again!"},
+      {"es": "Yo a ti te conozco...", "en": "I know you..."},
+      {"es": "¿No eras tú el de la otra vez?", "en": "Weren't you the one from last time?"},
+      {"es": "Ese es el que me dio el susto.", "en": "That's the one who scared me."},
+      {"es": "Mira quién ha vuelto.", "en": "Look who's back."},
+      {"es": "Esta vez no me pillas.", "en": "You won't catch me this time."},
+      {"es": "Me suenas de una pesadilla.", "en": "You sound like a nightmare."},
+      {"es": "Tú eres el de las malas pulgas.", "en": "You're the grumpy one."},
+      {"es": "¡Madre mía, otra vez este!", "en": "Oh dear, this one again!"},
+      {"es": "Te voy a vigilar, ¿eh?", "en": "I'm watching you, OK?"},
+      {"es": "Esta vez sí he visto algo.", "en": "This time I did see something."},
+      {"es": "Aquí viene el problemático.", "en": "Here comes trouble."},
+      {"es": "No me mires así, te recuerdo.", "en": "Don't look at me like that, I remember you."},
+      {"es": "Me debes una disculpa y un sofá.", "en": "You owe me an apology and a sofa."},
+      {"es": "¡Eh, tú! Sí, tú. Te vi.", "en": "Hey, you! Yes, you. I saw you."},
+      {"es": "Cuidado con ese, ya sé cómo es.", "en": "Careful with that one, I know the type."},
+      {"es": "Qué cara más familiar y poco amistosa.", "en": "What a familiar and unfriendly face."},
+      {"es": "Esta vez me quedo junto a la salida.", "en": "This time I'm staying by the exit."},
+      {"es": "¿Otra fiesta, otro lío? Claro.", "en": "Another party, another mess? Of course."},
+      {"es": "No te acerques a mi vaso, por si acaso.", "en": "Stay away from my cup, just in case."},
+      {"es": "Te tengo fichado. Con cariño.", "en": "I've got you on file. Fondly."},
+      {"es": "Sabía que volverías. Qué miedo.", "en": "I knew you'd be back. How scary."},
+      {"es": "¿Vienes a por la revancha?", "en": "Are you here for a rematch?"},
+      {"es": "Yo no olvido una cara. Ni una cuchilla.", "en": "I never forget a face. Or a blade."}
+    ]
+  },
+  "metaldet": {
+    "_ayuda": "Frases de los sucesos de fiesta definidos en el fichero de código metaldet.go (animales, guardias, vendedores, juegos, escenas de la calle...). Cada grupo es una variable del código.",
+    "_mdCopLines": "Frases del suceso «metaldet»: salen en globos o iconos sobre los personajes del suceso (variable mdCopLines). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "mdCopLines": [
+      {"es": "¿Quién ha hecho pitar eso?", "en": "Who made that thing beep?"}
+    ],
+    "_mdGuardLines": "Frases del suceso «metaldet»: salen en globos o iconos sobre los personajes del suceso (variable mdGuardLines). Deja EXACTAMENTE 3 frases (una por hueco, en este orden). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "mdGuardLines": [
+      {"es": "¡Alto! ¿Qué llevas ahí?", "en": "Stop! What have you got there?"},
+      {"es": "¡Eh, tú! ¡Eso ha pitado!", "en": "Hey, you! That beeped!"},
+      {"es": "¡Control! ¡Quieto ahí!", "en": "Security check! Freeze!"}
+    ],
+    "_mdSayLine": "Frases del suceso «metaldet»: salen en globos o iconos sobre los personajes del suceso (variable mdSayLine). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "mdSayLine": [
+      {"es": "¡Ha pitado el detector de metales!", "en": "The metal detector just went off!"}
+    ]
+  },
+  "pe_bachelor": {
+    "_ayuda": "Frases de los sucesos de fiesta definidos en el fichero de código pe_bachelor.go (animales, guardias, vendedores, juegos, escenas de la calle...). Cada grupo es una variable del código.",
+    "_bachelorCheers": "Frases del suceso «pe_bachelor»: salen en globos o iconos sobre los personajes del suceso (variable bachelorCheers). Deja EXACTAMENTE 4 frases (una por hueco, en este orden). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "bachelorCheers": [
+      {"es": "¡Que lo haga!", "en": "Make him do it!"},
+      {"es": "¡Reto aceptado!", "en": "Challenge accepted!"},
+      {"es": "¡Cobarde!", "en": "Chicken!"},
+      {"es": "¡Eso, eso!", "en": "Hear, hear!"}
+    ],
+    "_bachelorDares": "Frases del suceso «pe_bachelor»: salen en globos o iconos sobre los personajes del suceso (variable bachelorDares). Deja EXACTAMENTE 7 frases (una por hueco, en este orden). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "bachelorDares": [
+      {"es": "¡Reto: baila como un pato!", "en": "Dare: dance like a duck!"},
+      {"es": "¡Reto: cuenta un chiste malo!", "en": "Dare: tell a bad joke!"},
+      {"es": "¡Reto: habla en rima un minuto!", "en": "Dare: talk in rhyme for a minute!"},
+      {"es": "¡Reto: imita a un camarero!", "en": "Dare: act like a waiter!"},
+      {"es": "¡Reto: un cumplido al primero que veas!", "en": "Dare: compliment the first person you see!"},
+      {"es": "¡Reto: abraza a un desconocido!", "en": "Dare: hug a stranger!"},
+      {"es": "¡Reto: grita \"patata\" tres veces!", "en": "Dare: shout \"potato\" three times!"}
+    ],
+    "_bachelorSongs": "Frases del suceso «pe_bachelor»: salen en globos o iconos sobre los personajes del suceso (variable bachelorSongs). Deja EXACTAMENTE 8 frases (una por hueco, en este orden). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "bachelorSongs": [
+      {"es": "¡Que se besen, que se besen!", "en": "Kiss, kiss, kiss!"},
+      {"es": "¡Hoy se casa el amigo!", "en": "Our friend is getting married!"},
+      {"es": "¡Que viva el novio!", "en": "Long live the groom!"},
+      {"es": "¡Que viva la novia!", "en": "Long live the bride!"},
+      {"es": "¡Yo soy la que más baila!", "en": "I'm the best dancer here!"},
+      {"es": "¡Esta noche no hay vuelta atrás!", "en": "No turning back tonight!"},
+      {"es": "¡Cantad conmigo!", "en": "Sing with me!"},
+      {"es": "¡Despedida, despedida!", "en": "Party time, party time!"}
+    ],
+    "_bachelorStart": "Frases del suceso «pe_bachelor»: salen en globos o iconos sobre los personajes del suceso (variable bachelorStart). Deja EXACTAMENTE 2 frases (una por hueco, en este orden). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "bachelorStart": [
+      {"es": "¡Despedida de soltero en marcha!", "en": "Stag party is on the move!"},
+      {"es": "¡Despedida de soltera en marcha!", "en": "Hen party is on the move!"}
+    ],
+    "_bachelorToasts": "Frases del suceso «pe_bachelor»: salen en globos o iconos sobre los personajes del suceso (variable bachelorToasts). Deja EXACTAMENTE 4 frases (una por hueco, en este orden). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "bachelorToasts": [
+      {"es": "¡CHIN CHIN!", "en": "CHEERS!"},
+      {"es": "¡Por la despedida!", "en": "To the send-off!"},
+      {"es": "¡Por los nervios!", "en": "To the nerves!"},
+      {"es": "¡Que sea un gran sí!", "en": "May it be a big yes!"}
+    ]
+  },
+  "pe_bbq": {
+    "_ayuda": "Frases de los sucesos de fiesta definidos en el fichero de código pe_bbq.go (animales, guardias, vendedores, juegos, escenas de la calle...). Cada grupo es una variable del código.",
+    "_bbqLines": "Frases del suceso «pe_bbq»: salen en globos o iconos sobre los personajes del suceso (variable bbqLines). Deja EXACTAMENTE 11 frases (una por hueco, en este orden). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "bbqLines": [
+      {"es": "¡Barbacoa en marcha!", "en": "Barbecue is on!"},
+      {"es": "¡AAAH! ¡MI CHULETÓN!", "en": "AAAH! MY STEAK!"},
+      {"es": "¿Qué huele a quemado?", "en": "What's that burning smell?"},
+      {"es": "¡Se quema, se quema!", "en": "It's burning, it's burning!"},
+      {"es": "¡Cuidado, que sale fuego!", "en": "Watch out, flames!"},
+      {"es": "Estaba al punto... por fuera.", "en": "It was medium... on the outside."},
+      {"es": "¡Qué bien huele!", "en": "It smells so good!"},
+      {"es": "¡Yo quiero una!", "en": "I want one!"},
+      {"es": "¡Ya casi está!", "en": "Almost ready!"},
+      {"es": "Un poco crujiente, nada más.", "en": "A bit crispy, that's all."},
+      {"es": "¡Apártense, soy profesional!", "en": "Stand back, I'm a pro!"}
+    ]
+  },
+  "pe_booth": {
+    "_ayuda": "Frases de los sucesos de fiesta definidos en el fichero de código pe_booth.go (animales, guardias, vendedores, juegos, escenas de la calle...). Cada grupo es una variable del código.",
+    "_boothCaps": "Frases del suceso «pe_booth»: salen en globos o iconos sobre los personajes del suceso (variable boothCaps). Deja EXACTAMENTE 8 frases (una por hueco, en este orden). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "boothCaps": [
+      {"es": "Cuatro fotos y ni una buena", "en": "Four photos and not one good"},
+      {"es": "Salió hasta la sombra del sombrero", "en": "Even the hat's shadow came out"},
+      {"es": "La tercera foto tiene lengua", "en": "The third photo has tongue"},
+      {"es": "Esta se la enseñaré a mis nietos", "en": "I'll show this one to my grandkids"},
+      {"es": "¿Quién es el de la esquina? ¡Soy yo!", "en": "Who is that in the corner? It's me!"},
+      {"es": "Cuatro caras, cuatro mundos", "en": "Four faces, four worlds"},
+      {"es": "Me veo mejor en persona", "en": "I look better in person"},
+      {"es": "¡Hay una mano en todas!", "en": "There is a hand in every one!"}
+    ],
+    "_boothLines": "Frases del suceso «pe_booth»: salen en globos o iconos sobre los personajes del suceso (variable boothLines). Deja EXACTAMENTE 4 frases (una por hueco, en este orden). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "boothLines": [
+      {"es": "¡Sonrían!", "en": "Say cheese!"},
+      {"es": "¡Otra más, otra más!", "en": "One more, one more!"},
+      {"es": "¡Esa salió con ojos de pez!", "en": "That one came out fisheye!"},
+      {"es": "¡Ya salen, ya salen!", "en": "Here they come, here they come!"}
+    ]
+  },
+  "pe_busker": {
+    "_ayuda": "Frases de los sucesos de fiesta definidos en el fichero de código pe_busker.go (animales, guardias, vendedores, juegos, escenas de la calle...). Cada grupo es una variable del código.",
+    "_buskerLines": "Frases del suceso «pe_busker»: salen en globos o iconos sobre los personajes del suceso (variable buskerLines). Deja EXACTAMENTE 8 frases (una por hueco, en este orden). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "buskerLines": [
+      {"es": "¡Qué bien toca!", "en": "He plays so well!"},
+      {"es": "¡Toca otra!", "en": "Play another one!"},
+      {"es": "¡Bravo!", "en": "Bravo!"},
+      {"es": "¡Eso es música!", "en": "Now that's music!"},
+      {"es": "¡Qué voz!", "en": "What a voice!"},
+      {"es": "Una moneda para el artista", "en": "A coin for the artist"},
+      {"es": "¡Otra, otra!", "en": "Encore!"},
+      {"es": "Me ha puesto la piel de gallina", "en": "It gave me goosebumps"}
+    ]
+  },
+  "pe_chairs": {
+    "_ayuda": "Frases de los sucesos de fiesta definidos en el fichero de código pe_chairs.go (animales, guardias, vendedores, juegos, escenas de la calle...). Cada grupo es una variable del código.",
+    "_chairsLines": "Frases del suceso «pe_chairs»: salen en globos o iconos sobre los personajes del suceso (variable chairsLines). Deja EXACTAMENTE 12 frases (una por hueco, en este orden). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "chairsLines": [
+      {"es": "¡Juego de las sillas en la pista!", "en": "Musical chairs on the floor!"},
+      {"es": "¡STOP!", "en": "STOP!"},
+      {"es": "¡Había una silla menos!", "en": "There was one chair less!"},
+      {"es": "¡Eso es trampa!", "en": "That's cheating!"},
+      {"es": "¡Me han empujado!", "en": "I was pushed!"},
+      {"es": "¡Esa silla era mía!", "en": "That chair was mine!"},
+      {"es": "¡Yo llegué primero!", "en": "I got there first!"},
+      {"es": "¡No vale, me ataba el zapato!", "en": "No fair, I was tying my shoe!"},
+      {"es": "¡Mía!", "en": "Mine!"},
+      {"es": "¡Aquí!", "en": "Here!"},
+      {"es": "¡Uf, por poco!", "en": "Phew, that was close!"},
+      {"es": "¡Soy el rey de las sillas!", "en": "I'm the king of chairs!"}
+    ]
+  },
+  "pe_choir": {
+    "_ayuda": "Frases de los sucesos de fiesta definidos en el fichero de código pe_choir.go (animales, guardias, vendedores, juegos, escenas de la calle...). Cada grupo es una variable del código.",
+    "_choirLines": "Frases del suceso «pe_choir»: salen en globos o iconos sobre los personajes del suceso (variable choirLines). Deja EXACTAMENTE 10 frases (una por hueco, en este orden). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "choirLines": [
+      {"es": "¡Todos juntos!", "en": "All together now!"},
+      {"es": "¡La la laaa!", "en": "La la laaa!"},
+      {"es": "¡Oh, oh, oooh!", "en": "Oh, oh, oooh!"},
+      {"es": "¡Otra vez el estribillo!", "en": "The chorus again!"},
+      {"es": "¡Qué bonito!", "en": "How pretty!"},
+      {"es": "¡Se acabó el concierto!", "en": "The concert is over!"},
+      {"es": "¡Que alguien llame a un médico!", "en": "Somebody call a doctor!"},
+      {"es": "¡Desafinaba, pero tanto no!", "en": "He sang off key, but not THAT bad!"},
+      {"es": "¡Corred!", "en": "Run!"},
+      {"es": "¡Nunca más canto!", "en": "I'm never singing again!"}
+    ]
+  },
+  "pe_conga": {
+    "_ayuda": "Frases de los sucesos de fiesta definidos en el fichero de código pe_conga.go (animales, guardias, vendedores, juegos, escenas de la calle...). Cada grupo es una variable del código.",
+    "_congaLines": "Frases del suceso «pe_conga»: salen en globos o iconos sobre los personajes del suceso (variable congaLines). Deja EXACTAMENTE 10 frases (una por hueco, en este orden). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "congaLines": [
+      {"es": "¡UNO, DOS, TRES... CONGA!", "en": "ONE, TWO, THREE... CONGA!"},
+      {"es": "¡Conga, conga, conga!", "en": "Conga, conga, conga!"},
+      {"es": "¡Que no pare la conga!", "en": "Keep the conga going!"},
+      {"es": "¡Me apunto!", "en": "I'm in!"},
+      {"es": "¡Hacedme sitio!", "en": "Make room for me!"},
+      {"es": "¡Conga!", "en": "Conga!"},
+      {"es": "¡Más rápido!", "en": "Faster!"},
+      {"es": "¡Uf, qué sed!", "en": "Phew, I'm thirsty!"},
+      {"es": "¡Mis pies!", "en": "My feet!"},
+      {"es": "¡Otra vuelta!", "en": "One more lap!"}
+    ]
+  },
+  "pe_cookfire": {
+    "_ayuda": "Frases de los sucesos de fiesta definidos en el fichero de código pe_cookfire.go (animales, guardias, vendedores, juegos, escenas de la calle...). Cada grupo es una variable del código.",
+    "_cookLines": "Frases del suceso «pe_cookfire»: salen en globos o iconos sobre los personajes del suceso (variable cookLines). Deja EXACTAMENTE 8 frases (una por hueco, en este orden). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "cookLines": [
+      {"es": "¡Hoy cocino yo!", "en": "I'm cooking today!"},
+      {"es": "Un chorrito de aceite...", "en": "A splash of oil..."},
+      {"es": "¡Uy! ¡EL ACEITE!", "en": "Oops! THE OIL!"},
+      {"es": "¡FUEGO EN LA COCINA!", "en": "FIRE IN THE KITCHEN!"},
+      {"es": "¡Llamad a los bomberos!", "en": "Call the fire brigade!"},
+      {"es": "¡Mi sartén!", "en": "My frying pan!"},
+      {"es": "¡Gracias, bomberos!", "en": "Thank you, firefighters!"},
+      {"es": "Yo solo quería freír un huevo", "en": "I only wanted to fry an egg"}
+    ]
+  },
+  "pe_cumple": {
+    "_ayuda": "Frases de los sucesos de fiesta definidos en el fichero de código pe_cumple.go (animales, guardias, vendedores, juegos, escenas de la calle...). Cada grupo es una variable del código.",
+    "_bdClaps": "Frases del suceso «pe_cumple»: salen en globos o iconos sobre los personajes del suceso (variable bdClaps). Deja EXACTAMENTE 3 frases (una por hueco, en este orden). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "bdClaps": [
+      {"es": "¡Bravo!", "en": "Bravo!"},
+      {"es": "¡Que hable!", "en": "Speech!"},
+      {"es": "¡Un año más!", "en": "One more year!"}
+    ],
+    "_bdHonor": "Frases del suceso «pe_cumple»: salen en globos o iconos sobre los personajes del suceso (variable bdHonor). Deja EXACTAMENTE 3 frases (una por hueco, en este orden). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "bdHonor": [
+      {"es": "¡Pido un deseo!", "en": "Making a wish!"},
+      {"es": "¡Gracias a todos!", "en": "Thanks, everyone!"},
+      {"es": "¡Qué sorpresa!", "en": "What a surprise!"}
+    ],
+    "_bdSongs": "Frases del suceso «pe_cumple»: salen en globos o iconos sobre los personajes del suceso (variable bdSongs). Deja EXACTAMENTE 4 frases (una por hueco, en este orden). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "bdSongs": [
+      {"es": "¡Cumpleaños feliz!", "en": "Happy birthday!"},
+      {"es": "¡Feliz cumpleaños!", "en": "Happy birthday to you!"},
+      {"es": "¡Felicidades!", "en": "Congratulations!"},
+      {"es": "¡Que cumplas muchos más!", "en": "Many happy returns!"}
+    ],
+    "_bdStart": "Frases del suceso «pe_cumple»: salen en globos o iconos sobre los personajes del suceso (variable bdStart). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "bdStart": [
+      {"es": "¡Un invitado cumple años hoy!", "en": "It's a guest's birthday today!"}
+    ]
+  },
+  "pe_dancebattle": {
+    "_ayuda": "Frases de los sucesos de fiesta definidos en el fichero de código pe_dancebattle.go (animales, guardias, vendedores, juegos, escenas de la calle...). Cada grupo es una variable del código.",
+    "_battleCrowd": "Frases del suceso «pe_dancebattle»: salen en globos o iconos sobre los personajes del suceso (variable battleCrowd). Deja EXACTAMENTE 5 frases (una por hueco, en este orden). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "battleCrowd": [
+      {"es": "¡Uooo!", "en": "Woooo!"},
+      {"es": "¡Baila, baila!", "en": "Dance, dance!"},
+      {"es": "¡Duelo!", "en": "Dance-off!"},
+      {"es": "¡Qué nivel!", "en": "What skills!"},
+      {"es": "¡Otra, otra!", "en": "Encore!"}
+    ],
+    "_battleDare": "Frases del suceso «pe_dancebattle»: salen en globos o iconos sobre los personajes del suceso (variable battleDare). Deja EXACTAMENTE 4 frases (una por hueco, en este orden). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "battleDare": [
+      {"es": "¡Te reto a un duelo de baile!", "en": "I challenge you to a dance-off!"},
+      {"es": "¿Bailas o qué?", "en": "You dancing or what?"},
+      {"es": "¡Esta pista es mía!", "en": "This dance floor is mine!"},
+      {"es": "¡A ver qué sabes hacer!", "en": "Let's see what you've got!"}
+    ],
+    "_battleLose": "Frases del suceso «pe_dancebattle»: salen en globos o iconos sobre los personajes del suceso (variable battleLose). Deja EXACTAMENTE 3 frases (una por hueco, en este orden). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "battleLose": [
+      {"es": "Quiero la revancha", "en": "I want a rematch"},
+      {"es": "Hoy no era mi día", "en": "Not my day"},
+      {"es": "Me ha dado flato", "en": "I got a stitch"}
+    ],
+    "_battleTaunt": "Frases del suceso «pe_dancebattle»: salen en globos o iconos sobre los personajes del suceso (variable battleTaunt). Deja EXACTAMENTE 5 frases (una por hueco, en este orden). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "battleTaunt": [
+      {"es": "¿Eso es todo?", "en": "Is that all?"},
+      {"es": "¡Mira y aprende!", "en": "Watch and learn!"},
+      {"es": "¡Toma ya!", "en": "Boom!"},
+      {"es": "¡Supera esto!", "en": "Beat that!"},
+      {"es": "Mi abuela baila mejor", "en": "My grandma dances better"}
+    ],
+    "_battleWin": "Frases del suceso «pe_dancebattle»: salen en globos o iconos sobre los personajes del suceso (variable battleWin). Deja EXACTAMENTE 3 frases (una por hueco, en este orden). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "battleWin": [
+      {"es": "¡Soy el rey de la pista!", "en": "I'm the king of the floor!"},
+      {"es": "¡Gané!", "en": "I won!"},
+      {"es": "¡Campeón!", "en": "Champion!"}
+    ]
+  },
+  "pe_dog": {
+    "_ayuda": "Frases de los sucesos de fiesta definidos en el fichero de código pe_dog.go (animales, guardias, vendedores, juegos, escenas de la calle...). Cada grupo es una variable del código.",
+    "_dogBarks": "Frases del suceso «pe_dog»: salen en globos o iconos sobre los personajes del suceso (variable dogBarks). Deja EXACTAMENTE 6 frases (una por hueco, en este orden). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "dogBarks": [
+      {"es": "¡Guau!", "en": "Woof!"},
+      {"es": "¡Guau, guau!", "en": "Woof, woof!"},
+      {"es": "¡Arf, arf!", "en": "Arf, arf!"},
+      {"es": "Grrr... ¡mío!", "en": "Grrr... mine!"},
+      {"es": "¡Rrrguau!", "en": "Rrrwoof!"},
+      {"es": "¡Guau! ¿Qué es eso?", "en": "Woof! What is that?"}
+    ],
+    "_dogSniffs": "Frases del suceso «pe_dog»: salen en globos o iconos sobre los personajes del suceso (variable dogSniffs). Deja EXACTAMENTE 3 frases (una por hueco, en este orden). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "dogSniffs": [
+      "*sniff, sniff*",
+      {"es": "*olfatea*", "en": "*sniffs around*"},
+      {"es": "*sniff* ¡Guau!", "en": "*sniff* Woof!"}
+    ]
+  },
+  "pe_drinks": {
+    "_ayuda": "Frases de los sucesos de fiesta definidos en el fichero de código pe_drinks.go (animales, guardias, vendedores, juegos, escenas de la calle...). Cada grupo es una variable del código.",
+    "_drinksLines": "Frases del suceso «pe_drinks»: salen en globos o iconos sobre los personajes del suceso (variable drinksLines). Deja EXACTAMENTE 11 frases (una por hueco, en este orden). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "drinksLines": [
+      {"es": "¡Concurso de tragos en la barra!", "en": "Drinking contest at the bar!"},
+      {"es": "¡Bebe, bebe, bebe!", "en": "Drink, drink, drink!"},
+      {"es": "¡Tú puedes!", "en": "You can do it!"},
+      {"es": "¡Dale, dale, dale!", "en": "Go, go, go!"},
+      {"es": "¡Otro, otro!", "en": "Another one!"},
+      {"es": "¡Soy el rey de la barra!", "en": "I'm the king of the bar!"},
+      {"es": "Uuuy... el suelo se mueve", "en": "Whoa... the floor is moving"},
+      {"es": "¡Hic!", "en": "Hic!"},
+      {"es": "¡Camarero, otro!", "en": "Waiter, another one!"},
+      {"es": "¡Increíble!", "en": "Incredible!"},
+      {"es": "Yo ya veo doble...", "en": "I'm seeing double already..."}
+    ]
+  },
+  "pe_drone": {
+    "_ayuda": "Frases de los sucesos de fiesta definidos en el fichero de código pe_drone.go (animales, guardias, vendedores, juegos, escenas de la calle...). Cada grupo es una variable del código.",
+    "_droneLines": "Frases del suceso «pe_drone»: salen en globos o iconos sobre los personajes del suceso (variable droneLines). Deja EXACTAMENTE 6 frases (una por hueco, en este orden). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "droneLines": [
+      {"es": "¡Mira, un dron!", "en": "Look, a drone!"},
+      {"es": "¿Nos está grabando?", "en": "Is it filming us?"},
+      {"es": "¡Saluda, que salimos en la tele!", "en": "Wave, we're on TV!"},
+      {"es": "¡Qué lucecitas!", "en": "Such pretty lights!"},
+      {"es": "¿Eso es un ovni?", "en": "Is that a UFO?"},
+      {"es": "¡Que no se caiga encima!", "en": "Don't let it fall on us!"}
+    ]
+  },
+  "pe_drunks": {
+    "_ayuda": "Frases de los sucesos de fiesta definidos en el fichero de código pe_drunks.go (animales, guardias, vendedores, juegos, escenas de la calle...). Cada grupo es una variable del código.",
+    "_drunksLines": "Frases del suceso «pe_drunks»: salen en globos o iconos sobre los personajes del suceso (variable drunksLines). Deja EXACTAMENTE 10 frases (una por hueco, en este orden). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "drunksLines": [
+      {"es": "¡Hic!", "en": "Hic!"},
+      {"es": "¡Ups!", "en": "Oops!"},
+      {"es": "¡Estoy bien, estoy bien!", "en": "I'm fine, I'm fine!"},
+      {"es": "Yo controlo... creo", "en": "I'm in control... I think"},
+      {"es": "¡El suelo se ha movido!", "en": "The floor moved!"},
+      {"es": "¿Quién ha puesto ese escalón?", "en": "Who put that step there?"},
+      {"es": "No he bebido nada... mucho", "en": "I've had nothing... much"},
+      {"es": "¡Otra ronda!", "en": "Another round!"},
+      {"es": "Todo da vueltas, ¡qué bien!", "en": "Everything spins, how nice!"},
+      {"es": "Me he tropezado con el aire", "en": "I tripped over the air"}
+    ]
+  },
+  "pe_eatcontest": {
+    "_ayuda": "Frases de los sucesos de fiesta definidos en el fichero de código pe_eatcontest.go (animales, guardias, vendedores, juegos, escenas de la calle...). Cada grupo es una variable del código.",
+    "_eatBites": "Frases del suceso «pe_eatcontest»: salen en globos o iconos sobre los personajes del suceso (variable eatBites). Deja EXACTAMENTE 5 frases (una por hueco, en este orden). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "eatBites": [
+      {"es": "¡Ñam!", "en": "Nom!"},
+      {"es": "¡Uno más!", "en": "One more!"},
+      {"es": "¡Otro!", "en": "Another!"},
+      {"es": "¡Esto no es nada!", "en": "This is just the starter!"},
+      "Mmmf..."
+    ],
+    "_eatCheers": "Frases del suceso «pe_eatcontest»: salen en globos o iconos sobre los personajes del suceso (variable eatCheers). Deja EXACTAMENTE 5 frases (una por hueco, en este orden). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "eatCheers": [
+      {"es": "¡Come, come!", "en": "Eat, eat, eat!"},
+      {"es": "¡Vamos, vamos!", "en": "Go, go, go!"},
+      {"es": "¡Otro perrito!", "en": "Another hot dog!"},
+      {"es": "¡No puede más!", "en": "He's about to pop!"},
+      {"es": "¡Qué máquina!", "en": "What a machine!"}
+    ],
+    "_eatChoke": "Frases del suceso «pe_eatcontest»: salen en globos o iconos sobre los personajes del suceso (variable eatChoke). Deja EXACTAMENTE 3 frases (una por hueco, en este orden). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "eatChoke": [
+      {"es": "¡Glup!", "en": "Gulp!"},
+      {"es": "No puedo más...", "en": "I can't... another bite..."},
+      {"es": "Me... me va a salir...", "en": "It's... coming back up..."}
+    ],
+    "_eatGo": "Frases del suceso «pe_eatcontest»: salen en globos o iconos sobre los personajes del suceso (variable eatGo). Deja EXACTAMENTE 3 frases (una por hueco, en este orden). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "eatGo": [
+      {"es": "¡Que empiece el concurso!", "en": "Let the contest begin!"},
+      {"es": "¡Preparados, listos... a comer!", "en": "Ready, steady... chew!"},
+      {"es": "¡Hamburguesas y perritos para todos!", "en": "Burgers and hot dogs for everyone!"}
+    ],
+    "_eatRest": "Frases del suceso «pe_eatcontest»: salen en globos o iconos sobre los personajes del suceso (variable eatRest). Deja EXACTAMENTE 3 frases (una por hueco, en este orden). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "eatRest": [
+      {"es": "¡Revancha!", "en": "Rematch!"},
+      {"es": "¡Estaba frío!", "en": "Mine was cold!"},
+      {"es": "Uf, qué lleno...", "en": "Ugh, I'm stuffed..."}
+    ],
+    "_eatSign": "Frases del suceso «pe_eatcontest»: salen en globos o iconos sobre los personajes del suceso (variable eatSign). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "eatSign": [
+      {"es": "CONCURSO DE COMER", "en": "EATING CONTEST"}
+    ],
+    "_eatWin": "Frases del suceso «pe_eatcontest»: salen en globos o iconos sobre los personajes del suceso (variable eatWin). Deja EXACTAMENTE 3 frases (una por hueco, en este orden). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "eatWin": [
+      {"es": "¡CAMPEÓN!", "en": "CHAMPION!"},
+      {"es": "¡Que traigan más!", "en": "Bring out the next cow!"},
+      {"es": "¡Invicto!", "en": "Undefeated!"}
+    ]
+  },
+  "pe_fetch": {
+    "_ayuda": "Frases de los sucesos de fiesta definidos en el fichero de código pe_fetch.go (animales, guardias, vendedores, juegos, escenas de la calle...). Cada grupo es una variable del código.",
+    "_fetchCall": "Frases del suceso «pe_fetch»: salen en globos o iconos sobre los personajes del suceso (variable fetchCall). Deja EXACTAMENTE 2 frases (una por hueco, en este orden). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "fetchCall": [
+      {"es": "¿Jugamos a la pelota?", "en": "Wanna play ball?"},
+      {"es": "¡Mira lo que tengo!", "en": "Look what I've got!"}
+    ],
+    "_fetchDogL": "Frases del suceso «pe_fetch»: salen en globos o iconos sobre los personajes del suceso (variable fetchDogL). Deja EXACTAMENTE 2 frases (una por hueco, en este orden). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "fetchDogL": [
+      {"es": "¡Guau!", "en": "Woof!"},
+      {"es": "¡Guau, guau!", "en": "Woof, woof!"}
+    ],
+    "_fetchGood": "Frases del suceso «pe_fetch»: salen en globos o iconos sobre los personajes del suceso (variable fetchGood). Deja EXACTAMENTE 4 frases (una por hueco, en este orden). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "fetchGood": [
+      {"es": "¡Buen chico!", "en": "Good boy!"},
+      {"es": "¡Muy bien!", "en": "Well done!"},
+      {"es": "¡Qué rápido!", "en": "So fast!"},
+      {"es": "¡Otra vez!", "en": "Again!"}
+    ],
+    "_fetchMournL": "Frases del suceso «pe_fetch»: salen en globos o iconos sobre los personajes del suceso (variable fetchMournL). Deja EXACTAMENTE 2 frases (una por hueco, en este orden). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "fetchMournL": [
+      {"es": "*gime*", "en": "*whimpers*"},
+      {"es": "*espera con la pelota*", "en": "*waits with the ball*"}
+    ],
+    "_fetchThrow": "Frases del suceso «pe_fetch»: salen en globos o iconos sobre los personajes del suceso (variable fetchThrow). Deja EXACTAMENTE 4 frases (una por hueco, en este orden). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "fetchThrow": [
+      {"es": "¡Busca!", "en": "Fetch!"},
+      {"es": "¡Ve a por ella!", "en": "Go get it!"},
+      {"es": "¡Tráela!", "en": "Bring it back!"},
+      {"es": "¡Allá va!", "en": "Here it goes!"}
+    ]
+  },
+  "pe_flashlight": {
+    "_ayuda": "Frases de los sucesos de fiesta definidos en el fichero de código pe_flashlight.go (animales, guardias, vendedores, juegos, escenas de la calle...). Cada grupo es una variable del código.",
+    "_flashAlarmLines": "Frases del suceso «pe_flashlight»: salen en globos o iconos sobre los personajes del suceso (variable flashAlarmLines). Deja EXACTAMENTE 2 frases (una por hueco, en este orden). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "flashAlarmLines": [
+      {"es": "¡Alto ahí!", "en": "Stop right there!"},
+      {"es": "¡Alto! ¡Seguridad!", "en": "Freeze! Security!"}
+    ],
+    "_flashOffLines": "Frases del suceso «pe_flashlight»: salen en globos o iconos sobre los personajes del suceso (variable flashOffLines). Deja EXACTAMENTE 2 frases (una por hueco, en este orden). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "flashOffLines": [
+      {"es": "¡Eh! ¡Mi linterna!", "en": "Hey! My flashlight!"},
+      {"es": "¿Y la luz? ¡Pilas!", "en": "Lights out? Batteries!"}
+    ],
+    "_flashWhoLines": "Frases del suceso «pe_flashlight»: salen en globos o iconos sobre los personajes del suceso (variable flashWhoLines). Deja EXACTAMENTE 2 frases (una por hueco, en este orden). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "flashWhoLines": [
+      {"es": "¿Quién anda ahí?", "en": "Who goes there?"},
+      {"es": "¿Hay alguien ahí?", "en": "Anybody there?"}
+    ]
+  },
+  "pe_graffiti": {
+    "_ayuda": "Frases de los sucesos de fiesta definidos en el fichero de código pe_graffiti.go (animales, guardias, vendedores, juegos, escenas de la calle...). Cada grupo es una variable del código.",
+    "_gfLinesEnd": "Frases del suceso «pe_graffiti»: salen en globos o iconos sobre los personajes del suceso (variable gfLinesEnd). Deja EXACTAMENTE 4 frases (una por hueco, en este orden). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "gfLinesEnd": [
+      {"es": "¡Obra maestra!", "en": "Masterpiece!"},
+      {"es": "Firmado: el artista", "en": "Signed: the artist"},
+      {"es": "Esto vale millones", "en": "This is worth millions"},
+      {"es": "¡Arte para el pueblo!", "en": "Art for the people!"}
+    ],
+    "_gfLinesHiss": "Frases del suceso «pe_graffiti»: salen en globos o iconos sobre los personajes del suceso (variable gfLinesHiss). Deja EXACTAMENTE 2 frases (una por hueco, en este orden). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "gfLinesHiss": [
+      {"es": "*fsssssh*", "en": "*pssssssh*"},
+      {"es": "*chk chk fsssh*", "en": "*clack clack pssh*"}
+    ],
+    "_gfLinesStart": "Frases del suceso «pe_graffiti»: salen en globos o iconos sobre los personajes del suceso (variable gfLinesStart). Deja EXACTAMENTE 4 frases (una por hueco, en este orden). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "gfLinesStart": [
+      {"es": "Esta pared pide color", "en": "This wall needs colour"},
+      {"es": "Arte urbano, señores", "en": "Street art, folks"},
+      {"es": "Un momento, que me inspiro", "en": "Hold on, I'm inspired"},
+      {"es": "¡Lienzo libre!", "en": "Free canvas!"}
+    ]
+  },
+  "pe_granny": {
+    "_ayuda": "Frases de los sucesos de fiesta definidos en el fichero de código pe_granny.go (animales, guardias, vendedores, juegos, escenas de la calle...). Cada grupo es una variable del código.",
+    "_grannyLines": "Frases del suceso «pe_granny»: salen en globos o iconos sobre los personajes del suceso (variable grannyLines). Deja EXACTAMENTE 15 frases (una por hueco, en este orden). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "grannyLines": [
+      {"es": "Psst... ¿has visto qué hace ese?", "en": "Psst... have you seen what that one is doing?"},
+      {"es": "En mis tiempos esto no se hacía", "en": "In my day this wasn't done"},
+      {"es": "Yo lo cuento todo, ¿eh?", "en": "I tell everything, you know?"},
+      {"es": "Mmm... muy sospechoso", "en": "Hmm... very suspicious"},
+      {"es": "Este chico no me gusta nada", "en": "I don't like this boy at all"},
+      {"es": "¡Y sin abrigo! ¡Se va a constipar!", "en": "And no coat! He'll catch a cold!"},
+      {"es": "¿Dónde vas con tanta prisa, hijo?", "en": "Where are you off to in such a hurry, dear?"},
+      {"es": "Eso no se lo digo ni a mi comadre", "en": "I wouldn't tell even my best friend"},
+      {"es": "Qué mirada más rara tiene", "en": "What a strange look he has"},
+      {"es": "Apunto en mi libretita...", "en": "I'm writing it in my little notebook..."},
+      {"es": "¡Ay, qué modernos son!", "en": "Oh, how modern they are!"},
+      {"es": "Y luego dicen que no pasa nada", "en": "And then they say nothing happens"},
+      {"es": "Esto mañana sale en el barrio", "en": "This will be all over the block tomorrow"},
+      {"es": "¡Si lo ve mi hermana...!", "en": "If my sister sees this...!"},
+      {"es": "Algo trama, yo lo huelo", "en": "He's up to something, I can smell it"}
+    ],
+    "_grannyScold": "Frases del suceso «pe_granny»: salen en globos o iconos sobre los personajes del suceso (variable grannyScold). Deja EXACTAMENTE 4 frases (una por hueco, en este orden). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "grannyScold": [
+      {"es": "¡Qué descaro, mirar a una señora!", "en": "The nerve, staring at a lady!"},
+      {"es": "¡Ay, qué vergüenza!", "en": "Oh, how embarrassing!"},
+      {"es": "¡Uy, qué ojos!", "en": "Oh my, those eyes!"},
+      {"es": "¡Yo no miraba!", "en": "I wasn't looking!"}
+    ]
+  },
+  "pe_hero": {
+    "_ayuda": "Frases de los sucesos de fiesta definidos en el fichero de código pe_hero.go (animales, guardias, vendedores, juegos, escenas de la calle...). Cada grupo es una variable del código.",
+    "_heroAbortL": "Frases del suceso «pe_hero»: salen en globos o iconos sobre los personajes del suceso (variable heroAbortL). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "heroAbortL": [
+      {"es": "¡Uy! Hoy no vuelo", "en": "Oops! No flying today"}
+    ],
+    "_heroCrashL": "Frases del suceso «pe_hero»: salen en globos o iconos sobre los personajes del suceso (variable heroCrashL). Deja EXACTAMENTE 4 frases (una por hueco, en este orden). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "heroCrashL": [
+      {"es": "¡Estoy bien! ¡ESTOY BIEN!", "en": "I'm fine! I'M FINE!"},
+      {"es": "Mi capa... mi preciosa capa", "en": "My cape... my precious cape"},
+      {"es": "Mañana vuelo mejor", "en": "I'll fly better tomorrow"},
+      {"es": "El suelo me ha atacado", "en": "The floor attacked me"}
+    ],
+    "_heroFlyL": "Frases del suceso «pe_hero»: salen en globos o iconos sobre los personajes del suceso (variable heroFlyL). Deja EXACTAMENTE 3 frases (una por hueco, en este orden). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "heroFlyL": [
+      {"es": "¡Puedo volaaar!", "en": "I can flyyy!"},
+      {"es": "¡Más alto, más lejos!", "en": "Higher, farther!"},
+      {"es": "¡Allá voooy!", "en": "Here I gooo!"}
+    ],
+    "_heroGoL": "Frases del suceso «pe_hero»: salen en globos o iconos sobre los personajes del suceso (variable heroGoL). Deja EXACTAMENTE 4 frases (una por hueco, en este orden). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "heroGoL": [
+      {"es": "¡Voy a salvar a alguien!", "en": "I'll save someone!"},
+      {"es": "¡Esto es trabajo para mí!", "en": "This is a job for me!"},
+      {"es": "¡Tranquilos, ya llego yo!", "en": "Relax, I'm on my way!"},
+      {"es": "¡Al rescate!", "en": "To the rescue!"}
+    ],
+    "_heroPoseL": "Frases del suceso «pe_hero»: salen en globos o iconos sobre los personajes del suceso (variable heroPoseL). Deja EXACTAMENTE 3 frases (una por hueco, en este orden). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "heroPoseL": [
+      {"es": "¡Misión cumplida!", "en": "Mission accomplished!"},
+      {"es": "¡De nada, ciudadanos!", "en": "You're welcome, citizens!"},
+      {"es": "¡Otra vida salvada!", "en": "Another life saved!"}
+    ],
+    "_heroSeenL": "Frases del suceso «pe_hero»: salen en globos o iconos sobre los personajes del suceso (variable heroSeenL). Deja EXACTAMENTE 3 frases (una por hueco, en este orden). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "heroSeenL": [
+      {"es": "¿Ese va en calzoncillos?", "en": "Is he wearing his undies outside?"},
+      {"es": "¿Eso es una sábana?", "en": "Is that a bed sheet?"},
+      {"es": "¡Qué valiente... o qué loco!", "en": "So brave... or so crazy!"}
+    ],
+    "_heroWaterL": "Frases del suceso «pe_hero»: salen en globos o iconos sobre los personajes del suceso (variable heroWaterL). Deja EXACTAMENTE 3 frases (una por hueco, en este orden). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "heroWaterL": [
+      {"es": "¡PLAF!", "en": "SPLAT!"},
+      {"es": "¿Alguien se ahogaba? ¿No?", "en": "Was someone drowning? No?"},
+      {"es": "¡El agua está a salvo!", "en": "The water is safe now!"}
+    ]
+  },
+  "pe_icelake": {
+    "_ayuda": "Frases de los sucesos de fiesta definidos en el fichero de código pe_icelake.go (animales, guardias, vendedores, juegos, escenas de la calle...). Cada grupo es una variable del código.",
+    "_iceSkBow": "Frases del suceso «pe_icelake»: salen en globos o iconos sobre los personajes del suceso (variable iceSkBow). Deja EXACTAMENTE 2 frases (una por hueco, en este orden). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "iceSkBow": [
+      {"es": "¡Gracias, gracias!", "en": "Thank you, thank you!"},
+      {"es": "¡Quiero un diez!", "en": "I want a perfect ten!"}
+    ],
+    "_iceSkGo": "Frases del suceso «pe_icelake»: salen en globos o iconos sobre los personajes del suceso (variable iceSkGo). Deja EXACTAMENTE 3 frases (una por hueco, en este orden). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "iceSkGo": [
+      {"es": "¡Abrid paso a la estrella!", "en": "Make way for the star!"},
+      {"es": "Mi momento sobre hielo", "en": "My moment on ice"},
+      {"es": "¡Hoy toca exhibición!", "en": "Showtime on ice!"}
+    ],
+    "_iceSkJump": "Frases del suceso «pe_icelake»: salen en globos o iconos sobre los personajes del suceso (variable iceSkJump). Deja EXACTAMENTE 3 frases (una por hueco, en este orden). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "iceSkJump": [
+      {"es": "¡Salto doble!", "en": "Double jump!"},
+      {"es": "¡Hop!", "en": "Hop!"},
+      {"es": "¡Mirad qué altura!", "en": "Look how high!"}
+    ],
+    "_iceSkSwan": "Frases del suceso «pe_icelake»: salen en globos o iconos sobre los personajes del suceso (variable iceSkSwan). Deja EXACTAMENTE 2 frases (una por hueco, en este orden). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "iceSkSwan": [
+      {"es": "¡El cisne!", "en": "The swan!"},
+      {"es": "Elegancia pura...", "en": "Pure elegance..."}
+    ],
+    "_iceSkWatch": "Frases del suceso «pe_icelake»: salen en globos o iconos sobre los personajes del suceso (variable iceSkWatch). Deja EXACTAMENTE 3 frases (una por hueco, en este orden). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "iceSkWatch": [
+      {"es": "¡Olé!", "en": "Olé!"},
+      {"es": "¡Precioso!", "en": "Beautiful!"},
+      {"es": "¡Que se cae!", "en": "He's falling!"}
+    ]
+  },
+  "pe_juggler": {
+    "_ayuda": "Frases de los sucesos de fiesta definidos en el fichero de código pe_juggler.go (animales, guardias, vendedores, juegos, escenas de la calle...). Cada grupo es una variable del código.",
+    "_jugglerLines": "Frases del suceso «pe_juggler»: salen en globos o iconos sobre los personajes del suceso (variable jugglerLines). Deja EXACTAMENTE 12 frases (una por hueco, en este orden). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "jugglerLines": [
+      {"es": "¡Uy!", "en": "Oops!"},
+      {"es": "Esto no me pasa en casa...", "en": "This never happens at home..."},
+      {"es": "¡Gracias, eres un crack!", "en": "Thanks, you're a star!"},
+      {"es": "¡Ahora sí!", "en": "Now we're talking!"},
+      {"es": "¡Bravo!", "en": "Bravo!"},
+      {"es": "¡Otra, otra!", "en": "Encore!"},
+      {"es": "¡Qué arte!", "en": "What art!"},
+      {"es": "¡Eso, ánimo!", "en": "Come on, cheer up!"},
+      {"es": "Qué vergüenza...", "en": "How embarrassing..."},
+      {"es": "Un momento, que se me ha escapado", "en": "One moment, it got away from me"},
+      {"es": "Te debo una pelota", "en": "I owe you a ball"},
+      {"es": "¡Ta-chán!", "en": "Ta-da!"}
+    ]
+  },
+  "pe_karaoke": {
+    "_ayuda": "Frases de los sucesos de fiesta definidos en el fichero de código pe_karaoke.go (animales, guardias, vendedores, juegos, escenas de la calle...). Cada grupo es una variable del código.",
+    "_karaokeCrowd": "Frases del suceso «pe_karaoke»: salen en globos o iconos sobre los personajes del suceso (variable karaokeCrowd). Deja EXACTAMENTE 10 frases (una por hueco, en este orden). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "karaokeCrowd": [
+      {"es": "¡Mis oídos!", "en": "My ears!"},
+      {"es": "¡Que alguien pare eso!", "en": "Somebody stop that!"},
+      {"es": "¡Auch!", "en": "Ouch!"},
+      {"es": "¡Eso es un delito!", "en": "That's a crime!"},
+      {"es": "¡Qué voz tan... valiente!", "en": "What a... brave voice!"},
+      {"es": "¡Bravo!", "en": "Bravo!"},
+      {"es": "¡Otra, otra!", "en": "Encore!"},
+      {"es": "¡Qué artista!", "en": "What an artist!"},
+      {"es": "¡Cantas genial!", "en": "You sing great!"},
+      {"es": "¡Se me pone la piel de gallina!", "en": "I've got goosebumps!"}
+    ],
+    "_karaokeLines": "Frases del suceso «pe_karaoke»: salen en globos o iconos sobre los personajes del suceso (variable karaokeLines). Deja EXACTAMENTE 6 frases (una por hueco, en este orden). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "karaokeLines": [
+      {"es": "¡Ooooh, mi corazón!", "en": "Oooh, my heart!"},
+      {"es": "¡Nanana nanana!", "en": "Nanana nanana!"},
+      {"es": "¡Soy el rey del micro!", "en": "I'm the king of the mic!"},
+      {"es": "¡Laaa, la-la-laaa!", "en": "Laaa, la-la-laaa!"},
+      {"es": "¡Que suene, que suene!", "en": "Play it, play it!"},
+      {"es": "¡Aaay, ay, ay, ayyy!", "en": "Aaay, ay, ay, ayyy!"}
+    ],
+    "_karaokeSign": "Frases del suceso «pe_karaoke»: salen en globos o iconos sobre los personajes del suceso (variable karaokeSign). Deja EXACTAMENTE 3 frases (una por hueco, en este orden). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "karaokeSign": [
+      {"es": "PUNTOS", "en": "POINTS"},
+      {"es": "¡BIS!", "en": "ENCORE!"},
+      {"es": "¡AUCH!", "en": "OUCH!"}
+    ]
+  },
+  "pe_magic": {
+    "_ayuda": "Frases de los sucesos de fiesta definidos en el fichero de código pe_magic.go (animales, guardias, vendedores, juegos, escenas de la calle...). Cada grupo es una variable del código.",
+    "_magicBoos": "Frases del suceso «pe_magic»: salen en globos o iconos sobre los personajes del suceso (variable magicBoos). Deja EXACTAMENTE 4 frases (una por hueco, en este orden). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "magicBoos": [
+      {"es": "¡Buuu!", "en": "Booo!"},
+      {"es": "¡Menudo timo!", "en": "What a rip-off!"},
+      {"es": "¡Devuelve el dinero!", "en": "Give us our money back!"},
+      {"es": "¡Qué mal truco!", "en": "What a bad trick!"}
+    ],
+    "_magicCheers": "Frases del suceso «pe_magic»: salen en globos o iconos sobre los personajes del suceso (variable magicCheers). Deja EXACTAMENTE 4 frases (una por hueco, en este orden). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "magicCheers": [
+      {"es": "¡Bravo!", "en": "Bravo!"},
+      {"es": "¡Magia!", "en": "Magic!"},
+      {"es": "¡Otra, otra!", "en": "Encore!"},
+      {"es": "¡Cómo lo hace!", "en": "How does he do it!"}
+    ],
+    "_magicLines": "Frases del suceso «pe_magic»: salen en globos o iconos sobre los personajes del suceso (variable magicLines). Deja EXACTAMENTE 9 frases (una por hueco, en este orden). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "magicLines": [
+      {"es": "¡Abracadabra, pata de cabra!", "en": "Abracadabra, goat's foot!"},
+      {"es": "¡Nada por aquí, nada por allá!", "en": "Nothing here, nothing there!"},
+      {"es": "¡Y ahora, el gran final!", "en": "And now, the grand finale!"},
+      {"es": "¡Presto!", "en": "Presto!"},
+      {"es": "¡Ta-chán!", "en": "Ta-da!"},
+      {"es": "¡Esto no estaba en el ensayo!", "en": "This wasn't in the rehearsal!"},
+      {"es": "¿Dónde está el conejo?", "en": "Where is the rabbit?"},
+      {"es": "¡Se me cae el sombrero!", "en": "My hat is falling off!"},
+      {"es": "¡Elige una carta! ¡Esa!", "en": "Pick a card! That one!"}
+    ],
+    "_magicPick": "Frases del suceso «pe_magic»: salen en globos o iconos sobre los personajes del suceso (variable magicPick). Deja EXACTAMENTE 3 frases (una por hueco, en este orden). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "magicPick": [
+      {"es": "¡Tú! ¡Sígueme el truco!", "en": "You! Follow my trick!"},
+      {"es": "¡Gran público! Toma, tu propina", "en": "Great audience! Here, your tip"},
+      {"es": "¡Qué mal público!", "en": "What a terrible audience!"}
+    ]
+  },
+  "pe_megaphone": {
+    "_ayuda": "Frases de los sucesos de fiesta definidos en el fichero de código pe_megaphone.go (animales, guardias, vendedores, juegos, escenas de la calle...). Cada grupo es una variable del código.",
+    "_megaBoo": "Frases del suceso «pe_megaphone»: salen en globos o iconos sobre los personajes del suceso (variable megaBoo). Deja EXACTAMENTE 3 frases (una por hueco, en este orden). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "megaBoo": [
+      {"es": "¡Buuu!", "en": "Booo!"},
+      {"es": "¡Bájate de ahí!", "en": "Get off the stage!"},
+      {"es": "¡Que alguien le quite eso!", "en": "Someone take that thing away!"}
+    ],
+    "_megaEars": "Frases del suceso «pe_megaphone»: salen en globos o iconos sobre los personajes del suceso (variable megaEars). Deja EXACTAMENTE 2 frases (una por hueco, en este orden). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "megaEars": [
+      {"es": "¡Mis oídos!", "en": "My ears!"},
+      {"es": "¡No hace falta gritar!", "en": "No need to shout!"}
+    ],
+    "_megaFirst": "Frases del suceso «pe_megaphone»: salen en globos o iconos sobre los personajes del suceso (variable megaFirst). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "megaFirst": [
+      {"es": "¿Se me oye? ¿Sí?", "en": "Is this thing on? Hello?"}
+    ],
+    "_megaLines": "Frases del suceso «pe_megaphone»: salen en globos o iconos sobre los personajes del suceso (variable megaLines). Deja EXACTAMENTE 19 frases (una por hueco, en este orden). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "megaLines": [
+      {"es": "¡ATENCIÓN: SE ACABA EL HIELO!", "en": "ATTENTION: WE ARE OUT OF ICE! PANIC!"},
+      {"es": "¡EL DJ TIENE PROHIBIDO SER PESADO!", "en": "THE DJ IS LEGALLY BANNED FROM BEING LAME!"},
+      {"es": "¡QUIEN HAYA DEJADO UN PATO EN LA PISCINA...!", "en": "WHOEVER PUT A DUCK IN THE POOL: IT BITES!"},
+      {"es": "¡RECUERDEN: BEBAN AGUA!", "en": "REMINDER: WATER IS ALSO A DRINK!"},
+      {"es": "¡SE HA PERDIDO UN ZAPATO! ¡SOLO UNO!", "en": "LOST: ONE SHOE. JUST THE ONE. DON'T ASK."},
+      {"es": "¡PROHIBIDO BAILAR PEOR QUE YO!", "en": "NOBODY MAY DANCE WORSE THAN ME!"},
+      {"es": "¡LA CONGA SALE EN CINCO MINUTOS!", "en": "THE CONGA LINE DEPARTS IN FIVE MINUTES!"},
+      {"es": "¡EL BAÑO DE LA IZQUIERDA NO, POR FAVOR!", "en": "AVOID THE LEFT BATHROOM. TRUST ME."},
+      {"es": "¡HAY CROQUETAS! ¡REPITO: HAY CROQUETAS!", "en": "SNACKS ARE OUT! THIS IS NOT A DRILL!"},
+      {"es": "¡QUE NADIE TOQUE EL TERMOSTATO!", "en": "WHOEVER TOUCHED THE THERMOSTAT: WE KNOW."},
+      {"es": "¡SE BUSCA PAREJA DE BAILE PARA MI TÍO!", "en": "MY UNCLE NEEDS A DANCE PARTNER. URGENTLY."},
+      {"es": "¡EL KARAOKE CIERRA POR SU BIEN!", "en": "KARAOKE IS CLOSED FOR YOUR OWN SAFETY!"},
+      {"es": "¡SÍ, POR FAVOR! ¡MÁS FIESTA!", "en": "YES, PLEASE! MORE PARTY!"},
+      {"es": "¡NO DEN DE COMER AL DJ!", "en": "PLEASE DO NOT FEED THE DJ!"},
+      {"es": "¡COCHE ROJO: TIENE LAS LUCES PUESTAS!", "en": "RED CAR: YOUR LIGHTS ARE ON. AND YOUR KARAOKE."},
+      {"es": "¡ÚLTIMA LLAMADA PARA EL ÚLTIMO BAILE!", "en": "LAST CALL FOR THE LAST DANCE. AGAIN."},
+      {"es": "¡APLAUSOS PARA MÍ, POR FAVOR!", "en": "A ROUND OF APPLAUSE FOR ME, PLEASE!"},
+      {"es": "¡PROBANDO, PROBANDO! ¡SE OYE!", "en": "TESTING, TESTING! OH WOW, I'M LOUD!"},
+      {"es": "¡NADIE SE VA HASTA QUE YO LO DIGA!", "en": "NOBODY LEAVES UNTIL I FIND MY KEYS!"}
+    ],
+    "_megaYay": "Frases del suceso «pe_megaphone»: salen en globos o iconos sobre los personajes del suceso (variable megaYay). Deja EXACTAMENTE 3 frases (una por hueco, en este orden). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "megaYay": [
+      {"es": "¡Sí, por favor!", "en": "Yes, please!"},
+      {"es": "¡Bien dicho!", "en": "Well said!"},
+      {"es": "¡Eso, eso!", "en": "Hear, hear!"}
+    ]
+  },
+  "pe_mime": {
+    "_ayuda": "Frases de los sucesos de fiesta definidos en el fichero de código pe_mime.go (animales, guardias, vendedores, juegos, escenas de la calle...). Cada grupo es una variable del código.",
+    "_mimeLines": "Frases del suceso «pe_mime»: salen en globos o iconos sobre los personajes del suceso (variable mimeLines). Deja EXACTAMENTE 8 frases (una por hueco, en este orden). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "mimeLines": [
+      "?!",
+      "...",
+      "!!",
+      {"es": "¿?", "en": "???"},
+      ":)",
+      {"es": "¡Bravo!", "en": "Bravo!"},
+      {"es": "¡Qué arte!", "en": "What art!"},
+      {"es": "¡Qué buen mimo!", "en": "What a great mime!"}
+    ]
+  },
+  "pe_murga": {
+    "_ayuda": "Frases de los sucesos de fiesta definidos en el fichero de código pe_murga.go (animales, guardias, vendedores, juegos, escenas de la calle...). Cada grupo es una variable del código.",
+    "_murgaBye": "Frases del suceso «pe_murga»: salen en globos o iconos sobre los personajes del suceso (variable murgaBye). Deja EXACTAMENTE 3 frases (una por hueco, en este orden). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "murgaBye": [
+      {"es": "¡Bravo, murga!", "en": "Bravo, band!"},
+      {"es": "¡Hasta la próxima esquina!", "en": "See you at the next corner!"},
+      {"es": "¡Me duelen las orejas!", "en": "My ears hurt!"}
+    ],
+    "_murgaFollow": "Frases del suceso «pe_murga»: salen en globos o iconos sobre los personajes del suceso (variable murgaFollow). Deja EXACTAMENTE 3 frases (una por hueco, en este orden). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "murgaFollow": [
+      {"es": "¡Yo me apunto!", "en": "Count me in!"},
+      {"es": "¡Qué escándalo!", "en": "What a racket!"},
+      {"es": "¡Esto es una fiesta!", "en": "Now this is a party!"}
+    ],
+    "_murgaLines": "Frases del suceso «pe_murga»: salen en globos o iconos sobre los personajes del suceso (variable murgaLines). Deja EXACTAMENTE 5 frases (una por hueco, en este orden). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "murgaLines": [
+      {"es": "¡Que suene la murga!", "en": "Strike up the band!"},
+      {"es": "¡Pom, pom, chis!", "en": "Boom, boom, crash!"},
+      {"es": "¡Todos detrás de la murga!", "en": "Everybody follow the band!"},
+      {"es": "¡Esa cacerola!", "en": "Go, saucepan!"},
+      {"es": "¡Más ritmo!", "en": "More rhythm!"}
+    ]
+  },
+  "pe_ola": {
+    "_ayuda": "Frases de los sucesos de fiesta definidos en el fichero de código pe_ola.go (animales, guardias, vendedores, juegos, escenas de la calle...). Cada grupo es una variable del código.",
+    "_waveAgain": "Frases del suceso «pe_ola»: salen en globos o iconos sobre los personajes del suceso (variable waveAgain). Deja EXACTAMENTE 2 frases (una por hueco, en este orden). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "waveAgain": [
+      {"es": "¡Seguimos!", "en": "Keep it going!"},
+      {"es": "¡Otra vez!", "en": "Again!"}
+    ],
+    "_waveCall": "Frases del suceso «pe_ola»: salen en globos o iconos sobre los personajes del suceso (variable waveCall). Deja EXACTAMENTE 3 frases (una por hueco, en este orden). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "waveCall": [
+      {"es": "¡LA OLA!", "en": "THE WAVE!"},
+      {"es": "¡Todos a la vez!", "en": "All together now!"},
+      {"es": "¡Ahí viene la ola!", "en": "Here comes the wave!"}
+    ],
+    "_waveEnd": "Frases del suceso «pe_ola»: salen en globos o iconos sobre los personajes del suceso (variable waveEnd). Deja EXACTAMENTE 2 frases (una por hueco, en este orden). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "waveEnd": [
+      {"es": "¡Otra, otra!", "en": "Encore!"},
+      {"es": "¡Qué grada!", "en": "What a crowd!"}
+    ],
+    "_waveStop": "Frases del suceso «pe_ola»: salen en globos o iconos sobre los personajes del suceso (variable waveStop). Deja EXACTAMENTE 3 frases (una por hueco, en este orden). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "waveStop": [
+      {"es": "¡Eh!", "en": "Hey!"},
+      {"es": "¿Y ese?", "en": "What about him?"},
+      {"es": "¡Se ha caído uno!", "en": "Someone went down!"}
+    ],
+    "_waveUp": "Frases del suceso «pe_ola»: salen en globos o iconos sobre los personajes del suceso (variable waveUp). Deja EXACTAMENTE 3 frases (una por hueco, en este orden). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "waveUp": [
+      {"es": "¡Uoooh!", "en": "Whoooa!"},
+      {"es": "¡Eeeeh!", "en": "Heeeey!"},
+      {"es": "¡Arriba!", "en": "Up you go!"}
+    ]
+  },
+  "pe_painter": {
+    "_ayuda": "Frases de los sucesos de fiesta definidos en el fichero de código pe_painter.go (animales, guardias, vendedores, juegos, escenas de la calle...). Cada grupo es una variable del código.",
+    "_pntrDownLines": "Frases del suceso «pe_painter»: salen en globos o iconos sobre los personajes del suceso (variable pntrDownLines). Deja EXACTAMENTE 2 frases (una por hueco, en este orden). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "pntrDownLines": [
+      {"es": "Mañana la segunda mano", "en": "Second coat tomorrow"},
+      {"es": "Listo. Ni una gota fuera", "en": "Done. Not a drop spilled"}
+    ],
+    "_pntrFallLines": "Frases del suceso «pe_painter»: salen en globos o iconos sobre los personajes del suceso (variable pntrFallLines). Deja EXACTAMENTE 2 frases (una por hueco, en este orden). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "pntrFallLines": [
+      {"es": "¡Uaaah!", "en": "Whoaaa!"},
+      {"es": "¡La escaleraaa!", "en": "My ladderrr!"}
+    ],
+    "_pntrLines": "Frases del suceso «pe_painter»: salen en globos o iconos sobre los personajes del suceso (variable pntrLines). Deja EXACTAMENTE 5 frases (una por hueco, en este orden). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "pntrLines": [
+      {"es": "Un poco más a la izquierda...", "en": "A bit more to the left..."},
+      {"es": "Esta pared quedará preciosa", "en": "This wall will look lovely"},
+      {"es": "¡Cuidado con el bote!", "en": "Mind the paint pot!"},
+      {"es": "Pintura fresca, ¿eh?", "en": "Wet paint, OK?"},
+      {"es": "No me mováis la escalera", "en": "Don't wobble my ladder"}
+    ],
+    "_pntrSeeLines": "Frases del suceso «pe_painter»: salen en globos o iconos sobre los personajes del suceso (variable pntrSeeLines). Deja EXACTAMENTE 2 frases (una por hueco, en este orden). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "pntrSeeLines": [
+      {"es": "¡El pintor se ha caído!", "en": "The painter fell!"},
+      {"es": "¡Qué golpe!", "en": "What a crash!"}
+    ]
+  },
+  "pe_parejas": {
+    "_ayuda": "Frases de los sucesos de fiesta definidos en el fichero de código pe_parejas.go (animales, guardias, vendedores, juegos, escenas de la calle...). Cada grupo es una variable del código.",
+    "_coupleAlone": "Frases del suceso «pe_parejas»: salen en globos o iconos sobre los personajes del suceso (variable coupleAlone). Deja EXACTAMENTE 2 frases (una por hueco, en este orden). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "coupleAlone": [
+      {"es": "¿Cariño?", "en": "Honey?"},
+      {"es": "¿Dónde te has ido?", "en": "Where did you go?"}
+    ],
+    "_coupleCall": "Frases del suceso «pe_parejas»: salen en globos o iconos sobre los personajes del suceso (variable coupleCall). Deja EXACTAMENTE 3 frases (una por hueco, en este orden). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "coupleCall": [
+      {"es": "¡Ahora una lenta!", "en": "Now a slow one!"},
+      {"es": "¡Las parejas a la pista!", "en": "Couples to the floor!"},
+      {"es": "Esta va por los enamorados", "en": "This one's for the lovebirds"}
+    ],
+    "_coupleCry": "Frases del suceso «pe_parejas»: salen en globos o iconos sobre los personajes del suceso (variable coupleCry). Deja EXACTAMENTE 3 frases (una por hueco, en este orden). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "coupleCry": [
+      {"es": "¡NOOOO!", "en": "NOOOO!"},
+      {"es": "Snif... ¡no me dejes!", "en": "Sniff... don't leave me!"},
+      {"es": "¡Mi amor!", "en": "My love!"}
+    ],
+    "_coupleSweet": "Frases del suceso «pe_parejas»: salen en globos o iconos sobre los personajes del suceso (variable coupleSweet). Deja EXACTAMENTE 5 frases (una por hueco, en este orden). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "coupleSweet": [
+      {"es": "Qué bien bailas", "en": "You dance so well"},
+      {"es": "No me pises...", "en": "Don't step on me..."},
+      {"es": "Te quiero", "en": "I love you"},
+      {"es": "¿Bailamos otra?", "en": "One more dance?"},
+      "Mmm..."
+    ],
+    "_coupleWatch": "Frases del suceso «pe_parejas»: salen en globos o iconos sobre los personajes del suceso (variable coupleWatch). Deja EXACTAMENTE 4 frases (una por hueco, en este orden). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "coupleWatch": [
+      {"es": "¡Qué bonito!", "en": "How pretty!"},
+      {"es": "Ay, el amor...", "en": "Ah, love..."},
+      {"es": "¡Que se besen!", "en": "Kiss, kiss!"},
+      {"es": "Yo no tengo pareja...", "en": "I've got no one to dance with..."}
+    ]
+  },
+  "pe_pelea": {
+    "_ayuda": "Frases de los sucesos de fiesta definidos en el fichero de código pe_pelea.go (animales, guardias, vendedores, juegos, escenas de la calle...). Cada grupo es una variable del código.",
+    "_peleaCalm": "Frases del suceso «pe_pelea»: salen en globos o iconos sobre los personajes del suceso (variable peleaCalm). Deja EXACTAMENTE 4 frases (una por hueco, en este orden). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "peleaCalm": [
+      {"es": "Vale, vale... ya está", "en": "OK, OK... that's it"},
+      {"es": "Bueno, perdona", "en": "Well, sorry"},
+      {"es": "¿Amigos?", "en": "Friends?"},
+      {"es": "Ya me había cansado", "en": "I was getting tired anyway"}
+    ],
+    "_peleaCrowd": "Frases del suceso «pe_pelea»: salen en globos o iconos sobre los personajes del suceso (variable peleaCrowd). Deja EXACTAMENTE 5 frases (una por hueco, en este orden). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "peleaCrowd": [
+      {"es": "¡Pelea, pelea!", "en": "Fight, fight!"},
+      {"es": "¡Uuuh!", "en": "Ooooh!"},
+      {"es": "¡Separadlos!", "en": "Break it up!"},
+      {"es": "¡Dale!", "en": "Go on!"},
+      {"es": "¡Que alguien haga algo!", "en": "Somebody do something!"}
+    ],
+    "_peleaDead": "Frases del suceso «pe_pelea»: salen en globos o iconos sobre los personajes del suceso (variable peleaDead). Deja EXACTAMENTE 2 frases (una por hueco, en este orden). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "peleaDead": [
+      {"es": "¡Se le ha ido la mano!", "en": "That got way out of hand!"},
+      {"es": "Una pelea ha acabado muy mal", "en": "A fight has ended very badly"}
+    ],
+    "_peleaDown": "Frases del suceso «pe_pelea»: salen en globos o iconos sobre los personajes del suceso (variable peleaDown). Deja EXACTAMENTE 2 frases (una por hueco, en este orden). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "peleaDown": [
+      {"es": "¡K.O.!", "en": "K.O.!"},
+      {"es": "Veo pajaritos...", "en": "I'm seeing birdies..."}
+    ],
+    "_peleaHit": "Frases del suceso «pe_pelea»: salen en globos o iconos sobre los personajes del suceso (variable peleaHit). Deja EXACTAMENTE 5 frases (una por hueco, en este orden). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "peleaHit": [
+      {"es": "¡Toma!", "en": "Take that!"},
+      {"es": "¡Ay!", "en": "Ouch!"},
+      {"es": "¡Pum!", "en": "Pow!"},
+      {"es": "¡Au!", "en": "Ow!"},
+      {"es": "¡Zas!", "en": "Whack!"}
+    ],
+    "_peleaShout": "Frases del suceso «pe_pelea»: salen en globos o iconos sobre los personajes del suceso (variable peleaShout). Deja EXACTAMENTE 8 frases (una por hueco, en este orden). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "peleaShout": [
+      {"es": "¿Qué miras?", "en": "What are you looking at?"},
+      {"es": "¡Repite eso!", "en": "Say that again!"},
+      {"es": "¡Esa era MI copa!", "en": "That was MY drink!"},
+      {"es": "¡Me has pisado!", "en": "You stepped on me!"},
+      {"es": "¡Tú a mí no me hablas así!", "en": "Don't you talk to me like that!"},
+      {"es": "¡Fuera de mi pista!", "en": "Get off my dance floor!"},
+      {"es": "¿Tienes algún problema?", "en": "Got a problem?"},
+      {"es": "¡Has empezado tú!", "en": "You started it!"}
+    ],
+    "_peleaStop": "Frases del suceso «pe_pelea»: salen en globos o iconos sobre los personajes del suceso (variable peleaStop). Deja EXACTAMENTE 2 frases (una por hueco, en este orden). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "peleaStop": [
+      {"es": "¡Paz!", "en": "Peace!"},
+      {"es": "Gracias por separarnos", "en": "Thanks for pulling us apart"}
+    ],
+    "_pevRunAway": "Frases del suceso «pe_pelea»: salen en globos o iconos sobre los personajes del suceso (variable pevRunAway). Deja EXACTAMENTE 3 frases (una por hueco, en este orden). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "pevRunAway": [
+      {"es": "¡AAAH!", "en": "AAAH!"},
+      {"es": "¡CORRE!", "en": "RUN!"},
+      {"es": "¡Al suelo!", "en": "Get down!"}
+    ]
+  },
+  "pe_petting": {
+    "_ayuda": "Frases de los sucesos de fiesta definidos en el fichero de código pe_petting.go (animales, guardias, vendedores, juegos, escenas de la calle...). Cada grupo es una variable del código.",
+    "_petAnCat": "Frases del suceso «pe_petting»: salen en globos o iconos sobre los personajes del suceso (variable petAnCat). Deja EXACTAMENTE 2 frases (una por hueco, en este orden). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "petAnCat": [
+      {"es": "*rrrrrr*", "en": "*purrrrr*"},
+      {"es": "*ronronea*", "en": "*purrs*"}
+    ],
+    "_petAnDog": "Frases del suceso «pe_petting»: salen en globos o iconos sobre los personajes del suceso (variable petAnDog). Deja EXACTAMENTE 2 frases (una por hueco, en este orden). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "petAnDog": [
+      {"es": "*mueve la cola*", "en": "*wags its tail*"},
+      {"es": "*jadea feliz*", "en": "*pants happily*"}
+    ],
+    "_petAnHorse": "Frases del suceso «pe_petting»: salen en globos o iconos sobre los personajes del suceso (variable petAnHorse). Deja EXACTAMENTE 2 frases (una por hueco, en este orden). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "petAnHorse": [
+      {"es": "*relincha bajito*", "en": "*soft neigh*"},
+      {"es": "*hiii...*", "en": "*neeeigh...*"}
+    ],
+    "_petLinesCat": "Frases del suceso «pe_petting»: salen en globos o iconos sobre los personajes del suceso (variable petLinesCat). Deja EXACTAMENTE 4 frases (una por hueco, en este orden). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "petLinesCat": [
+      {"es": "Michi, michi...", "en": "Kitty, kitty..."},
+      {"es": "Qué suave eres", "en": "You're so soft"},
+      {"es": "¡Hola, gatito!", "en": "Hi, kitty!"},
+      {"es": "¿Me dejas, minino?", "en": "May I, puss?"}
+    ],
+    "_petLinesDog": "Frases del suceso «pe_petting»: salen en globos o iconos sobre los personajes del suceso (variable petLinesDog). Deja EXACTAMENTE 4 frases (una por hueco, en este orden). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "petLinesDog": [
+      {"es": "¿Quién es un perro bueno?", "en": "Who's a good dog?"},
+      {"es": "¡Hola, bonito!", "en": "Hello, cutie!"},
+      {"es": "Qué orejitas...", "en": "Look at those ears..."},
+      {"es": "¡Toma mimos!", "en": "Cuddles for you!"}
+    ],
+    "_petLinesHorse": "Frases del suceso «pe_petting»: salen en globos o iconos sobre los personajes del suceso (variable petLinesHorse). Deja EXACTAMENTE 3 frases (una por hueco, en este orden). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "petLinesHorse": [
+      {"es": "Tranquilo, caballito", "en": "Easy, little horse"},
+      {"es": "¡Qué crin tan bonita!", "en": "What a lovely mane!"},
+      {"es": "Sooo, bonito, sooo", "en": "Whoa, boy, whoa"}
+    ]
+  },
+  "pe_philosopher": {
+    "_ayuda": "Frases de los sucesos de fiesta definidos en el fichero de código pe_philosopher.go (animales, guardias, vendedores, juegos, escenas de la calle...). Cada grupo es una variable del código.",
+    "_philoLines": "Frases del suceso «pe_philosopher»: salen en globos o iconos sobre los personajes del suceso (variable philoLines). Deja EXACTAMENTE 24 frases (una por hueco, en este orden). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "philoLines": [
+      {"es": "¿Y si el DJ somos todos?", "en": "What if we are all the DJ?"},
+      {"es": "La barra no existe; la sed sí", "en": "The bar doesn't exist; thirst does"},
+      {"es": "Si bailo solo, ¿bailo o me caigo?", "en": "If I dance alone, do I dance or fall?"},
+      {"es": "El hielo es agua que se ha puesto seria", "en": "Ice is water that got serious"},
+      {"es": "Somos polvo de estrellas con resaca", "en": "We are stardust with a hangover"},
+      {"es": "El vaso no está vacío: está pensando", "en": "The glass isn't empty: it's thinking"},
+      {"es": "¿Quién fue primero, la fiesta o el ruido?", "en": "Which came first, the party or the noise?"},
+      {"es": "Si nadie escucha, ¿suena la música?", "en": "If nobody listens, does the music play?"},
+      {"es": "El tiempo es un círculo... como el hielo", "en": "Time is a circle... like the ice"},
+      {"es": "Los espejos de la disco saben demasiado", "en": "The disco mirrors know too much"},
+      {"es": "La vida es un canapé: se acaba rápido", "en": "Life is a canapé: it's gone fast"},
+      {"es": "¿Y si la luna se ha ido de fiesta sin mí?", "en": "What if the moon went partying without me?"},
+      {"es": "El silencio es música que no se invitó", "en": "Silence is music that wasn't invited"},
+      {"es": "Todos somos el último invitado de alguien", "en": "We are all somebody's last guest"},
+      {"es": "La resaca es el universo cobrando", "en": "A hangover is the universe collecting"},
+      {"es": "El camarero es el verdadero filósofo", "en": "The waiter is the real philosopher"},
+      {"es": "Nadie baila dos veces en el mismo suelo", "en": "Nobody dances twice on the same floor"},
+      {"es": "Beber es pensar con más ganas", "en": "Drinking is thinking with more feeling"},
+      {"es": "Hay un universo en cada burbuja", "en": "There is a universe in every bubble"},
+      {"es": "¿Y si el baño me está esperando a mí?", "en": "What if the toilet is waiting for me?"},
+      {"es": "Cada confeti fue un sueño en rosa", "en": "Every confetti was a dream in pink"},
+      {"es": "La noche es joven; yo, un poco menos", "en": "The night is young; I, a bit less"},
+      {"es": "Nunca sabrás cuántos bailamos de verdad", "en": "You'll never know how many of us really dance"},
+      {"es": "La cuenta es lo único que nunca baila", "en": "The bill is the only thing that never dances"}
+    ],
+    "_philoNods": "Frases del suceso «pe_philosopher»: salen en globos o iconos sobre los personajes del suceso (variable philoNods). Deja EXACTAMENTE 6 frases (una por hueco, en este orden). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "philoNods": [
+      {"es": "Ajá...", "en": "Uh-huh..."},
+      {"es": "Qué profundo", "en": "So deep"},
+      {"es": "Hmm, totalmente", "en": "Hmm, totally"},
+      {"es": "Ya, ya.", "en": "Yeah, yeah."},
+      {"es": "Tiene razón", "en": "He has a point"},
+      "..."
+    ]
+  },
+  "pe_photo": {
+    "_ayuda": "Frases de los sucesos de fiesta definidos en el fichero de código pe_photo.go (animales, guardias, vendedores, juegos, escenas de la calle...). Cada grupo es una variable del código.",
+    "_photoAfterLines": "Frases del suceso «pe_photo»: salen en globos o iconos sobre los personajes del suceso (variable photoAfterLines). Deja EXACTAMENTE 3 frases (una por hueco, en este orden). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "photoAfterLines": [
+      {"es": "¡Preciosos!", "en": "Gorgeous!"},
+      {"es": "¡Qué fotón!", "en": "What a shot!"},
+      {"es": "Esta sale en portada", "en": "This one's front page"}
+    ],
+    "_photoAskLines": "Frases del suceso «pe_photo»: salen en globos o iconos sobre los personajes del suceso (variable photoAskLines). Deja EXACTAMENTE 4 frases (una por hueco, en este orden). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "photoAskLines": [
+      {"es": "¡Una foto, por favor!", "en": "A photo, please!"},
+      {"es": "¡Juntaos un poco!", "en": "Squeeze in a bit!"},
+      {"es": "¡Para el álbum!", "en": "For the album!"},
+      {"es": "¡Mirad aquí!", "en": "Look over here!"}
+    ],
+    "_photoCheese": "Frases del suceso «pe_photo»: salen en globos o iconos sobre los personajes del suceso (variable photoCheese). Deja EXACTAMENTE 3 frases (una por hueco, en este orden). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "photoCheese": [
+      {"es": "¡Patata!", "en": "Cheese!"},
+      {"es": "¡Decid patata!", "en": "Say cheese!"},
+      {"es": "¡Sonreíd!", "en": "Smile!"}
+    ],
+    "_photoFlashLine": "Frases del suceso «pe_photo»: salen en globos o iconos sobre los personajes del suceso (variable photoFlashLine). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "photoFlashLine": [
+      {"es": "¡Flash!", "en": "Flash!"}
+    ],
+    "_photoGroupLines": "Frases del suceso «pe_photo»: salen en globos o iconos sobre los personajes del suceso (variable photoGroupLines). Deja EXACTAMENTE 3 frases (una por hueco, en este orden). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "photoGroupLines": [
+      {"es": "¿Salgo bien?", "en": "Do I look good?"},
+      {"es": "¡Mi lado bueno!", "en": "My good side!"},
+      {"es": "¡Patataaa!", "en": "Cheeeese!"}
+    ]
+  },
+  "pe_pogo": {
+    "_ayuda": "Frases de los sucesos de fiesta definidos en el fichero de código pe_pogo.go (animales, guardias, vendedores, juegos, escenas de la calle...). Cada grupo es una variable del código.",
+    "_pogoCrowd": "Frases del suceso «pe_pogo»: salen en globos o iconos sobre los personajes del suceso (variable pogoCrowd). Deja EXACTAMENTE 4 frases (una por hueco, en este orden). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "pogoCrowd": [
+      {"es": "¡Qué locos!", "en": "They're nuts!"},
+      {"es": "Yo no me meto ahí", "en": "I'm not going in there"},
+      {"es": "¡Dale!", "en": "Go on!"},
+      {"es": "¡Uooo!", "en": "Woooo!"}
+    ],
+    "_pogoFall": "Frases del suceso «pe_pogo»: salen en globos o iconos sobre los personajes del suceso (variable pogoFall). Deja EXACTAMENTE 3 frases (una por hueco, en este orden). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "pogoFall": [
+      {"es": "¡Ay, mi espalda!", "en": "Ow, my back!"},
+      {"es": "¡Hombre al suelo!", "en": "Man down!"},
+      {"es": "¡Arriba, colega!", "en": "Up you get, mate!"}
+    ],
+    "_pogoOpen": "Frases del suceso «pe_pogo»: salen en globos o iconos sobre los personajes del suceso (variable pogoOpen). Deja EXACTAMENTE 3 frases (una por hueco, en este orden). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "pogoOpen": [
+      {"es": "¡Eh! ¿Qué ha pasado?", "en": "Hey! What happened?"},
+      {"es": "¡Abrid el círculo!", "en": "Open the circle!"},
+      {"es": "¡Para, para!", "en": "Stop, stop!"}
+    ],
+    "_pogoShout": "Frases del suceso «pe_pogo»: salen en globos o iconos sobre los personajes del suceso (variable pogoShout). Deja EXACTAMENTE 5 frases (una por hueco, en este orden). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "pogoShout": [
+      {"es": "¡Oi, oi, oi!", "en": "Oi, oi, oi!"},
+      {"es": "¡Más fuerte!", "en": "Harder!"},
+      {"es": "¡Hey, hey!", "en": "Hey, hey!"},
+      {"es": "¡Arriba esas manos!", "en": "Hands up!"},
+      {"es": "¡Pogo!", "en": "Mosh!"}
+    ],
+    "_pogoStart": "Frases del suceso «pe_pogo»: salen en globos o iconos sobre los personajes del suceso (variable pogoStart). Deja EXACTAMENTE 3 frases (una por hueco, en este orden). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "pogoStart": [
+      {"es": "¡POGO, POGO!", "en": "MOSH, MOSH!"},
+      {"es": "¡Que empiece el pogo!", "en": "Let the mosh pit begin!"},
+      {"es": "¡A saltar todos!", "en": "Everybody jump!"}
+    ]
+  },
+  "pe_poker": {
+    "_ayuda": "Frases de los sucesos de fiesta definidos en el fichero de código pe_poker.go (animales, guardias, vendedores, juegos, escenas de la calle...). Cada grupo es una variable del código.",
+    "_pkrBetLines": "Frases del suceso «pe_poker»: salen en globos o iconos sobre los personajes del suceso (variable pkrBetLines). Deja EXACTAMENTE 6 frases (una por hueco, en este orden). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "pkrBetLines": [
+      {"es": "Subo diez", "en": "Raise ten"},
+      {"es": "Lo veo", "en": "I'll call"},
+      {"es": "Paso", "en": "Check"},
+      {"es": "Voy con todo", "en": "All in"},
+      {"es": "Me retiro", "en": "I fold"},
+      {"es": "Cinco más", "en": "Five more"}
+    ],
+    "_pkrBluffLines": "Frases del suceso «pe_poker»: salen en globos o iconos sobre los personajes del suceso (variable pkrBluffLines). Deja EXACTAMENTE 3 frases (una por hueco, en este orden). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "pkrBluffLines": [
+      {"es": "Llevo una mano de escándalo", "en": "I've got a monster hand"},
+      {"es": "Ni pestañeo", "en": "Not even blinking"},
+      {"es": "Yo no me tiro faroles", "en": "I never bluff"}
+    ],
+    "_pkrBreakLines": "Frases del suceso «pe_poker»: salen en globos o iconos sobre los personajes del suceso (variable pkrBreakLines). Deja EXACTAMENTE 3 frases (una por hueco, en este orden). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "pkrBreakLines": [
+      {"es": "¡Se acabó la partida!", "en": "Game over, folks!"},
+      {"es": "¡Dejad las cartas!", "en": "Drop the cards!"},
+      {"es": "¡AAAH!", "en": "AAAH!"}
+    ],
+    "_pkrCallLines": "Frases del suceso «pe_poker»: salen en globos o iconos sobre los personajes del suceso (variable pkrCallLines). Deja EXACTAMENTE 3 frases (una por hueco, en este orden). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "pkrCallLines": [
+      {"es": "¡Va de farol!", "en": "He's bluffing!"},
+      {"es": "No me lo creo", "en": "I don't buy it"},
+      {"es": "Ese tic te delata", "en": "That twitch gives you away"}
+    ],
+    "_pkrDealLines": "Frases del suceso «pe_poker»: salen en globos o iconos sobre los personajes del suceso (variable pkrDealLines). Deja EXACTAMENTE 4 frases (una por hueco, en este orden). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "pkrDealLines": [
+      {"es": "Reparto yo", "en": "I'll deal"},
+      {"es": "Hagan sus apuestas", "en": "Place your bets"},
+      {"es": "Nueva mano", "en": "New hand"},
+      {"es": "Cortad, que barajo", "en": "Cut, I'm shuffling"}
+    ],
+    "_pkrEndLines": "Frases del suceso «pe_poker»: salen en globos o iconos sobre los personajes del suceso (variable pkrEndLines). Deja EXACTAMENTE 3 frases (una por hueco, en este orden). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "pkrEndLines": [
+      {"es": "Buena partida", "en": "Good game"},
+      {"es": "La próxima, revancha", "en": "Rematch next time"},
+      {"es": "Me voy con las ganancias", "en": "I'm off with my winnings"}
+    ],
+    "_pkrLoseLines": "Frases del suceso «pe_poker»: salen en globos o iconos sobre los personajes del suceso (variable pkrLoseLines). Deja EXACTAMENTE 4 frases (una por hueco, en este orden). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "pkrLoseLines": [
+      {"es": "¡Otra vez!", "en": "Again!"},
+      {"es": "Las cartas me odian", "en": "The cards hate me"},
+      {"es": "¿Quién ha barajado?", "en": "Who shuffled this?"},
+      {"es": "Qué suerte tienes...", "en": "Lucky you..."}
+    ],
+    "_pkrQuitLines": "Frases del suceso «pe_poker»: salen en globos o iconos sobre los personajes del suceso (variable pkrQuitLines). Deja EXACTAMENTE 3 frases (una por hueco, en este orden). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "pkrQuitLines": [
+      {"es": "¡Me habéis desplumado!", "en": "You've cleaned me out!"},
+      {"es": "¡Me largo, tramposos!", "en": "I'm out, you cheats!"},
+      {"es": "¡Esto está amañado!", "en": "This game is rigged!"}
+    ],
+    "_pkrWinLines": "Frases del suceso «pe_poker»: salen en globos o iconos sobre los personajes del suceso (variable pkrWinLines). Deja EXACTAMENTE 4 frases (una por hueco, en este orden). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "pkrWinLines": [
+      {"es": "¡Escalera de color!", "en": "Straight flush!"},
+      {"es": "¡Full de reyes!", "en": "Full house, kings!"},
+      {"es": "¡Póker de ases!", "en": "Four aces!"},
+      {"es": "¡Toma ya!", "en": "Boom!"}
+    ]
+  },
+  "pe_sackrace": {
+    "_ayuda": "Frases de los sucesos de fiesta definidos en el fichero de código pe_sackrace.go (animales, guardias, vendedores, juegos, escenas de la calle...). Cada grupo es una variable del código.",
+    "_sackCheer": "Frases del suceso «pe_sackrace»: salen en globos o iconos sobre los personajes del suceso (variable sackCheer). Deja EXACTAMENTE 4 frases (una por hueco, en este orden). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "sackCheer": [
+      {"es": "¡Salto, salto, salto!", "en": "Hop, hop, hop!"},
+      {"es": "¡Vamos, vamos!", "en": "Go, go, go!"},
+      {"es": "¡Corre, saco de patatas!", "en": "Run, you sack of spuds!"},
+      {"es": "¡Que te pillan!", "en": "They're catching up!"}
+    ],
+    "_sackFallL": "Frases del suceso «pe_sackrace»: salen en globos o iconos sobre los personajes del suceso (variable sackFallL). Deja EXACTAMENTE 3 frases (una por hueco, en este orden). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "sackFallL": [
+      {"es": "¡Ay, mi saco!", "en": "Ouch, my sack!"},
+      {"es": "¡Me he tropezado!", "en": "I tripped!"},
+      {"es": "¡Esto no vale!", "en": "That doesn't count!"}
+    ],
+    "_sackJoin": "Frases del suceso «pe_sackrace»: salen en globos o iconos sobre los personajes del suceso (variable sackJoin). Deja EXACTAMENTE 3 frases (una por hueco, en este orden). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "sackJoin": [
+      {"es": "¡Carrera de sacos!", "en": "Sack race!"},
+      {"es": "¡Yo me apunto!", "en": "Count me in!"},
+      {"es": "¡Esta la gano yo!", "en": "This one's mine!"}
+    ],
+    "_sackLaugh": "Frases del suceso «pe_sackrace»: salen en globos o iconos sobre los personajes del suceso (variable sackLaugh). Deja EXACTAMENTE 2 frases (una por hueco, en este orden). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "sackLaugh": [
+      {"es": "¡JAJAJA!", "en": "HAHAHA!"},
+      {"es": "¡Se ha comido el suelo!", "en": "He kissed the floor!"}
+    ],
+    "_sackLoseL": "Frases del suceso «pe_sackrace»: salen en globos o iconos sobre los personajes del suceso (variable sackLoseL). Deja EXACTAMENTE 4 frases (una por hueco, en este orden). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "sackLoseL": [
+      {"es": "¡Me ha empujado!", "en": "He pushed me!"},
+      {"es": "¡Revancha!", "en": "Rematch!"},
+      {"es": "¡Casi!", "en": "So close!"},
+      {"es": "¡Mi saco tenía un agujero!", "en": "My sack had a hole!"}
+    ],
+    "_sackReady": "Frases del suceso «pe_sackrace»: salen en globos o iconos sobre los personajes del suceso (variable sackReady). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "sackReady": [
+      {"es": "¡Preparados, listos, ya!", "en": "Ready, steady, go!"}
+    ],
+    "_sackShock": "Frases del suceso «pe_sackrace»: salen en globos o iconos sobre los personajes del suceso (variable sackShock). Deja EXACTAMENTE 2 frases (una por hueco, en este orden). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "sackShock": [
+      {"es": "¡¿Qué ha pasado?!", "en": "What just happened?!"},
+      {"es": "¡Parad la carrera!", "en": "Stop the race!"}
+    ],
+    "_sackWinL": "Frases del suceso «pe_sackrace»: salen en globos o iconos sobre los personajes del suceso (variable sackWinL). Deja EXACTAMENTE 3 frases (una por hueco, en este orden). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "sackWinL": [
+      {"es": "¡He ganado!", "en": "I won!"},
+      {"es": "¡Campeón del saco!", "en": "Sack champion!"},
+      {"es": "¡Soy un canguro!", "en": "I'm a kangaroo!"}
+    ]
+  },
+  "pe_skaters": {
+    "_ayuda": "Frases de los sucesos de fiesta definidos en el fichero de código pe_skaters.go (animales, guardias, vendedores, juegos, escenas de la calle...). Cada grupo es una variable del código.",
+    "_skBrag": "Frases del suceso «pe_skaters»: salen en globos o iconos sobre los personajes del suceso (variable skBrag). Deja EXACTAMENTE 5 frases (una por hueco, en este orden). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "skBrag": [
+      {"es": "¡Mirad esto!", "en": "Look at this!"},
+      {"es": "¡Triple axel!", "en": "Triple axel!"},
+      {"es": "¡Soy un cisne!", "en": "I'm a swan!"},
+      {"es": "¡Y sin manos!", "en": "And no hands!"},
+      {"es": "¡Puntuación perfecta!", "en": "Perfect score!"}
+    ],
+    "_skFall": "Frases del suceso «pe_skaters»: salen en globos o iconos sobre los personajes del suceso (variable skFall). Deja EXACTAMENTE 5 frases (una por hueco, en este orden). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "skFall": [
+      {"es": "¡Ay, mi cola!", "en": "Ouch, my tailbone!"},
+      {"es": "¡Whoaaa!", "en": "Whoaaa!"},
+      {"es": "¡PUM! Estoy bien...", "en": "BANG! I'm fine..."},
+      {"es": "¡El hielo me odia!", "en": "The ice hates me!"},
+      {"es": "¡Cuidado!", "en": "Watch out!"}
+    ]
+  },
+  "pe_sleepguard": {
+    "_ayuda": "Frases de los sucesos de fiesta definidos en el fichero de código pe_sleepguard.go (animales, guardias, vendedores, juegos, escenas de la calle...). Cada grupo es una variable del código.",
+    "_sleepWakeLines": "Frases del suceso «pe_sleepguard»: salen en globos o iconos sobre los personajes del suceso (variable sleepWakeLines). Deja EXACTAMENTE 3 frases (una por hueco, en este orden). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "sleepWakeLines": [
+      {"es": "¡Eh!", "en": "Hey!"},
+      {"es": "¡Eh! ¿Quién anda ahí?", "en": "Hey! Who goes there?"},
+      {"es": "¡No estaba durmiendo!", "en": "I wasn't sleeping!"}
+    ]
+  },
+  "pe_statue": {
+    "_ayuda": "Frases de los sucesos de fiesta definidos en el fichero de código pe_statue.go (animales, guardias, vendedores, juegos, escenas de la calle...). Cada grupo es una variable del código.",
+    "_statueLines": "Frases del suceso «pe_statue»: salen en globos o iconos sobre los personajes del suceso (variable statueLines). Deja EXACTAMENTE 6 frases (una por hueco, en este orden). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "statueLines": [
+      {"es": "¡AAAH! ¡Se ha movido!", "en": "AAAH! It moved!"},
+      {"es": "¡Qué susto!", "en": "What a fright!"},
+      {"es": "¡Está vivo!", "en": "It's alive!"},
+      {"es": "¡Mamá!", "en": "Mommy!"},
+      {"es": "¡Una estatua viva!", "en": "A living statue!"},
+      {"es": "¡Qué quieto está!", "en": "He's so still!"}
+    ]
+  },
+  "pe_suitcase": {
+    "_ayuda": "Frases de los sucesos de fiesta definidos en el fichero de código pe_suitcase.go (animales, guardias, vendedores, juegos, escenas de la calle...). Cada grupo es una variable del código.",
+    "_suitcaseCrowd": "Frases del suceso «pe_suitcase»: salen en globos o iconos sobre los personajes del suceso (variable suitcaseCrowd). Deja EXACTAMENTE 6 frases (una por hueco, en este orden). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "suitcaseCrowd": [
+      {"es": "¡JAJAJA!", "en": "HAHAHA!"},
+      {"es": "¡Cuac!", "en": "Quack!"},
+      {"es": "¡Qué bonito!", "en": "How pretty!"},
+      {"es": "¡Billetes!", "en": "Money!"},
+      {"es": "¡Tarta!", "en": "Cake!"},
+      {"es": "¡Hala!", "en": "Whoa!"}
+    ],
+    "_suitcaseLines": "Frases del suceso «pe_suitcase»: salen en globos o iconos sobre los personajes del suceso (variable suitcaseLines). Deja EXACTAMENTE 4 frases (una por hueco, en este orden). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "suitcaseLines": [
+      {"es": "Vuelvo enseguida...", "en": "Back in a minute..."},
+      {"es": "¿Y mi maleta?", "en": "Where's my suitcase?"},
+      {"es": "¡Aquí estaba!", "en": "There it is!"},
+      {"es": "¡Mi maleta! ¿Quién la ha abierto?", "en": "My suitcase! Who opened it?"}
+    ],
+    "_suitcaseSay": "Frases del suceso «pe_suitcase»: salen en globos o iconos sobre los personajes del suceso (variable suitcaseSay). Deja EXACTAMENTE 8 frases (una por hueco, en este orden). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "suitcaseSay": [
+      {"es": "Maleta: ¡un fajo de puntos!", "en": "Suitcase: a wad of points!"},
+      {"es": "Maleta: ¡un pato de goma! Cuac", "en": "Suitcase: a rubber duck! Quack"},
+      {"es": "Maleta: ¡confeti para todos!", "en": "Suitcase: confetti for everyone!"},
+      {"es": "Maleta: ¡billetes por el aire!", "en": "Suitcase: banknotes in the air!"},
+      {"es": "Maleta: ¡una tarta entera!", "en": "Suitcase: a whole cake!"},
+      {"es": "Maleta: ¡un gorro de fiesta!", "en": "Suitcase: a party hat!"},
+      {"es": "Maleta: ¡algo útil dentro!", "en": "Suitcase: something useful inside!"},
+      {"es": "Maleta: solo calcetines sucios...", "en": "Suitcase: just dirty socks..."}
+    ]
+  },
+  "pe_tablehide": {
+    "_ayuda": "Frases de los sucesos de fiesta definidos en el fichero de código pe_tablehide.go (animales, guardias, vendedores, juegos, escenas de la calle...). Cada grupo es una variable del código.",
+    "_hideLines": "Frases del suceso «pe_tablehide»: salen en globos o iconos sobre los personajes del suceso (variable hideLines). Deja EXACTAMENTE 5 frases (una por hueco, en este orden). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "hideLines": [
+      {"es": "¡Shh!", "en": "Shh!"},
+      {"es": "Silencio...", "en": "Quiet..."},
+      {"es": "No hagas ruido", "en": "Don't make a sound"},
+      {"es": "¡Que no nos vea!", "en": "Don't let him see us!"},
+      {"es": "Aquí no nos ven...", "en": "They can't see us here..."}
+    ],
+    "_hideOutLines": "Frases del suceso «pe_tablehide»: salen en globos o iconos sobre los personajes del suceso (variable hideOutLines). Deja EXACTAMENTE 3 frases (una por hueco, en este orden). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "hideOutLines": [
+      {"es": "Uf... ¿ya pasó?", "en": "Phew... is it over?"},
+      {"es": "Creo que ya se fue", "en": "I think he's gone"},
+      {"es": "Qué susto...", "en": "What a scare..."}
+    ]
+  },
+  "pe_tiroteo": {
+    "_ayuda": "Frases de los sucesos de fiesta definidos en el fichero de código pe_tiroteo.go (animales, guardias, vendedores, juegos, escenas de la calle...). Cada grupo es una variable del código.",
+    "_tiroCrowd": "Frases del suceso «pe_tiroteo»: salen en globos o iconos sobre los personajes del suceso (variable tiroCrowd). Deja EXACTAMENTE 3 frases (una por hueco, en este orden). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "tiroCrowd": [
+      {"es": "¡Que lleva pistola!", "en": "He's got a gun!"},
+      {"es": "¡Todos al suelo!", "en": "Everybody down!"},
+      {"es": "¡Llamad a la policía!", "en": "Call the police!"}
+    ],
+    "_tiroEnd": "Frases del suceso «pe_tiroteo»: salen en globos o iconos sobre los personajes del suceso (variable tiroEnd). Deja EXACTAMENTE 2 frases (una por hueco, en este orden). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "tiroEnd": [
+      {"es": "¡Tiroteo en la fiesta!", "en": "Shoot-out at the party!"},
+      {"es": "Alguien ha caído en el tiroteo", "en": "Somebody went down in the shoot-out"}
+    ],
+    "_tiroShout": "Frases del suceso «pe_tiroteo»: salen en globos o iconos sobre los personajes del suceso (variable tiroShout). Deja EXACTAMENTE 4 frases (una por hueco, en este orden). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "tiroShout": [
+      {"es": "¡Tú otra vez!", "en": "You again!"},
+      {"es": "¡Esta fiesta es pequeña para los dos!", "en": "This party ain't big enough for us two!"},
+      {"es": "¡Quieto ahí!", "en": "Freeze!"},
+      {"es": "¡Me debes dinero!", "en": "You owe me money!"}
+    ]
+  },
+  "pe_toiletq": {
+    "_ayuda": "Frases de los sucesos de fiesta definidos en el fichero de código pe_toiletq.go (animales, guardias, vendedores, juegos, escenas de la calle...). Cada grupo es una variable del código.",
+    "_tqCut": "Frases del suceso «pe_toiletq»: salen en globos o iconos sobre los personajes del suceso (variable tqCut). Deja EXACTAMENTE 3 frases (una por hueco, en este orden). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "tqCut": [
+      {"es": "¡Oye!", "en": "Oi!"},
+      {"es": "¡Eh, hay cola!", "en": "Hey, there's a queue!"},
+      {"es": "¡Al final de la cola!", "en": "Back of the queue!"}
+    ],
+    "_tqCutter": "Frases del suceso «pe_toiletq»: salen en globos o iconos sobre los personajes del suceso (variable tqCutter). Deja EXACTAMENTE 2 frases (una por hueco, en este orden). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "tqCutter": [
+      {"es": "¡Solo será un momento!", "en": "It'll only be a moment!"},
+      {"es": "¡Es que me urge mucho!", "en": "It's just very urgent!"}
+    ],
+    "_tqRelief": "Frases del suceso «pe_toiletq»: salen en globos o iconos sobre los personajes del suceso (variable tqRelief). Deja EXACTAMENTE 2 frases (una por hueco, en este orden). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "tqRelief": [
+      {"es": "¡Gracias, qué alivio!", "en": "Thanks, what a relief!"},
+      {"es": "Uf, ahora sí", "en": "Phew, now we're talking"}
+    ],
+    "_tqUrgent": "Frases del suceso «pe_toiletq»: salen en globos o iconos sobre los personajes del suceso (variable tqUrgent). Deja EXACTAMENTE 8 frases (una por hueco, en este orden). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "tqUrgent": [
+      {"es": "¡No aguanto más!", "en": "I can't hold it any longer!"},
+      {"es": "¡Date prisa, por favor!", "en": "Hurry up, please!"},
+      {"es": "¡Esto es una emergencia!", "en": "This is an emergency!"},
+      {"es": "Cruzo las piernas y rezo", "en": "Crossing my legs and praying"},
+      {"es": "¡Tardas un mundo!", "en": "Slower than dial-up!"},
+      {"es": "¿Quién hace tanta cola?", "en": "Who made this queue?"},
+      {"es": "¡Me hago pis!", "en": "I'm bursting!"},
+      {"es": "¡Qué mal momento!", "en": "Terrible timing!"}
+    ]
+  },
+  "pe_tvcrew": {
+    "_ayuda": "Frases de los sucesos de fiesta definidos en el fichero de código pe_tvcrew.go (animales, guardias, vendedores, juegos, escenas de la calle...). Cada grupo es una variable del código.",
+    "_tvLines": "Frases del suceso «pe_tvcrew»: salen en globos o iconos sobre los personajes del suceso (variable tvLines). Deja EXACTAMENTE 16 frases (una por hueco, en este orden). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "tvLines": [
+      {"es": "En directo desde la fiesta...", "en": "Live from the party..."},
+      {"es": "Buenas noches, hay mucho ambiente", "en": "Good evening, great atmosphere here"},
+      {"es": "Les habla su reportero favorito", "en": "Your favourite reporter speaking"},
+      {"es": "Volvemos con ustedes al estudio", "en": "Back to you in the studio"},
+      {"es": "Hay buen ambiente. Y canapés", "en": "Great vibes. And canapés"},
+      {"es": "Nos dicen que todo va con normalidad", "en": "We are told all is perfectly normal"},
+      {"es": "Un momento: ¿eso es un pato?", "en": "One moment: is that a duck?"},
+      {"es": "¡Silencio, estamos en el aire!", "en": "Quiet, we are on air!"},
+      {"es": "Cámara, enfoca la tortilla", "en": "Camera, focus on the omelette"},
+      {"es": "Seguimos sin saber quién invitó al pato", "en": "Still no idea who invited the duck"},
+      {"es": "Dicen que el DJ es sospechoso", "en": "They say the DJ is suspicious"},
+      {"es": "Fuentes bien informadas: no hay fuentes", "en": "Well-informed sources: there are none"},
+      {"es": "Corten, se me ha movido el pelo", "en": "Cut, my hair moved"},
+      {"es": "Estamos en vivo y muy nerviosos", "en": "We are live and very nervous"},
+      {"es": "Esto es periodismo de barra libre", "en": "This is open-bar journalism"},
+      {"es": "¿Algo que declarar? ¡Hola, mamá!", "en": "Anything to declare? Hi, Mum!"}
+    ],
+    "_tvMessLines": "Frases del suceso «pe_tvcrew»: salen en globos o iconos sobre los personajes del suceso (variable tvMessLines). Deja EXACTAMENTE 5 frases (una por hueco, en este orden). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "tvMessLines": [
+      {"es": "Se oyen sirenas. Debe ser fiesta", "en": "Sirens heard. It must be a party"},
+      {"es": "Hay un charco muy sospechoso aquí", "en": "There is a very suspicious puddle here"},
+      {"es": "Todo bajo control... casi todo", "en": "All under control... almost all"},
+      {"es": "La policía no hace declaraciones", "en": "The police make no statements"},
+      {"es": "Nos dicen que alguien se ha ido pronto", "en": "We hear somebody left early"}
+    ],
+    "_tvWaves": "Frases del suceso «pe_tvcrew»: salen en globos o iconos sobre los personajes del suceso (variable tvWaves). Deja EXACTAMENTE 6 frases (una por hueco, en este orden). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "tvWaves": [
+      {"es": "¡Hola, mamá!", "en": "Hi, Mum!"},
+      {"es": "¡Salgo en la tele!", "en": "I'm on TV!"},
+      {"es": "¡Saludad a la cámara!", "en": "Wave at the camera!"},
+      {"es": "¡Mírame, soy famoso!", "en": "Look at me, I'm famous!"},
+      {"es": "¡Hola, abuela!", "en": "Hi, Gran!"},
+      {"es": "¡Un selfi con la cámara!", "en": "A selfie with the camera!"}
+    ]
+  },
+  "pe_vendor": {
+    "_ayuda": "Frases de los sucesos de fiesta definidos en el fichero de código pe_vendor.go (animales, guardias, vendedores, juegos, escenas de la calle...). Cada grupo es una variable del código.",
+    "_vendorBuys": "Frases del suceso «pe_vendor»: salen en globos o iconos sobre los personajes del suceso (variable vendorBuys). Deja EXACTAMENTE 4 frases (una por hueco, en este orden). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "vendorBuys": [
+      {"es": "Churro turbo: ¡corres más unos segundos!", "en": "Turbo churro: you run faster for a bit!"},
+      {"es": "Gorro de fiesta: ¡qué elegancia!", "en": "Party hat: so elegant!"},
+      {"es": "Un globo: ¡que no se te escape!", "en": "A balloon: don't let it fly away!"},
+      {"es": "Limonada: ¡aguante a tope!", "en": "Lemonade: stamina to the max!"}
+    ],
+    "_vendorLines": "Frases del suceso «pe_vendor»: salen en globos o iconos sobre los personajes del suceso (variable vendorLines). Deja EXACTAMENTE 4 frases (una por hueco, en este orden). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "vendorLines": [
+      {"es": "¡Gracias! ¡Que aproveche!", "en": "Thanks! Enjoy!"},
+      {"es": "¡Me voy, que me multan!", "en": "I'm off before I get fined!"},
+      {"es": "¡Vuelva pronto!", "en": "Come back soon!"},
+      {"es": "Comprar (gratis)", "en": "Buy (free)"}
+    ],
+    "_vendorShouts": "Frases del suceso «pe_vendor»: salen en globos o iconos sobre los personajes del suceso (variable vendorShouts). Deja EXACTAMENTE 8 frases (una por hueco, en este orden). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "vendorShouts": [
+      {"es": "¡Churros con wifi!", "en": "Churros with wifi!"},
+      {"es": "¡Helado de croqueta!", "en": "Croquette ice cream!"},
+      {"es": "¡Globos que no vuelan!", "en": "Balloons that don't fly!"},
+      {"es": "¡Limonada de ayer, como nueva!", "en": "Yesterday's lemonade, good as new!"},
+      {"es": "¡Palomitas cuadradas!", "en": "Square popcorn!"},
+      {"es": "¡Pipas sin cáscara y sin pipa!", "en": "Seeds with no shell and no seed!"},
+      {"es": "¡Bocatas invisibles, muy ligeros!", "en": "Invisible sandwiches, very light!"},
+      {"es": "¡Gorros para el confeti!", "en": "Hats for the confetti!"}
+    ]
+  },
+  "pe_visitors": {
+    "_ayuda": "Frases de los sucesos de fiesta definidos en el fichero de código pe_visitors.go (animales, guardias, vendedores, juegos, escenas de la calle...). Cada grupo es una variable del código.",
+    "_visitArrive": "Frases del suceso «pe_visitors»: salen en globos o iconos sobre los personajes del suceso (variable visitArrive). Deja EXACTAMENTE 4 frases (una por hueco, en este orden). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "visitArrive": [
+      {"es": "¡Llega un equipo de baile!", "en": "A dance crew arrives!"},
+      {"es": "¡Una boda entra en la fiesta!", "en": "A wedding walks into the party!"},
+      {"es": "¡Una excursión de turistas!", "en": "A coach trip of tourists!"},
+      {"es": "¡Llega una celebridad con guardaespaldas!", "en": "A celebrity arrives with bodyguards!"}
+    ],
+    "_visitBouquet": "Frases del suceso «pe_visitors»: salen en globos o iconos sobre los personajes del suceso (variable visitBouquet). Deja EXACTAMENTE 5 frases (una por hueco, en este orden). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "visitBouquet": [
+      {"es": "¡Ahí va el ramo!", "en": "Here comes the bouquet!"},
+      {"es": "¡Lo cogí!", "en": "Got it!"},
+      {"es": "¡Casi!", "en": "So close!"},
+      {"es": "¡Era mío!", "en": "That was mine!"},
+      {"es": "¿Nadie lo quiere?", "en": "Nobody wants it?"}
+    ],
+    "_visitCeleb": "Frases del suceso «pe_visitors»: salen en globos o iconos sobre los personajes del suceso (variable visitCeleb). Deja EXACTAMENTE 3 frases (una por hueco, en este orden). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "visitCeleb": [
+      {"es": "¡Hola, hola!", "en": "Hello, hello!"},
+      {"es": "¡Gracias, gracias!", "en": "Thank you, thank you!"},
+      {"es": "¡Os quiero a todos!", "en": "I love you all!"}
+    ],
+    "_visitDanceCount": "Frases del suceso «pe_visitors»: salen en globos o iconos sobre los personajes del suceso (variable visitDanceCount). Deja EXACTAMENTE 4 frases (una por hueco, en este orden). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "visitDanceCount": [
+      {"es": "¡Cinco, seis, siete, ocho!", "en": "Five, six, seven, eight!"},
+      {"es": "¡Al ritmo, equipo!", "en": "On the beat, team!"},
+      {"es": "¡Y arriba!", "en": "And up!"},
+      {"es": "¡Ahora todos!", "en": "All together now!"}
+    ],
+    "_visitDanceFans": "Frases del suceso «pe_visitors»: salen en globos o iconos sobre los personajes del suceso (variable visitDanceFans). Deja EXACTAMENTE 4 frases (una por hueco, en este orden). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "visitDanceFans": [
+      {"es": "¡Qué nivel!", "en": "What skills!"},
+      {"es": "¡Otra, otra!", "en": "Encore!"},
+      {"es": "¡Están sincronizados!", "en": "They're in sync!"},
+      {"es": "¡Vaya pasos!", "en": "What moves!"}
+    ],
+    "_visitFans": "Frases del suceso «pe_visitors»: salen en globos o iconos sobre los personajes del suceso (variable visitFans). Deja EXACTAMENTE 4 frases (una por hueco, en este orden). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "visitFans": [
+      {"es": "¡Un autógrafo!", "en": "An autograph!"},
+      {"es": "¡Una foto, por favor!", "en": "A photo, please!"},
+      {"es": "¡Te quiero!", "en": "I love you!"},
+      {"es": "¡Fírmame aquí!", "en": "Sign here!"}
+    ],
+    "_visitGuards": "Frases del suceso «pe_visitors»: salen en globos o iconos sobre los personajes del suceso (variable visitGuards). Deja EXACTAMENTE 3 frases (una por hueco, en este orden). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "visitGuards": [
+      {"es": "¡Atrás!", "en": "Back off!"},
+      {"es": "Sin fotos, por favor", "en": "No photos, please"},
+      {"es": "¡Dejad paso!", "en": "Make way!"}
+    ],
+    "_visitGuide": "Frases del suceso «pe_visitors»: salen en globos o iconos sobre los personajes del suceso (variable visitGuide). Deja EXACTAMENTE 6 frases (una por hueco, en este orden). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "visitGuide": [
+      {"es": "¡A la derecha, una fiesta típica!", "en": "On your right, a typical party!"},
+      {"es": "¡Fotos, pero sin flash!", "en": "Photos, but no flash!"},
+      {"es": "¡Seguid el paraguas!", "en": "Follow the umbrella!"},
+      {"es": "¡Esto es arte moderno!", "en": "This is modern art!"},
+      {"es": "¡No os separéis!", "en": "Stay together!"},
+      {"es": "¡Aquí bailan los locales!", "en": "Here is where the locals dance!"}
+    ],
+    "_visitJoinLines": "Frases del suceso «pe_visitors»: salen en globos o iconos sobre los personajes del suceso (variable visitJoinLines). Deja EXACTAMENTE 2 frases (una por hueco, en este orden). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "visitJoinLines": [
+      {"es": "¡A la pista!", "en": "To the dance floor!"},
+      {"es": "¡Ahora bailad vosotros!", "en": "Now you dance!"}
+    ],
+    "_visitPhoto": "Frases del suceso «pe_visitors»: salen en globos o iconos sobre los personajes del suceso (variable visitPhoto). Deja EXACTAMENTE 3 frases (una por hueco, en este orden). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "visitPhoto": [
+      {"es": "¡Sonreíd!", "en": "Smile!"},
+      {"es": "¡Patata!", "en": "Cheese!"},
+      {"es": "¡Una más!", "en": "One more!"}
+    ],
+    "_visitRice": "Frases del suceso «pe_visitors»: salen en globos o iconos sobre los personajes del suceso (variable visitRice). Deja EXACTAMENTE 3 frases (una por hueco, en este orden). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "visitRice": [
+      {"es": "¡Vivan los novios!", "en": "Long live the newlyweds!"},
+      {"es": "¡Que se besen!", "en": "Kiss, kiss!"},
+      {"es": "¡Arroz, arroz!", "en": "Rice, rice!"}
+    ],
+    "_visitTourist": "Frases del suceso «pe_visitors»: salen en globos o iconos sobre los personajes del suceso (variable visitTourist). Deja EXACTAMENTE 4 frases (una por hueco, en este orden). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "visitTourist": [
+      {"es": "¡Qué bonito!", "en": "How pretty!"},
+      {"es": "¡Foto, foto!", "en": "Photo, photo!"},
+      {"es": "¿Esto entra en el precio?", "en": "Is this included in the price?"},
+      {"es": "¡Mira, un local!", "en": "Look, a local!"}
+    ]
+  },
+  "pe_waiters": {
+    "_ayuda": "Frases de los sucesos de fiesta definidos en el fichero de código pe_waiters.go (animales, guardias, vendedores, juegos, escenas de la calle...). Cada grupo es una variable del código.",
+    "_waitersLines": "Frases del suceso «pe_waiters»: salen en globos o iconos sobre los personajes del suceso (variable waitersLines). Deja EXACTAMENTE 16 frases (una por hueco, en este orden). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "waitersLines": [
+      {"es": "¿Una copita?", "en": "Care for a drink?"},
+      {"es": "¡Canapés recién hechos!", "en": "Fresh canapés!"},
+      {"es": "¡Copas frescas!", "en": "Fresh drinks!"},
+      {"es": "Con permiso...", "en": "Excuse me..."},
+      {"es": "¡Cuidado, que quema!", "en": "Careful, it's hot!"},
+      {"es": "¡Uy, uy, uy!", "en": "Ooh, ooh, ooh!"},
+      {"es": "Se me ha caído todo...", "en": "I dropped everything..."},
+      {"es": "¡Mi bandeja!", "en": "My tray!"},
+      {"es": "¡Qué desastre!", "en": "What a disaster!"},
+      {"es": "¡Salud!", "en": "Cheers!"},
+      {"es": "¡Una para mí!", "en": "One for me!"},
+      {"es": "Gracias, majo", "en": "Thanks, mate"},
+      {"es": "Esto es lo mejor de la fiesta", "en": "This is the best part of the party"},
+      {"es": "¡Ñam!", "en": "Nom!"},
+      {"es": "¡AAH! ¡Cristales!", "en": "AAH! Broken glass!"},
+      {"es": "¡Cuidado con el suelo!", "en": "Mind the floor!"}
+    ]
+  },
+  "poolboard": {
+    "_ayuda": "Frases de los sucesos de fiesta definidos en el fichero de código poolboard.go (animales, guardias, vendedores, juegos, escenas de la calle...). Cada grupo es una variable del código.",
+    "_pbCalls": "Frases del suceso «poolboard»: salen en globos o iconos sobre los personajes del suceso (variable pbCalls). Deja EXACTAMENTE 5 frases (una por hueco, en este orden). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "pbCalls": [
+      {"es": "¡Mirad cómo salto!", "en": "Watch me jump!"},
+      {"es": "¡Allá voy!", "en": "Here I go!"},
+      {"es": "¡Bomba va!", "en": "Cannonball!"},
+      {"es": "¡Al agua, patos!", "en": "Into the water, ducks!"},
+      {"es": "¡Que me grabe alguien!", "en": "Somebody film this!"}
+    ],
+    "_pbCheers": "Frases del suceso «poolboard»: salen en globos o iconos sobre los personajes del suceso (variable pbCheers). Deja EXACTAMENTE 6 frases (una por hueco, en este orden). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "pbCheers": [
+      {"es": "¡Un diez!", "en": "A perfect ten!"},
+      {"es": "¡Uuuuh!", "en": "Ooooh!"},
+      {"es": "¡Otra, otra!", "en": "Encore!"},
+      {"es": "¡Menudo planchazo!", "en": "What a belly flop!"},
+      {"es": "¡Toma ya!", "en": "Boom!"},
+      {"es": "¡Qué estilo!", "en": "What style!"}
+    ]
+  },
+  "roadworks": {
+    "_ayuda": "Frases de los sucesos de fiesta definidos en el fichero de código roadworks.go (animales, guardias, vendedores, juegos, escenas de la calle...). Cada grupo es una variable del código.",
+    "_rwBack": "Frases del suceso «roadworks»: salen en globos o iconos sobre los personajes del suceso (variable rwBack). Deja EXACTAMENTE 2 frases (una por hueco, en este orden). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "rwBack": [
+      {"es": "Bueno... a trabajar", "en": "Well... back to work"},
+      {"es": "Venga, que hay que acabar", "en": "Come on, we've got to finish"}
+    ],
+    "_rwChat": "Frases del suceso «roadworks»: salen en globos o iconos sobre los personajes del suceso (variable rwChat). Deja EXACTAMENTE 6 frases (una por hueco, en este orden). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "rwChat": [
+      {"es": "¡Dale caña al taladro!", "en": "Give that drill some juice!"},
+      {"es": "Esta tubería no aguanta más", "en": "This pipe has had it"},
+      {"es": "¿Quién ha pedido agua?", "en": "Who ordered water?"},
+      {"es": "Uf, qué calor", "en": "Phew, it's hot"},
+      {"es": "Media hora y al bocadillo", "en": "Half an hour to sandwich time"},
+      {"es": "¡Pásame la llave inglesa!", "en": "Pass me the wrench!"}
+    ],
+    "_rwDodge": "Frases del suceso «roadworks»: salen en globos o iconos sobre los personajes del suceso (variable rwDodge). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "rwDodge": [
+      {"es": "¡Uy, por poco!", "en": "Whoa, that was close!"}
+    ],
+    "_rwMourn": "Frases del suceso «roadworks»: salen en globos o iconos sobre los personajes del suceso (variable rwMourn). Deja EXACTAMENTE 3 frases (una por hueco, en este orden). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "rwMourn": [
+      {"es": "¡Han matado a un compañero!", "en": "They killed one of the crew!"},
+      {"es": "¡Se acabó la obra!", "en": "The job's over!"},
+      {"es": "¡Que venga el capataz!", "en": "Get the foreman!"}
+    ],
+    "_rwWarn": "Frases del suceso «roadworks»: salen en globos o iconos sobre los personajes del suceso (variable rwWarn). Deja EXACTAMENTE 4 frases (una por hueco, en este orden). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "rwWarn": [
+      {"es": "¡Cuidado, obras!", "en": "Careful, roadworks!"},
+      {"es": "¡Que no se acerque nadie!", "en": "Nobody come any closer!"},
+      {"es": "¡Por la otra acera!", "en": "Use the other pavement!"},
+      {"es": "¡Ojo con la zanja!", "en": "Mind the trench!"}
+    ]
+  },
+  "scenes_ped": {
+    "_ayuda": "Frases de los sucesos de fiesta definidos en el fichero de código scenes_ped.go (animales, guardias, vendedores, juegos, escenas de la calle...). Cada grupo es una variable del código.",
+    "_anuncioCry": "Frases del suceso «scenes_ped»: salen en globos o iconos sobre los personajes del suceso (variable anuncioCry). Deja EXACTAMENTE 3 frases (una por hueco, en este orden). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "anuncioCry": [
+      {"es": "¡Compro oro!", "en": "We buy gold!"},
+      {"es": "¡Oro, plata, dientes de oro!", "en": "Gold, silver, gold teeth!"},
+      {"es": "¡Pago al contado!", "en": "Cash on the spot!"}
+    ],
+    "_anuncioDnc": "Frases del suceso «scenes_ped»: salen en globos o iconos sobre los personajes del suceso (variable anuncioDnc). Deja EXACTAMENTE 3 frases (una por hueco, en este orden). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "anuncioDnc": [
+      {"es": "¡Esto también es oro!", "en": "These moves are gold too!"},
+      {"es": "¡Mueve el cartel!", "en": "Shake that sign!"},
+      {"es": "¡Ritmo de oro!", "en": "Golden groove!"}
+    ],
+    "_cometaCry": "Frases del suceso «scenes_ped»: salen en globos o iconos sobre los personajes del suceso (variable cometaCry). Deja EXACTAMENTE 2 frases (una por hueco, en este orden). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "cometaCry": [
+      {"es": "Buaaa...", "en": "Waaah..."},
+      {"es": "Se lo diré a mi madre...", "en": "I'm telling my mum..."}
+    ],
+    "_cometaFly": "Frases del suceso «scenes_ped»: salen en globos o iconos sobre los personajes del suceso (variable cometaFly). Deja EXACTAMENTE 2 frases (una por hueco, en este orden). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "cometaFly": [
+      {"es": "¡Mira qué alto!", "en": "Look how high!"},
+      {"es": "¡Vuela, vuela!", "en": "Fly, fly!"}
+    ],
+    "_cometaFree": "Frases del suceso «scenes_ped»: salen en globos o iconos sobre los personajes del suceso (variable cometaFree). Deja EXACTAMENTE 2 frases (una por hueco, en este orden). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "cometaFree": [
+      {"es": "¡Bieeen!", "en": "Yaaay!"},
+      {"es": "¡La tengo!", "en": "Got it!"}
+    ],
+    "_cometaSnag": "Frases del suceso «scenes_ped»: salen en globos o iconos sobre los personajes del suceso (variable cometaSnag). Deja EXACTAMENTE 3 frases (una por hueco, en este orden). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "cometaSnag": [
+      {"es": "¡Mi cometa!", "en": "My kite!"},
+      {"es": "¡Se ha enganchado!", "en": "It got stuck!"},
+      {"es": "¡Baja, porfa!", "en": "Come down, please!"}
+    ],
+    "_compraBreak": "Frases del suceso «scenes_ped»: salen en globos o iconos sobre los personajes del suceso (variable compraBreak). Deja EXACTAMENTE 3 frases (una por hueco, en este orden). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "compraBreak": [
+      {"es": "¡Ay, mi bolsa!", "en": "Oh no, my bag!"},
+      {"es": "¡Mis naranjas!", "en": "My oranges!"},
+      {"es": "¡Que se escapa la fruta!", "en": "The fruit is getting away!"}
+    ],
+    "_compraBye": "Frases del suceso «scenes_ped»: salen en globos o iconos sobre los personajes del suceso (variable compraBye). Deja EXACTAMENTE 2 frases (una por hueco, en este orden). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "compraBye": [
+      {"es": "Pues hoy cena ligera", "en": "Light dinner tonight, then"},
+      {"es": "Lo que queda, para la sopa", "en": "What's left goes in the soup"}
+    ],
+    "_compraCar": "Frases del suceso «scenes_ped»: salen en globos o iconos sobre los personajes del suceso (variable compraCar). Deja EXACTAMENTE 2 frases (una por hueco, en este orden). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "compraCar": [
+      {"es": "¡Mis manzanas no!", "en": "Not my apples!"},
+      {"es": "¡Ese coche me debe una pera!", "en": "That car owes me a pear!"}
+    ],
+    "_compraPick": "Frases del suceso «scenes_ped»: salen en globos o iconos sobre los personajes del suceso (variable compraPick). Deja EXACTAMENTE 3 frases (una por hueco, en este orden). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "compraPick": [
+      {"es": "Una menos...", "en": "One less..."},
+      {"es": "¿Y la otra dónde está?", "en": "And where's the other one?"},
+      {"es": "¡Ay, mis riñones!", "en": "Oh, my poor back!"}
+    ],
+    "_perrosAll": "Frases del suceso «scenes_ped»: salen en globos o iconos sobre los personajes del suceso (variable perrosAll). Deja EXACTAMENTE 2 frases (una por hueco, en este orden). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "perrosAll": [
+      {"es": "¡Un gato! ¡Nooo!", "en": "A cat! Nooo!"},
+      {"es": "¡Todos a la vez no!", "en": "Not all at once!"}
+    ],
+    "_perrosLoose": "Frases del suceso «scenes_ped»: salen en globos o iconos sobre los personajes del suceso (variable perrosLoose). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "perrosLoose": [
+      {"es": "¡Se escapan los perros!", "en": "The dogs are loose!"}
+    ],
+    "_perrosSay": "Frases del suceso «scenes_ped»: salen en globos o iconos sobre los personajes del suceso (variable perrosSay). Deja EXACTAMENTE 5 frases (una por hueco, en este orden). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "perrosSay": [
+      {"es": "¡Quietos!", "en": "Stay!"},
+      {"es": "¡Toby, no!", "en": "Toby, no!"},
+      {"es": "¡Por aquí no!", "en": "Not this way!"},
+      {"es": "¡Que me lleváis!", "en": "You're dragging me!"},
+      {"es": "¡Sentaos, por favor!", "en": "Sit, please!"}
+    ]
+  },
+  "scenes_ped2": {
+    "_ayuda": "Frases de los sucesos de fiesta definidos en el fichero de código scenes_ped2.go (animales, guardias, vendedores, juegos, escenas de la calle...). Cada grupo es una variable del código.",
+    "_acordBack": "Frases del suceso «scenes_ped2»: salen en globos o iconos sobre los personajes del suceso (variable acordBack). Deja EXACTAMENTE 2 frases (una por hueco, en este orden). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "acordBack": [
+      {"es": "Y seguimos...", "en": "And on we go..."},
+      {"es": "¡Otra de las mías!", "en": "Another one of mine!"}
+    ],
+    "_acordCop": "Frases del suceso «scenes_ped2»: salen en globos o iconos sobre los personajes del suceso (variable acordCop). Deja EXACTAMENTE 3 frases (una por hueco, en este orden). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "acordCop": [
+      {"es": "Yo solo pasaba por aquí...", "en": "I was just passing by..."},
+      {"es": "*silba*", "en": "*whistles*"},
+      {"es": "¿Música? ¿Qué música?", "en": "Music? What music?"}
+    ],
+    "_acordTune": "Frases del suceso «scenes_ped2»: salen en globos o iconos sobre los personajes del suceso (variable acordTune). Deja EXACTAMENTE 3 frases (una por hueco, en este orden). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "acordTune": [
+      {"es": "¡Una monedita!", "en": "Spare a coin!"},
+      {"es": "¡Esta es de mi pueblo!", "en": "This one's from my village!"},
+      {"es": "¡Música para los novios!", "en": "Music for the lovebirds!"}
+    ],
+    "_carteroMail": "Frases del suceso «scenes_ped2»: salen en globos o iconos sobre los personajes del suceso (variable carteroMail). Deja EXACTAMENTE 3 frases (una por hueco, en este orden). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "carteroMail": [
+      {"es": "¡Correo!", "en": "Mail!"},
+      {"es": "¡Carta para usted!", "en": "A letter for you!"},
+      {"es": "¡Otra factura!", "en": "Another bill!"}
+    ],
+    "_carteroRun": "Frases del suceso «scenes_ped2»: salen en globos o iconos sobre los personajes del suceso (variable carteroRun). Deja EXACTAMENTE 3 frases (una por hueco, en este orden). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "carteroRun": [
+      {"es": "¡Otra vez no!", "en": "Not again!"},
+      {"es": "¡Perro malo!", "en": "Bad dog!"},
+      {"es": "¡Socorro, el perro!", "en": "Help, the dog!"}
+    ],
+    "_carteroSafe": "Frases del suceso «scenes_ped2»: salen en globos o iconos sobre los personajes del suceso (variable carteroSafe). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "carteroSafe": [
+      {"es": "Uf... de buena me libro", "en": "Phew... that was close"}
+    ],
+    "_pinturaStep": "Frases del suceso «scenes_ped2»: salen en globos o iconos sobre los personajes del suceso (variable pinturaStep). Deja EXACTAMENTE 2 frases (una por hueco, en este orden). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "pinturaStep": [
+      {"es": "¡Uy! ¡Pintura fresca!", "en": "Oops! Wet paint!"},
+      {"es": "¿Ahora tengo pies de colores?", "en": "Now I've got colourful feet?"}
+    ],
+    "_pinturaWet": "Frases del suceso «scenes_ped2»: salen en globos o iconos sobre los personajes del suceso (variable pinturaWet). Deja EXACTAMENTE 2 frases (una por hueco, en este orden). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "pinturaWet": [
+      {"es": "¡Pintura fresca!", "en": "Wet paint!"},
+      {"es": "¡No piséis la raya!", "en": "Don't step on the line!"}
+    ],
+    "_skaterFlee": "Frases del suceso «scenes_ped2»: salen en globos o iconos sobre los personajes del suceso (variable skaterFlee). Deja EXACTAMENTE 2 frases (una por hueco, en este orden). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "skaterFlee": [
+      {"es": "¡Ni de broma!", "en": "No way!"},
+      {"es": "¡Me piro!", "en": "I'm out!"}
+    ],
+    "_skaterGo": "Frases del suceso «scenes_ped2»: salen en globos o iconos sobre los personajes del suceso (variable skaterGo). Deja EXACTAMENTE 3 frases (una por hueco, en este orden). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "skaterGo": [
+      {"es": "¡Mirad este truco!", "en": "Watch this trick!"},
+      {"es": "¡Grabadme!", "en": "Film me!"},
+      {"es": "¡Un kickflip!", "en": "A kickflip!"}
+    ],
+    "_skaterOk": "Frases del suceso «scenes_ped2»: salen en globos o iconos sobre los personajes del suceso (variable skaterOk). Deja EXACTAMENTE 3 frases (una por hueco, en este orden). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "skaterOk": [
+      {"es": "¡Estoy bien!", "en": "I'm fine!"},
+      {"es": "Era parte del truco", "en": "That was part of the trick"},
+      {"es": "El cono se ha movido solo", "en": "The cone moved by itself"}
+    ]
+  },
+  "streetscenes_cross": {
+    "_ayuda": "Frases de los sucesos de fiesta definidos en el fichero de código streetscenes_cross.go (animales, guardias, vendedores, juegos, escenas de la calle...). Cada grupo es una variable del código.",
+    "_cicloSay": "Frases del suceso «streetscenes_cross»: salen en globos o iconos sobre los personajes del suceso (variable cicloSay). Deja EXACTAMENTE 4 frases (una por hueco, en este orden). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "cicloSay": [
+      {"es": "¡Relevo!", "en": "Take a turn!"},
+      {"es": "¡Vamos, vamos, vamos!", "en": "Go, go, go!"},
+      {"es": "¡A rueda!", "en": "Stay on my wheel!"},
+      {"es": "¡Hay que coger el pelotón!", "en": "Catch the peloton!"}
+    ],
+    "_cicloUni": "Frases del suceso «streetscenes_cross»: salen en globos o iconos sobre los personajes del suceso (variable cicloUni). Deja EXACTAMENTE 2 frases (una por hueco, en este orden). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "cicloUni": [
+      {"es": "¡Esperadme!", "en": "Wait for me!"},
+      {"es": "¡Que voy en monociclo!", "en": "I'm on a unicycle here!"}
+    ],
+    "_limoFull": "Frases del suceso «streetscenes_cross»: salen en globos o iconos sobre los personajes del suceso (variable limoFull). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "limoFull": [
+      {"es": "¿Fiesta llena? Pues me voy", "en": "Party's full? I'm off then"}
+    ],
+    "_limoSay": "Frases del suceso «streetscenes_cross»: salen en globos o iconos sobre los personajes del suceso (variable limoSay). Deja EXACTAMENTE 4 frases (una por hueco, en este orden). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "limoSay": [
+      {"es": "¡Sin fotos, por favor!", "en": "No photos, please!"},
+      {"es": "¡Hola, fans!", "en": "Hello, fans!"},
+      {"es": "¿Ya se acabó la alfombra?", "en": "Is that the whole carpet?"},
+      {"es": "¡Soy famosísimo!", "en": "I'm super famous!"}
+    ],
+    "_patoCar": "Frases del suceso «streetscenes_cross»: salen en globos o iconos sobre los personajes del suceso (variable patoCar). Deja EXACTAMENTE 3 frases (una por hueco, en este orden). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "patoCar": [
+      {"es": "¡Oooh, patitos!", "en": "Aww, ducklings!"},
+      {"es": "Tranquilos, que pasen", "en": "Easy, let them cross"},
+      {"es": "¡Paso de patos!", "en": "Duck crossing!"}
+    ],
+    "_patoQuack": "Frases del suceso «streetscenes_cross»: salen en globos o iconos sobre los personajes del suceso (variable patoQuack). Deja EXACTAMENTE 3 frases (una por hueco, en este orden). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "patoQuack": [
+      {"es": "¡Cuac!", "en": "Quack!"},
+      {"es": "¡Cuac, cuac!", "en": "Quack, quack!"},
+      {"es": "¡Cuiii!", "en": "Peep!"}
+    ],
+    "_radarTech": "Frases del suceso «streetscenes_cross»: salen en globos o iconos sobre los personajes del suceso (variable radarTech). Deja EXACTAMENTE 3 frases (una por hueco, en este orden). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "radarTech": [
+      {"es": "¡Multa al canto!", "en": "Ticket coming right up!"},
+      {"es": "¡Cazado!", "en": "Gotcha!"},
+      {"es": "Otro más para la colección", "en": "Another one for the collection"}
+    ],
+    "_radarWave": "Frases del suceso «streetscenes_cross»: salen en globos o iconos sobre los personajes del suceso (variable radarWave). Deja EXACTAMENTE 4 frases (una por hueco, en este orden). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "radarWave": [
+      {"es": "¡Patata!", "en": "Cheese!"},
+      {"es": "¡Hola, mamá!", "en": "Hi, Mum!"},
+      {"es": "¿Salgo guapo?", "en": "Do I look good?"},
+      {"es": "¡Mándamela por correo!", "en": "Post me a copy!"}
+    ]
+  },
+  "streetscenes_veh": {
+    "_ayuda": "Frases de los sucesos de fiesta definidos en el fichero de código streetscenes_veh.go (animales, guardias, vendedores, juegos, escenas de la calle...). Cada grupo es una variable del código.",
+    "_autoSorry": "Frases del suceso «streetscenes_veh»: salen en globos o iconos sobre los personajes del suceso (variable autoSorry). Deja EXACTAMENTE 3 frases (una por hueco, en este orden). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "autoSorry": [
+      {"es": "Perdón, perdón...", "en": "Sorry, sorry..."},
+      {"es": "¡Es que se ha calado solo!", "en": "It stalled all by itself!"},
+      {"es": "¿Cuál era el freno?", "en": "Which one was the brake?"}
+    ],
+    "_autoStall": "Frases del suceso «streetscenes_veh»: salen en globos o iconos sobre los personajes del suceso (variable autoStall). Deja EXACTAMENTE 4 frases (una por hueco, en este orden). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "autoStall": [
+      {"es": "¡Embrague, embrague!", "en": "Clutch, clutch!"},
+      {"es": "¡Que se te cala!", "en": "You're stalling it!"},
+      {"es": "¡Ay, mi corazón!", "en": "Oh, my heart!"},
+      {"es": "¿Quién te dio el carné?", "en": "Who gave you a licence?"}
+    ],
+    "_barrSay": "Frases del suceso «streetscenes_veh»: salen en globos o iconos sobre los personajes del suceso (variable barrSay). Deja EXACTAMENTE 4 frases (una por hueco, en este orden). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "barrSay": [
+      {"es": "¡Qué guarros!", "en": "What pigs!"},
+      {"es": "Esto es un no parar", "en": "It never ends"},
+      {"es": "Ni que fuera Nochevieja", "en": "You'd think it was New Year's"},
+      {"es": "¡Vasos por todas partes!", "en": "Cups everywhere!"}
+    ],
+    "_bodaHonk": "Frases del suceso «streetscenes_veh»: salen en globos o iconos sobre los personajes del suceso (variable bodaHonk). Deja EXACTAMENTE 4 frases (una por hueco, en este orden). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "bodaHonk": [
+      {"es": "¡PIII, PIII, PIII!", "en": "BEEP, BEEP, BEEP!"},
+      {"es": "¡Vivan los novios!", "en": "Long live the newlyweds!"},
+      {"es": "¡Que se besen!", "en": "Kiss, kiss!"},
+      {"es": "¡Recién casados!", "en": "Just married!"}
+    ],
+    "_gruaGive": "Frases del suceso «streetscenes_veh»: salen en globos o iconos sobre los personajes del suceso (variable gruaGive). Deja EXACTAMENTE 3 frases (una por hueco, en este orden). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "gruaGive": [
+      {"es": "¡Mi coche!", "en": "My car!"},
+      {"es": "Esto me lo cobran seguro...", "en": "They'll make me pay for this..."},
+      {"es": "¡Pues ahora vuelvo andando!", "en": "Guess I'm walking home now!"}
+    ],
+    "_gruaShout": "Frases del suceso «streetscenes_veh»: salen en globos o iconos sobre los personajes del suceso (variable gruaShout). Deja EXACTAMENTE 4 frases (una por hueco, en este orden). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "gruaShout": [
+      {"es": "¡Eh! ¡Que es mi coche!", "en": "Hey! That's my car!"},
+      {"es": "¡Pare, pare!", "en": "Stop, stop!"},
+      {"es": "¡Solo fueron cinco minutos!", "en": "It was only five minutes!"},
+      {"es": "¡Que lo iba a quitar ya!", "en": "I was just about to move it!"}
+    ],
+    "_heladoBuy": "Frases del suceso «streetscenes_veh»: salen en globos o iconos sobre los personajes del suceso (variable heladoBuy). Deja EXACTAMENTE 4 frases (una por hueco, en este orden). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "heladoBuy": [
+      {"es": "¡Uno de fresa!", "en": "One strawberry!"},
+      {"es": "¡De chocolate, por favor!", "en": "Chocolate, please!"},
+      {"es": "¡Qué rico!", "en": "Yummy!"},
+      {"es": "¡Con dos bolas!", "en": "Two scoops!"}
+    ],
+    "_heladoCry": "Frases del suceso «streetscenes_veh»: salen en globos o iconos sobre los personajes del suceso (variable heladoCry). Deja EXACTAMENTE 2 frases (una por hueco, en este orden). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "heladoCry": [
+      {"es": "¡Helados! ¡Ricos helados!", "en": "Ice cream! Lovely ice cream!"},
+      {"es": "¡Hay de fresa y de chocolate!", "en": "Strawberry and chocolate!"}
+    ],
+    "_heladoNo": "Frases del suceso «streetscenes_veh»: salen en globos o iconos sobre los personajes del suceso (variable heladoNo). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "heladoNo": [
+      {"es": "Hoy nadie quiere helado...", "en": "Nobody wants ice cream today..."}
+    ],
+    "_heladoOut": "Frases del suceso «streetscenes_veh»: salen en globos o iconos sobre los personajes del suceso (variable heladoOut). Deja EXACTAMENTE 2 frases (una por hueco, en este orden). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "heladoOut": [
+      {"es": "¡Se acabó el helado!", "en": "We're out of ice cream!"},
+      {"es": "¡Nooo!", "en": "Nooo!"}
+    ],
+    "_mudFall": "Frases del suceso «streetscenes_veh»: salen en globos o iconos sobre los personajes del suceso (variable mudFall). Deja EXACTAMENTE 3 frases (una por hueco, en este orden). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "mudFall": [
+      {"es": "¡Uy! ¡El sofá!", "en": "Oops! The sofa!"},
+      {"es": "¿Quién ha atado esto?", "en": "Who tied this down?"},
+      {"es": "¡Se ha caído el sofá!", "en": "The sofa fell off!"}
+    ],
+    "_mudGo": "Frases del suceso «streetscenes_veh»: salen en globos o iconos sobre los personajes del suceso (variable mudGo). Deja EXACTAMENTE 2 frases (una por hueco, en este orden). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "mudGo": [
+      {"es": "Ahora sí que está atado", "en": "Now it's properly tied"},
+      {"es": "¡Perdón por el atasco!", "en": "Sorry about the jam!"}
+    ],
+    "_mudLift": "Frases del suceso «streetscenes_veh»: salen en globos o iconos sobre los personajes del suceso (variable mudLift). Deja EXACTAMENTE 4 frases (una por hueco, en este orden). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "mudLift": [
+      {"es": "¡A la de tres!", "en": "On three!"},
+      {"es": "Uno, dos... ¡y tres!", "en": "One, two... and three!"},
+      {"es": "¡Cuidado con la espalda!", "en": "Mind your back!"},
+      {"es": "¡Arriba con él!", "en": "Up it goes!"}
+    ],
+    "_pizzaFall": "Frases del suceso «streetscenes_veh»: salen en globos o iconos sobre los personajes del suceso (variable pizzaFall). Deja EXACTAMENTE 3 frases (una por hueco, en este orden). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "pizzaFall": [
+      {"es": "¡Ay, ay, ay!", "en": "Ow, ow, ow!"},
+      {"es": "¡Mi pizza!", "en": "My pizza!"},
+      {"es": "¡Que alguien pare esa pizza!", "en": "Somebody stop that pizza!"}
+    ],
+    "_pizzaGrab": "Frases del suceso «streetscenes_veh»: salen en globos o iconos sobre los personajes del suceso (variable pizzaGrab). Deja EXACTAMENTE 3 frases (una por hueco, en este orden). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "pizzaGrab": [
+      {"es": "¡Pizza gratis!", "en": "Free pizza!"},
+      {"es": "¿Es de jamón? ¡Me la quedo!", "en": "Ham? I'm keeping it!"},
+      {"es": "¡Gracias, señor del cielo!", "en": "Thank you, sky man!"}
+    ],
+    "_pizzaTook": "Frases del suceso «streetscenes_veh»: salen en globos o iconos sobre los personajes del suceso (variable pizzaTook). Deja EXACTAMENTE 3 frases (una por hueco, en este orden). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "pizzaTook": [
+      {"es": "¡Eh, esa pizza es de otro!", "en": "Hey, that pizza's for someone else!"},
+      {"es": "Hoy no cobro propina...", "en": "No tip for me today..."},
+      {"es": "¡Me van a echar!", "en": "I'm getting fired!"}
+    ]
+  },
+  "trapcake": {
+    "_ayuda": "Frases de los sucesos de fiesta definidos en el fichero de código trapcake.go (animales, guardias, vendedores, juegos, escenas de la calle...). Cada grupo es una variable del código.",
+    "_cakeLines": "Frases del suceso «trapcake»: salen en globos o iconos sobre los personajes del suceso (variable cakeLines). Deja EXACTAMENTE 6 frases (una por hueco, en este orden). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "cakeLines": [
+      {"es": "¡NATA!", "en": "CREAM!"},
+      {"es": "¡Me ha entrado en el ojo!", "en": "It's in my eye!"},
+      {"es": "¡Mi traje!", "en": "My suit!"},
+      {"es": "¡Ups!", "en": "Oops!"},
+      {"es": "¡Resbala!", "en": "Slippery!"},
+      {"es": "¡Qué tarta más mala!", "en": "What a terrible cake!"}
+    ]
+  },
+  "venueacts_text": {
+    "_ayuda": "Frases de los sucesos de fiesta definidos en el fichero de código venueacts_text.go (animales, guardias, vendedores, juegos, escenas de la calle...). Cada grupo es una variable del código.",
+    "_balloonLines": "Frases del suceso «venueacts_text»: salen en globos o iconos sobre los personajes del suceso (variable balloonLines). Deja EXACTAMENTE 3 frases (una por hueco, en este orden). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "balloonLines": [
+      {"es": "¡Un perrito de globo!", "en": "A balloon doggie!"},
+      {"es": "¿Quién quiere una jirafa?", "en": "Who wants a giraffe?"},
+      {"es": "¡Este es una espada!", "en": "This one is a sword!"}
+    ],
+    "_juggleLines": "Frases del suceso «venueacts_text»: salen en globos o iconos sobre los personajes del suceso (variable juggleLines). Deja EXACTAMENTE 3 frases (una por hueco, en este orden). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "juggleLines": [
+      {"es": "¡Tres bolas y ni una al suelo!", "en": "Three balls and none on the floor!"},
+      {"es": "¡Mirad, sin manos! Bueno, con manos", "en": "Look, no hands! Well, with hands"},
+      {"es": "¡Aplausos, por favor!", "en": "Applause, please!"}
+    ],
+    "_shotHurt": "Frases del suceso «venueacts_text»: salen en globos o iconos sobre los personajes del suceso (variable shotHurt). Deja EXACTAMENTE 3 frases (una por hueco, en este orden). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "shotHurt": [
+      {"es": "¡Ay, mi diente!", "en": "Ow, my tooth!"},
+      {"es": "¡Que esto no es la pista!", "en": "This isn't the rink!"},
+      {"es": "¡Ay, ay, ay!", "en": "Ow, ow, ow!"}
+    ],
+    "_shotLines": "Frases del suceso «venueacts_text»: salen en globos o iconos sobre los personajes del suceso (variable shotLines). Deja EXACTAMENTE 3 frases (una por hueco, en este orden). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "shotLines": [
+      {"es": "¡Cañonazo!", "en": "Slapshot!"},
+      {"es": "¡Toma disco!", "en": "Puck for you!"},
+      {"es": "¡Al ángulo!", "en": "Top corner!"}
+    ],
+    "_shotOops": "Frases del suceso «venueacts_text»: salen en globos o iconos sobre los personajes del suceso (variable shotOops). Deja EXACTAMENTE 3 frases (una por hueco, en este orden). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "shotOops": [
+      {"es": "Uy... penalti", "en": "Oops... penalty"},
+      {"es": "Eso no ha sido falta", "en": "That was no foul"},
+      {"es": "¡Árbitro, no he sido yo!", "en": "Ref, it wasn't me!"}
+    ],
+    "_snowHit": "Frases del suceso «venueacts_text»: salen en globos o iconos sobre los personajes del suceso (variable snowHit). Deja EXACTAMENTE 4 frases (una por hueco, en este orden). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "snowHit": [
+      {"es": "¡Toma bola!", "en": "Snowball, take that!"},
+      {"es": "¡En toda la cara!", "en": "Right in the face!"},
+      {"es": "¡Brrr, qué frío!", "en": "Brrr, that's cold!"},
+      {"es": "¡Esta me la pagas!", "en": "You'll pay for that one!"}
+    ],
+    "_snowmanLines": "Frases del suceso «venueacts_text»: salen en globos o iconos sobre los personajes del suceso (variable snowmanLines). Deja EXACTAMENTE 3 frases (una por hueco, en este orden). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "snowmanLines": [
+      {"es": "Le falta la zanahoria", "en": "It still needs the carrot"},
+      {"es": "Mi muñeco tendrá sombrero", "en": "My snowman gets a hat"},
+      {"es": "¡El mejor muñeco de nieve!", "en": "The best snowman ever!"}
+    ],
+    "_squirtLines": "Frases del suceso «venueacts_text»: salen en globos o iconos sobre los personajes del suceso (variable squirtLines). Deja EXACTAMENTE 2 frases (una por hueco, en este orden). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "squirtLines": [
+      {"es": "¡Huele mi flor!", "en": "Smell my flower!"},
+      {"es": "¡Sorpresa!", "en": "Surprise!"}
+    ],
+    "_squirtVictim": "Frases del suceso «venueacts_text»: salen en globos o iconos sobre los personajes del suceso (variable squirtVictim). Deja EXACTAMENTE 3 frases (una por hueco, en este orden). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "squirtVictim": [
+      {"es": "¡Eh, que me mojas!", "en": "Hey, you're soaking me!"},
+      {"es": "¡Mi camisa nueva!", "en": "My new shirt!"},
+      {"es": "¡Payaso!", "en": "Clown!"}
+    ],
+    "_swordLose": "Frases del suceso «venueacts_text»: salen en globos o iconos sobre los personajes del suceso (variable swordLose). Deja EXACTAMENTE 3 frases (una por hueco, en este orden). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "swordLose": [
+      {"es": "¡Me rindo! ¡Me rindo!", "en": "I give up! I give up!"},
+      {"es": "Vale, vale... tú ganas", "en": "Fine, fine... you win"},
+      {"es": "¡Mi espada era de goma!", "en": "My sword was made of rubber!"}
+    ],
+    "_swordStart": "Frases del suceso «venueacts_text»: salen en globos o iconos sobre los personajes del suceso (variable swordStart). Deja EXACTAMENTE 3 frases (una por hueco, en este orden). Globo o icono corto: recomendado 48 caracteres o menos. Sin ventana de tiempo fija.",
+    "swordStart": [
+      {"es": "¡En guardia, rufián!", "en": "En garde, scoundrel!"},
+      {"es": "¡Prepárate a morder el polvo!", "en": "Prepare to bite the dust!"},
+      {"es": "¡Por mi pata de palo!", "en": "By my wooden leg!"}
+    ]
+  }
+}

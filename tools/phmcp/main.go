@@ -203,7 +203,7 @@ var (
 )
 
 func listLevels(root string, _ map[string]any) (string, error) {
-	b, err := os.ReadFile(filepath.Join(root, "campaign.go"))
+	b, err := os.ReadFile(filepath.Join(root, "game", "campaign.go"))
 	if err != nil {
 		return "", err
 	}
@@ -226,7 +226,7 @@ func listLevels(root string, _ map[string]any) (string, error) {
 	for i, e := range es {
 		fmt.Fprintf(&sb, "%2d  %s\n", i+1, e.text)
 	}
-	if lb, err := os.ReadFile(filepath.Join(root, "levels.go")); err == nil {
+	if lb, err := os.ReadFile(filepath.Join(root, "game", "levels.go")); err == nil {
 		s := string(lb)
 		if i := strings.Index(s, "var extraLevels"); i >= 0 {
 			if j := strings.Index(s[i:], "\n}\n"); j > 0 {
@@ -247,7 +247,7 @@ var reDef = regexp.MustCompile(`\bdef\("([a-z0-9_]+)"`)
 
 func listCharacters(root string, a map[string]any) (string, error) {
 	filter := strings.ToLower(argStr(a, "filter"))
-	files, _ := filepath.Glob(filepath.Join(root, "*.go"))
+	files, _ := filepath.Glob(filepath.Join(root, "game", "*.go"))
 	sort.Strings(files)
 	var sb strings.Builder
 	total := 0
@@ -315,7 +315,7 @@ func checkPhrases(root string, a map[string]any) (string, error) {
 	var sb strings.Builder
 	n := 0
 	for _, f := range phraseFiles {
-		path := filepath.Join(root, f)
+		path := filepath.Join(root, "game", f)
 		fset := token.NewFileSet()
 		file, err := parser.ParseFile(fset, path, nil, 0)
 		if err != nil {
@@ -418,7 +418,7 @@ func runTests(root string, a map[string]any) (string, error) {
 	}
 	limit := time.Duration(secs) * time.Second
 	start := time.Now()
-	vet, err := runLimited(root, limit, nil, "go", "vet", ".")
+	vet, err := runLimited(root, limit, nil, "go", "vet", "./game/", ".")
 	var sb strings.Builder
 	if err != nil {
 		fmt.Fprintf(&sb, "go vet FAILED: %v\n%s\n", err, tail(vet, 20))
@@ -429,7 +429,7 @@ func runTests(root string, a map[string]any) (string, error) {
 	if f := argStr(a, "filter"); f != "" {
 		args = append(args, "-run", f)
 	}
-	args = append(args, ".")
+	args = append(args, "./game/")
 	rest := limit - time.Since(start)
 	if rest < 5*time.Second {
 		rest = 5 * time.Second

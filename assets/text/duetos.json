@@ -1,0 +1,285 @@
+{
+  "_ayuda": [
+    "DUETOS: lo que se dicen dos famosos cuando se encuentran (clave = 'personaje1+personaje2').",
+    "Se cambia SOLO el texto de cada paso; el orden de quién habla, el gesto y el color de la escena siguen en el código.",
+    "Hay que dejar el MISMO número de frases que hay (un dueto de 4 pasos = 4 frases). 'generico_N' son los duetos de cualquier pareja.",
+    "Las claves que empiezan por _ son comentarios y el juego las ignora. Más ayuda: assets/text/LEEME_TEXTOS.txt."
+  ],
+  "duetos": {
+    "_ayuda": "Un dueto = una lista con el texto de cada paso (mismo número de frases que hay).",
+    "_asterix+obelix": "Dueto de esta pareja (un texto por paso; en la clave, el primero es el primer personaje). Deja EXACTAMENTE 3 frases (una por hueco, en este orden).",
+    "asterix+obelix": [
+      {"es": "¡Están locos estos romanos!", "en": "These Romans are crazy!"},
+      {"es": "¡Por Tutatix, Obélik!", "en": "By Toutatix, Obélik!"},
+      {"es": "¿Hay jabalí?", "en": "Any wild boar?"}
+    ],
+    "_bart+lisa": "Dueto de esta pareja (un texto por paso; en la clave, el primero es el primer personaje). Deja EXACTAMENTE 3 frases (una por hueco, en este orden).",
+    "bart+lisa": [
+      {"es": "¡Cómete mis pantalones!", "en": "Eat my shirts!"},
+      {"es": "Eres imposible, Bort.", "en": "You're impossible, Bort."},
+      {"es": "¡Ay, caramba!", "en": "Oh, my!"}
+    ],
+    "_batman+superman": "Dueto de esta pareja (un texto por paso; en la clave, el primero es el primer personaje). Deja EXACTAMENTE 3 frases (una por hueco, en este orden).",
+    "batman+superman": [
+      {"es": "Soy Buttman.", "en": "I'm Buttman."},
+      {"es": "Lo sé, Bruse.", "en": "I know, Bruse."},
+      {"es": "No me llames Bruse aquí...", "en": "Don't call me Bruse here..."}
+    ],
+    "_beavis+butthead": "Dueto de esta pareja (un texto por paso; en la clave, el primero es el primer personaje). Deja EXACTAMENTE 3 frases (una por hueco, en este orden).",
+    "beavis+butthead": [
+      {"es": "Huh huh, mola.", "en": "Huh huh, cool."},
+      {"es": "¡Heh heh! ¡Soy Cornolio!", "en": "Heh heh! I am Cornolio!"},
+      {"es": "Eres idiota, Beabis.", "en": "You're an idiot, Beabis."}
+    ],
+    "_butthead+beavis": "Dueto de esta pareja (un texto por paso; en la clave, el primero es el primer personaje). Deja EXACTAMENTE 3 frases (una por hueco, en este orden).",
+    "butthead+beavis": [
+      {"es": "Huh huh, mira ese sofá.", "en": "Huh huh, look at that couch."},
+      {"es": "¡Heh heh! ¡Qué guay!", "en": "Heh heh! So cool!"},
+      {"es": "Huh huh. Eres un genio, tío.", "en": "Huh huh. You're a genius, dude."}
+    ],
+    "_cartman+kyle": "Dueto de esta pareja (un texto por paso; en la clave, el primero es el primer personaje). Deja EXACTAMENTE 3 frases (una por hueco, en este orden).",
+    "cartman+kyle": [
+      {"es": "¡Respeto mi autoridad!", "en": "Respect my authoritay!"},
+      {"es": "¡Eso no es justo!", "en": "That's not fair!"},
+      {"es": "¡Me largo a casa!", "en": "I'm outta here!"}
+    ],
+    "_doc_brown+marty_mcfly": "Dueto de esta pareja (un texto por paso; en la clave, el primero es el primer personaje). Deja EXACTAMENTE 3 frases (una por hueco, en este orden).",
+    "doc_brown+marty_mcfly": [
+      {"es": "¡Esto es pesado, Doc!", "en": "This is heavy, Doc!"},
+      {"es": "¡Gran Scott! ¡1,21 gigavatios!", "en": "Great Scott! 1.21 gigawatts!"},
+      {"es": "¿A dónde vamos?", "en": "Where are we going?"}
+    ],
+    "_doctor_huevo+sonic": "Dueto de esta pareja (un texto por paso; en la clave, el primero es el primer personaje). Deja EXACTAMENTE 3 frases (una por hueco, en este orden).",
+    "doctor_huevo+sonic": [
+      {"es": "¡Por fin te atrapo, erizo!", "en": "At last I caught you, hedgehog!"},
+      {"es": "Lento como siempre, doctor.", "en": "Slow as ever, doctor."},
+      {"es": "¡Mis bigotes me frenan!", "en": "My moustache slows me down!"}
+    ],
+    "_elaine_marley+lechuck": "Dueto de esta pareja (un texto por paso; en la clave, el primero es el primer personaje). Deja EXACTAMENTE 3 frases (una por hueco, en este orden).",
+    "elaine_marley+lechuck": [
+      {"es": "¡Elaine será mía!", "en": "Elaine will be mine!"},
+      {"es": "Ni en tus sueños, LeChuk.", "en": "Not in your dreams, LeChuk."},
+      {"es": "¡Argg!", "en": "Argh!"}
+    ],
+    "_espinete+don_pimpon": "Dueto de esta pareja (un texto por paso; en la clave, el primero es el primer personaje). Deja EXACTAMENTE 3 frases (una por hueco, en este orden).",
+    "espinete+don_pimpon": [
+      {"es": "¡Hola, Don Pinpón!", "en": "Hello, Don Pinpón!"},
+      {"es": "¡Hola, Espinote!", "en": "Hello, Espinote!"},
+      {"es": "¿Jugamos a algo?", "en": "Shall we play something?"}
+    ],
+    "_esqueleto_ejecutivo+capitan_calavera": "Dueto de esta pareja (un texto por paso; en la clave, el primero es el primer personaje). Deja EXACTAMENTE 4 frases (una por hueco, en este orden).",
+    "esqueleto_ejecutivo+capitan_calavera": [
+      {"es": "¿Tiene cita para el tesoro?", "en": "Got an appointment for the treasure?"},
+      {"es": "¡Arr! Mi cita fue en 1700.", "en": "Arr! My appointment was in 1700."},
+      {"es": "Le agendo para el lunes.", "en": "I'll book you for Monday."},
+      {"es": "¿Y el ron lo pagas tú?", "en": "And are you paying for the rum?"}
+    ],
+    "_esqueleto_rockero+esqueleto_bailarin": "Dueto de esta pareja (un texto por paso; en la clave, el primero es el primer personaje). Deja EXACTAMENTE 4 frases (una por hueco, en este orden).",
+    "esqueleto_rockero+esqueleto_bailarin": [
+      {"es": "¡Un solo para ti!", "en": "A solo for you!"},
+      {"es": "¡Toca más fuerte!", "en": "Play louder!"},
+      {"es": "Voy a perder un dedo.", "en": "I'm about to lose a finger."},
+      {"es": "Tranquilo, tienes más.", "en": "Relax, you've got more."}
+    ],
+    "_fry+bender": "Dueto de esta pareja (un texto por paso; en la clave, el primero es el primer personaje). Deja EXACTAMENTE 3 frases (una por hueco, en este orden).",
+    "fry+bender": [
+      {"es": "Blender, ¿me das una cerveza?", "en": "Blender, can I have a beer?"},
+      {"es": "¡Muerde mi brillante culo metálico!", "en": "Bite my shiny metal ass!"},
+      {"es": "¡Cállate y toma mi dinero!", "en": "Shut up and take my money!"}
+    ],
+    "_gandalf+frodo": "Dueto de esta pareja (un texto por paso; en la clave, el primero es el primer personaje). Deja EXACTAMENTE 3 frases (una por hueco, en este orden).",
+    "gandalf+frodo": [
+      {"es": "No quiero este anillo.", "en": "I don't want this ring."},
+      {"es": "Un mago nunca llega tarde.", "en": "A wizard is never late."},
+      {"es": "¿Y la cerveza?", "en": "Where's the beer?"}
+    ],
+    "_generico_1": "Dueto genérico: lo puede hacer cualquier pareja de famosos. Deja EXACTAMENTE 3 frases (una por hueco, en este orden).",
+    "generico_1": [
+      {"es": "¡Brindemos!", "en": "Let's toast!"},
+      {"es": "¡Salud!", "en": "Cheers!"},
+      {"es": "¡Chin chin!", "en": "Cheers!"}
+    ],
+    "_generico_2": "Dueto genérico: lo puede hacer cualquier pareja de famosos. Deja EXACTAMENTE 3 frases (una por hueco, en este orden).",
+    "generico_2": [
+      {"es": "¿Nos hacemos un selfie?", "en": "Wanna take a selfie?"},
+      {"es": "¡Claro! ¡Sonríe!", "en": "Sure! Smile!"},
+      {"es": "¡Clic! Uf, salgo fatal.", "en": "Click! Ugh, I look awful."}
+    ],
+    "_generico_3": "Dueto genérico: lo puede hacer cualquier pareja de famosos. Deja EXACTAMENTE 3 frases (una por hueco, en este orden).",
+    "generico_3": [
+      {"es": "¿Bailamos?", "en": "Shall we dance?"},
+      {"es": "¡Vamos!", "en": "Let's go!"},
+      {"es": "¡Qué ritmo tienes!", "en": "You've got rhythm!"}
+    ],
+    "_generico_4": "Dueto genérico: lo puede hacer cualquier pareja de famosos. Deja EXACTAMENTE 3 frases (una por hueco, en este orden).",
+    "generico_4": [
+      {"es": "¡Choca esos cinco!", "en": "Gimme five!"},
+      {"es": "¡Toma!", "en": "Take that!"},
+      {"es": "¡Equipo!", "en": "Team!"}
+    ],
+    "_generico_5": "Dueto genérico: lo puede hacer cualquier pareja de famosos. Deja EXACTAMENTE 4 frases (una por hueco, en este orden).",
+    "generico_5": [
+      {"es": "¿Te cuento un secreto?", "en": "Wanna hear a secret?"},
+      {"es": "Dime, dime...", "en": "Tell me, tell me..."},
+      {"es": "Aquí hay un asesino. Shhh.", "en": "There's a killer here. Shhh."},
+      {"es": "¡Qué dices!", "en": "Shut the front door!"}
+    ],
+    "_goku+vegeta": "Dueto de esta pareja (un texto por paso; en la clave, el primero es el primer personaje). Deja EXACTAMENTE 5 frases (una por hueco, en este orden).",
+    "goku+vegeta": [
+      {"es": "¡Vejeta! ¡Pelea conmigo!", "en": "Vejeta! Fight me!"},
+      {"es": "¡Soy el príncipe de los Sayans!", "en": "I'm the prince of all Sayans!"},
+      {"es": "¡Kame jame ja!", "en": "Kame jame ja!"},
+      {"es": "¡Big Bang Attack!", "en": "Big Bang Attack!"},
+      {"es": "Uf... ¡qué hambre me ha dado!", "en": "Ugh... I'm suddenly starving!"}
+    ],
+    "_guybrush+elaine_marley": "Dueto de esta pareja (un texto por paso; en la clave, el primero es el primer personaje). Deja EXACTAMENTE 4 frases (una por hueco, en este orden).",
+    "guybrush+elaine_marley": [
+      {"es": "Guybrush, ¿qué has roto ahora?", "en": "Guybrush, what did you break now?"},
+      {"es": "Nada. Bueno, casi nada.", "en": "Nothing. Well, almost nothing."},
+      {"es": "Soy la gobernadora, ¿recuerdas?", "en": "I'm the governor, remember?"},
+      {"es": "¡Eres la mejor!", "en": "You're the best!"}
+    ],
+    "_guybrush+lechuck": "Dueto de esta pareja (un texto por paso; en la clave, el primero es el primer personaje). Deja EXACTAMENTE 4 frases (una por hueco, en este orden).",
+    "guybrush+lechuck": [
+      {"es": "¡Maldito seas, Guybrush!", "en": "Curse you, Guybrush!"},
+      {"es": "Hola, LeChuk. ¿Cuánto tiempo?", "en": "Hi, LeChuk. Long time!"},
+      {"es": "¡Argg! ¡Te voy a destruir!", "en": "Argh! I'll destroy you!"},
+      {"es": "¿Después de la fiesta, vale?", "en": "After the party, okay?"}
+    ],
+    "_han_solo+chewbacca": "Dueto de esta pareja (un texto por paso; en la clave, el primero es el primer personaje). Deja EXACTAMENTE 3 frases (una por hueco, en este orden).",
+    "han_solo+chewbacca": [
+      {"es": "Tengo un mal presentimiento.", "en": "I have a bad feeling about this."},
+      {"es": "¡Uuurrr!", "en": "Uuurrr!"},
+      {"es": "Yo también te quiero, amigo.", "en": "I love you too, buddy."}
+    ],
+    "_harry_potter+hermione": "Dueto de esta pareja (un texto por paso; en la clave, el primero es el primer personaje). Deja EXACTAMENTE 3 frases (una por hueco, en este orden).",
+    "harry_potter+hermione": [
+      {"es": "¿Has visto mi varita?", "en": "Have you seen my wand?"},
+      {"es": "Es 'Levitosa', no 'levitosá'.", "en": "It's 'Levitosa', not 'levitosah'."},
+      {"es": "¡Expecto petronum!", "en": "Expecto petronum!"}
+    ],
+    "_homer+burns": "Dueto de esta pareja (un texto por paso; en la clave, el primero es el primer personaje). Deja EXACTAMENTE 4 frases (una por hueco, en este orden).",
+    "homer+burns": [
+      {"es": "Excedente... ¿y usted quién es?", "en": "Eggcellent... and who might you be?"},
+      {"es": "¡Soy Jomer, su empleado!", "en": "I'm Jomer, your employee!"},
+      {"es": "Smitters, suelte a los perros.", "en": "Smitters, release the hounds."},
+      {"es": "¡D'ohh!", "en": "D'ohh!"}
+    ],
+    "_homer+flanders": "Dueto de esta pareja (un texto por paso; en la clave, el primero es el primer personaje). Deja EXACTAMENTE 4 frases (una por hueco, en este orden).",
+    "homer+flanders": [
+      {"es": "¡Hola, vecinerino!", "en": "Hi-doodly-ho, neighborino!"},
+      {"es": "¡D'ohh! Otra vez tú...", "en": "D'ohh! You again..."},
+      {"es": "¡Qué diddly bien está la fiesta!", "en": "This party is diddly-darn great!"},
+      {"es": "¿Me prestas tu cerveza?", "en": "Can I borrow your beer?"}
+    ],
+    "_jack_rey_calabaza+la_calaca": "Dueto de esta pareja (un texto por paso; en la clave, el primero es el primer personaje). Deja EXACTAMENTE 4 frases (una por hueco, en este orden).",
+    "jack_rey_calabaza+la_calaca": [
+      {"es": "¿Bailamos? Estoy en los huesos.", "en": "Shall we dance? I'm bare-bones."},
+      {"es": "Pensaba que no me lo pedirías.", "en": "I thought you'd never ask."},
+      {"es": "Cuidado, que me desmonto.", "en": "Careful, I'll fall apart."},
+      {"es": "¡Qué ganas de tus huesos!", "en": "I'm dying for your bones!"}
+    ],
+    "_kirk+spock": "Dueto de esta pareja (un texto por paso; en la clave, el primero es el primer personaje). Deja EXACTAMENTE 3 frases (una por hueco, en este orden).",
+    "kirk+spock": [
+      {"es": "Spook, ¿qué opinas?", "en": "Spook, thoughts? Illogical?"},
+      {"es": "Fascinante. Es ilógico.", "en": "Fascinating. It's illogical."},
+      {"es": "Siempre tan alegre...", "en": "Such a ray of sunshine..."}
+    ],
+    "_lennon+mccartney": "Dueto de esta pareja (un texto por paso; en la clave, el primero es el primer personaje). Deja EXACTAMENTE 3 frases (una por hueco, en este orden).",
+    "lennon+mccartney": [
+      {"es": "¿Tocamos Imagine?", "en": "Shall we play Imagine?"},
+      {"es": "Mejor Yesterday...", "en": "Better Yesterday..."},
+      "All you need is love."
+    ],
+    "_mario+luigi": "Dueto de esta pareja (un texto por paso; en la clave, el primero es el primer personaje). Deja EXACTAMENTE 3 frases (una por hueco, en este orden).",
+    "mario+luigi": [
+      {"es": "¡It's-a mee, Marrio!", "en": "It's-a mee, Marrio!"},
+      {"es": "¡Mama mia, Marrio!", "en": "Mama mia, Marrio!"},
+      {"es": "¡Let's-a goo!", "en": "Let's-a goo!"}
+    ],
+    "_mario+wario": "Dueto de esta pareja (un texto por paso; en la clave, el primero es el primer personaje). Deja EXACTAMENTE 2 frases (una por hueco, en este orden).",
+    "mario+wario": [
+      {"es": "¡Wahaha! ¡Esa moneda es mía!", "en": "Wahaha! That coin is mine!"},
+      {"es": "¡No, Vario, no!", "en": "No, Vario, no!"}
+    ],
+    "_meathook+guybrush": "Dueto de esta pareja (un texto por paso; en la clave, el primero es el primer personaje). Deja EXACTAMENTE 3 frases (una por hueco, en este orden).",
+    "meathook+guybrush": [
+      {"es": "¡Mi loro se llama Marcel!", "en": "My parrot's called Marcel!"},
+      {"es": "Qué... bonito nombre.", "en": "What a... lovely name."},
+      {"es": "¡Choca esos... ganchos!", "en": "High-five... hooks!"}
+    ],
+    "_mortadelo+filemon": "Dueto de esta pareja (un texto por paso; en la clave, el primero es el primer personaje). Deja EXACTAMENTE 3 frases (una por hueco, en este orden).",
+    "mortadelo+filemon": [
+      {"es": "¡Mortadelaaaa!", "en": "Mortadelaaaa!"},
+      {"es": "Jefe, soy un armario.", "en": "Boss, I'm a wardrobe."},
+      {"es": "¡Te voy a dar una...!", "en": "I'm gonna give you a...!"}
+    ],
+    "_pedro_picapiedra+pitufo": "Dueto de esta pareja (un texto por paso; en la clave, el primero es el primer personaje). Deja EXACTAMENTE 3 frases (una por hueco, en este orden).",
+    "pedro_picapiedra+pitufo": [
+      {"es": "¡Yabba dabba duu!", "en": "Yabba dabba duu!"},
+      {"es": "¡La la la la la la!", "en": "La la la la la la!"},
+      {"es": "Qué gente más rara hay aquí.", "en": "What weird people here."}
+    ],
+    "_peter+stewie": "Dueto de esta pareja (un texto por paso; en la clave, el primero es el primer personaje). Deja EXACTAMENTE 2 frases (una por hueco, en este orden).",
+    "peter+stewie": [
+      {"es": "¡Mundo cruel! Victoria será mía.", "en": "Cruel world! Victoria will be mine."},
+      {"es": "Jejeje. Stewy, qué cosas dices.", "en": "Hehehe. Stewy, the things you say."}
+    ],
+    "_rick+morty": "Dueto de esta pareja (un texto por paso; en la clave, el primero es el primer personaje). Deja EXACTAMENTE 3 frases (una por hueco, en este orden).",
+    "rick+morty": [
+      {"es": "*burp* Morti, nos vamos.", "en": "*burp* Morti, we're leaving."},
+      {"es": "¡Oh, cielos, Rik!", "en": "Oh, heavens, Rik!"},
+      "Wubba lubba dub dab."
+    ],
+    "_shrek+burro_shrek": "Dueto de esta pareja (un texto por paso; en la clave, el primero es el primer personaje). Deja EXACTAMENTE 3 frases (una por hueco, en este orden).",
+    "shrek+burro_shrek": [
+      {"es": "¿Quieres waffles?", "en": "Want some waffles?"},
+      {"es": "¡Fuera de mi pantano!", "en": "Get out of my swamp!"},
+      {"es": "¡No me abandones!", "en": "Don't leave me!"}
+    ],
+    "_sonic+tails": "Dueto de esta pareja (un texto por paso; en la clave, el primero es el primer personaje). Deja EXACTAMENTE 3 frases (una por hueco, en este orden).",
+    "sonic+tails": [
+      {"es": "¡Demasiado lento!", "en": "Too slow!"},
+      {"es": "¡Espérame, Zonic!", "en": "Wait for me, Zonic!"},
+      {"es": "Vale, te espero... diez segundos.", "en": "Okay, I'll wait for you... ten seconds."}
+    ],
+    "_stan_barcos+guybrush": "Dueto de esta pareja (un texto por paso; en la clave, el primero es el primer personaje). Deja EXACTAMENTE 4 frases (una por hueco, en este orden).",
+    "stan_barcos+guybrush": [
+      {"es": "¡Amigo! ¿Buscas un barco?", "en": "Buddy! Looking for a ship?"},
+      {"es": "Yo... mmm... no puedo.", "en": "I... hmm... I can't."},
+      {"es": "¡Te lo dejo a precio de risa!", "en": "I'll give it to you for a laugh!"},
+      {"es": "Soy un pirata. Solo miro.", "en": "I'm a pirate. Just looking."}
+    ],
+    "_terminator+robocop": "Dueto de esta pareja (un texto por paso; en la clave, el primero es el primer personaje). Deja EXACTAMENTE 3 frases (una por hueco, en este orden).",
+    "terminator+robocop": [
+      {"es": "Volveré.", "en": "I'll be baack."},
+      {"es": "Tienes 20 segundos para cumplir.", "en": "You have 20 seconds to comply."},
+      "Hasta la pista, baby."
+    ],
+    "_thor+hulk": "Dueto de esta pareja (un texto por paso; en la clave, el primero es el primer personaje). Deja EXACTAMENTE 3 frases (una por hueco, en este orden).",
+    "thor+hulk": [
+      {"es": "¿Otra ronda, colega?", "en": "Another round, buddy?"},
+      {"es": "¡BULK APLASTA!", "en": "BULK SMASH!"},
+      {"es": "¡Por Odín! ¡Es una fiesta!", "en": "By Odin! It's a party!"}
+    ],
+    "_vader+luke": "Dueto de esta pareja (un texto por paso; en la clave, el primero es el primer personaje). Deja EXACTAMENTE 3 frases (una por hueco, en este orden).",
+    "vader+luke": [
+      {"es": "Yo soy tu madre.", "en": "I am your feather."},
+      "¡¡NOOOOOO!!",
+      {"es": "Anda, ven a bailar.", "en": "Come on, come dance."}
+    ],
+    "_voodoo_lady+guybrush": "Dueto de esta pareja (un texto por paso; en la clave, el primero es el primer personaje). Deja EXACTAMENTE 4 frases (una por hueco, en este orden).",
+    "voodoo_lady+guybrush": [
+      {"es": "Ah, ¡el muchacho!", "en": "Ah, the young man!"},
+      {"es": "Necesito consejo...", "en": "I need advice..."},
+      {"es": "Todo tiene su precio.", "en": "Everything has its price."},
+      {"es": "Mmm... no llevo dinero.", "en": "Hmm... I've no money."}
+    ],
+    "_woody+buzz": "Dueto de esta pareja (un texto por paso; en la clave, el primero es el primer personaje). Deja EXACTAMENTE 3 frases (una por hueco, en este orden).",
+    "woody+buzz": [
+      {"es": "¡Hay una serpiente en mi bota!", "en": "There's a snake in my boot!"},
+      {"es": "¡Hasta el infinito y más allí!", "en": "To infinite and beyond!"},
+      {"es": "Buz, eso no es volar...", "en": "Buz, that's not flying..."}
+    ]
+  }
+}

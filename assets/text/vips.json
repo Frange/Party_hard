@@ -1,0 +1,316 @@
+{
+  "_ayuda": [
+    "VIPS: las 3 frases de cada VIP. Siempre TRES: las dos primeras las dice mientras habla, la tercera es la de ALARMA (cuando lo atacan).",
+    "Hay que dejar exactamente 3 frases por VIP; si no, se usan las de fábrica.",
+    "Las claves que empiezan por _ son comentarios y el juego las ignora. Más ayuda: assets/text/LEEME_TEXTOS.txt."
+  ],
+  "frases": {
+    "_ayuda": "Tres frases por VIP: [0] y [1] las dice hablando, [2] es la de alarma.",
+    "_ajedrez": "Las 3 frases de este VIP: hablar, hablar, ALARMA. Deja EXACTAMENTE 3 frases (una por hueco, en este orden).",
+    "ajedrez": [
+      {"es": "Voy tres jugadas por delante de ti", "en": "I'm three moves ahead of you"},
+      {"es": "Mi caballo se come tu alfil", "en": "My knight eats your bishop"},
+      {"es": "¡Jaque! ¡Jaque a la fiesta entera!", "en": "Check! Check to the whole party!"}
+    ],
+    "_alcaldesa": "Las 3 frases de este VIP: hablar, hablar, ALARMA. Deja EXACTAMENTE 3 frases (una por hueco, en este orden).",
+    "alcaldesa": [
+      {"es": "Corto la cinta de cualquier cosa", "en": "I'll cut the ribbon on anything"},
+      {"es": "Mi lema: más confeti, menos impuestos", "en": "My motto: more confetti, fewer taxes"},
+      {"es": "¡Orden en mi ayuntamiento! ¡Guardias!", "en": "Order in my town hall! Guards!"}
+    ],
+    "_almirante": "Las 3 frases de este VIP: hablar, hablar, ALARMA. Deja EXACTAMENTE 3 frases (una por hueco, en este orden).",
+    "almirante": [
+      {"es": "He ganado mil batallas en la bañera", "en": "I've won a thousand battles in the bath"},
+      {"es": "Mis bigotes tienen más medallas que tú", "en": "My whiskers have more medals than you"},
+      {"es": "¡A mí la flota! ¡Al abordaje!", "en": "To me, the fleet! Board them!"}
+    ],
+    "_arquitecto": "Las 3 frases de este VIP: hablar, hablar, ALARMA. Deja EXACTAMENTE 3 frases (una por hueco, en este orden).",
+    "arquitecto": [
+      {"es": "Diseño rascacielos. Torcidos, pero míos", "en": "I design skyscrapers. Crooked, but mine"},
+      {"es": "Esta fiesta necesita más columnas", "en": "This party needs more columns"},
+      {"es": "¡Se cae el techo! ¡O es un ataque!", "en": "The roof is falling! Or an attack!"}
+    ],
+    "_artista": "Las 3 frases de este VIP: hablar, hablar, ALARMA. Deja EXACTAMENTE 3 frases (una por hueco, en este orden).",
+    "artista": [
+      {"es": "Mi obra: un calcetín en un marco", "en": "My piece: a sock in a frame"},
+      {"es": "Si no lo entiendes, es que es arte", "en": "If you don't get it, it's art"},
+      {"es": "¡Mi instalación! ¡No es basura, es arte!", "en": "My installation! It's not trash, it's art!"}
+    ],
+    "_astronaut": "Las 3 frases de este VIP: hablar, hablar, ALARMA. Deja EXACTAMENTE 3 frases (una por hueco, en este orden).",
+    "astronaut": [
+      {"es": "He pisado la Luna. ¿Y tú?", "en": "I walked on the Moon. And you?"},
+      {"es": "Aquí no hay gravedad... ni cobertura", "en": "No gravity here... and no signal"},
+      {"es": "¡Houston, tenemos un problema!", "en": "Houston, we have a problem!"}
+    ],
+    "_boxer": "Las 3 frases de este VIP: hablar, hablar, ALARMA. Deja EXACTAMENTE 3 frases (una por hueco, en este orden).",
+    "boxer": [
+      {"es": "¡Mi cinturón pesa más que tú!", "en": "My belt weighs more than you!"},
+      {"es": "Vuela como mariposa... y cobra mucho", "en": "Float like a butterfly... and bill a lot"},
+      {"es": "¡Esto lo arreglo yo a puñetazos!", "en": "I'll sort this out with my fists!"}
+    ],
+    "_capitan": "Las 3 frases de este VIP: hablar, hablar, ALARMA. Deja EXACTAMENTE 3 frases (una por hueco, en este orden).",
+    "capitan": [
+      {"es": "Mi barba lleva gel de tres océanos", "en": "My beard has gel from three oceans"},
+      {"es": "¡Yo, ho, ho, y una botella de agua!", "en": "Yo ho ho and a bottle of water!"},
+      {"es": "¡Al abordaje, grumetes de pega!", "en": "Board them, you pretend deckhands!"}
+    ],
+    "_catedratico": "Las 3 frases de este VIP: hablar, hablar, ALARMA. Deja EXACTAMENTE 3 frases (una por hueco, en este orden).",
+    "catedratico": [
+      {"es": "Mi tesis: mil páginas y tres lectores", "en": "My thesis: a thousand pages, three readers"},
+      {"es": "Esta fiesta suspende en logística", "en": "This party fails at logistics"},
+      {"es": "¡Expulsión inmediata! ¡Llamad al decano!", "en": "Immediate expulsion! Call the dean!"}
+    ],
+    "_chef": "Las 3 frases de este VIP: hablar, hablar, ALARMA. Deja EXACTAMENTE 3 frases (una por hueco, en este orden).",
+    "chef": [
+      {"es": "¡Este gorro tiene tres estrellas!", "en": "This hat has three stars!"},
+      {"es": "¡Esa fiesta está cruda!", "en": "This party is raw!"},
+      {"es": "¡Fuera de mi cocina! ¡Seguridad!", "en": "Out of my kitchen! Security!"}
+    ],
+    "_cientifica": "Las 3 frases de este VIP: hablar, hablar, ALARMA. Deja EXACTAMENTE 3 frases (una por hueco, en este orden).",
+    "cientifica": [
+      {"es": "Descubrí la fiesta. Tardé tres años", "en": "I discovered the party. Took me three years"},
+      {"es": "Mi invento: el vaso que nunca se vacía", "en": "My invention: the glass that never empties"},
+      {"es": "¡Mis experimentos! ¡Están sueltos!", "en": "My experiments! They're loose!"}
+    ],
+    "_condesa": "Las 3 frases de este VIP: hablar, hablar, ALARMA. Deja EXACTAMENTE 3 frases (una por hueco, en este orden).",
+    "condesa": [
+      {"es": "Mi sangre es azul. Mi copa, rosa", "en": "My blood is blue. My glass, pink"},
+      {"es": "Brindo por lo que sea, querido", "en": "I toast to anything, darling"},
+      {"es": "¡Mis joyas! ¡Que alguien haga algo!", "en": "My jewels! Somebody do something!"}
+    ],
+    "_delantero": "Las 3 frases de este VIP: hablar, hablar, ALARMA. Deja EXACTAMENTE 3 frases (una por hueco, en este orden).",
+    "delantero": [
+      {"es": "Mi pierna derecha está asegurada", "en": "My right leg is insured"},
+      {"es": "Marco goles. Y selfies. Más selfies", "en": "I score goals. And selfies. More selfies"},
+      {"es": "¡Árbitro! ¡Eso es falta!", "en": "Referee! That's a foul!"}
+    ],
+    "_detective": "Las 3 frases de este VIP: hablar, hablar, ALARMA. Deja EXACTAMENTE 3 frases (una por hueco, en este orden).",
+    "detective": [
+      {"es": "Elemental: el culpable es el mayordomo", "en": "Elementary: the butler did it"},
+      {"es": "Siempre resuelvo el caso en el último minuto", "en": "I always solve the case at the last minute"},
+      {"es": "¡Un crimen! ¡Llamad a mi amigo el poli!", "en": "A crime! Call my cop friend!"}
+    ],
+    "_diva": "Las 3 frases de este VIP: hablar, hablar, ALARMA. Deja EXACTAMENTE 3 frases (una por hueco, en este orden).",
+    "diva": [
+      {"es": "¡Tú no eres mi padre! ¡Ni mi hijo!", "en": "You are not my father! Nor my son!"},
+      {"es": "Lloro con un ojo. El otro es de pago", "en": "I cry with one eye. The other costs extra"},
+      {"es": "¡Qué escándalo! ¡Llamad a mi agente!", "en": "What a scandal! Call my agent!"}
+    ],
+    "_djmega": "Las 3 frases de este VIP: hablar, hablar, ALARMA. Deja EXACTAMENTE 3 frases (una por hueco, en este orden).",
+    "djmega": [
+      {"es": "Mi bajo hace temblar hasta las copas", "en": "My bass shakes even the glasses"},
+      {"es": "Solo pincho con humo y luces", "en": "I only spin with smoke and lights"},
+      {"es": "¡Mis altavoces! ¡Llamad al técnico!", "en": "My speakers! Call the technician!"}
+    ],
+    "_doctor": "Las 3 frases de este VIP: hablar, hablar, ALARMA. Deja EXACTAMENTE 3 frases (una por hueco, en este orden).",
+    "doctor": [
+      {"es": "Opero en directo y con aplausos", "en": "I operate live, with applause"},
+      {"es": "Mi bisturí lleva mi firma", "en": "My scalpel carries my signature"},
+      {"es": "¡Un paciente agresivo! ¡Policía!", "en": "A violent patient! Police!"}
+    ],
+    "_duque": "Las 3 frases de este VIP: hablar, hablar, ALARMA. Deja EXACTAMENTE 3 frases (una por hueco, en este orden).",
+    "duque": [
+      {"es": "Mi castillo solo tiene wifi en la torre", "en": "My castle only has wifi in the tower"},
+      {"es": "Soy duque de una tortilla. Con cebolla", "en": "I'm the duke of an omelette. With onion"},
+      {"es": "¡Mayordomo! ¡Hay intrusos en el salón!", "en": "Butler! There are intruders in the hall!"}
+    ],
+    "_embajador": "Las 3 frases de este VIP: hablar, hablar, ALARMA. Deja EXACTAMENTE 3 frases (una por hueco, en este orden).",
+    "embajador": [
+      {"es": "Represento a un país muy discreto", "en": "I represent a very discreet country"},
+      {"es": "Tengo inmunidad. Y canapés", "en": "I have immunity. And canapés"},
+      {"es": "¡Incidente diplomático! ¡Policía!", "en": "Diplomatic incident! Police!"}
+    ],
+    "_embajador_galactico": "Las 3 frases de este VIP: hablar, hablar, ALARMA. Deja EXACTAMENTE 3 frases (una por hueco, en este orden).",
+    "embajador_galactico": [
+      {"es": "Vengo en son de paz... y de barra libre", "en": "I come in peace... and for the open bar"},
+      {"es": "En mi planeta soy un tipo bajito", "en": "On my planet I am a short guy"},
+      {"es": "¡Incidente diplomático! ¡Seguridad!", "en": "Diplomatic incident! Security!"}
+    ],
+    "_emperador": "Las 3 frases de este VIP: hablar, hablar, ALARMA. Deja EXACTAMENTE 3 frases (una por hueco, en este orden).",
+    "emperador": [
+      {"es": "Mi imperio es crudo pero sabroso", "en": "My empire is raw but tasty"},
+      {"es": "Solo como lo que llega en una barquita", "en": "I only eat what arrives on a little boat"},
+      {"es": "¡Guardia imperial! ¡Al ataque!", "en": "Imperial guard! Attack!"}
+    ],
+    "_filmstar": "Las 3 frases de este VIP: hablar, hablar, ALARMA. Deja EXACTAMENTE 3 frases (una por hueco, en este orden).",
+    "filmstar": [
+      {"es": "Tengo una estatuilla. Y otra. Y otra", "en": "I have a statuette. And another. And another"},
+      {"es": "Mi mejor perfil es este. Y este", "en": "My best side is this one. And this one"},
+      {"es": "¡Mis dobles! ¡Que vengan mis dobles!", "en": "My stunt doubles! Send my stunt doubles!"}
+    ],
+    "_ganadero": "Las 3 frases de este VIP: hablar, hablar, ALARMA. Deja EXACTAMENTE 3 frases (una por hueco, en este orden).",
+    "ganadero": [
+      {"es": "Mis vacas tienen spa y todo", "en": "My cows have a spa and everything"},
+      {"es": "Este sombrero vale más que tu coche", "en": "This hat is worth more than your car"},
+      {"es": "¡Cuatrero! ¡Me roban el ganado!", "en": "Rustler! They're stealing my cattle!"}
+    ],
+    "_gatera": "Las 3 frases de este VIP: hablar, hablar, ALARMA. Deja EXACTAMENTE 3 frases (una por hueco, en este orden).",
+    "gatera": [
+      {"es": "Mis gatos heredan más que mis hijos", "en": "My cats inherit more than my kids"},
+      {"es": "No hay fiesta sin pelos en el vestido", "en": "No party without fur on the dress"},
+      {"es": "¡Mis gatitos! ¡Han asustado a mis gatitos!", "en": "My kitties! You scared my kitties!"}
+    ],
+    "_general": "Las 3 frases de este VIP: hablar, hablar, ALARMA. Deja EXACTAMENTE 3 frases (una por hueco, en este orden).",
+    "general": [
+      {"es": "Cada medalla me la dieron por apuntarme", "en": "Each medal was for signing up"},
+      {"es": "Mi bigote hizo retirarse al enemigo", "en": "My moustache made the enemy retreat"},
+      {"es": "¡Tropa! ¡Formen y disparen a todo!", "en": "Troops! Form up and shoot at everything!"}
+    ],
+    "_genio": "Las 3 frases de este VIP: hablar, hablar, ALARMA. Deja EXACTAMENTE 3 frases (una por hueco, en este orden).",
+    "genio": [
+      {"es": "Mi app te dice cuánta fiesta te queda", "en": "My app tells you how much party is left"},
+      {"es": "Pivotar es mi religión", "en": "Pivoting is my religion"},
+      {"es": "¡Han hackeado la fiesta! ¡Policía!", "en": "The party's been hacked! Police!"}
+    ],
+    "_influencer": "Las 3 frases de este VIP: hablar, hablar, ALARMA. Deja EXACTAMENTE 3 frases (una por hueco, en este orden).",
+    "influencer": [
+      {"es": "¡Un momento! Me falta mi luz bonita", "en": "One sec! I need my pretty lighting"},
+      {"es": "Esta fiesta no existe si no la subo", "en": "This party doesn't exist unless I post it"},
+      {"es": "¡Me han quitado el móvil! ¡Auxilio!", "en": "They took my phone! Help!"}
+    ],
+    "_inventor": "Las 3 frases de este VIP: hablar, hablar, ALARMA. Deja EXACTAMENTE 3 frases (una por hueco, en este orden).",
+    "inventor": [
+      {"es": "Mi último invento: la tostada con wifi", "en": "My latest: the toast with wifi"},
+      {"es": "Funciona. A veces. Cuando quiere", "en": "It works. Sometimes. When it wants"},
+      {"es": "¡Mi máquina se ha escapado! ¡Policía!", "en": "My machine escaped! Police!"}
+    ],
+    "_kebab": "Las 3 frases de este VIP: hablar, hablar, ALARMA. Deja EXACTAMENTE 3 frases (una por hueco, en este orden).",
+    "kebab": [
+      {"es": "Mi imperio gira, como el kebab", "en": "My empire spins, like the kebab"},
+      {"es": "Salsa picante o muy picante. Tú eliges", "en": "Spicy sauce or very spicy. Your pick"},
+      {"es": "¡Me roban la carne! ¡Al ladrón!", "en": "They're stealing my meat! Thief!"}
+    ],
+    "_king": "Las 3 frases de este VIP: hablar, hablar, ALARMA. Deja EXACTAMENTE 3 frases (una por hueco, en este orden).",
+    "king": [
+      {"es": "Esta corona es de plástico dorado", "en": "This crown is gold-plated plastic"},
+      {"es": "Yo no abdico... de la barra libre", "en": "I never abdicate... from the open bar"},
+      {"es": "¡Guardias! ¡Que le corten la cabeza!", "en": "Guards! Off with his head!"}
+    ],
+    "_madrina": "Las 3 frases de este VIP: hablar, hablar, ALARMA. Deja EXACTAMENTE 3 frases (una por hueco, en este orden).",
+    "madrina": [
+      {"es": "Aquí todo el mundo me debe un favor", "en": "Everyone here owes me a favour"},
+      {"es": "Mi lasaña ha acabado con más guerras que la ONU", "en": "My lasagna ended more wars than the UN"},
+      {"es": "¡Os vais a enterar! ¡Llamad a la poli!", "en": "You'll regret this! Call the cops!"}
+    ],
+    "_mago": "Las 3 frases de este VIP: hablar, hablar, ALARMA. Deja EXACTAMENTE 3 frases (una por hueco, en este orden).",
+    "mago": [
+      {"es": "Mi conejo se ha fugado con mi cartera", "en": "My rabbit ran off with my wallet"},
+      {"es": "¡Abracadabra! ¿Dónde está mi copa?", "en": "Abracadabra! Where's my drink?"},
+      {"es": "¡Desaparezco! Es un truco... creo", "en": "I vanish! It's a trick... I think"}
+    ],
+    "_modista": "Las 3 frases de este VIP: hablar, hablar, ALARMA. Deja EXACTAMENTE 3 frases (una por hueco, en este orden).",
+    "modista": [
+      {"es": "Ese color es del año pasado, cariño", "en": "That colour is so last year, darling"},
+      {"es": "Visto a medio mundo. Critico al otro", "en": "I dress half the world. I mock the rest"},
+      {"es": "¡Mi vestido! ¡No toquen la seda!", "en": "My dress! Don't touch the silk!"}
+    ],
+    "_oil": "Las 3 frases de este VIP: hablar, hablar, ALARMA. Deja EXACTAMENTE 3 frases (una por hueco, en este orden).",
+    "oil": [
+      {"es": "Tengo yates. Muchos. Demasiados", "en": "I own yachts. Many. Too many"},
+      {"es": "¡Mi corbata vale más que tu casa!", "en": "My tie is worth more than your house!"},
+      {"es": "¡Mi dinero! ¡No toquen mi dinero!", "en": "My money! Don't touch my money!"}
+    ],
+    "_poeta": "Las 3 frases de este VIP: hablar, hablar, ALARMA. Deja EXACTAMENTE 3 frases (una por hueco, en este orden).",
+    "poeta": [
+      {"es": "Nada rima con fiesta. Salvo mi pena", "en": "Nothing rhymes with party. Except my pain"},
+      {"es": "Solo escribo de noche y gratis", "en": "I only write at night, for free"},
+      {"es": "¡Oh, tragedia! ¡Policía, oh, policía!", "en": "Oh, tragedy! Police, oh, police!"}
+    ],
+    "_polar": "Las 3 frases de este VIP: hablar, hablar, ALARMA. Deja EXACTAMENTE 3 frases (una por hueco, en este orden).",
+    "polar": [
+      {"es": "Crucé el polo con una sola galleta", "en": "I crossed the pole on a single cookie"},
+      {"es": "Aquí hace calor. Qué raro todo", "en": "It's hot in here. How strange"},
+      {"es": "¡Un oso! ¡Seguro que es un oso!", "en": "A bear! It must be a bear!"}
+    ],
+    "_pope": "Las 3 frases de este VIP: hablar, hablar, ALARMA. Deja EXACTAMENTE 3 frases (una por hueco, en este orden).",
+    "pope": [
+      {"es": "Bendigo esta fiesta (y el minibar)", "en": "I bless this party (and the minibar)"},
+      {"es": "Mi báculo mola más que tu móvil", "en": "My staff beats your phone"},
+      {"es": "¡Santo cielo! ¡Seguridad!", "en": "Holy heavens! Security!"}
+    ],
+    "_presentador": "Las 3 frases de este VIP: hablar, hablar, ALARMA. Deja EXACTAMENTE 3 frases (una por hueco, en este orden).",
+    "presentador": [
+      {"es": "¡Y ahora, una pausa para publicidad!", "en": "And now, a word from our sponsors!"},
+      {"es": "Mis dientes salen en tres canales", "en": "My teeth appear on three channels"},
+      {"es": "¡Cámara! ¡Corten! ¡Esto no está en el guion!", "en": "Camera! Cut! This isn't in the script!"}
+    ],
+    "_president": "Las 3 frases de este VIP: hablar, hablar, ALARMA. Deja EXACTAMENTE 3 frases (una por hueco, en este orden).",
+    "president": [
+      {"es": "Les prometo barra libre. (Mentira)", "en": "I promise an open bar. (Lie)"},
+      {"es": "¡Un selfie con mi banderita, por favor!", "en": "A selfie with my little flag, please!"},
+      {"es": "¡Esto es un ataque! ¡Llamen a la policía!", "en": "This is an attack! Call the police!"}
+    ],
+    "_princesa": "Las 3 frases de este VIP: hablar, hablar, ALARMA. Deja EXACTAMENTE 3 frases (una por hueco, en este orden).",
+    "princesa": [
+      {"es": "Mi nuevo disco: doce versiones de una canción", "en": "My new album: twelve versions of one song"},
+      {"es": "No bailo sin mis diez bailarines", "en": "I don't dance without my ten dancers"},
+      {"es": "¡Mis fans! ¡Que me saquen de aquí!", "en": "My fans! Somebody get me out!"}
+    ],
+    "_queso": "Las 3 frases de este VIP: hablar, hablar, ALARMA. Deja EXACTAMENTE 3 frases (una por hueco, en este orden).",
+    "queso": [
+      {"es": "Mi fortuna huele fatal. Y es mía", "en": "My fortune smells awful. And it's mine"},
+      {"es": "Hasta mis guardaespaldas están curados", "en": "Even my bodyguards are well-aged"},
+      {"es": "¡Atacan mi bodega! ¡Seguridad!", "en": "They attack my cellar! Security!"}
+    ],
+    "_reina": "Las 3 frases de este VIP: hablar, hablar, ALARMA. Deja EXACTAMENTE 3 frases (una por hueco, en este orden).",
+    "reina": [
+      {"es": "Mi corte es muy fría. Y muy húmeda", "en": "My court is very cold. And very damp"},
+      {"es": "Siempre entro envuelta en humo", "en": "I always enter wrapped in smoke"},
+      {"es": "¡Guardias! ¡Congeladlos a todos!", "en": "Guards! Freeze them all!"}
+    ],
+    "_rockstar": "Las 3 frases de este VIP: hablar, hablar, ALARMA. Deja EXACTAMENTE 3 frases (una por hueco, en este orden).",
+    "rockstar": [
+      {"es": "¡Mi guitarra tiene más fans que tú!", "en": "My guitar has more fans than you!"},
+      {"es": "No firmo autógrafos antes del brunch", "en": "No autographs before brunch"},
+      {"es": "¡Mis fans! ¡Sacadme de aquí!", "en": "My fans! Get me out of here!"}
+    ],
+    "_senador": "Las 3 frases de este VIP: hablar, hablar, ALARMA. Deja EXACTAMENTE 3 frases (una por hueco, en este orden).",
+    "senador": [
+      {"es": "Prometo todo. Cumpliré lo que pueda", "en": "I promise everything. I'll deliver some"},
+      {"es": "Mi discurso dura tres horas. Te gustará", "en": "My speech lasts three hours. You'll love it"},
+      {"es": "¡Esto es un atentado a la democracia!", "en": "This is an attack on democracy!"}
+    ],
+    "_sultan": "Las 3 frases de este VIP: hablar, hablar, ALARMA. Deja EXACTAMENTE 3 frases (una por hueco, en este orden).",
+    "sultan": [
+      {"es": "Mi alfombra vuela. La tuya, no", "en": "My carpet flies. Yours doesn't"},
+      {"es": "Tengo un turbante para cada día", "en": "I own a turban for every day"},
+      {"es": "¡Mi guardia imperial! ¡A mí!", "en": "My imperial guard! To me!"}
+    ],
+    "_sumo": "Las 3 frases de este VIP: hablar, hablar, ALARMA. Deja EXACTAMENTE 3 frases (una por hueco, en este orden).",
+    "sumo": [
+      {"es": "Peso lo que un coche pequeño", "en": "I weigh as much as a small car"},
+      {"es": "Mi empujón es famoso en tres países", "en": "My shove is famous in three countries"},
+      {"es": "¡Fuera del círculo! ¡Todos fuera!", "en": "Out of the ring! Everybody out!"}
+    ],
+    "_tenista": "Las 3 frases de este VIP: hablar, hablar, ALARMA. Deja EXACTAMENTE 3 frases (una por hueco, en este orden).",
+    "tenista": [
+      {"es": "Mi saque sale a doscientos por hora", "en": "My serve flies at two hundred an hour"},
+      {"es": "Quince-amor, y no hablo de ti", "en": "Fifteen-love, and I'm not talking to you"},
+      {"es": "¡Bola! ¡Falta! ¡Seguridad!", "en": "Ball! Fault! Security!"}
+    ],
+    "_tenor": "Las 3 frases de este VIP: hablar, hablar, ALARMA. Deja EXACTAMENTE 3 frases (una por hueco, en este orden).",
+    "tenor": [
+      {"es": "Mi do de pecho rompe cristales", "en": "My high C breaks glass"},
+      {"es": "Solo canto si hay aplauso previo", "en": "I only sing after the applause"},
+      {"es": "¡Mi voz! ¡No me griten, por favor!", "en": "My voice! Please don't shout at me!"}
+    ],
+    "_titan": "Las 3 frases de este VIP: hablar, hablar, ALARMA. Deja EXACTAMENTE 3 frases (una por hueco, en este orden).",
+    "titan": [
+      {"es": "Mi máscara no se quita. Ni en la ducha", "en": "My mask stays on. Even in the shower"},
+      {"es": "Un abrazo mío y te quedas sin aire", "en": "One hug from me and you run out of air"},
+      {"es": "¡Salto mortal... encima de ti!", "en": "Somersault... right on top of you!"}
+    ],
+    "_yakuza": "Las 3 frases de este VIP: hablar, hablar, ALARMA. Deja EXACTAMENTE 3 frases (una por hueco, en este orden).",
+    "yakuza": [
+      {"es": "Mi katana es de goma... ¡pero cuenta!", "en": "My katana is rubber... but it counts!"},
+      {"es": "¿Sushi? Solo si lo corta un amigo", "en": "Sushi? Only if a friend slices it"},
+      {"es": "¡Llamad a mis abogados! ¡Y a la poli!", "en": "Call my lawyers! And the cops!"}
+    ],
+    "_zen": "Las 3 frases de este VIP: hablar, hablar, ALARMA. Deja EXACTAMENTE 3 frases (una por hueco, en este orden).",
+    "zen": [
+      {"es": "Respira... y paga la consumición", "en": "Breathe... and pay for your drink"},
+      {"es": "El silencio es oro. Mi tarifa, platino", "en": "Silence is golden. My fee is platinum"},
+      {"es": "Mi paz interior se ha ido al garete", "en": "My inner peace has gone down the drain"}
+    ]
+  }
+}

@@ -57,6 +57,8 @@ func forbiddenReason(rel string) string {
 		return "partida del usuario"
 	case strings.HasPrefix(base, "settings.json"), strings.HasPrefix(base, "editor_prefs.json"):
 		return "ajustes del usuario"
+	case base == "debug.flag":
+		return "atajo de desarrollo (no se distribuye)"
 	case base == ".DS_Store", strings.HasPrefix(base, "._"), base == ".held_objects_fixed":
 		return "fichero de sistema"
 	case len(parts) == 2 && parts[0] == "intros" && strings.HasSuffix(strings.ToLower(base), ".mp3"):

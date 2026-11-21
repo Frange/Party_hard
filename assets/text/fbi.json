@@ -1,0 +1,45 @@
+{
+  "_ayuda": [
+    "FBI: lo que dicen los agentes del FBI. Mismas situaciones que la policía.",
+    "Las claves que empiezan por _ son comentarios y el juego las ignora. Más ayuda: assets/text/LEEME_TEXTOS.txt."
+  ],
+  "situaciones": {
+    "_ayuda": "Frases por situación (globos sobre la cabeza).",
+    "_arrest": "Te detiene.",
+    "arrest": [
+      {"es": "QUEDA BAJO CUSTODIA FEDERAL", "en": "IS NOW IN FEDERAL CUSTODY (AND CUFFS)"},
+      {"es": "EL CASO ESTÁ CERRADO", "en": "THE CASE IS CLOSED"},
+      {"es": "TIENE DERECHO A GUARDAR SILENCIO", "en": "YOU HAVE THE RIGHT TO BE QUIET. NOW."},
+      {"es": "SOSPECHOSO EN EL SACO", "en": "SUSPECT IN THE SACK"},
+      {"es": "LE LEO SUS DERECHOS... TODOS", "en": "READING HIM HIS RIGHTS... ALL 3 HOURS"},
+      {"es": "CASO CERRADO. OTRO MÁS", "en": "CASE CLOSED. ANOTHER ONE"}
+    ],
+    "_halt": "Te da el alto.",
+    "halt": [
+      {"es": "¡FBI, QUIETO!", "en": "FBI, FREEZE!"},
+      {"es": "¡ALTO AHÍ!", "en": "HALT!"},
+      {"es": "¡NO DÉ UN PASO MÁS!", "en": "NOT ONE STEP FURTHER!"},
+      {"es": "¡FBI! ¡SOLTÉ LA COPA!", "en": "FBI! DROP THE DRINK!"},
+      {"es": "¡TENGO UNA PLACA Y UNA ACTITUD!", "en": "I'VE GOT A BADGE AND AN ATTITUDE!"},
+      {"es": "¡QUIETO O LLAMO A MOLDER!", "en": "FREEZE OR I'LL CALL MOLDER!"}
+    ],
+    "_tired": "Está cansado de perseguir.",
+    "tired": [
+      {"es": "ESTO NO ENCAJA...", "en": "THIS DOESN'T ADD UP..."},
+      {"es": "SEGUIMOS INVESTIGANDO", "en": "WE'RE STILL INVESTIGATING"},
+      {"es": "NECESITAMOS MÁS PRUEBAS", "en": "WE NEED MORE BODIES... ER, EVIDENCE"},
+      {"es": "¿ALGUIEN HA VISTO A SKULLY?", "en": "HAS ANYONE SEEN SKULLY?"},
+      {"es": "NECESITO CAFÉ DE LABORATORIO", "en": "NEED LAB COFFEE. ERLENMEYER-SIZED"},
+      {"es": "ESTO ES UN X-FILE", "en": "THIS IS AN X-FILE"}
+    ],
+    "_understood": "Acusa recibo de la orden de acudir.",
+    "understood": [
+      {"es": "COMPRENDIDO", "en": "UNDERSTOOD"},
+      {"es": "AGENTE EN CAMINO", "en": "AGENT ON THE WAY"},
+      {"es": "RECIBIDO, INVESTIGANDO", "en": "COPY THAT, INVESTIGATING"},
+      {"es": "LA VERDAD ESTÁ AHÍ FUERA", "en": "THE TRUTH IS OUT THERE"},
+      {"es": "CONFIRMADO. NO LO CONFIRMEN", "en": "CONFIRMED. DON'T CONFIRM IT"},
+      {"es": "EL EXPEDIENTE ESTÁ ABIERTO", "en": "THE FILE IS OPEN"}
+    ]
+  }
+}

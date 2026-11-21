@@ -1,7 +1,7 @@
 package main
 
 // build_release: the tool of the BUILD role. It checks the format, runs go vet, runs
-// ./build.sh and verifies the two zips: they must not carry the player's save, the
+// ./scripts/build.sh and verifies the two zips: they must not carry the player's save, the
 // editor preferences or the imports folder, and they must hold the game and the editor.
 // It also tells whether the binaries in the project root are older than the ones in dist/.
 //
@@ -24,7 +24,7 @@ import (
 func init() {
 	tools = append(tools, &tool{
 		Name: "build_release",
-		Description: "BUILD role. Runs gofmt -l, go vet and ./build.sh (writes only dist/ and the two zips), then verifies the zips (no progress.json, settings.json, editor_prefs.json, imports/ inside; game and editor present), prints sizes and times, and says whether the binaries in the project root are stale compared with dist/. " +
+		Description: "BUILD role. Runs gofmt -l, go vet and ./scripts/build.sh (writes only dist/ and the two zips), then verifies the zips (no progress.json, settings.json, editor_prefs.json, imports/ inside; game and editor present), prints sizes and times, and says whether the binaries in the project root are stale compared with dist/. " +
 			"With verify_only=true it only verifies the zips and the root binaries. It never copies into the project root: the BUILD agent does that with cp. Time limit default 900 s, max 1800.",
 		InputSchema: obj(map[string]any{
 			"verify_only": map[string]any{"type": "boolean", "description": "do not build, only verify existing zips and root binaries"},
@@ -180,7 +180,7 @@ func buildRelease(root string, a map[string]any) (string, error) {
 		} else {
 			var bad []string
 			for _, f := range strings.Fields(out) {
-				if f != "assets.go" && f != "props.go" { // these two were already unformatted
+				if f != "game/assets.go" && f != "game/props.go" { // these two were already unformatted
 					bad = append(bad, f)
 				}
 			}
@@ -190,7 +190,7 @@ func buildRelease(root string, a map[string]any) (string, error) {
 				fmt.Fprintf(&sb, "gofmt: NOT FORMATTED: %s\n", strings.Join(bad, ", "))
 			}
 		}
-		vet, err := runLimited(root, limit, nil, "go", "vet", ".")
+		vet, err := runLimited(root, limit, nil, "go", "vet", "./game/", ".")
 		if err != nil {
 			fmt.Fprintf(&sb, "go vet: FAILED (%v)\n%s\nBuild not attempted.\n", err, tail(vet, 20))
 			return sb.String(), nil
@@ -200,7 +200,7 @@ func buildRelease(root string, a map[string]any) (string, error) {
 		if rest < 60*time.Second {
 			rest = 60 * time.Second
 		}
-		bout, err := runLimited(root, rest, nil, "bash", "build.sh")
+		bout, err := runLimited(root, rest, nil, "bash", "scripts/build.sh")
 		if err != nil {
 			fmt.Fprintf(&sb, "build.sh: FAILED (%v)\n%s\n", err, tail(bout, 25))
 			return sb.String(), nil
@@ -242,7 +242,7 @@ var _ = sort.Strings
 
 // projectVersions reads the version constant of version.go and the first "## [vX.Y.Z]" header of CHANGELOG.md.
 func projectVersions(root string) (code, changelog string) {
-	if b, err := os.ReadFile(filepath.Join(root, "version.go")); err == nil {
+	if b, err := os.ReadFile(filepath.Join(root, "game", "version.go")); err == nil {
 		for _, l := range strings.Split(string(b), "\n") {
 			if strings.HasPrefix(l, "const gameVersion = \"") {
 				code = strings.TrimSuffix(strings.TrimPrefix(strings.TrimSpace(l), "const gameVersion = \""), "\"")
@@ -266,7 +266,7 @@ func projectVersions(root string) (code, changelog string) {
 func versionCheck(root string, reps []*zipReport) (string, bool) {
 	code, cl := projectVersions(root)
 	ok := code != "" && code == cl
-	parts := []string{"version.go " + code, "CHANGELOG " + cl}
+	parts := []string{"game/version.go " + code, "CHANGELOG " + cl}
 	for _, r := range reps {
 		v := "" // VERSION.txt says "Party Rock! v1.0.0": the last word without the v
 		if f := strings.Fields(r.version); len(f) > 0 {

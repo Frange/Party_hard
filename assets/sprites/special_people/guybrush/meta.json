@@ -1,0 +1,9 @@
+{
+  "name": "guybrush",
+  "display_name": "Guybrush Treepwood",
+  "category": "special_people",
+  "gender": "m",
+  "width": 24,
+  "height": 44,
+  "shop_only": true
+}

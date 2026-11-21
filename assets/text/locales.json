@@ -1,0 +1,578 @@
+{
+  "_ayuda": [
+    "LOCALES: frases de cada sitio y de los de allí. 'por_fiesta' = lo que dicen los invitados del lugar (clave = tipo de fiesta).",
+    "'charla_por_idioma' y 'gritos_por_idioma' = lo que dicen los locales en SU idioma (fr, it, de, es, en); no se traducen.",
+    "'patinadores' = los chavales del skate park y del final; 'trucos' = lo que gritan al hacer un truco; 'alienigenas' = los de la estación espacial.",
+    "Las claves que empiezan por _ son comentarios y el juego las ignora. Más ayuda: assets/text/LEEME_TEXTOS.txt."
+  ],
+  "por_fiesta": {
+    "_ayuda": "Lo que dicen los invitados de cada fiesta sobre el sitio (clave = tipo de fiesta).",
+    "_alcala": "Frases sobre la fiesta de tipo «alcala» (a veces sustituyen a la charla normal).",
+    "alcala": [
+      {"es": "¡Qué fiesta mayor más maja!", "en": "What a lovely town fiesta!"},
+      {"es": "Esa cigüeña lleva aquí más que el alcalde", "en": "That stork has been here longer than the mayor"},
+      {"es": "Me he perdido entre tanto soportal", "en": "I got lost among all these arcades"},
+      {"es": "Pides una caña y te ponen tapa", "en": "Order a beer and you get a free tapa"},
+      {"es": "Las cigüeñas castañean más que yo", "en": "The storks clatter more than I do"},
+      {"es": "¿El de la estatua también baila?", "en": "Does the statue guy dance too?"},
+      {"es": "Aquí hasta las palomas tienen carrera", "en": "Even the pigeons here have a degree"}
+    ],
+    "_beach": "Frases sobre la fiesta de tipo «beach» (a veces sustituyen a la charla normal).",
+    "beach": [
+      {"es": "Me pica el chiringuito", "en": "The beach bar itches"},
+      {"es": "¡Hay arena hasta en la cerveza!", "en": "There is sand even in my beer!"},
+      {"es": "Esa ola venía con intenciones", "en": "That wave had intentions"},
+      {"es": "Yo con crema 50 y aun así me achicharro", "en": "SPF 50 and I still fry"},
+      {"es": "¿Quién ha enterrado mis chanclas?", "en": "Who buried my flip-flops?"},
+      {"es": "Las gaviotas me miran raro", "en": "The seagulls are looking at me funny"},
+      {"es": "Prefiero el mar a la pista de baile", "en": "I prefer the sea to the dance floor"}
+    ],
+    "_boat": "Frases sobre la fiesta de tipo «boat» (a veces sustituyen a la charla normal).",
+    "boat": [
+      {"es": "¡Qué marea!", "en": "I am so seasick!"},
+      {"es": "El suelo se mueve y yo no he bebido (mucho)", "en": "The floor moves and I have not (much) drunk"},
+      {"es": "¿Hay lancha de emergencia? Pregunto", "en": "Is there a lifeboat? Just asking"},
+      {"es": "Si me caigo al mar, avisad a mi madre", "en": "If I fall in the sea, tell my mother"},
+      {"es": "Capitán, ¡otra ronda de bebidas!", "en": "Captain, another round of drinks!"},
+      {"es": "Yo no he sido el del ancla", "en": "I was not the one with the anchor"}
+    ],
+    "_bull": "Frases sobre la fiesta de tipo «bull» (a veces sustituyen a la charla normal).",
+    "bull": [
+      {"es": "¡Olé! Pero desde lejos, por favor", "en": "Olé! But from far away, please"},
+      {"es": "Ese toro tiene mala leche", "en": "That bull has a bad temper"},
+      {"es": "Yo de torero solo tengo la chaqueta", "en": "My only bullfighter part is the jacket"},
+      {"es": "¡Que no me pille el de los cuernos!", "en": "Do not let the horned one get me!"},
+      {"es": "Cuánta arena y qué poca sombra", "en": "So much sand and so little shade"},
+      {"es": "Dicen que el rojo enfada. Yo me visto de azul", "en": "Red makes them angry. I wear blue"}
+    ],
+    "_cake": "Frases sobre la fiesta de tipo «cake» (a veces sustituyen a la charla normal).",
+    "cake": [
+      {"es": "¡Prosit! ¡Otra ronda de jarras!", "en": "Prost! Another round of steins!"},
+      {"es": "Los pantalones de cuero no se lavan", "en": "Leather shorts do not go in the wash"},
+      {"es": "El pretzel es más grande que mi cabeza", "en": "That pretzel is bigger than my head"},
+      {"es": "La tuba lleva tres horas sin parar", "en": "The tuba has not stopped for three hours"},
+      {"es": "Esta salchicha mide un metro", "en": "This sausage is a metre long"},
+      {"es": "Bailar polka encima de la mesa, claro", "en": "Dancing polka on the table, of course"}
+    ],
+    "_casino": "Frases sobre la fiesta de tipo «casino» (a veces sustituyen a la charla normal).",
+    "casino": [
+      {"es": "Doblo la apuesta y la dignidad", "en": "I double the bet and my dignity"},
+      {"es": "¡El diecisiete, que es mi día de suerte!", "en": "Seventeen, it is my lucky day!"},
+      {"es": "Una más y me voy a casa. Mentira", "en": "One more and I go home. Lie"},
+      {"es": "Esa ruleta me odia, es personal", "en": "That roulette hates me, it is personal"},
+      {"es": "Me juego la corbata a rojo", "en": "I bet my tie on red"},
+      {"es": "Las fichas pesan menos que mi cartera", "en": "The chips weigh less than my wallet"}
+    ],
+    "_cinema": "Frases sobre la fiesta de tipo «cinema» (a veces sustituyen a la charla normal).",
+    "cinema": [
+      {"es": "¡Shhh! Que empieza lo bueno", "en": "Shhh! The good part is starting"},
+      {"es": "Otra vez me he sentado detrás del alto", "en": "I sat behind the tall one again"},
+      {"es": "Las palomitas ya no saben igual", "en": "Popcorn does not taste the same"},
+      {"es": "Dicen que acaba bien. Mienten", "en": "They say it ends well. They lie"},
+      {"es": "Esa butaca está pegajosa, ojo", "en": "That seat is sticky, careful"},
+      {"es": "Hoy repetimos sesión, ¿no?", "en": "We watch it again today, right?"}
+    ],
+    "_circuit": "Frases sobre la fiesta de tipo «circuit» (a veces sustituyen a la charla normal).",
+    "circuit": [
+      {"es": "¡Vroom! A ver quién da más vueltas", "en": "Vroom! Who can do more laps"},
+      {"es": "Huele a gasolina y a victoria", "en": "Smells like fuel and victory"},
+      {"es": "Ese piloto frena como mi tía", "en": "That driver brakes like my aunt"},
+      {"es": "Boxes, ponedme ruedas nuevas", "en": "Pit crew, give me new tyres"},
+      {"es": "Hoy toca podio, o al menos bocata", "en": "Podium today, or at least a sandwich"},
+      {"es": "El ruido me ha dejado sordo, ¿qué?", "en": "The noise left me deaf, what?"}
+    ],
+    "_disco": "Frases sobre la fiesta de tipo «disco» (a veces sustituyen a la charla normal).",
+    "disco": [
+      {"es": "¡Que suene otra, DJ!", "en": "Play another one, DJ!"},
+      {"es": "Con este ritmo me salen alas", "en": "With this beat I grow wings"},
+      {"es": "Mis oídos zumban, pero bailo", "en": "My ears hum, but I dance"},
+      {"es": "La bola de espejos me hipnotiza", "en": "The mirror ball hypnotizes me"},
+      {"es": "¿Alguien ha visto mi chaqueta de lentejuelas?", "en": "Has anyone seen my sequin jacket?"},
+      {"es": "Esto no es una discoteca, es mi hogar", "en": "This is not a club, it is my home"}
+    ],
+    "_disco70": "Frases sobre la fiesta de tipo «disco70» (a veces sustituyen a la charla normal).",
+    "disco70": [
+      {"es": "¡Esta pata de elefante no me deja bailar!", "en": "These bell-bottoms will not let me dance!"},
+      {"es": "Mi afro y yo mandamos en esta pista", "en": "My afro and I rule this floor"},
+      {"es": "La bola de espejos me guiña un ojo", "en": "The mirror ball is winking at me"},
+      {"es": "¿Esa baldosa dibuja una cara o es el ponche?", "en": "Is that tile a face, or is it the punch?"},
+      {"es": "Sábado noche y mis patillas piden pista", "en": "Saturday night and my sideburns want a floor"},
+      {"es": "Esa lámpara de lava me está mirando", "en": "That lava lamp is staring at me"}
+    ],
+    "_eiffel": "Frases sobre la fiesta de tipo «eiffel» (a veces sustituyen a la charla normal).",
+    "eiffel": [
+      {"es": "Paris siempre es una buena idea", "en": "Paris is always a good idea"},
+      {"es": "Qué torre más alta y qué cola más larga", "en": "What a tall tower and what a long queue"},
+      {"es": "Un croissant y me caso con la fiesta", "en": "One croissant and I marry the party"},
+      {"es": "Oh la la, qué vistas", "en": "Oh la la, what a view"},
+      {"es": "Me han cobrado tres euros por el agua", "en": "They charged me three euros for water"},
+      {"es": "Aquí hasta las palomas visten bien", "en": "Here even the pigeons dress well"},
+      {"es": "Este acordeón me persigue desde el metro", "en": "This accordion followed me from the metro"},
+      {"es": "El mimo no me contesta. Qué maleducado", "en": "The mime will not answer me. So rude"},
+      {"es": "Una baguette bajo el brazo y a bailar", "en": "A baguette under my arm and off I dance"},
+      {"es": "Me he mareado en el tiovivo", "en": "The carousel made me dizzy"},
+      {"es": "He comprado un libro viejo en el muelle", "en": "I bought an old book on the quay"}
+    ],
+    "_festival": "Frases sobre la fiesta de tipo «festival» (a veces sustituyen a la charla normal).",
+    "festival": [
+      {"es": "¡Por el comisario y su pensión!", "en": "To the chief and his pension!"},
+      {"es": "Treinta años de servicio y ni una multa", "en": "Thirty years on duty and not one ticket"},
+      {"es": "Los dónuts vienen de la sala de pruebas", "en": "The doughnuts come from the evidence room"},
+      {"es": "¿Esa sirena es parte de la música?", "en": "Is that siren part of the music?"},
+      {"es": "Bailar delante de diez polis da corte", "en": "Dancing in front of ten cops is awkward"},
+      {"es": "El comisario llora con cada discurso", "en": "The chief cries at every speech"},
+      {"es": "No aparquéis en la plaza del comisario", "en": "Do not park in the chief's space"},
+      {"es": "Aquí todos tenemos coartada, ¿verdad?", "en": "We all have an alibi here, right?"}
+    ],
+    "_funfair": "Frases sobre la fiesta de tipo «funfair» (a veces sustituyen a la charla normal).",
+    "funfair": [
+      {"es": "Mis tripas siguen en la montaña rusa", "en": "My stomach is still on the roller coaster"},
+      {"es": "Quiero un algodón de azúcar gigante", "en": "I want a giant cotton candy"},
+      {"es": "Esta noria va más lenta que mi abuelo", "en": "This wheel is slower than my grandpa"},
+      {"es": "¡Otro peluche que no me sale en la grúa!", "en": "Another plush I cannot win in the claw!"},
+      {"es": "Los payasos me dan un poco de miedo", "en": "Clowns scare me a little"},
+      {"es": "Qué música más pegadiza y repetitiva", "en": "What catchy, repetitive music"}
+    ],
+    "_grave": "Frases sobre la fiesta de tipo «grave» (a veces sustituyen a la charla normal).",
+    "grave": [
+      {"es": "Aquí descansan los que se aburrían", "en": "Here rest those who were bored"},
+      {"es": "Qué fiesta más de muerte... ya me callo", "en": "Dead good party... I will shut up now"},
+      {"es": "¿Alguien más oye pasos entre las tumbas?", "en": "Does anyone hear steps among the graves?"},
+      {"es": "Esa lápida no estaba antes ahí", "en": "That gravestone was not there before"},
+      {"es": "Prefiero no pisar nada sospechoso", "en": "I would rather not step on anything odd"},
+      {"es": "Hasta los fantasmas bailan aquí", "en": "Even the ghosts dance here"}
+    ],
+    "_guadalajara": "Frases sobre la fiesta de tipo «guadalajara» (a veces sustituyen a la charla normal).",
+    "guadalajara": [
+      {"es": "¡Qué verbena más rica en la plaza!", "en": "What a sweet street party in the square!"},
+      {"es": "He venido por la miel de la Alcarria", "en": "I came for the honey of the Alcarria"},
+      {"es": "¿Alguien ha probado la Pastelería Mariam?", "en": "Has anyone tried the Pastelería Mariam?"},
+      {"es": "El toro del monte no baila ni a la de tres", "en": "The bull on the hill won't dance at all"},
+      {"es": "La fuente salpica más que yo bailando", "en": "The fountain splashes more than my dancing"},
+      {"es": "Bajo la parra se está de lujo", "en": "Under the vines it's simply perfect"},
+      {"es": "En el quiosco ya no queda ni un periódico", "en": "The kiosk is out of newspapers"}
+    ],
+    "_highway": "Frases sobre la fiesta de tipo «highway» (a veces sustituyen a la charla normal).",
+    "highway": [
+      {"es": "Cruzar aquí es de valientes", "en": "Crossing here is for the brave"},
+      {"es": "Ese camión ha pasado rozando", "en": "That truck just brushed past"},
+      {"es": "Yo hago autoestop, pero con estilo", "en": "I hitchhike, but with style"},
+      {"es": "Cuánto ruido de motor, qué paz", "en": "So much engine noise, such peace"},
+      {"es": "Una gasolinera con baile, ¡pura vida!", "en": "A gas station with dancing, pure life!"},
+      {"es": "Mi coche está lejos, mi cerveza cerca", "en": "My car is far, my beer is near"}
+    ],
+    "_hockey": "Frases sobre la fiesta de tipo «hockey» (a veces sustituyen a la charla normal).",
+    "hockey": [
+      {"es": "¡Ese árbitro necesita gafas!", "en": "That referee needs glasses!"},
+      {"es": "Patino fatal, pero con mucha dignidad", "en": "I skate badly, but with great dignity"},
+      {"es": "Mi trasero y el hielo ya son amigos", "en": "My backside and the ice are friends now"},
+      {"es": "¡Pasa el disco! ¿Qué disco? ¿Dónde?", "en": "Pass the puck! What puck? Where?"},
+      {"es": "Vine por la pelea, no por el partido", "en": "I came for the fight, not the game"},
+      {"es": "Hace un frío que pela y nadie se baja", "en": "It is freezing and nobody gets off the ice"}
+    ],
+    "_house": "Frases sobre la fiesta de tipo «house» (a veces sustituyen a la charla normal).",
+    "house": [
+      {"es": "¡Esta casa tiene hasta alfombra de pelo!", "en": "This house even has a shag rug!"},
+      {"es": "Quién deja un jarrón así en medio...", "en": "Who leaves a vase right there..."},
+      {"es": "El vecino ya ha tocado el timbre dos veces", "en": "The neighbour has rung twice already"},
+      {"es": "Mejor fiesta de salón desde mi cumple", "en": "Best living room party since my birthday"},
+      {"es": "¡No piséis el sofá con zapatos!", "en": "Do not step on the sofa with shoes!"},
+      {"es": "La nevera se vació en veinte minutos", "en": "The fridge was empty in twenty minutes"}
+    ],
+    "_italy": "Frases sobre la fiesta de tipo «italy» (a veces sustituyen a la charla normal).",
+    "italy": [
+      {"es": "¡Mama mia, qué fiestón!", "en": "Mama mia, what a party!"},
+      {"es": "Esa torre se inclina más que mi tío", "en": "That tower leans more than my uncle"},
+      {"es": "El gondolero cobra hasta por mirar", "en": "The gondolier charges just for looking"},
+      {"es": "Pizza con piña aquí es delito", "en": "Pineapple pizza is a crime here"},
+      {"es": "Mi helado se derrite antes que yo", "en": "My gelato melts before I do"},
+      {"es": "El anfiteatro está igual que mi piso", "en": "The amphitheatre looks just like my flat"}
+    ],
+    "_neon": "Frases sobre la fiesta de tipo «neon» (a veces sustituyen a la charla normal).",
+    "neon": [
+      {"es": "Mi cuenta está más vacía que esto", "en": "My account is emptier than this"},
+      {"es": "El arco ha pitado: era mi empaste", "en": "The arch beeped: it was my filling"},
+      {"es": "Dicen que la caja fuerte es de verdad", "en": "They say the vault is the real thing"},
+      {"es": "Qué cola más larga para un euro", "en": "What a long queue for one euro"},
+      {"es": "Aquí hasta los sofás tienen intereses", "en": "Even the sofas earn interest here"},
+      {"es": "Sonríe: te están grabando las cámaras", "en": "Smile: the cameras are filming you"}
+    ],
+    "_pirate": "Frases sobre la fiesta de tipo «pirate» (a veces sustituyen a la charla normal).",
+    "pirate": [
+      {"es": "¡Al abordaje... de la barra!", "en": "Board the... bar!"},
+      {"es": "Este ron sabe a madera y a remordimiento", "en": "This rum tastes of wood and regret"},
+      {"es": "El loro sabe más secretos que yo", "en": "The parrot knows more secrets than I do"},
+      {"es": "¿Quién ha dejado el cañón cargado?", "en": "Who left the cannon loaded?"},
+      {"es": "Mi mapa del tesoro era un menú", "en": "My treasure map was a menu"},
+      {"es": "Me mareo y aún no hemos zarpado", "en": "I'm seasick and we haven't even sailed"}
+    ],
+    "_ranch": "Frases sobre la fiesta de tipo «ranch» (a veces sustituyen a la charla normal).",
+    "ranch": [
+      {"es": "¡Esto es Barcelona, nen!", "en": "This is Barcelona, mate!"},
+      {"es": "He venido por la rumba y el pan con tomate", "en": "I came for the rumba and the tomato bread"},
+      {"es": "La Sagrada Família sigue sin acabar", "en": "The Sagrada Família is still not finished"},
+      {"es": "Cuidado con el bolso en la plaza", "en": "Mind your bag in the square"},
+      {"es": "Este mosaico baila mejor que yo", "en": "This mosaic dances better than me"},
+      {"es": "¿Playa o fiesta? ¡Las dos!", "en": "Beach or party? Both!"},
+      {"es": "Las banderas ondean más que mi camisa", "en": "The flags wave more than my shirt"},
+      {"es": "Subo al teleférico y vuelvo, ¿eh?", "en": "I will take the cable car and be back, ok?"}
+    ],
+    "_roof": "Frases sobre la fiesta de tipo «roof» (a veces sustituyen a la charla normal).",
+    "roof": [
+      {"es": "Desde aquí se ve toda la ciudad", "en": "You can see the whole city from here"},
+      {"es": "No me asomo ni muerto. Perdón", "en": "I will not lean over, not even dead. Sorry"},
+      {"es": "Hace un poco de viento, ¿no?", "en": "A bit windy, isn't it?"},
+      {"es": "Las antenas me dan mala espina", "en": "The antennas give me the creeps"},
+      {"es": "Cuidado con el borde, se escurre", "en": "Careful with the edge, it is slippery"},
+      {"es": "Qué cerca están las estrellas desde aquí", "en": "The stars are so close from here"}
+    ],
+    "_skate": "Frases sobre la fiesta de tipo «skate» (a veces sustituyen a la charla normal).",
+    "skate": [
+      {"es": "Un ollie y me retiro", "en": "One ollie and I retire"},
+      {"es": "Esa rampa tiene mi nombre... y mis rodillas", "en": "That ramp has my name... and my knees"},
+      {"es": "¡Cuidado con la tabla!", "en": "Watch out for the board!"},
+      {"es": "Me caigo con estilo, que es lo importante", "en": "I fall with style, that is what matters"},
+      {"es": "Vine a ver trucos, me llevo un chichón", "en": "I came for tricks, I got a bump"},
+      {"es": "Los pantalones anchos se llevan, ¿no?", "en": "Baggy pants are in, right?"}
+    ],
+    "_snow": "Frases sobre la fiesta de tipo «snow» (a veces sustituyen a la charla normal).",
+    "snow": [
+      {"es": "Mis dedos del pie son un recuerdo", "en": "My toes are just a memory"},
+      {"es": "¡Chocolate caliente o me rindo!", "en": "Hot chocolate or I give up!"},
+      {"es": "Me he caído esquiando. Dos veces. Hoy", "en": "I fell skiing. Twice. Today"},
+      {"es": "La nieve me entra por todas partes", "en": "Snow gets in everywhere"},
+      {"es": "Qué bonito el paisaje, qué frío mi nariz", "en": "Pretty scenery, cold nose"},
+      {"es": "Hago un muñeco de nieve y lo llamo Pepe", "en": "I build a snowman and name him Bob"}
+    ],
+    "_stadium": "Frases sobre la fiesta de tipo «stadium» (a veces sustituyen a la charla normal).",
+    "stadium": [
+      {"es": "¡Que se retire el árbitro!", "en": "The referee should retire!"},
+      {"es": "Hoy mi equipo gana. Seguro. Quizá", "en": "My team wins today. Surely. Maybe"},
+      {"es": "Se me ha caído el bocata en la grada", "en": "I dropped my sandwich in the stands"},
+      {"es": "¡Fuera de juego! ...Creo", "en": "Offside! ...I think"},
+      {"es": "Cuánto césped y qué poca gente buena", "en": "So much grass and so few good people"},
+      {"es": "Mi bufanda de la suerte me mira mal", "en": "My lucky scarf is giving me looks"}
+    ],
+    "_station": "Frases sobre la fiesta de tipo «station» (a veces sustituyen a la charla normal).",
+    "station": [
+      {"es": "Sin gravedad el ponche sale volando", "en": "With no gravity the punch flies away"},
+      {"es": "Lo bueno del espacio: nadie oye tus bailes", "en": "Good thing about space: nobody hears dancing"},
+      {"es": "¡Cuidado con la escotilla, es traicionera!", "en": "Mind the hatch, it is treacherous!"},
+      {"es": "Mi casco es mi mejor complemento", "en": "My helmet is my best accessory"},
+      {"es": "Desde aquí la Tierra se ve pequeñita", "en": "From here Earth looks so tiny"},
+      {"es": "Houston, tenemos una fiesta", "en": "Houston, we have a party"}
+    ],
+    "_train": "Frases sobre la fiesta de tipo «train» (a veces sustituyen a la charla normal).",
+    "train": [
+      {"es": "El tren de las diez llega a las once", "en": "The ten o'clock train arrives at eleven"},
+      {"es": "¡Vía tres! ...o la cuatro. No sé", "en": "Platform three! ...or four. No idea"},
+      {"es": "He perdido el tren y ganado una fiesta", "en": "I missed the train and won a party"},
+      {"es": "Pasajeros, cuiden sus bolsillos y su copa", "en": "Passengers, mind your pockets and your drink"},
+      {"es": "Esta maleta pesa más que mi conciencia", "en": "This suitcase weighs more than my conscience"},
+      {"es": "¡Chu, chu! Perdón, no he podido evitarlo", "en": "Choo choo! Sorry, I could not help it"}
+    ]
+  },
+  "charla_por_idioma": {
+    "_ayuda": "Charla de los locales en su idioma (clave = idioma: fr, it, de, es, en). Sin traducción.",
+    "_de": "Idioma «de».",
+    "de": [
+      "Prost! Noch eine Maß, bitte!",
+      "Das Bier ist kalt, mein Herz ist warm",
+      "Meine Lederhose kneift ein bisschen",
+      "Wo ist die Brezel? Ich hatte Hunger",
+      "Ein Prosit der Gemütlichkeit!",
+      "Polka bis zum Morgengrauen!",
+      "Die Musik ist laut. Sehr gut so",
+      "Ich tanze nicht, ich schunkle",
+      "Noch ein Würstchen, dann gehe ich",
+      "Ordnung muss sein, auch beim Feiern",
+      "Wer hat meinen Krug versteckt?",
+      "Ich bin nicht betrunken, nur fröhlich",
+      "Oma tanzt besser als der DJ",
+      "Hier ist es gemütlich, aber eng",
+      "Sauerkraut macht stark, sagt Papa",
+      "Zum Wohl! Und noch mal zum Wohl!",
+      "Das Zelt dreht sich... oder ich?",
+      "Morgen arbeite ich. Vielleicht.",
+      "Kein Bier vor vier? Es ist halb vier",
+      "Jodeln ist hier erlaubt, oder?",
+      "So ein Fest gibt es nur einmal im Jahr",
+      "Mein Hut hat drei Ecken. Nein, zwei"
+    ],
+    "_en": "Idioma «en».",
+    "en": [
+      "Dude, this party is totally lit!",
+      "My sunscreen is now mostly tequila",
+      "I came for one drink. That was Tuesday",
+      "Is the DJ okay? He looks so sweaty",
+      "Bro, has anyone seen my flip-flops?",
+      "Best. Party. Ever. Again.",
+      "I'm not dancing, I'm stretching",
+      "Who ordered the giant flamingo?",
+      "My wallet is crying, but I'm not",
+      "Let's go all in! ...on nachos",
+      "This beat slaps, no cap",
+      "I'm gonna need a bigger cocktail",
+      "Somebody call my mom, I'm famous now",
+      "What happens here stays here. Shhh",
+      "I lost my hat, my keys and my dignity",
+      "OMG, they're playing my song!",
+      "Is it hot in here or is it just me?",
+      "Selfie time! Everybody say cheese!",
+      "I feel lucky tonight. Very lucky",
+      "Party now, sleep next month",
+      "Yo, who spilled punch on my shoes?",
+      "Y'all, this is my fourth brunch today"
+    ],
+    "_es": "Idioma «es».",
+    "es": [
+      "¡Hostia, qué fiestón tenemos aquí!",
+      "Yo de aquí no me muevo ni con grúa",
+      "Ponme otra caña, que se me seca el alma",
+      "¿Alguien ha visto mi abanico?",
+      "Mañana madrugo. Es mentira, claro",
+      "Esto está más animado que una boda",
+      "¡Qué arte tiene el pinchadiscos!",
+      "Mi abuela baila mejor que tú, chaval",
+      "¿Pedimos unas bravas o qué?",
+      "¡Vaya tela con la musiquita!",
+      "Aquí se viene a gozar, no a mirar",
+      "Me he dejado el bocata en el autobús",
+      "¿La última y nos vamos? Ya, claro...",
+      "Esta noche no duerme ni el sereno",
+      "Qué calor, por favor, qué calor",
+      "Con dos cañas más me marco una sevillana",
+      "¡Venga, que esto no se acaba nunca!",
+      "Esto está a reventar, chiquillo",
+      "Me duelen los pies, pero aquí sigo",
+      "¡Que viva la fiesta y quien la paga!",
+      "Ni la siesta me ha preparado para esto",
+      "Mejor que la verbena de mi pueblo"
+    ],
+    "_fr": "Idioma «fr».",
+    "fr": [
+      "Oh là là, quelle soirée magnifique !",
+      "Ce DJ est un génie, ou un boulanger",
+      "Encore un croissant et je danse",
+      "Le vin est bon, la musique un peu moins",
+      "Je suis en grève de danse, désolé",
+      "Où est mon béret ? Ah, sur ma tête",
+      "C'est très chic, mais un peu bruyant",
+      "Une baguette ? UNE baguette, monsieur !",
+      "Ici, même les pigeons ont du style",
+      "Le fromage pue, mais il est divin",
+      "Je ne regrette rien... sauf ce punch",
+      "Attention, le mime me regarde encore",
+      "Je danse comme un escargot amoureux",
+      "Pardon, c'est mon pied ou le vôtre ?",
+      "On mange à quelle heure ? J'ai faim",
+      "Ce champagne pétille comme moi",
+      "Bof. J'ai vu mieux. Hier. Ici.",
+      "Le métro était plus calme que ça",
+      "Vive la fête ! Et vive le fromage !",
+      "Mon chat danse mieux que ce monsieur",
+      "Un petit verre et on refait le monde",
+      "La tour brille pour moi ce soir"
+    ],
+    "_it": "Idioma «it».",
+    "it": [
+      "Che festa, ragazzi! Che festa!",
+      "Questa pasta è al dente, come me",
+      "Mia nonna balla meglio di te",
+      "Un altro spritz e canto l'opera",
+      "Che bella serata, che brutto DJ",
+      "Ma dove sono finiti i grissini?",
+      "La pizza con l'ananas? Vergogna!",
+      "Parlo con le mani: attento al naso",
+      "Il gelato si scioglie, io no",
+      "Mi sento un gladiatore stasera",
+      "Andiamo a ballare, amore mio!",
+      "Qui fa più caldo che al Colosseo",
+      "Un caffè e torno a ballare",
+      "Basta! Domani dieta. Forse.",
+      "Il mio motorino è parcheggiato male",
+      "Che casino! Però mi piace",
+      "Ho perso la forchetta e la dignità",
+      "Tutto bene? Tutto benissimo!",
+      "Ballo come un tenore stonato",
+      "Chi ha mangiato la mia lasagna?",
+      "Dolce vita, ma con molto rumore",
+      "Mio cugino conosce il DJ. Dice lui"
+    ]
+  },
+  "gritos_por_idioma": {
+    "_ayuda": "Gritos de los locales ante algo malo, en su idioma. Sin traducción.",
+    "_de": "Idioma «de».",
+    "de": [
+      "Ach du lieber Himmel!",
+      "Hilfe! Hilfe!",
+      "Was ist denn hier los?!",
+      "Um Gottes willen!",
+      "Oh nein, nein!",
+      "Donnerwetter!"
+    ],
+    "_en": "Idioma «en».",
+    "en": [
+      "Oh my God! Oh my God!",
+      "What the heck?!",
+      "Help! Somebody, help!",
+      "No way, dude! No way!",
+      "Holy moly!",
+      "Somebody call 911!"
+    ],
+    "_es": "Idioma «es».",
+    "es": [
+      "¡Ay, mi madre, qué susto!",
+      "¡Hala! ¿Qué ha pasado?",
+      "¡Pero bueno, qué barbaridad!",
+      "¡Ay, que me da algo!",
+      "¡Virgen santa, socorro!",
+      "¡Que alguien llame a una ambulancia!"
+    ],
+    "_fr": "Idioma «fr».",
+    "fr": [
+      "Mon Dieu !",
+      "Oh là là, quelle horreur !",
+      "Au secours !",
+      "Sacrebleu !",
+      "Quoi ?! Non, non, non !",
+      "C'est pas possible !"
+    ],
+    "_it": "Idioma «it».",
+    "it": [
+      "Santo cielo!",
+      "Aiuto! Aiuto!",
+      "Ma che succede?!",
+      "Oddio, no!",
+      "Porca miseria!",
+      "Che paura, ragazzi!"
+    ]
+  },
+  "patinadores": {
+    "_ayuda": "Chavales del skate park y del final (globitos de la tarjeta: máximo 28 caracteres).",
+    "_cesar": "Frases propias de este chaval (van antes que las de todos).",
+    "cesar": [
+      {"es": "¡Mi patinete vuela!", "en": "My scooter can fly!"},
+      {"es": "¡Barspin! ¿Lo has visto?", "en": "Barspin! Did you see?"},
+      {"es": "¡Bunny hop de conejo!", "en": "A bunny hop, like a bunny!"},
+      {"es": "He roto otro jarrón. Sin querer", "en": "Broke another vase. Oops"}
+    ],
+    "_diego": "Frases propias de este chaval (van antes que las de todos).",
+    "diego": [
+      {"es": "¡Kickflip de los buenos!", "en": "A proper kickflip!"},
+      {"es": "Mi skate no frena. Nunca", "en": "My board has no brakes. Ever"},
+      {"es": "¡Heelflip! Creo", "en": "Heelflip! I think"},
+      {"es": "¡Manual hasta la cocina!", "en": "Manual all the way home!"}
+    ],
+    "_sam_sam": "Frases propias de este chaval (van antes que las de todos).",
+    "sam_sam": [
+      {"es": "¡Tailwhip doble!", "en": "Double tailwhip!"},
+      {"es": "¡El patinete más rápido!", "en": "The fastest scooter ever!"},
+      {"es": "¡Sin manos y sin miedo!", "en": "No hands and no fear!"},
+      {"es": "¡Vuelta y vuelta y vuelta!", "en": "Round and round and round!"}
+    ],
+    "_todos": "Frases de cualquiera de los tres.",
+    "todos": [
+      {"es": "¡Mira, sin manos!", "en": "Look, no hands!"},
+      {"es": "¡Me he caído de cabeza!", "en": "I landed on my head!"},
+      {"es": "Mi madre no sabe que estoy aquí", "en": "My mum doesn't know I'm here"},
+      {"es": "¡Eso cuenta como truco!", "en": "That counts as a trick!"},
+      {"es": "¡Otra vez! ¡Otra vez!", "en": "Again! Again!"},
+      {"es": "¿Casco? ¿Qué casco?", "en": "Helmet? What helmet?"},
+      {"es": "¡Grábame, grábame!", "en": "Film me, film me!"},
+      {"es": "Mañana hay cole. Me da igual", "en": "School tomorrow. Don't care"},
+      {"es": "Me duele todo. ¡Otra!", "en": "Everything hurts. Again!"},
+      {"es": "¡Soy el rey del bowl!", "en": "I'm the king of the bowl!"},
+      {"es": "¡Cinco minutos más!", "en": "Five more minutes!"},
+      {"es": "¡Sin rodilleras, como los pros!", "en": "No knee pads, like the pros!"},
+      {"es": "¿Quién ha puesto ese bordillo?", "en": "Who put that kerb there?"},
+      {"es": "¡Ahora un 540! ...o un 180", "en": "Now a 540! ...or a 180"},
+      {"es": "¡La calavera me anima!", "en": "The skull is cheering me on!"},
+      {"es": "¡Nadie me para!", "en": "Nobody can stop me!"},
+      {"es": "¡Eso no ha sido una caída!", "en": "That was not a fall!"}
+    ]
+  },
+  "trucos": {
+    "_ayuda": "Grito de cada truco de skate (una sola frase cada uno).",
+    "_agarre": "Lo que grita al hacer el truco «agarre».",
+    "agarre": [
+      {"es": "¡Grab!", "en": "Grab it!"}
+    ],
+    "_barspin": "Lo que grita al hacer el truco «barspin».",
+    "barspin": [
+      {"es": "¡Barspin!", "en": "Barspin, yeah!"}
+    ],
+    "_caida": "Lo que grita al hacer el truco «caida».",
+    "caida": [
+      {"es": "¡Ay, mi cabeza!", "en": "Ow, my head!"}
+    ],
+    "_giro_180": "Lo que grita al hacer el truco «giro_180».",
+    "giro_180": [
+      {"es": "¡Un 180!", "en": "A 180!"}
+    ],
+    "_giro_360": "Lo que grita al hacer el truco «giro_360».",
+    "giro_360": [
+      {"es": "¡Un 360!", "en": "A 360!"}
+    ],
+    "_giro_540": "Lo que grita al hacer el truco «giro_540».",
+    "giro_540": [
+      {"es": "¡Un 540!", "en": "A 540!"}
+    ],
+    "_heelflip": "Lo que grita al hacer el truco «heelflip».",
+    "heelflip": [
+      {"es": "¡Heelflip!", "en": "Heelflip, baby!"}
+    ],
+    "_kickflip": "Lo que grita al hacer el truco «kickflip».",
+    "kickflip": [
+      {"es": "¡Kickflip!", "en": "Kickflip, yeah!"}
+    ],
+    "_mortal_atras": "Lo que grita al hacer el truco «mortal_atras».",
+    "mortal_atras": [
+      {"es": "¡Mortal atrás!", "en": "Backflip!"}
+    ],
+    "_ollie": "Lo que grita al hacer el truco «ollie».",
+    "ollie": [
+      {"es": "¡Ollie!", "en": "Ollie!"}
+    ],
+    "_pino": "Lo que grita al hacer el truco «pino».",
+    "pino": [
+      {"es": "¡Pino en el borde!", "en": "Handplant!"}
+    ],
+    "_sin_manos": "Lo que grita al hacer el truco «sin_manos».",
+    "sin_manos": [
+      {"es": "¡Sin manos!", "en": "No hands!"}
+    ],
+    "_tailwhip": "Lo que grita al hacer el truco «tailwhip».",
+    "tailwhip": [
+      {"es": "¡Tailwhip!", "en": "Tailwhip, yeah!"}
+    ]
+  },
+  "alienigenas": {
+    "_ayuda": "Los extraterrestres de la estación espacial.",
+    "_charla": "Charla de los alienígenas invitados.",
+    "charla": [
+      {"es": "¡Zorp! Llevadme ante vuestro DJ", "en": "Zorp! Take me to your DJ"},
+      {"es": "Venimos en son de fiesta", "en": "We come in peace. And to party"},
+      {"es": "Mi platillo está aparcado en doble fila", "en": "My saucer is double-parked"},
+      {"es": "Tengo tres corazones y los tres bailan", "en": "I have three hearts and all three dance"},
+      {"es": "¡Blip blop! (significa «otra ronda»)", "en": "Blip blop! (it means «another round»)"},
+      {"es": "En mi planeta esto sería una boda", "en": "On my planet this would be a wedding"},
+      {"es": "No me sondees, que tengo cosquillas", "en": "Do not probe me, I am ticklish"},
+      {"es": "Vuestra música es primitiva. ¡Me encanta!", "en": "Your music is primitive. I love it!"},
+      {"es": "He abducido la bandeja de canapés", "en": "I abducted the tray of snacks"},
+      {"es": "¿Un selfie con el humano? ¡Qué exótico!", "en": "A selfie with the human? So exotic!"},
+      {"es": "Mis antenas captan muy buen rollo", "en": "My antennae pick up great vibes"},
+      {"es": "El ponche terrícola sabe a combustible", "en": "Earthling punch tastes like fuel"},
+      {"es": "Nos llevamos al DJ. Es broma. O no", "en": "We are taking the DJ. Kidding. Or not"},
+      {"es": "Mi madre dijo: no hables con humanos", "en": "Mom said: never talk to humans"},
+      {"es": "Este baile en mi galaxia es ilegal", "en": "This dance is illegal in my galaxy"},
+      {"es": "Me han multado en el anillo de Saturno", "en": "I got a ticket on the ring of Saturn"},
+      {"es": "Gluk gluk. Perdón, era mi estómago", "en": "Gluk gluk. Sorry, that was my stomach"},
+      {"es": "¿Por qué solo tenéis dos ojos? Qué raro", "en": "Why do you only have two eyes? Weird"},
+      {"es": "Traigo regalos: un meteorito pequeñito", "en": "I brought gifts: a tiny meteorite"},
+      {"es": "Cuidado, que mi baba es ácida", "en": "Careful, my slime is acidic"},
+      {"es": "Os observamos desde hace siglos. Bailáis mal", "en": "We have watched you for ages. Bad dancing"},
+      {"es": "¡Saludos, terrícolas! ¿Hay barra libre?", "en": "Greetings, earthlings! Open bar?"}
+    ]
+  }
+}

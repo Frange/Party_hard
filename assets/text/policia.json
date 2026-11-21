@@ -1,0 +1,58 @@
+{
+  "_ayuda": [
+    "POLICÍA: lo que dicen los policías (y los militares y los SWAT, que comparten este banco).",
+    "'situaciones' = frases por situación. 'radio' = lo que murmuran los refuerzos (están en inglés a propósito, como la radio).",
+    "Las claves que empiezan por _ son comentarios y el juego las ignora. Más ayuda: assets/text/LEEME_TEXTOS.txt."
+  ],
+  "situaciones": {
+    "_ayuda": "Frases por situación (globos sobre la cabeza).",
+    "_arrest": "Te detiene.",
+    "arrest": [
+      {"es": "¡QUEDA DETENIDO!", "en": "YOU'RE UNDER ARREST!"},
+      {"es": "¡ESTÁS ARRESTADO!", "en": "YOU'RE UNDER ARREST!"},
+      {"es": "SE VIENE CONMIGO", "en": "YOU'RE COMING WITH ME, PAL"},
+      {"es": "¡TIENE DERECHO A UNA LLAMADA!", "en": "YOU HAVE THE RIGHT TO A CALL!"},
+      {"es": "¡Y A UN ABOGADO, SI TIENE!", "en": "AND A LAWYER, IF YOU CAN AFFORD ONE!"},
+      {"es": "¡CAZADO!", "en": "CAUGHT!"}
+    ],
+    "_halt": "Te da el alto.",
+    "halt": [
+      {"es": "¡ALTO! ¡POLICÍA!", "en": "STOP! POLICE!"},
+      {"es": "¡QUIETO AHÍ!", "en": "FREEZE!"},
+      {"es": "¡NO TE MUEVAS!", "en": "DON'T MOVE!"},
+      {"es": "¡POR LA AUTORIDAD QUE ME CONFIERE EL CHALECO!", "en": "BY THE POWER VESTED IN ME... AND THIS VEST!"},
+      {"es": "¡ESO ES UN DELITO... CREO!", "en": "THAT'S A CRIME... I THINK!"},
+      {"es": "¡PÁRESE O LE PONGO UNA MULTA!", "en": "HALT OR I'LL WRITE A TICKET!"}
+    ],
+    "_tired": "Está cansado de perseguir.",
+    "tired": [
+      "PUFF... PUFF...",
+      {"es": "NECESITO UN DESCANSO", "en": "I NEED A BREAK"},
+      {"es": "ESTO ES AGOTADOR", "en": "THIS IS EXHAUSTING"},
+      {"es": "¿HAY ALGÚN DONUT POR AQUÍ?", "en": "IS THERE A DONUT AROUND HERE?"},
+      {"es": "ME DUELEN LOS PIES", "en": "MY FEET HURT"},
+      {"es": "ESTO NO ESTABA EN LA OPOSICIÓN", "en": "NOT IN MY JOB DESCRIPTION"}
+    ],
+    "_understood": "Acusa recibo de la orden de acudir.",
+    "understood": [
+      {"es": "ENTENDIDO", "en": "GOT IT"},
+      {"es": "RECIBIDO", "en": "COPY THAT"},
+      {"es": "VOY PARA ALLÁ", "en": "COMING OVER"},
+      {"es": "RECIBIDO, CAMBIO", "en": "COPY THAT, OVER"},
+      {"es": "YA VOY, YA VOY", "en": "COMING, COMING"},
+      {"es": "UNA SIRENA Y ME TENÉIS", "en": "SOUND A SIREN, I'M YOURS"}
+    ]
+  },
+  "radio": {
+    "_ayuda": "Murmullos de radio de los refuerzos (en inglés a propósito).",
+    "_refuerzos": "Lo que murmuran los agentes de refuerzo.",
+    "refuerzos": [
+      "I'M IN POSITION",
+      "ROGER THAT...",
+      "NEED BACKUP!",
+      "WHAT A MESS...",
+      "COPY THAT",
+      "SECURE THE AREA!"
+    ]
+  }
+}

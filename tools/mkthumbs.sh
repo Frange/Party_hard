@@ -16,3 +16,8 @@ cd "$TMP"
   PH_QUIET=1 nice -n 19 "$TMP/ph" -level "$n" -partiesopen 26 -thumb -shottick 40 -shot "$ROOT/assets/thumbs/$icon.png" >/dev/null 2>&1 || true
   echo "$n $icon"
 done
+# la Isla Nublada (secreta, fuera de la lista de la campaña)
+if [ $# -eq 0 ] || printf '%s\n' "$@" | grep -qx "jurassic"; then
+  PH_QUIET=1 nice -n 19 "$TMP/ph" -jurassic -thumb -shottick 40 -shot "$ROOT/assets/thumbs/jurassic.png" >/dev/null 2>&1 || true
+  echo "island jurassic"
+fi

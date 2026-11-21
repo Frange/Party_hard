@@ -1,0 +1,9 @@
+{
+  "name": "stan_barcos",
+  "display_name": "Stann, vendedor de barcos",
+  "category": "special_people",
+  "gender": "m",
+  "width": 24,
+  "height": 44,
+  "shop_only": true
+}

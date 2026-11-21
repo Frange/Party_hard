@@ -1,0 +1,740 @@
+{
+  "_ayuda": [
+    "PRENSA: los titulares y subtítulos de las PORTADAS del periódico que sale al acabar cada fiesta (una sección por fiesta y una de portadas comunes).",
+    "Cada portada tiene su condición (qué ha pasado en la fiesta) dentro del código: aquí solo se cambia el texto. Titulares y subtítulos van en grupos separados, en el mismo orden: el nº de frases es fijo.",
+    "Se pueden usar HUECOS entre llaves ({TT}, {W}, {T}, {H}, {V}, {F}, {G}, {I}, {N}, {M}); están explicados en cada grupo. Escríbelos exactamente igual. Las noticias interiores, los breves y las fotos no se pueden editar todavía.",
+    "Las claves que empiezan por _ son comentarios y el juego las ignora. Más ayuda: assets/text/LEEME_TEXTOS.txt."
+  ],
+  "comunes": {
+    "_ayuda": "Portadas del periódico: las portadas comunes a todas las fiestas.",
+    "_subtitulos": "Subtítulos de las portadas comunes a todas las fiestas, en el mismo orden que los titulares (una línea larga: unos 100 caracteres como mucho). HUECOS que puedes usar dentro de la frase: {TT} nombre de la fiesta en mayúsculas, {W} el lugar con su artículo ({^W} con mayúscula), {T} la hora de fin (4:10), {H} el personaje que llevabas, {V} un famoso muerto, {F} un famoso invitado, {G} un invitado vivo, {I} el VIP, {N} nº de bajas, {M} invitados de la fiesta. Escríbelos tal cual, con las llaves. Deja EXACTAMENTE 24 frases (una por hueco, en este orden). Sin ventana de tiempo calculada para este texto: recomendado 48 caracteres o menos (cabe en un globo).",
+    "subtitulos": [
+      {"es": "Su agencia pide intimidad. Su alfombra roja ya es una fregona.", "en": "The agency asks for privacy. The red carpet is now a mop."},
+      {"es": "{^I} pidió que no le molestaran. Nadie le molestará ya nunca.", "en": "{^I} asked not to be disturbed. Nobody will disturb {I.him} ever again."},
+      {"es": "Algunos invitados no llegaron ni a quitarse el abrigo. Ni a quitarse la vida: se la quitaron.", "en": "Some guests did not even get their coats off. Someone else took care of the rest."},
+      {"es": "El cronómetro pide la repetición. Los invitados no pueden pedir nada.", "en": "The stopwatch asks for a replay. The guests cannot ask for anything."},
+      {"es": "El asesino se tomó su tiempo. Los canapés también: caducaron a mitad.", "en": "The killer took his time. So did the canapés: they expired halfway."},
+      {"es": "Los que se querían ir pronto se fueron. Más pronto de lo que pensaban.", "en": "Those who wanted to leave early did. Earlier than they had planned."},
+      {"es": "{H} lo niega todo: dice que esa noche estaba en otra fiesta, también muy callada.", "en": "{H} denies everything: says that night was spent at another party, also very quiet."},
+      {"es": "Su representante asegura que era para el jamón. En la fiesta no había jamón.", "en": "The agent says it was for the ham. There was no ham at the party."},
+      {"es": "Se repartieron la pista como dos hermanos el último trozo de pizza.", "en": "They split the floor like two brothers splitting the last slice of pizza."},
+      {"es": "El asesino acabó con todo menos con su lista de tareas. Sin medalla y sin postre.", "en": "The killer finished everything except the to-do list. No medal, no dessert."},
+      {"es": "Trampas, animales y mala suerte hicieron el trabajo sucio. Él se llevó los aplausos.", "en": "Traps, animals and bad luck did the dirty work. He took the applause."},
+      {"es": "Tantas estrellas que el asesino pidió un deseo. Se le cumplió: se fue.", "en": "So many stars that the killer made a wish. It came true: he left."},
+      {"es": "Los testigos dan la misma descripción: «un señor con muchas ganas de fiesta».", "en": "The witnesses all agree: \"a man who really wanted to party\"."},
+      {"es": "Los demás pidieron que les llevaran también. No había sitio en la nave.", "en": "The rest asked to be taken too. There was no room in the ship."},
+      {"es": "Bailan peor que antes, pero con más ganas. El DJ no nota la diferencia.", "en": "They dance worse than before, but keener. The DJ cannot tell the difference."},
+      {"es": "Se comió el bufé, a dos camareros y la lista de invitados. Por ese orden.", "en": "It ate the buffet, two waiters and the guest list. In that order."},
+      {"es": "El meteorito pidió perdón. El DJ subió el volumen para no oírlo.", "en": "The meteor apologised. The DJ turned it up so as not to hear it."},
+      {"es": "Lleva doscientos años queriendo dormir. Esta noche tampoco.", "en": "Two hundred years trying to sleep. Not tonight either."},
+      {"es": "Traía regalos para todos. Al final sobraron casi todos.", "en": "He brought presents for everybody. In the end, almost all of them were left over."},
+      {"es": "Nadie sabe de dónde salió. Ella tampoco. Se fue mugiendo algo de un abogado.", "en": "Nobody knows where it came from. Nor does the cow. It left mooing about a lawyer."},
+      {"es": "El piloto saludó. Los invitados, agachados, no le devolvieron el saludo.", "en": "The pilot waved. The guests, ducking, did not wave back."},
+      {"es": "Revisó la lista de invitados y tachó unos cuantos. Luego pidió un mojito.", "en": "He went through the guest list and crossed some out. Then ordered a mojito."},
+      {"es": "La tarta estaba buenísima. El diablo, en cambio, no ayudó a recoger.", "en": "The cake was delicious. The devil, however, did not help clean up."},
+      {"es": "Aterrizó, miró alrededor y preguntó si quedaba tortilla. No quedaba nadie.", "en": "Landed, looked around and asked if there was any omelette left. Nobody was left."}
+    ],
+    "_titulares": "Titulares de las portadas comunes a todas las fiestas (se escriben en MAYÚSCULAS; la condición de cada portada es: 1: vipdead; 2: vipdead; 3: fast; 4: fast; 5: slow; 6: slow; 7: hero; 8: hero; 9: two; 10: nomedal; 11: few; 12: stars; 13: seenmany; 14: rare:ufo; 15: rare:zombie; 16: rare:rex; 17: rare:meteor; 18: rare:ghost; 19: rare:santa; 20: rare:cow; 21: rare:plane; 22: rare:god; 23: rare:satan; 24: rare:super). HUECOS que puedes usar dentro de la frase: {TT} nombre de la fiesta en mayúsculas, {W} el lugar con su artículo ({^W} con mayúscula), {T} la hora de fin (4:10), {H} el personaje que llevabas, {V} un famoso muerto, {F} un famoso invitado, {G} un invitado vivo, {I} el VIP, {N} nº de bajas, {M} invitados de la fiesta. Escríbelos tal cual, con las llaves. Titular corto: unos 60 caracteres como mucho. Deja EXACTAMENTE 24 frases (una por hueco, en este orden). Sin ventana de tiempo calculada para este texto: recomendado 48 caracteres o menos (cabe en un globo).",
+    "titulares": [
+      {"es": "{TT}: {I}, SIN ZONA VIP Y SIN PULSO", "en": "{TT}: {I}, NO VIP AREA AND NO PULSE"},
+      {"es": "{TT}: LA ZONA VIP SE QUEDA SIN V, SIN I Y SIN P", "en": "{TT}: THE VIP AREA LOSES ITS V, ITS I AND ITS P"},
+      {"es": "{TT}: FIESTA EXPRÉS, ACABADA EN {T}", "en": "{TT}: EXPRESS PARTY, OVER IN {T}"},
+      {"es": "RÉCORD EN {TT}: TODO RESUELTO EN {T}", "en": "RECORD AT {TT}: ALL SORTED IN {T}"},
+      {"es": "{TT}: LA FIESTA MÁS LARGA DEL AÑO ({T})", "en": "{TT}: THE LONGEST PARTY OF THE YEAR ({T})"},
+      {"es": "{T} DE FIESTA EN {TT} Y NADIE PIDIÓ UN TAXI", "en": "{T} OF PARTY AT {TT} AND NOBODY CALLED A CAB"},
+      {"es": "{TT}: EL SOSPECHOSO ERA IGUALITO A {H}", "en": "{TT}: THE SUSPECT LOOKED EXACTLY LIKE {H}"},
+      {"es": "{TT}: ¿QUÉ HACÍA {H} CON ESE CUCHILLO?", "en": "{TT}: WHAT WAS {H} DOING WITH THAT KNIFE?"},
+      {"es": "{TT}: DOS ASESINOS, UNA FIESTA Y NINGÚN TURNO", "en": "{TT}: TWO KILLERS, ONE PARTY, NO TAKING TURNS"},
+      {"es": "{TT}: FIESTA TERMINADA, OBJETIVO NO", "en": "{TT}: PARTY DONE, OBJECTIVE NOT"},
+      {"es": "{TT}: EL ASESINO SOLO FIRMA {N}; EL RESTO, OBRA DE OTROS", "en": "{TT}: THE KILLER SIGNS ONLY {N}; OTHERS DID THE REST"},
+      {"es": "{TT}: LA POLICÍA LLEGA CON TODAS LAS ESTRELLAS", "en": "{TT}: THE POLICE ARRIVE WITH EVERY STAR"},
+      {"es": "{TT}: TODO EL MUNDO LO VIO; NADIE LO PARÓ", "en": "{TT}: EVERYBODY SAW IT; NOBODY STOPPED IT"},
+      {"es": "{TT}: UN OVNI SE LLEVA A MEDIA FIESTA", "en": "{TT}: A UFO TAKES HALF THE PARTY"},
+      {"es": "{TT}: LOS MUERTOS VUELVEN A LA PISTA", "en": "{TT}: THE DEAD COME BACK TO THE FLOOR"},
+      {"es": "{TT}: UN DINOSAURIO SE COLÓ SIN INVITACIÓN", "en": "{TT}: A DINOSAUR CRASHES THE PARTY"},
+      {"es": "{TT}: CAE UN METEORITO Y LA MÚSICA SIGUE", "en": "{TT}: A METEOR FALLS AND THE MUSIC PLAYS ON"},
+      {"es": "{TT}: UN FANTASMA PIDE QUE BAJEN LA MÚSICA", "en": "{TT}: A GHOST ASKS THEM TO TURN IT DOWN"},
+      {"es": "{TT}: PAPÁ NOEL LLEGA ANTES DE TIEMPO", "en": "{TT}: SANTA ARRIVES EARLY"},
+      {"es": "{TT}: UNA VACA CRUZA LA FIESTA SIN MIRAR", "en": "{TT}: A COW CROSSES THE PARTY WITHOUT LOOKING"},
+      {"es": "{TT}: UN AVIÓN PASA DEMASIADO BAJO", "en": "{TT}: A PLANE FLIES FAR TOO LOW"},
+      {"es": "{TT}: DIOS BAJA A LA FIESTA Y PIDE LA LISTA", "en": "{TT}: GOD COMES DOWN AND ASKS FOR THE LIST"},
+      {"es": "{TT}: EL DIABLO SE PRESENTA CON UNA TARTA", "en": "{TT}: THE DEVIL TURNS UP WITH A CAKE"},
+      {"es": "{TT}: UN SUPERHÉROE LLEGA TARDE A SALVAR A NADIE", "en": "{TT}: A SUPERHERO ARRIVES TOO LATE TO SAVE ANYONE"}
+    ]
+  },
+  "fiesta_alcala": {
+    "_ayuda": "Portadas del periódico: las portadas de la fiesta «alcala».",
+    "_subtitulos": "Subtítulos de las portadas de la fiesta «alcala», en el mismo orden que los titulares (una línea larga: unos 100 caracteres como mucho). HUECOS que puedes usar dentro de la frase: {TT} nombre de la fiesta en mayúsculas, {W} el lugar con su artículo ({^W} con mayúscula), {T} la hora de fin (4:10), {H} el personaje que llevabas, {V} un famoso muerto, {F} un famoso invitado, {G} un invitado vivo, {I} el VIP, {N} nº de bajas, {M} invitados de la fiesta. Escríbelos tal cual, con las llaves. Deja EXACTAMENTE 8 frases (una por hueco, en este orden). Sin ventana de tiempo calculada para este texto: recomendado 48 caracteres o menos (cabe en un globo).",
+    "subtitulos": [
+      {"es": "Un hidalgo la confundió con un torneo. Los molinos no tenían nada que ver.", "en": "A gentleman mistook it for a tournament. The windmills had nothing to do with it."},
+      {"es": "De cuyo nombre no quiero acordarme. La policía sí quiere: pide la lista.", "en": "Whose name I do not wish to recall. The police do wish to: they want the list."},
+      {"es": "{G} insistió toda la noche en que las farolas eran gigantes. Perdió el debate.", "en": "{G} insisted all night that the lamp posts were giants. Lost the debate."},
+      {"es": "La biblioteca cierra por falta de público. Los libros ya ni se prestan solos.", "en": "The library shuts for lack of public. The books cannot even lend themselves."},
+      {"es": "Su escudero dice que se veía venir. Su caballo, que se veía ir.", "en": "The squire says it was coming. The horse says it was going."},
+      {"es": "Arremetieron contra un molino. El asesino, mientras, se iba por la otra calle.", "en": "They charged at a windmill. The killer, meanwhile, left by the other street."},
+      {"es": "{N} bajas y los testigos iban por el capítulo veinte. No levantaron la vista.", "en": "{N} down and the witnesses were on chapter twenty. Nobody looked up."},
+      {"es": "Objetivo cumplido. El nombramiento incluye armadura de cartón y bacía de barbero.", "en": "Objective met. The title includes cardboard armour and a barber's basin."}
+    ],
+    "_titulares": "Titulares de las portadas de la fiesta «alcala» (se escriben en MAYÚSCULAS; la condición de cada portada es: 1: sin condición; 2: sin condición; 3: calm; 4: many; 5: famousdead; 6: police; 7: unseen; 8: medal). HUECOS que puedes usar dentro de la frase: {TT} nombre de la fiesta en mayúsculas, {W} el lugar con su artículo ({^W} con mayúscula), {T} la hora de fin (4:10), {H} el personaje que llevabas, {V} un famoso muerto, {F} un famoso invitado, {G} un invitado vivo, {I} el VIP, {N} nº de bajas, {M} invitados de la fiesta. Escríbelos tal cual, con las llaves. Titular corto: unos 60 caracteres como mucho. Deja EXACTAMENTE 8 frases (una por hueco, en este orden). Sin ventana de tiempo calculada para este texto: recomendado 48 caracteres o menos (cabe en un globo).",
+    "titulares": [
+      {"es": "ALCALÁ DE HENARES: LA FIESTA MÁS NOVELESCA DEL AÑO", "en": "ALCALÁ DE HENARES: THE MOST NOVEL-LIKE PARTY OF THE YEAR"},
+      {"es": "EN UN LUGAR DE ALCALÁ CAYERON {N} INVITADOS", "en": "IN A PLACE IN ALCALÁ, {N} GUESTS FELL"},
+      {"es": "ALCALÁ SIN BAJAS: SOLO UN DEBATE SOBRE GIGANTES", "en": "ALCALÁ, NO DEATHS: ONLY A DEBATE ABOUT GIANTS"},
+      {"es": "ALCALÁ SE QUEDA SIN LECTORES: {N} BAJAS EN LA PLAZA", "en": "ALCALÁ RUNS OUT OF READERS: {N} DOWN IN THE SQUARE"},
+      {"es": "{V} CABALGÓ HACIA ALCALÁ Y NO VOLVIÓ DE LA FIESTA", "en": "{V} RODE TO ALCALÁ AND NEVER CAME BACK FROM THE PARTY"},
+      {"es": "LA POLICÍA LLEGA A ALCALÁ CON UNA LANZA Y UN ESCUDERO", "en": "THE POLICE REACH ALCALÁ WITH A LANCE AND A SQUIRE"},
+      {"es": "NADIE VIO NADA EN ALCALÁ: ESTABAN LEYENDO", "en": "NOBODY SAW A THING IN ALCALÁ: THEY WERE READING"},
+      {"es": "ALCALÁ PREMIA AL ASESINO CON UNA MEDALLA DE CABALLERO", "en": "ALCALÁ KNIGHTS THE KILLER WITH A MEDAL"}
+    ]
+  },
+  "fiesta_beach": {
+    "_ayuda": "Portadas del periódico: las portadas de la fiesta «beach».",
+    "_subtitulos": "Subtítulos de las portadas de la fiesta «beach», en el mismo orden que los titulares (una línea larga: unos 100 caracteres como mucho). HUECOS que puedes usar dentro de la frase: {TT} nombre de la fiesta en mayúsculas, {W} el lugar con su artículo ({^W} con mayúscula), {T} la hora de fin (4:10), {H} el personaje que llevabas, {V} un famoso muerto, {F} un famoso invitado, {G} un invitado vivo, {I} el VIP, {N} nº de bajas, {M} invitados de la fiesta. Escríbelos tal cual, con las llaves. Deja EXACTAMENTE 8 frases (una por hueco, en este orden). Sin ventana de tiempo calculada para este texto: recomendado 48 caracteres o menos (cabe en un globo).",
+    "subtitulos": [
+      {"es": "Los socorristas vigilaban el mar. El peligro estaba en la toalla de al lado.", "en": "The lifeguards watched the sea. The danger was on the next towel."},
+      {"es": "Se recomienda protección solar factor 50 y no fiarse del de la nevera portátil.", "en": "Factor 50 is advised, and do not trust the guy with the cool box."},
+      {"es": "La única víctima de la noche fue la espalda de {G}. Parece una gamba.", "en": "The only victim of the night was {G}'s back. It looks like a prawn."},
+      {"es": "{N} pares de chanclas sin dueño. El ayuntamiento abre un puesto de objetos perdidos.", "en": "{N} pairs of flip-flops without owners. The council opens a lost and found."},
+      {"es": "Su crema solar era de factor 0. Su suerte, también.", "en": "The sun cream was factor 0. So was the luck."},
+      {"es": "Interrogaron a un cangrejo durante una hora. El cangrejo pidió un abogado.", "en": "They questioned a crab for an hour. The crab asked for a lawyer."},
+      {"es": "{N} bajas y los testigos solo recuerdan «mucha luz». Era el sol.", "en": "{N} down and the witnesses only remember \"a lot of light\". It was the sun."},
+      {"es": "Objetivo cumplido. La toalla es de hotel, pero nadie va a reclamarla.", "en": "Objective met. The towel is from a hotel, but nobody will ask for it back."}
+    ],
+    "_titulares": "Titulares de las portadas de la fiesta «beach» (se escriben en MAYÚSCULAS; la condición de cada portada es: 1: sin condición; 2: sin condición; 3: calm; 4: many; 5: famousdead; 6: police; 7: unseen; 8: medal). HUECOS que puedes usar dentro de la frase: {TT} nombre de la fiesta en mayúsculas, {W} el lugar con su artículo ({^W} con mayúscula), {T} la hora de fin (4:10), {H} el personaje que llevabas, {V} un famoso muerto, {F} un famoso invitado, {G} un invitado vivo, {I} el VIP, {N} nº de bajas, {M} invitados de la fiesta. Escríbelos tal cual, con las llaves. Titular corto: unos 60 caracteres como mucho. Deja EXACTAMENTE 8 frases (una por hueco, en este orden). Sin ventana de tiempo calculada para este texto: recomendado 48 caracteres o menos (cabe en un globo).",
+    "titulares": [
+      {"es": "MIAMI BEACH: LA MAREA SUBE, LOS INVITADOS BAJAN", "en": "MIAMI BEACH: THE TIDE COMES IN, THE GUESTS GO DOWN"},
+      {"es": "SOL, ARENA Y {N} BAJAS EN MIAMI BEACH", "en": "SUN, SAND AND {N} DOWN AT MIAMI BEACH"},
+      {"es": "MIAMI BEACH, SIN BAJAS: SOLO QUEMADURAS", "en": "MIAMI BEACH, NO DEATHS: ONLY SUNBURN"},
+      {"es": "MIAMI BEACH SE VACÍA: QUEDAN LAS CHANCLAS", "en": "MIAMI BEACH EMPTIES: ONLY THE FLIP-FLOPS REMAIN"},
+      {"es": "{V} SE TUMBÓ AL SOL Y YA NO SE LEVANTÓ", "en": "{V} LAY IN THE SUN AND NEVER GOT UP"},
+      {"es": "LA POLICÍA LLEGA A LA PLAYA EN BAÑADOR", "en": "THE POLICE HIT THE BEACH IN SWIMMING TRUNKS"},
+      {"es": "NADIE VIO NADA EN MIAMI BEACH: TODOS LLEVABAN GAFAS DE SOL", "en": "NOBODY SAW A THING: EVERYONE WORE SUNGLASSES"},
+      {"es": "MIAMI BEACH PREMIA AL ASESINO CON UNA MEDALLA (Y UNA TOALLA)", "en": "MIAMI BEACH AWARDS THE KILLER A MEDAL (AND A TOWEL)"}
+    ]
+  },
+  "fiesta_boat": {
+    "_ayuda": "Portadas del periódico: las portadas de la fiesta «boat».",
+    "_subtitulos": "Subtítulos de las portadas de la fiesta «boat», en el mismo orden que los titulares (una línea larga: unos 100 caracteres como mucho). HUECOS que puedes usar dentro de la frase: {TT} nombre de la fiesta en mayúsculas, {W} el lugar con su artículo ({^W} con mayúscula), {T} la hora de fin (4:10), {H} el personaje que llevabas, {V} un famoso muerto, {F} un famoso invitado, {G} un invitado vivo, {I} el VIP, {N} nº de bajas, {M} invitados de la fiesta. Escríbelos tal cual, con las llaves. Deja EXACTAMENTE 8 frases (una por hueco, en este orden). Sin ventana de tiempo calculada para este texto: recomendado 48 caracteres o menos (cabe en un globo).",
+    "subtitulos": [
+      {"es": "El capitán lo atribuye «al consumo de combustible». El combustible no opina.", "en": "The captain blames \"fuel consumption\". The fuel has no comment."},
+      {"es": "La naviera ofrece un vale descuento para el próximo viaje. A los familiares.", "en": "The company offers a discount voucher for the next trip. To the relatives."},
+      {"es": "El único que cayó por la borda fue el sombrero de {G}. Lo llora más que a nadie.", "en": "The only thing overboard was {G}'s hat. Mourned more than anyone."},
+      {"es": "Salieron {M} a bordo. Vuelven los chalecos salvavidas y un señor en la cubierta.", "en": "{M} went aboard. The life jackets come back, plus one man on deck."},
+      {"es": "El capitán leyó unas palabras. Después siguió con el bingo.", "en": "The captain said a few words. Then carried on with the bingo."},
+      {"es": "Bajó por la escalerilla saludando. Los agentes creyeron que era el animador.", "en": "He walked down the gangway waving. The officers thought he was the entertainer."},
+      {"es": "{N} bajas mientras el bufé libre servía la tercera ronda de gambas.", "en": "{N} down while the buffet served the third round of prawns."},
+      {"es": "Objetivo cumplido. La medalla flota, por si acaso.", "en": "Objective met. The medal floats, just in case."}
+    ],
+    "_titulares": "Titulares de las portadas de la fiesta «boat» (se escriben en MAYÚSCULAS; la condición de cada portada es: 1: sin condición; 2: sin condición; 3: calm; 4: many; 5: famousdead; 6: police; 7: unseen; 8: medal). HUECOS que puedes usar dentro de la frase: {TT} nombre de la fiesta en mayúsculas, {W} el lugar con su artículo ({^W} con mayúscula), {T} la hora de fin (4:10), {H} el personaje que llevabas, {V} un famoso muerto, {F} un famoso invitado, {G} un invitado vivo, {I} el VIP, {N} nº de bajas, {M} invitados de la fiesta. Escríbelos tal cual, con las llaves. Titular corto: unos 60 caracteres como mucho. Deja EXACTAMENTE 8 frases (una por hueco, en este orden). Sin ventana de tiempo calculada para este texto: recomendado 48 caracteres o menos (cabe en un globo).",
+    "titulares": [
+      {"es": "CRUCERO NOCTURNO: EL BARCO LLEGA A PUERTO MÁS LIGERO", "en": "NIGHT CRUISE: THE SHIP REACHES PORT LIGHTER"},
+      {"es": "{N} PASAJEROS NO DESEMBARCAN DEL CRUCERO", "en": "{N} PASSENGERS DO NOT DISEMBARK FROM THE CRUISE"},
+      {"es": "CRUCERO SIN BAJAS: SOLO MAREOS", "en": "A CRUISE WITH NO DEATHS: ONLY SEASICKNESS"},
+      {"es": "EL CRUCERO VUELVE CON MÁS CHALECOS QUE PASAJEROS", "en": "THE CRUISE COMES BACK WITH MORE LIFE JACKETS THAN PASSENGERS"},
+      {"es": "{V} SUBIÓ AL CRUCERO PARA DESCONECTAR Y DESCONECTÓ DEL TODO", "en": "{V} BOARDED THE CRUISE TO UNPLUG AND UNPLUGGED FOR GOOD"},
+      {"es": "LA GUARDIA COSTERA ABORDA EL CRUCERO; EL ASESINO SE ABORDA SOLO", "en": "THE COASTGUARD BOARDS THE CRUISE; THE KILLER DISEMBARKS"},
+      {"es": "NADIE VIO NADA EN EL CRUCERO: TODOS ESTABAN EN EL BUFÉ", "en": "NOBODY SAW A THING ON THE CRUISE: EVERYONE WAS AT THE BUFFET"},
+      {"es": "EL CAPITÁN DEL CRUCERO CUELGA UNA MEDALLA AL ASESINO", "en": "THE CAPTAIN PINS A MEDAL ON THE KILLER"}
+    ]
+  },
+  "fiesta_bull": {
+    "_ayuda": "Portadas del periódico: las portadas de la fiesta «bull».",
+    "_subtitulos": "Subtítulos de las portadas de la fiesta «bull», en el mismo orden que los titulares (una línea larga: unos 100 caracteres como mucho). HUECOS que puedes usar dentro de la frase: {TT} nombre de la fiesta en mayúsculas, {W} el lugar con su artículo ({^W} con mayúscula), {T} la hora de fin (4:10), {H} el personaje que llevabas, {V} un famoso muerto, {F} un famoso invitado, {G} un invitado vivo, {I} el VIP, {N} nº de bajas, {M} invitados de la fiesta. Escríbelos tal cual, con las llaves. Deja EXACTAMENTE 8 frases (una por hueco, en este orden). Sin ventana de tiempo calculada para este texto: recomendado 48 caracteres o menos (cabe en un globo).",
+    "subtitulos": [
+      {"es": "El toro pide salir a hombros. Por la puerta grande, como debe ser.", "en": "The bull wants to be carried out shoulder-high. Through the main gate, naturally."},
+      {"es": "El presidente sacó el pañuelo verde. Nadie sabe qué significa. Él tampoco.", "en": "The president waved the green hanky. Nobody knows what it means. Nor does he."},
+      {"es": "El toro estuvo dos horas mirando al tendido. El tendido, mirando el móvil.", "en": "The bull stared at the stands for two hours. The stands stared at their phones."},
+      {"es": "La reventa ha bajado los precios. Nadie compra: el toro sigue dentro.", "en": "The touts dropped their prices. Nobody buys: the bull is still inside."},
+      {"es": "Llevaba capote de diseño. El diseño no incluía huir.", "en": "The cape was designer. The design did not include running."},
+      {"es": "Los agentes declaran que «el toro colaboró poco». El toro no hace declaraciones.", "en": "Officers say \"the bull was not cooperative\". The bull has no comment."},
+      {"es": "{N} bajas en los tendidos. El toro es el único testigo y solo dice «muuu».", "en": "{N} down in the stands. The bull is the only witness and only says \"moo\"."},
+      {"es": "Objetivo cumplido. Salió a hombros de nadie, porque no quedaba nadie.", "en": "Objective met. Carried out on nobody's shoulders: nobody was left."}
+    ],
+    "_titulares": "Titulares de las portadas de la fiesta «bull» (se escriben en MAYÚSCULAS; la condición de cada portada es: 1: sin condición; 2: sin condición; 3: calm; 4: many; 5: famousdead; 6: police; 7: unseen; 8: medal). HUECOS que puedes usar dentro de la frase: {TT} nombre de la fiesta en mayúsculas, {W} el lugar con su artículo ({^W} con mayúscula), {T} la hora de fin (4:10), {H} el personaje que llevabas, {V} un famoso muerto, {F} un famoso invitado, {G} un invitado vivo, {I} el VIP, {N} nº de bajas, {M} invitados de la fiesta. Escríbelos tal cual, con las llaves. Titular corto: unos 60 caracteres como mucho. Deja EXACTAMENTE 8 frases (una por hueco, en este orden). Sin ventana de tiempo calculada para este texto: recomendado 48 caracteres o menos (cabe en un globo).",
+    "titulares": [
+      {"es": "PLAZA DE TOROS: EL TORO SALE ILESO Y EL PÚBLICO NO", "en": "BULLRING: THE BULL WALKS OUT UNHURT, THE CROWD DOES NOT"},
+      {"es": "{N} BAJAS EN LA PLAZA Y NI UNA OREJA PARA EL ASESINO", "en": "{N} DOWN IN THE RING AND NOT ONE EAR FOR THE KILLER"},
+      {"es": "TARDE DE TOROS SIN MUERTOS: EL TORO SE ABURRE", "en": "AN AFTERNOON AT THE RING WITH NO DEATHS: THE BULL IS BORED"},
+      {"es": "LA PLAZA SE QUEDA VACÍA: {N} ENTRADAS SIN DUEÑO", "en": "THE RING EMPTIES: {N} TICKETS WITHOUT OWNERS"},
+      {"es": "{V} QUISO SALIR AL RUEDO Y EL RUEDO NO LE DEJÓ SALIR", "en": "{V} WANTED TO ENTER THE RING; THE RING KEPT {V.him}"},
+      {"es": "LA POLICÍA ENTRA EN LA PLAZA Y EL TORO LA SACA", "en": "THE POLICE ENTER THE RING AND THE BULL SHOWS THEM OUT"},
+      {"es": "PLAZA DE TOROS: TODOS MIRABAN AL TORO, NADIE AL ASESINO", "en": "BULLRING: EVERYONE WATCHED THE BULL, NOBODY THE KILLER"},
+      {"es": "DOS OREJAS Y UNA MEDALLA PARA EL ASESINO DE LA PLAZA", "en": "TWO EARS AND A MEDAL FOR THE KILLER OF THE RING"}
+    ]
+  },
+  "fiesta_cake": {
+    "_ayuda": "Portadas del periódico: las portadas de la fiesta «cake».",
+    "_subtitulos": "Subtítulos de las portadas de la fiesta «cake», en el mismo orden que los titulares (una línea larga: unos 100 caracteres como mucho). HUECOS que puedes usar dentro de la frase: {TT} nombre de la fiesta en mayúsculas, {W} el lugar con su artículo ({^W} con mayúscula), {T} la hora de fin (4:10), {H} el personaje que llevabas, {V} un famoso muerto, {F} un famoso invitado, {G} un invitado vivo, {I} el VIP, {N} nº de bajas, {M} invitados de la fiesta. Escríbelos tal cual, con las llaves. Deja EXACTAMENTE 8 frases (una por hueco, en este orden). Sin ventana de tiempo calculada para este texto: recomendado 48 caracteres o menos (cabe en un globo).",
+    "subtitulos": [
+      {"es": "Por poco. La última jarra y el último invitado cayeron a la vez.", "en": "Close call. The last stein and the last guest went down together."},
+      {"es": "La banda de música tocó la polka de despedida. La tocaron catorce veces.", "en": "The brass band played the farewell polka. Fourteen times."},
+      {"es": "{G} lleva el bigote blanco desde las ocho. Dice que es su estilo.", "en": "{G} has had a white moustache since eight. Says it is a look."},
+      {"es": "{N} jarras a medio beber. El camarero se las está terminando por respeto.", "en": "{N} half-finished steins. The waiter is finishing them out of respect."},
+      {"es": "El pretzel que llevaba en la mano sigue entero. Se subasta esta tarde.", "en": "The pretzel in {V.his} hand is still whole. It goes to auction this afternoon."},
+      {"es": "Tardaron porque se pararon a bailar. Dicen que era parte del protocolo.", "en": "They were late because they stopped to dance. They say it is protocol."},
+      {"es": "{N} bajas y los testigos solo recuerdan cristal y espuma.", "en": "{N} down and the witnesses only remember glass and froth."},
+      {"es": "Objetivo cumplido. La medalla es de chocolate por dentro. Por fuera, también.", "en": "Objective met. The medal is chocolate inside. And outside."}
+    ],
+    "_titulares": "Titulares de las portadas de la fiesta «cake» (se escriben en MAYÚSCULAS; la condición de cada portada es: 1: sin condición; 2: sin condición; 3: calm; 4: many; 5: famousdead; 6: police; 7: unseen; 8: medal). HUECOS que puedes usar dentro de la frase: {TT} nombre de la fiesta en mayúsculas, {W} el lugar con su artículo ({^W} con mayúscula), {T} la hora de fin (4:10), {H} el personaje que llevabas, {V} un famoso muerto, {F} un famoso invitado, {G} un invitado vivo, {I} el VIP, {N} nº de bajas, {M} invitados de la fiesta. Escríbelos tal cual, con las llaves. Titular corto: unos 60 caracteres como mucho. Deja EXACTAMENTE 8 frases (una por hueco, en este orden). Sin ventana de tiempo calculada para este texto: recomendado 48 caracteres o menos (cabe en un globo).",
+    "titulares": [
+      {"es": "OKTOBERFEZT: SE ACABA LA CERVEZA ANTES QUE LOS INVITADOS... CASI", "en": "OKTOBERFEZT: THE BEER RUNS OUT BEFORE THE GUESTS... NEARLY"},
+      {"es": "PROST: {N} BAJAS EN LA CARPA", "en": "PROST: {N} DOWN IN THE TENT"},
+      {"es": "OKTOBERFEZT SIN BAJAS: SOLO UN BIGOTE CON ESPUMA", "en": "OKTOBERFEZT, NO DEATHS: ONLY ONE FROTHY MOUSTACHE"},
+      {"es": "LA CARPA DE LA OKTOBERFEZT SE QUEDA SIN BEBEDORES", "en": "THE OKTOBERFEZT TENT RUNS OUT OF DRINKERS"},
+      {"es": "{V} PIDIÓ UNA JARRA DE UN LITRO Y SE QUEDÓ EN EL BRINDIS", "en": "{V} ORDERED A LITRE STEIN AND NEVER GOT PAST THE TOAST"},
+      {"es": "LA POLICÍA BÁVARA LLEGA EN PANTALÓN DE CUERO", "en": "THE BAVARIAN POLICE ARRIVE IN LEATHER SHORTS"},
+      {"es": "NADIE VIO NADA EN LA OKTOBERFEZT: LAS JARRAS TAPABAN LA CARA", "en": "NOBODY SAW A THING: THE STEINS COVERED EVERY FACE"},
+      {"es": "LA OKTOBERFEZT CORONA AL ASESINO REY DE LA CARPA", "en": "THE OKTOBERFEZT CROWNS THE KILLER KING OF THE TENT"}
+    ]
+  },
+  "fiesta_casino": {
+    "_ayuda": "Portadas del periódico: las portadas de la fiesta «casino».",
+    "_subtitulos": "Subtítulos de las portadas de la fiesta «casino», en el mismo orden que los titulares (una línea larga: unos 100 caracteres como mucho). HUECOS que puedes usar dentro de la frase: {TT} nombre de la fiesta en mayúsculas, {W} el lugar con su artículo ({^W} con mayúscula), {T} la hora de fin (4:10), {H} el personaje que llevabas, {V} un famoso muerto, {F} un famoso invitado, {G} un invitado vivo, {I} el VIP, {N} nº de bajas, {M} invitados de la fiesta. Escríbelos tal cual, con las llaves. Deja EXACTAMENTE 8 frases (una por hueco, en este orden). Sin ventana de tiempo calculada para este texto: recomendado 48 caracteres o menos (cabe en un globo).",
+    "subtitulos": [
+      {"es": "Para siempre. La ruleta sigue girando como si nada.", "en": "Forever. The roulette keeps spinning as if nothing happened."},
+      {"es": "El casino cobra a los herederos la última apuesta. Y la copa.", "en": "The casino bills the heirs for the last bet. And the drink."},
+      {"es": "Literalmente. Se le vio salir con una ficha tapando lo justo.", "en": "Literally. Seen leaving with one chip covering the essentials."},
+      {"es": "{N} sillas vacías. Una máquina dio el premio gordo y nadie lo cobró.", "en": "{N} empty stools. One machine hit the jackpot and nobody collected."},
+      {"es": "El crupier recogió las fichas sin pestañear. Es su trabajo.", "en": "The croupier collected the chips without blinking. It is the job."},
+      {"es": "Perdieron la placa en la tercera mano. El asesino se la llevó como recuerdo.", "en": "They lost a badge on the third hand. The killer took it as a souvenir."},
+      {"es": "{N} bajas sin que nadie supiera ni qué hora era.", "en": "{N} down and nobody even knew what time it was."},
+      {"es": "Objetivo cumplido. El casino intentó pagarle en fichas; él quiso la medalla.", "en": "Objective met. The casino tried to pay in chips; he wanted the medal."}
+    ],
+    "_titulares": "Titulares de las portadas de la fiesta «casino» (se escriben en MAYÚSCULAS; la condición de cada portada es: 1: sin condición; 2: sin condición; 3: calm; 4: many; 5: famousdead; 6: police; 7: unseen; 8: medal). HUECOS que puedes usar dentro de la frase: {TT} nombre de la fiesta en mayúsculas, {W} el lugar con su artículo ({^W} con mayúscula), {T} la hora de fin (4:10), {H} el personaje que llevabas, {V} un famoso muerto, {F} un famoso invitado, {G} un invitado vivo, {I} el VIP, {N} nº de bajas, {M} invitados de la fiesta. Escríbelos tal cual, con las llaves. Titular corto: unos 60 caracteres como mucho. Deja EXACTAMENTE 8 frases (una por hueco, en este orden). Sin ventana de tiempo calculada para este texto: recomendado 48 caracteres o menos (cabe en un globo).",
+    "titulares": [
+      {"es": "LAS VEGAS: LO QUE PASA AQUÍ SE QUEDA AQUÍ. LOS INVITADOS, TAMBIÉN", "en": "LAS VEGAS: WHAT HAPPENS HERE STAYS HERE. SO DO THE GUESTS"},
+      {"es": "{N} BAJAS EN LAS VEGAS: LA BANCA, COMO SIEMPRE, GANA", "en": "{N} DOWN IN LAS VEGAS: THE HOUSE ALWAYS WINS"},
+      {"es": "LAS VEGAS SIN BAJAS: SOLO {G} PERDIÓ HASTA LA CAMISA", "en": "LAS VEGAS, NO DEATHS: ONLY {G} LOST THE SHIRT OFF {G.his} BACK"},
+      {"es": "LAS VEGAS SE QUEDA SIN JUGADORES: LAS TRAGAPERRAS JUEGAN SOLAS", "en": "LAS VEGAS RUNS OUT OF GAMBLERS: THE SLOTS PLAY THEMSELVES"},
+      {"es": "{V} LO APOSTÓ TODO AL ROJO. SALIÓ ROJO, PERO DEL MALO", "en": "{V} BET IT ALL ON RED. IT CAME UP RED, THE WRONG KIND"},
+      {"es": "LA POLICÍA ENTRA EN EL CASINO Y SE QUEDA JUGANDO AL PÓQUER", "en": "POLICE ENTER THE CASINO AND STAY FOR POKER"},
+      {"es": "NADIE VIO NADA EN LAS VEGAS: NO HAY RELOJES NI VENTANAS", "en": "NOBODY SAW A THING IN LAS VEGAS: NO CLOCKS, NO WINDOWS"},
+      {"es": "EL ASESINO SE LLEVA EL BOTE DE LAS VEGAS: UNA MEDALLA", "en": "THE KILLER HITS THE LAS VEGAS JACKPOT: A MEDAL"}
+    ]
+  },
+  "fiesta_circuit": {
+    "_ayuda": "Portadas del periódico: las portadas de la fiesta «circuit».",
+    "_subtitulos": "Subtítulos de las portadas de la fiesta «circuit», en el mismo orden que los titulares (una línea larga: unos 100 caracteres como mucho). HUECOS que puedes usar dentro de la frase: {TT} nombre de la fiesta en mayúsculas, {W} el lugar con su artículo ({^W} con mayúscula), {T} la hora de fin (4:10), {H} el personaje que llevabas, {V} un famoso muerto, {F} un famoso invitado, {G} un invitado vivo, {I} el VIP, {N} nº de bajas, {M} invitados de la fiesta. Escríbelos tal cual, con las llaves. Deja EXACTAMENTE 8 frases (una por hueco, en este orden). Sin ventana de tiempo calculada para este texto: recomendado 48 caracteres o menos (cabe en un globo).",
+    "subtitulos": [
+      {"es": "Los coches giraron a la izquierda toda la noche. El asesino, a la derecha.", "en": "The cars turned left all night. The killer turned right."},
+      {"es": "Los comisarios no tenían bandera para esto. Sacaron un mantel.", "en": "The marshals had no flag for this. They waved a tablecloth."},
+      {"es": "El neumático dio once vueltas solo. Es el nuevo líder del campeonato.", "en": "The tyre did eleven laps on its own. It now leads the championship."},
+      {"es": "{N} aficionados menos. Los perritos calientes, en cambio, sobran.", "en": "{N} fewer fans. The hot dogs, however, are in surplus."},
+      {"es": "Llevaba gorra del equipo ganador. No le trajo suerte.", "en": "Wore the winning team's cap. It brought no luck."},
+      {"es": "Doscientos coches girando a la izquierda y {V} miró a la derecha.", "en": "Two hundred cars turning left and {V} looked right."},
+      {"es": "Los pilotos los adelantaron catorce veces. Uno les tiró una lata.", "en": "The drivers lapped them fourteen times. One threw a can at them."},
+      {"es": "Objetivo cumplido. Le rociaron con champán. Él lo usó para limpiar el cuchillo.", "en": "Objective met. They sprayed him with champagne. He used it to clean the knife."}
+    ],
+    "_titulares": "Titulares de las portadas de la fiesta «circuit» (se escriben en MAYÚSCULAS; la condición de cada portada es: 1: sin condición; 2: sin condición; 3: calm; 4: many; 5: famousdead; 6: dead:car; 7: police; 8: medal). HUECOS que puedes usar dentro de la frase: {TT} nombre de la fiesta en mayúsculas, {W} el lugar con su artículo ({^W} con mayúscula), {T} la hora de fin (4:10), {H} el personaje que llevabas, {V} un famoso muerto, {F} un famoso invitado, {G} un invitado vivo, {I} el VIP, {N} nº de bajas, {M} invitados de la fiesta. Escríbelos tal cual, con las llaves. Titular corto: unos 60 caracteres como mucho. Deja EXACTAMENTE 8 frases (una por hueco, en este orden). Sin ventana de tiempo calculada para este texto: recomendado 48 caracteres o menos (cabe en un globo).",
+    "titulares": [
+      {"es": "NASHCAR: DOSCIENTAS VUELTAS AL ÓVALO Y NINGUNA A CASA", "en": "NASHCAR: TWO HUNDRED LAPS OF THE OVAL AND NONE BACK HOME"},
+      {"es": "{N} BAJAS EN EL ÓVALO: BANDERA AMARILLA", "en": "{N} DOWN AT THE OVAL: YELLOW FLAG"},
+      {"es": "NASHCAR SIN BAJAS: SOLO UN NEUMÁTICO SUELTO", "en": "NASHCAR WITH NO DEATHS: ONLY ONE LOOSE TYRE"},
+      {"es": "LAS GRADAS DEL ÓVALO SE VACÍAN MÁS RÁPIDO QUE LOS BOXES", "en": "THE OVAL'S STANDS EMPTY FASTER THAN THE PITS"},
+      {"es": "{V} VINO A VER LA CARRERA Y NO VIO LA META", "en": "{V} CAME TO WATCH THE RACE AND NEVER SAW THE FINISH"},
+      {"es": "ATROPELLO EN NASHCAR: {V} CRUZÓ LA PISTA SIN MIRAR", "en": "RUN OVER AT NASHCAR: {V} CROSSED THE TRACK WITHOUT LOOKING"},
+      {"es": "LA POLICÍA PERSIGUE AL ASESINO... A 40 POR HORA", "en": "THE POLICE CHASE THE KILLER... AT 25 MPH"},
+      {"es": "EL ASESINO SUBE AL PODIO DE NASHCAR SIN COCHE", "en": "THE KILLER STEPS ON THE NASHCAR PODIUM WITHOUT A CAR"}
+    ]
+  },
+  "fiesta_disco70": {
+    "_ayuda": "Portadas del periódico: las portadas de la fiesta «disco70».",
+    "_subtitulos": "Subtítulos de las portadas de la fiesta «disco70», en el mismo orden que los titulares (una línea larga: unos 100 caracteres como mucho). HUECOS que puedes usar dentro de la frase: {TT} nombre de la fiesta en mayúsculas, {W} el lugar con su artículo ({^W} con mayúscula), {T} la hora de fin (4:10), {H} el personaje que llevabas, {V} un famoso muerto, {F} un famoso invitado, {G} un invitado vivo, {I} el VIP, {N} nº de bajas, {M} invitados de la fiesta. Escríbelos tal cual, con las llaves. Deja EXACTAMENTE 8 frases (una por hueco, en este orden). Sin ventana de tiempo calculada para este texto: recomendado 48 caracteres o menos (cabe en un globo).",
+    "subtitulos": [
+      {"es": "Mil reflejos del mismo crimen. La policía no sabe cuál es el bueno.", "en": "A thousand reflections of one crime. The police cannot tell which is real."},
+      {"es": "La laca resistió todo. El peinado de {G} sigue en pie; {G}, a medias.", "en": "The hairspray held. {G}'s hairdo still stands; {G}, half."},
+      {"es": "{G} lo dio todo en la pista. La cadera dio un poco más.", "en": "{G} gave everything on the floor. The hip gave a bit more."},
+      {"es": "{N} bailarines menos. La bola de espejos baila sola, como en sus mejores años.", "en": "{N} fewer dancers. The mirror ball dances alone, like in its prime."},
+      {"es": "Sobrevivió a tres décadas de moda. No sobrevivió a esta noche.", "en": "Survived three decades of fashion. Did not survive tonight."},
+      {"es": "El asesino salió haciendo el paso del dedo hacia arriba. Nadie lo paró.", "en": "The killer left doing the finger-point move. Nobody stopped him."},
+      {"es": "{N} bajas entre destellos. Los testigos solo recuerdan colores.", "en": "{N} down between flashes. The witnesses only remember colours."},
+      {"es": "Objetivo cumplido. La medalla brilla tanto como la bola. Casi.", "en": "Objective met. The medal shines almost as much as the ball."}
+    ],
+    "_titulares": "Titulares de las portadas de la fiesta «disco70» (se escriben en MAYÚSCULAS; la condición de cada portada es: 1: sin condición; 2: sin condición; 3: calm; 4: many; 5: famousdead; 6: police; 7: unseen; 8: medal). HUECOS que puedes usar dentro de la frase: {TT} nombre de la fiesta en mayúsculas, {W} el lugar con su artículo ({^W} con mayúscula), {T} la hora de fin (4:10), {H} el personaje que llevabas, {V} un famoso muerto, {F} un famoso invitado, {G} un invitado vivo, {I} el VIP, {N} nº de bajas, {M} invitados de la fiesta. Escríbelos tal cual, con las llaves. Titular corto: unos 60 caracteres como mucho. Deja EXACTAMENTE 8 frases (una por hueco, en este orden). Sin ventana de tiempo calculada para este texto: recomendado 48 caracteres o menos (cabe en un globo).",
+    "titulares": [
+      {"es": "DISCO SETENTERA: LA BOLA DE ESPEJOS LO VIO TODO, MIL VECES", "en": "70S DISCO: THE MIRROR BALL SAW IT ALL, A THOUSAND TIMES"},
+      {"es": "{N} BAJAS EN LA PISTA Y NI UN PANTALÓN DE CAMPANA ARRUGADO", "en": "{N} DOWN ON THE FLOOR AND NOT ONE FLARE CREASED"},
+      {"es": "DISCO SETENTERA SIN BAJAS: SOLO UNA CADERA DISLOCADA", "en": "70S DISCO, NO DEATHS: ONLY ONE DISLOCATED HIP"},
+      {"es": "LA PISTA DE LA DISCO SE VACÍA Y LA BOLA SIGUE GIRANDO", "en": "THE DISCO FLOOR EMPTIES AND THE BALL KEEPS TURNING"},
+      {"es": "{V} SEGUÍA VIV{V.o}... HASTA QUE SONÓ OTRA CANCIÓN", "en": "{V} WAS STAYING ALIVE... UNTIL THE NEXT SONG"},
+      {"es": "LA POLICÍA ENTRA EN LA DISCO Y SE PONE A BAILAR", "en": "POLICE ENTER THE DISCO AND START DANCING"},
+      {"es": "NADIE VIO NADA EN LA DISCO: LAS LUCES CAMBIABAN CADA SEGUNDO", "en": "NOBODY SAW A THING AT THE DISCO: THE LIGHTS CHANGED EVERY SECOND"},
+      {"es": "LA DISCO SETENTERA DA SU MEDALLA AL REY DE LA PISTA", "en": "THE 70S DISCO GIVES ITS MEDAL TO THE KING OF THE FLOOR"}
+    ]
+  },
+  "fiesta_eiffel": {
+    "_ayuda": "Portadas del periódico: las portadas de la fiesta «eiffel».",
+    "_subtitulos": "Subtítulos de las portadas de la fiesta «eiffel», en el mismo orden que los titulares (una línea larga: unos 100 caracteres como mucho). HUECOS que puedes usar dentro de la frase: {TT} nombre de la fiesta en mayúsculas, {W} el lugar con su artículo ({^W} con mayúscula), {T} la hora de fin (4:10), {H} el personaje que llevabas, {V} un famoso muerto, {F} un famoso invitado, {G} un invitado vivo, {I} el VIP, {N} nº de bajas, {M} invitados de la fiesta. Escríbelos tal cual, con las llaves. Deja EXACTAMENTE 8 frases (una por hueco, en este orden). Sin ventana de tiempo calculada para este texto: recomendado 48 caracteres o menos (cabe en un globo).",
+    "subtitulos": [
+      {"es": "Los camareros siguen sin sonreír. Dicen que no es por la fiesta, es por París.", "en": "The waiters still will not smile. They say it is not the party, it is Paris."},
+      {"es": "Los turistas creían que era una performance. Aplaudieron al final.", "en": "The tourists thought it was a performance. They clapped at the end."},
+      {"es": "Lo atropelló una bici con cesta. El cruasán no quiere hablar del tema.", "en": "Hit by a bike with a basket. The croissant does not want to talk about it."},
+      {"es": "Por primera vez se puede subir a la torre sin esperar. No queda nadie para subir.", "en": "For the first time you can go up the tower without waiting. Nobody is left to go up."},
+      {"es": "Literalmente sin latido. El acordeonista tocó algo triste, pero cobró igual.", "en": "No heartbeat at all. The accordion played something sad, but still charged."},
+      {"es": "«C'est la vie», declaró el comisario, y volvió a su café.", "en": "\"C'est la vie\", said the inspector, and went back to his coffee."},
+      {"es": "{N} bajas y los testigos solo vieron la nuca del de delante.", "en": "{N} down and the witnesses only saw the back of the head in front."},
+      {"es": "Objetivo cumplido. La baguette se come; la medalla, no, aunque huele igual.", "en": "Objective met. The baguette can be eaten; the medal cannot, though it smells the same."}
+    ],
+    "_titulares": "Titulares de las portadas de la fiesta «eiffel» (se escriben en MAYÚSCULAS; la condición de cada portada es: 1: sin condición; 2: sin condición; 3: calm; 4: many; 5: famousdead; 6: police; 7: unseen; 8: medal). HUECOS que puedes usar dentro de la frase: {TT} nombre de la fiesta en mayúsculas, {W} el lugar con su artículo ({^W} con mayúscula), {T} la hora de fin (4:10), {H} el personaje que llevabas, {V} un famoso muerto, {F} un famoso invitado, {G} un invitado vivo, {I} el VIP, {N} nº de bajas, {M} invitados de la fiesta. Escríbelos tal cual, con las llaves. Titular corto: unos 60 caracteres como mucho. Deja EXACTAMENTE 8 frases (una por hueco, en este orden). Sin ventana de tiempo calculada para este texto: recomendado 48 caracteres o menos (cabe en un globo).",
+    "titulares": [
+      {"es": "PARÍS: LA TORRE SIGUE EN PIE; LOS INVITADOS, NO TANTO", "en": "PARIS: THE TOWER STANDS; THE GUESTS, NOT SO MUCH"},
+      {"es": "OH LÀ LÀ: {N} BAJAS BAJO LA TORRE", "en": "OH LÀ LÀ: {N} DOWN UNDER THE TOWER"},
+      {"es": "PARÍS SIN BAJAS: SOLO UN CRUASÁN ATROPELLADO", "en": "PARIS WITH NO DEATHS: ONLY ONE CROISSANT RUN OVER"},
+      {"es": "PARÍS PIERDE {N} TURISTAS Y GANA SITIO EN LAS COLAS", "en": "PARIS LOSES {N} TOURISTS AND GAINS ROOM IN THE QUEUES"},
+      {"es": "{V} VINO A PARÍS A ENAMORARSE Y SE QUEDÓ SIN CORAZÓN", "en": "{V} CAME TO PARIS TO FALL IN LOVE AND LOST HEART"},
+      {"es": "LA GENDARMERÍA LLEGA, SE FUMA UN CIGARRO Y SE VA", "en": "THE GENDARMES ARRIVE, SMOKE A CIGARETTE AND LEAVE"},
+      {"es": "NADIE VIO NADA EN PARÍS: TODOS ESTABAN EN LA COLA", "en": "NOBODY SAW A THING IN PARIS: EVERYONE WAS QUEUING"},
+      {"es": "PARÍS CONDECORA AL ASESINO: MEDALLA Y BAGUETTE", "en": "PARIS DECORATES THE KILLER: A MEDAL AND A BAGUETTE"}
+    ]
+  },
+  "fiesta_festival": {
+    "_ayuda": "Portadas del periódico: las portadas de la fiesta «festival».",
+    "_subtitulos": "Subtítulos de las portadas de la fiesta «festival», en el mismo orden que los titulares (una línea larga: unos 100 caracteres como mucho). HUECOS que puedes usar dentro de la frase: {TT} nombre de la fiesta en mayúsculas, {W} el lugar con su artículo ({^W} con mayúscula), {T} la hora de fin (4:10), {H} el personaje que llevabas, {V} un famoso muerto, {F} un famoso invitado, {G} un invitado vivo, {I} el VIP, {N} nº de bajas, {M} invitados de la fiesta. Escríbelos tal cual, con las llaves. Deja EXACTAMENTE 8 frases (una por hueco, en este orden). Sin ventana de tiempo calculada para este texto: recomendado 48 caracteres o menos (cabe en un globo).",
+    "subtitulos": [
+      {"es": "Los atestados se escriben en la misma sala del crimen. Ahorran papel.", "en": "The reports are written in the very room of the crime. Saves paper."},
+      {"es": "El comisario promete investigar en cuanto acabe el donut. Va por el tercero.", "en": "The chief promises to investigate after the doughnut. He is on his third."},
+      {"es": "Las dos al coche patrulla. El agente las está recurriendo contra sí mismo.", "en": "Both on the patrol car. The officer is appealing them against himself."},
+      {"es": "{N} fichas policiales pasan a archivo. El archivo pide vacaciones.", "en": "{N} police records go to the archive. The archive wants a holiday."},
+      {"es": "El agente de guardia le tomó declaración. A medias: no le dio tiempo.", "en": "The duty officer took a statement. Half of one: there was no time."},
+      {"es": "Tardaron lo mismo de siempre, a pesar de estar dentro.", "en": "They took as long as ever, despite being inside."},
+      {"es": "{N} bajas a dos metros del mostrador. El impreso correcto era el 27-B.", "en": "{N} down two metres from the desk. The right form was 27-B."},
+      {"es": "Objetivo cumplido. Iba a ser para el agente del mes. Este mes no ha venido.", "en": "Objective met. It was meant for officer of the month. He did not show up this month."}
+    ],
+    "_titulares": "Titulares de las portadas de la fiesta «festival» (se escriben en MAYÚSCULAS; la condición de cada portada es: 1: sin condición; 2: sin condición; 3: calm; 4: many; 5: famousdead; 6: police; 7: unseen; 8: medal). HUECOS que puedes usar dentro de la frase: {TT} nombre de la fiesta en mayúsculas, {W} el lugar con su artículo ({^W} con mayúscula), {T} la hora de fin (4:10), {H} el personaje que llevabas, {V} un famoso muerto, {F} un famoso invitado, {G} un invitado vivo, {I} el VIP, {N} nº de bajas, {M} invitados de la fiesta. Escríbelos tal cual, con las llaves. Titular corto: unos 60 caracteres como mucho. Deja EXACTAMENTE 8 frases (una por hueco, en este orden). Sin ventana de tiempo calculada para este texto: recomendado 48 caracteres o menos (cabe en un globo).",
+    "titulares": [
+      {"es": "FIESTA EN LA COMISARÍA: EL CRIMEN SE DENUNCIA SOLO", "en": "PARTY AT THE POLICE STATION: THE CRIME REPORTS ITSELF"},
+      {"es": "{N} BAJAS EN LA COMISARÍA Y EL CAFÉ SIGUE FRÍO", "en": "{N} DOWN AT THE POLICE STATION AND THE COFFEE IS STILL COLD"},
+      {"es": "COMISARÍA SIN BAJAS: SOLO DOS MULTAS DE APARCAMIENTO", "en": "POLICE STATION WITH NO DEATHS: ONLY TWO PARKING FINES"},
+      {"es": "LA COMISARÍA SE QUEDA SIN SOSPECHOSOS: NO QUEDA NADIE", "en": "THE STATION RUNS OUT OF SUSPECTS: NOBODY IS LEFT"},
+      {"es": "{V} FUE A DENUNCIAR UN ROBO Y ACABÓ EN LA DENUNCIA", "en": "{V} CAME TO REPORT A THEFT AND ENDED UP IN THE REPORT"},
+      {"es": "LA POLICÍA LLAMA A LA POLICÍA, QUE YA ESTABA AHÍ", "en": "THE POLICE CALL THE POLICE, WHO WERE ALREADY THERE"},
+      {"es": "NADIE VIO NADA EN LA COMISARÍA: TODOS RELLENABAN FORMULARIOS", "en": "NOBODY SAW A THING: EVERYONE WAS FILLING IN FORMS"},
+      {"es": "LA COMISARÍA CONDECORA AL ASESINO POR ERROR", "en": "THE STATION DECORATES THE KILLER BY MISTAKE"}
+    ]
+  },
+  "fiesta_funfair": {
+    "_ayuda": "Portadas del periódico: las portadas de la fiesta «funfair».",
+    "_subtitulos": "Subtítulos de las portadas de la fiesta «funfair», en el mismo orden que los titulares (una línea larga: unos 100 caracteres como mucho). HUECOS que puedes usar dentro de la frase: {TT} nombre de la fiesta en mayúsculas, {W} el lugar con su artículo ({^W} con mayúscula), {T} la hora de fin (4:10), {H} el personaje que llevabas, {V} un famoso muerto, {F} un famoso invitado, {G} un invitado vivo, {I} el VIP, {N} nº de bajas, {M} invitados de la fiesta. Escríbelos tal cual, con las llaves. Deja EXACTAMENTE 8 frases (una por hueco, en este orden). Sin ventana de tiempo calculada para este texto: recomendado 48 caracteres o menos (cabe en un globo).",
+    "subtitulos": [
+      {"es": "Las colas siguen ahí. Los que hacían cola, no todos.", "en": "The queues are still there. Not everyone in them is."},
+      {"es": "La caseta de tiro asegura que nadie usó sus escopetas. Nadie le pregunta ya.", "en": "The shooting stall swears nobody used its rifles. Nobody asks it any more."},
+      {"es": "{G} se pasó la noche en la noria. Dice que ha visto cosas. No dice cuáles.", "en": "{G} spent the night on the big wheel. Says {G.he} saw things. Will not say what."},
+      {"es": "{N} visitantes menos. Las atracciones giran solas, como siempre quisieron.", "en": "{N} fewer visitors. The rides spin alone, as they always wanted."},
+      {"es": "Le dejaron subir igual. Fue su última atracción.", "en": "They let {V.him} on anyway. It was the last ride."},
+      {"es": "Se chocaron entre ellos catorce veces. El asesino pagó otra ficha y se fue.", "en": "They crashed into each other fourteen times. The killer paid another token and left."},
+      {"es": "{N} bajas y los gritos parecían de diversión. Algunos lo eran.", "en": "{N} down and the screams sounded like fun. Some of them were."},
+      {"es": "Objetivo cumplido. El peluche no cabe en el taxi; la medalla, sí.", "en": "Objective met. The teddy does not fit in the taxi; the medal does."}
+    ],
+    "_titulares": "Titulares de las portadas de la fiesta «funfair» (se escriben en MAYÚSCULAS; la condición de cada portada es: 1: sin condición; 2: sin condición; 3: calm; 4: many; 5: famousdead; 6: police; 7: unseen; 8: medal). HUECOS que puedes usar dentro de la frase: {TT} nombre de la fiesta en mayúsculas, {W} el lugar con su artículo ({^W} con mayúscula), {T} la hora de fin (4:10), {H} el personaje que llevabas, {V} un famoso muerto, {F} un famoso invitado, {G} un invitado vivo, {I} el VIP, {N} nº de bajas, {M} invitados de la fiesta. Escríbelos tal cual, con las llaves. Titular corto: unos 60 caracteres como mucho. Deja EXACTAMENTE 8 frases (una por hueco, en este orden). Sin ventana de tiempo calculada para este texto: recomendado 48 caracteres o menos (cabe en un globo).",
+    "titulares": [
+      {"es": "PARQUE DE ATRACCIONES: LA MONTAÑA RUSA NO ERA LO MÁS PELIGROSO", "en": "FUNFAIR: THE ROLLER COASTER WAS NOT THE MOST DANGEROUS THING"},
+      {"es": "{N} BAJAS EN EL PARQUE Y NI UN PELUCHE DE CONSOLACIÓN", "en": "{N} DOWN AT THE FUNFAIR AND NOT ONE CONSOLATION TEDDY"},
+      {"es": "PARQUE DE ATRACCIONES SIN BAJAS: SOLO ALGODÓN DE AZÚCAR EN EL PELO", "en": "FUNFAIR WITH NO DEATHS: ONLY CANDYFLOSS IN THE HAIR"},
+      {"es": "EL PARQUE SE QUEDA SIN COLAS POR PRIMERA VEZ", "en": "THE FUNFAIR HAS NO QUEUES FOR THE FIRST TIME"},
+      {"es": "{V} NO SUPERABA LA ALTURA MÍNIMA... DE LA VIDA", "en": "{V} WAS NOT TALL ENOUGH FOR... LIFE"},
+      {"es": "LA POLICÍA PERSIGUE AL ASESINO EN LOS COCHES DE CHOQUE", "en": "THE POLICE CHASE THE KILLER IN THE BUMPER CARS"},
+      {"es": "NADIE VIO NADA EN EL PARQUE: TODOS GRITABAN EN LA MONTAÑA RUSA", "en": "NOBODY SAW A THING: EVERYONE WAS SCREAMING ON THE COASTER"},
+      {"es": "EL PARQUE DA AL ASESINO LA MEDALLA Y UN PELUCHE GIGANTE", "en": "THE FUNFAIR GIVES THE KILLER A MEDAL AND A GIANT TEDDY"}
+    ]
+  },
+  "fiesta_grave": {
+    "_ayuda": "Portadas del periódico: las portadas de la fiesta «grave».",
+    "_subtitulos": "Subtítulos de las portadas de la fiesta «grave», en el mismo orden que los titulares (una línea larga: unos 100 caracteres como mucho). HUECOS que puedes usar dentro de la frase: {TT} nombre de la fiesta en mayúsculas, {W} el lugar con su artículo ({^W} con mayúscula), {T} la hora de fin (4:10), {H} el personaje que llevabas, {V} un famoso muerto, {F} un famoso invitado, {G} un invitado vivo, {I} el VIP, {N} nº de bajas, {M} invitados de la fiesta. Escríbelos tal cual, con las llaves. Deja EXACTAMENTE 8 frases (una por hueco, en este orden). Sin ventana de tiempo calculada para este texto: recomendado 48 caracteres o menos (cabe en un globo).",
+    "subtitulos": [
+      {"es": "Ya estaban en el sitio. La funeraria ofrece descuento por cercanía.", "en": "They were already in the right place. The undertaker offers a proximity discount."},
+      {"es": "Los vecinos de siempre se quejan del ruido. Llevan cien años sin quejarse de nada.", "en": "The old residents complain about the noise. First complaint in a hundred years."},
+      {"es": "Esperaban compañía. Solo vino {G}, que se fue a las doce por miedo.", "en": "They expected company. Only {G} came, and left at midnight, scared."},
+      {"es": "{N} reservas de golpe. El enterrador pide un ayudante y una pala más grande.", "en": "{N} bookings at once. The gravedigger wants an assistant and a bigger shovel."},
+      {"es": "La lápida está en camino. El epitafio: «Vine por la música».", "en": "The headstone is on its way. The epitaph: \"I came for the music\"."},
+      {"es": "Los vivos tenían miedo. Los muertos, nada que añadir.", "en": "The living were scared. The dead had nothing to add."},
+      {"es": "{N} bajas entre lápidas. Los testigos creían que eran fantasmas haciendo el tonto.", "en": "{N} down among the headstones. The witnesses thought it was ghosts messing about."},
+      {"es": "Objetivo cumplido. Las flores eran para otro, pero nadie las va a echar de menos.", "en": "Objective met. The flowers were for someone else; nobody will miss them."}
+    ],
+    "_titulares": "Titulares de las portadas de la fiesta «grave» (se escriben en MAYÚSCULAS; la condición de cada portada es: 1: sin condición; 2: sin condición; 3: calm; 4: many; 5: famousdead; 6: police; 7: unseen; 8: medal). HUECOS que puedes usar dentro de la frase: {TT} nombre de la fiesta en mayúsculas, {W} el lugar con su artículo ({^W} con mayúscula), {T} la hora de fin (4:10), {H} el personaje que llevabas, {V} un famoso muerto, {F} un famoso invitado, {G} un invitado vivo, {I} el VIP, {N} nº de bajas, {M} invitados de la fiesta. Escríbelos tal cual, con las llaves. Titular corto: unos 60 caracteres como mucho. Deja EXACTAMENTE 8 frases (una por hueco, en este orden). Sin ventana de tiempo calculada para este texto: recomendado 48 caracteres o menos (cabe en un globo).",
+    "titulares": [
+      {"es": "CEMENTERIO: LA FIESTA AHORRA EL VIAJE A LOS INVITADOS", "en": "GRAVEYARD: THE PARTY SAVES THE GUESTS A TRIP"},
+      {"es": "{N} NUEVOS VECINOS EN EL CEMENTERIO", "en": "{N} NEW NEIGHBOURS AT THE GRAVEYARD"},
+      {"es": "FIESTA EN EL CEMENTERIO SIN BAJAS: LOS MUERTOS, INDIGNADOS", "en": "A GRAVEYARD PARTY WITH NO DEATHS: THE DEAD ARE OUTRAGED"},
+      {"es": "EL CEMENTERIO CUELGA EL CARTEL DE «COMPLETO»", "en": "THE GRAVEYARD PUTS UP THE \"FULL\" SIGN"},
+      {"es": "{V} VINO AL CEMENTERIO DE VISITA Y SE QUEDÓ DE INQUILIN{V.o}", "en": "{V} CAME TO THE GRAVEYARD TO VISIT AND STAYED AS A TENANT"},
+      {"es": "LA POLICÍA ENTRA EN EL CEMENTERIO Y NADIE QUIERE DECLARAR", "en": "POLICE ENTER THE GRAVEYARD AND NOBODY WILL TESTIFY"},
+      {"es": "NADIE VIO NADA EN EL CEMENTERIO: ESTABA MUY OSCURO", "en": "NOBODY SAW A THING AT THE GRAVEYARD: IT WAS TOO DARK"},
+      {"es": "EL CEMENTERIO ENTREGA LA MEDALLA AL ASESINO... EN UNA CORONA", "en": "THE GRAVEYARD HANDS THE KILLER THE MEDAL... ON A WREATH"}
+    ]
+  },
+  "fiesta_guadalajara": {
+    "_ayuda": "Portadas del periódico: las portadas de la fiesta «guadalajara».",
+    "_subtitulos": "Subtítulos de las portadas de la fiesta «guadalajara», en el mismo orden que los titulares (una línea larga: unos 100 caracteres como mucho). HUECOS que puedes usar dentro de la frase: {TT} nombre de la fiesta en mayúsculas, {W} el lugar con su artículo ({^W} con mayúscula), {T} la hora de fin (4:10), {H} el personaje que llevabas, {V} un famoso muerto, {F} un famoso invitado, {G} un invitado vivo, {I} el VIP, {N} nº de bajas, {M} invitados de la fiesta. Escríbelos tal cual, con las llaves. Deja EXACTAMENTE 8 frases (una por hueco, en este orden). Sin ventana de tiempo calculada para este texto: recomendado 48 caracteres o menos (cabe en un globo).",
+    "subtitulos": [
+      {"es": "Los invitados tampoco. Unos trajeron tequila y otros bizcochos borrachos.", "en": "Nor did the guests. Some brought tequila, others boozy sponge cakes."},
+      {"es": "Le pagaron por horas. No piensa parar por un detalle así.", "en": "He is paid by the hour. He will not stop for such a detail."},
+      {"es": "{G} dijo que no picaba. {G} lleva tres horas con la lengua en la fuente.", "en": "{G} said it was not hot. {G} has had a tongue in the fountain for three hours."},
+      {"es": "Los sombreros se venden en la plaza a buen precio. Algunos, todavía calientes.", "en": "The hats sell well in the square. Some are still warm."},
+      {"es": "El mariachi le dedicó una canción triste. Luego cobró la propina del difunto.", "en": "The mariachi dedicated a sad song. Then collected the late guest's tip."},
+      {"es": "Fueron a la de la otra orilla del mar. Llegarán mañana, con resaca.", "en": "They went to the one across the sea. They arrive tomorrow, hungover."},
+      {"es": "{N} bajas y todos los testigos llevaban un sombrero de un metro.", "en": "{N} down and every witness wore a hat a metre wide."},
+      {"es": "Objetivo cumplido. Las dos Guadalajaras discuten ahora quién tiene que pagarla.", "en": "Objective met. Both Guadalajaras now argue over who pays for it."}
+    ],
+    "_titulares": "Titulares de las portadas de la fiesta «guadalajara» (se escriben en MAYÚSCULAS; la condición de cada portada es: 1: sin condición; 2: sin condición; 3: calm; 4: many; 5: famousdead; 6: police; 7: unseen; 8: medal). HUECOS que puedes usar dentro de la frase: {TT} nombre de la fiesta en mayúsculas, {W} el lugar con su artículo ({^W} con mayúscula), {T} la hora de fin (4:10), {H} el personaje que llevabas, {V} un famoso muerto, {F} un famoso invitado, {G} un invitado vivo, {I} el VIP, {N} nº de bajas, {M} invitados de la fiesta. Escríbelos tal cual, con las llaves. Titular corto: unos 60 caracteres como mucho. Deja EXACTAMENTE 8 frases (una por hueco, en este orden). Sin ventana de tiempo calculada para este texto: recomendado 48 caracteres o menos (cabe en un globo).",
+    "titulares": [
+      {"es": "GUADALAJARA: LA FIESTA QUE NADIE SABE SI ERA EN MÉXICO O EN ESPAÑA", "en": "GUADALAJARA: NOBODY KNOWS IF THE PARTY WAS IN MEXICO OR SPAIN"},
+      {"es": "{N} BAJAS EN GUADALAJARA Y EL MARIACHI SIGUE TOCANDO", "en": "{N} DOWN IN GUADALAJARA AND THE MARIACHI KEEPS PLAYING"},
+      {"es": "GUADALAJARA SIN BAJAS: SOLO UNA DISCUSIÓN SOBRE EL PICANTE", "en": "GUADALAJARA, NO DEATHS: ONLY AN ARGUMENT ABOUT CHILLI"},
+      {"es": "GUADALAJARA SE QUEDA SIN PÚBLICO Y CON {N} SOMBREROS", "en": "GUADALAJARA LOSES ITS CROWD AND KEEPS {N} HATS"},
+      {"es": "{V} PIDIÓ «UNA MÁS» AL MARIACHI. FUE LA ÚLTIMA", "en": "{V} ASKED THE MARIACHI FOR \"ONE MORE\". IT WAS THE LAST"},
+      {"es": "LA POLICÍA LLEGA A GUADALAJARA... A LA EQUIVOCADA", "en": "THE POLICE GO TO GUADALAJARA... THE WRONG ONE"},
+      {"es": "NADIE VIO NADA EN GUADALAJARA: EL SOMBRERO TAPABA", "en": "NOBODY SAW A THING IN GUADALAJARA: THE HATS WERE IN THE WAY"},
+      {"es": "GUADALAJARA (LA QUE SEA) DA SU MEDALLA AL ASESINO", "en": "GUADALAJARA (WHICHEVER) GIVES THE KILLER ITS MEDAL"}
+    ]
+  },
+  "fiesta_highway": {
+    "_ayuda": "Portadas del periódico: las portadas de la fiesta «highway».",
+    "_subtitulos": "Subtítulos de las portadas de la fiesta «highway», en el mismo orden que los titulares (una línea larga: unos 100 caracteres como mucho). HUECOS que puedes usar dentro de la frase: {TT} nombre de la fiesta en mayúsculas, {W} el lugar con su artículo ({^W} con mayúscula), {T} la hora de fin (4:10), {H} el personaje que llevabas, {V} un famoso muerto, {F} un famoso invitado, {G} un invitado vivo, {I} el VIP, {N} nº de bajas, {M} invitados de la fiesta. Escríbelos tal cual, con las llaves. Deja EXACTAMENTE 8 frases (una por hueco, en este orden). Sin ventana de tiempo calculada para este texto: recomendado 48 caracteres o menos (cabe en un globo).",
+    "subtitulos": [
+      {"es": "Doce kilómetros de retención. La causa: «curiosos mirando». Y un asesino.", "en": "A twelve-kilometre tailback. Cause: \"rubberneckers\". And a killer."},
+      {"es": "Tráfico recuerda que el triángulo de emergencia no sirve para esto.", "en": "Traffic control recalls the warning triangle is not meant for this."},
+      {"es": "{G} cambió la rueda en dos horas. La bronca duró tres.", "en": "{G} changed the wheel in two hours. The row lasted three."},
+      {"es": "{N} conductores menos. Los conos, por fin, han ganado.", "en": "{N} fewer drivers. The cones have finally won."},
+      {"es": "Los camioneros tocaron el claxon a modo de homenaje. Y por costumbre.", "en": "The lorry drivers honked in tribute. And out of habit."},
+      {"es": "Fue en la gasolinera. El hielo se derritió en la barra; el viaje queda para otra vida.", "en": "At the service station. The ice melted on the counter; the trip waits for another life."},
+      {"es": "El resto del expediente sigue en estudio. La multa, en cambio, ya está pagada.", "en": "The rest of the case is under review. The fine, however, is paid."},
+      {"es": "Objetivo cumplido. Tuvo que pagar el peaje para recogerla.", "en": "Objective met. He had to pay the toll to collect it."}
+    ],
+    "_titulares": "Titulares de las portadas de la fiesta «highway» (se escriben en MAYÚSCULAS; la condición de cada portada es: 1: sin condición; 2: sin condición; 3: calm; 4: many; 5: dead:car; 6: famousdead; 7: police; 8: medal). HUECOS que puedes usar dentro de la frase: {TT} nombre de la fiesta en mayúsculas, {W} el lugar con su artículo ({^W} con mayúscula), {T} la hora de fin (4:10), {H} el personaje que llevabas, {V} un famoso muerto, {F} un famoso invitado, {G} un invitado vivo, {I} el VIP, {N} nº de bajas, {M} invitados de la fiesta. Escríbelos tal cual, con las llaves. Titular corto: unos 60 caracteres como mucho. Deja EXACTAMENTE 8 frases (una por hueco, en este orden). Sin ventana de tiempo calculada para este texto: recomendado 48 caracteres o menos (cabe en un globo).",
+    "titulares": [
+      {"es": "AUTOPISTA: LA FIESTA EN EL ARCÉN SE SALDA CON ATASCO", "en": "MOTORWAY: THE HARD-SHOULDER PARTY ENDS IN A JAM"},
+      {"es": "{N} BAJAS EN LA AUTOPISTA Y NADIE PONE EL INTERMITENTE", "en": "{N} DOWN ON THE MOTORWAY AND NOBODY INDICATES"},
+      {"es": "AUTOPISTA SIN BAJAS: SOLO UN PINCHAZO Y UNA BRONCA", "en": "MOTORWAY, NO DEATHS: ONE FLAT TYRE AND ONE ROW"},
+      {"es": "LA AUTOPISTA QUEDA DESPEJADA: SOLO QUEDAN LOS CONOS", "en": "THE MOTORWAY IS CLEAR: ONLY THE CONES REMAIN"},
+      {"es": "{V} CRUZÓ LA AUTOPISTA A PIE. LA AUTOPISTA NO PARÓ", "en": "{V} CROSSED THE MOTORWAY ON FOOT. THE MOTORWAY DID NOT STOP"},
+      {"es": "{V} PARÓ A POR HIELO Y NO SIGUIÓ EL VIAJE", "en": "{V} STOPPED FOR ICE AND NEVER DROVE ON"},
+      {"es": "LA POLICÍA DE TRÁFICO MULTA AL ASESINO... POR NO LLEVAR CINTURÓN", "en": "TRAFFIC POLICE FINE THE KILLER... FOR NO SEATBELT"},
+      {"es": "EL ASESINO DE LA AUTOPISTA RECIBE LA MEDALLA EN UN PEAJE", "en": "THE MOTORWAY KILLER GETS HIS MEDAL AT A TOLL BOOTH"}
+    ]
+  },
+  "fiesta_hockey": {
+    "_ayuda": "Portadas del periódico: las portadas de la fiesta «hockey».",
+    "_subtitulos": "Subtítulos de las portadas de la fiesta «hockey», en el mismo orden que los titulares (una línea larga: unos 100 caracteres como mucho). HUECOS que puedes usar dentro de la frase: {TT} nombre de la fiesta en mayúsculas, {W} el lugar con su artículo ({^W} con mayúscula), {T} la hora de fin (4:10), {H} el personaje que llevabas, {V} un famoso muerto, {F} un famoso invitado, {G} un invitado vivo, {I} el VIP, {N} nº de bajas, {M} invitados de la fiesta. Escríbelos tal cual, con las llaves. Deja EXACTAMENTE 8 frases (una por hueco, en este orden). Sin ventana de tiempo calculada para este texto: recomendado 48 caracteres o menos (cabe en un globo).",
+    "subtitulos": [
+      {"es": "El disco sigue en el centro. Nadie se atreve a sacar.", "en": "The puck is still at centre ice. Nobody dares face off."},
+      {"es": "El árbitro cree que dos minutos son pocos. El asesino cree que son muchos.", "en": "The referee thinks two minutes is not enough. The killer thinks it is too much."},
+      {"es": "{G} ya los ha guardado para el ratoncito. Espera una fortuna.", "en": "{G} has kept them for the tooth fairy. Expects a fortune."},
+      {"es": "{N} espectadores menos. La máquina del hielo da vueltas por pena.", "en": "{N} fewer spectators. The resurfacer goes round out of pity."},
+      {"es": "El diente sigue en el hielo de la pista. El ratoncito no sabe a quién pagar.", "en": "The tooth is still on the rink. The tooth fairy does not know whom to pay."},
+      {"es": "Tres agentes en el suelo antes de llegar al banquillo. El asesino, de pie.", "en": "Three officers down before reaching the bench. The killer, still standing."},
+      {"es": "{N} bajas y el disco iba demasiado rápido para mirar a otro sitio.", "en": "{N} down and the puck was too fast to look anywhere else."},
+      {"es": "Objetivo cumplido. El diente no es suyo. La medalla, sí.", "en": "Objective met. The tooth is not his. The medal is."}
+    ],
+    "_titulares": "Titulares de las portadas de la fiesta «hockey» (se escriben en MAYÚSCULAS; la condición de cada portada es: 1: sin condición; 2: sin condición; 3: calm; 4: many; 5: famousdead; 6: police; 7: unseen; 8: medal). HUECOS que puedes usar dentro de la frase: {TT} nombre de la fiesta en mayúsculas, {W} el lugar con su artículo ({^W} con mayúscula), {T} la hora de fin (4:10), {H} el personaje que llevabas, {V} un famoso muerto, {F} un famoso invitado, {G} un invitado vivo, {I} el VIP, {N} nº de bajas, {M} invitados de la fiesta. Escríbelos tal cual, con las llaves. Titular corto: unos 60 caracteres como mucho. Deja EXACTAMENTE 8 frases (una por hueco, en este orden). Sin ventana de tiempo calculada para este texto: recomendado 48 caracteres o menos (cabe en un globo).",
+    "titulares": [
+      {"es": "PISTA DE HOCKEY: EL HIELO SE QUEDA FRÍO; LOS INVITADOS, MÁS", "en": "HOCKEY RINK: THE ICE STAYS COLD; THE GUESTS, COLDER"},
+      {"es": "{N} BAJAS EN LA PISTA: DOS MINUTOS DE SANCIÓN", "en": "{N} DOWN ON THE RINK: TWO-MINUTE PENALTY"},
+      {"es": "HOCKEY SIN BAJAS: SOLO TRES DIENTES, COMO EN CUALQUIER PARTIDO", "en": "HOCKEY WITH NO DEATHS: ONLY THREE TEETH, LIKE ANY GAME"},
+      {"es": "LA PISTA DE HOCKEY SE QUEDA SIN PÚBLICO Y LA PULIDORA, SIN TRABAJO", "en": "THE RINK LOSES ITS CROWD AND THE ICE MACHINE ITS JOB"},
+      {"es": "A {V} SE LE CAYÓ UN DIENTE; YA NO LO BUSCA: ESTÁ MUERT{V.o}", "en": "{V} LOST A TOOTH; NOT LOOKING FOR IT: DEAD"},
+      {"es": "LA POLICÍA PATINA SOBRE HIELO... Y SOBRE EL CASO", "en": "POLICE SKATE ON THE ICE... AND ON THE CASE"},
+      {"es": "NADIE VIO NADA EN LA PISTA: TODOS SEGUÍAN EL DISCO", "en": "NOBODY SAW A THING AT THE RINK: EVERYONE FOLLOWED THE PUCK"},
+      {"es": "EL ASESINO DE LA PISTA DE HOCKEY GANA LA MEDALLA Y UN DIENTE", "en": "THE RINK KILLER WINS THE MEDAL AND A TOOTH"}
+    ]
+  },
+  "fiesta_house": {
+    "_ayuda": "Portadas del periódico: las portadas de la fiesta «house».",
+    "_subtitulos": "Subtítulos de las portadas de la fiesta «house», en el mismo orden que los titulares (una línea larga: unos 100 caracteres como mucho). HUECOS que puedes usar dentro de la frase: {TT} nombre de la fiesta en mayúsculas, {W} el lugar con su artículo ({^W} con mayúscula), {T} la hora de fin (4:10), {H} el personaje que llevabas, {V} un famoso muerto, {F} un famoso invitado, {G} un invitado vivo, {I} el VIP, {N} nº de bajas, {M} invitados de la fiesta. Escríbelos tal cual, con las llaves. Deja EXACTAMENTE 8 frases (una por hueco, en este orden). Sin ventana de tiempo calculada para este texto: recomendado 48 caracteres o menos (cabe en un globo).",
+    "subtitulos": [
+      {"es": "Los dueños vuelven el lunes. La tortilla, en cambio, no vuelve.", "en": "The owners come back on Monday. The omelette does not."},
+      {"es": "El sofá lo vio todo y ha pedido un abogado. El cojín, dos.", "en": "The sofa saw everything and wants a lawyer. The cushion wants two."},
+      {"es": "Solo se rompió un vaso. Lo rompió el vecino, de los nervios.", "en": "Only one glass broke. The neighbour broke it, out of nerves."},
+      {"es": "La casa tenía {M} invitados al empezar. Ahora tiene sitio para aparcar.", "en": "The house had {M} guests at the start. Now it has room to park."},
+      {"es": "La cola del baño exige explicaciones. {V} ya no da ninguna: está muert{V.o}.", "en": "The loo queue demands answers. {V} gives none any more: {V.he} is dead."},
+      {"es": "Le ofreció un canapé y le indicó la salida. Los agentes valoran la atención.", "en": "He offered them a canapé and showed them out. The officers praise the service."},
+      {"es": "{N} bajas y ni un testigo. La cocina, como en todas las fiestas, estaba llena.", "en": "{N} down and not one witness. The kitchen, as at every party, was packed."},
+      {"es": "El jurado valoró la limpieza. La casa no opina lo mismo.", "en": "The jury praised the tidiness. The house disagrees."}
+    ],
+    "_titulares": "Titulares de las portadas de la fiesta «house» (se escriben en MAYÚSCULAS; la condición de cada portada es: 1: sin condición; 2: sin condición; 3: calm; 4: many; 5: famousdead; 6: police; 7: unseen; 8: medal). HUECOS que puedes usar dentro de la frase: {TT} nombre de la fiesta en mayúsculas, {W} el lugar con su artículo ({^W} con mayúscula), {T} la hora de fin (4:10), {H} el personaje que llevabas, {V} un famoso muerto, {F} un famoso invitado, {G} un invitado vivo, {I} el VIP, {N} nº de bajas, {M} invitados de la fiesta. Escríbelos tal cual, con las llaves. Titular corto: unos 60 caracteres como mucho. Deja EXACTAMENTE 8 frases (una por hueco, en este orden). Sin ventana de tiempo calculada para este texto: recomendado 48 caracteres o menos (cabe en un globo).",
+    "titulares": [
+      {"es": "LA CASA DE LA FIESTA YA NO ES UNA CASA, ES UN DECORADO", "en": "THE PARTY HOUSE IS NO LONGER A HOUSE, IT IS A FILM SET"},
+      {"es": "FIESTA EN CASA: {N} BAJAS Y NI UN VASO EN SU SITIO", "en": "HOUSE PARTY: {N} DOWN AND NOT ONE GLASS IN ITS PLACE"},
+      {"es": "FIESTA EN CASA SIN MUERTOS: LOS VECINOS, DECEPCIONADOS", "en": "HOUSE PARTY WITH NO DEATHS: THE NEIGHBOURS ARE DISAPPOINTED"},
+      {"es": "{N} INVITADOS MENOS EN EL SALÓN: SOBRA TORTILLA", "en": "{N} FEWER GUESTS IN THE LIVING ROOM: TOO MUCH OMELETTE"},
+      {"es": "{V} FUE AL BAÑO DE ARRIBA Y NO HA BAJADO", "en": "{V} WENT TO THE UPSTAIRS LOO AND NEVER CAME DOWN"},
+      {"es": "LA POLICÍA LLAMA AL TIMBRE; LE ABRE EL ASESINO", "en": "THE POLICE RING THE BELL; THE KILLER OPENS"},
+      {"es": "NADIE VIO NADA EN LA CASA: TODOS ESTABAN EN LA COCINA", "en": "NOBODY SAW A THING: EVERYONE WAS IN THE KITCHEN"},
+      {"es": "FIESTA EN CASA DE MANUAL: EL ASESINO SE LLEVA MEDALLA", "en": "A TEXTBOOK HOUSE PARTY: THE KILLER GETS A MEDAL"}
+    ]
+  },
+  "fiesta_italy": {
+    "_ayuda": "Portadas del periódico: las portadas de la fiesta «italy».",
+    "_subtitulos": "Subtítulos de las portadas de la fiesta «italy», en el mismo orden que los titulares (una línea larga: unos 100 caracteres como mucho). HUECOS que puedes usar dentro de la frase: {TT} nombre de la fiesta en mayúsculas, {W} el lugar con su artículo ({^W} con mayúscula), {T} la hora de fin (4:10), {H} el personaje que llevabas, {V} un famoso muerto, {F} un famoso invitado, {G} un invitado vivo, {I} el VIP, {N} nº de bajas, {M} invitados de la fiesta. Escríbelos tal cual, con las llaves. Deja EXACTAMENTE 8 frases (una por hueco, en este orden). Sin ventana de tiempo calculada para este texto: recomendado 48 caracteres o menos (cabe en un globo).",
+    "subtitulos": [
+      {"es": "La nonna sirvió tres platos más. Nadie se atrevió a decirle que no.", "en": "Nonna served three more courses. Nobody dared say no."},
+      {"es": "Los vecinos gesticularon tanto al contarlo que se cansaron antes de acabar.", "en": "The neighbours gestured so much telling it they tired out before the end."},
+      {"es": "La pizza fue escoltada fuera del país. {G} pidió asilo para ella.", "en": "The pizza was escorted out of the country. {G} asked for asylum on its behalf."},
+      {"es": "{N} platos de espaguetis enfriándose. La nonna lo considera una ofensa.", "en": "{N} plates of spaghetti going cold. Nonna takes it personally."},
+      {"es": "En Italia eso se paga caro. No tanto, pero casi.", "en": "In Italy that costs dearly. Not this dearly, but nearly."},
+      {"es": "El asesino les pidió una foto. Salieron todos guapísimos.", "en": "The killer asked them for a photo. Everyone looked gorgeous."},
+      {"es": "{N} bajas y nadie tenía una mano libre para señalar al culpable.", "en": "{N} down and nobody had a hand free to point at the culprit."},
+      {"es": "Objetivo cumplido. El beso dejó marca. La medalla, menos.", "en": "Objective met. The kiss left a mark. The medal, less so."}
+    ],
+    "_titulares": "Titulares de las portadas de la fiesta «italy» (se escriben en MAYÚSCULAS; la condición de cada portada es: 1: sin condición; 2: sin condición; 3: calm; 4: many; 5: famousdead; 6: police; 7: unseen; 8: medal). HUECOS que puedes usar dentro de la frase: {TT} nombre de la fiesta en mayúsculas, {W} el lugar con su artículo ({^W} con mayúscula), {T} la hora de fin (4:10), {H} el personaje que llevabas, {V} un famoso muerto, {F} un famoso invitado, {G} un invitado vivo, {I} el VIP, {N} nº de bajas, {M} invitados de la fiesta. Escríbelos tal cual, con las llaves. Titular corto: unos 60 caracteres como mucho. Deja EXACTAMENTE 8 frases (una por hueco, en este orden). Sin ventana de tiempo calculada para este texto: recomendado 48 caracteres o menos (cabe en un globo).",
+    "titulares": [
+      {"es": "ITALIA: LA PASTA, AL DENTE; LOS INVITADOS, AL OTRO LADO", "en": "ITALY: THE PASTA AL DENTE; THE GUESTS, ON THE OTHER SIDE"},
+      {"es": "MADRE MÍA: {N} BAJAS EN LA PIAZZA", "en": "GOOD GRIEF: {N} DOWN IN THE PIAZZA"},
+      {"es": "ITALIA SIN BAJAS: SOLO UNA PIZZA CON PIÑA, DETENIDA", "en": "ITALY, NO DEATHS: ONLY ONE PINEAPPLE PIZZA ARRESTED"},
+      {"es": "LA PIAZZA SE QUEDA VACÍA Y LA PASTA, SIN COMENSALES", "en": "THE PIAZZA EMPTIES AND THE PASTA HAS NO DINERS"},
+      {"es": "{V} PIDIÓ QUESO PARA LA PASTA... DE MARISCO", "en": "{V} ASKED FOR CHEESE ON THE PASTA... THE SEAFOOD ONE"},
+      {"es": "LOS CARABINIERI LLEGAN TARDE PERO MUY BIEN PEINADOS", "en": "THE CARABINIERI ARRIVE LATE BUT WITH PERFECT HAIR"},
+      {"es": "NADIE VIO NADA EN ITALIA: TODOS HABLABAN CON LAS MANOS", "en": "NOBODY SAW A THING IN ITALY: EVERYONE TALKED WITH THEIR HANDS"},
+      {"es": "ITALIA PREMIA AL ASESINO: MEDALLA, GELATO Y UN BESO DE LA NONNA", "en": "ITALY REWARDS THE KILLER: A MEDAL, A GELATO AND A KISS FROM NONNA"}
+    ]
+  },
+  "fiesta_isla": {
+    "_ayuda": "Portadas del periódico: las portadas de la fiesta secreta de la isla.",
+    "_subtitulos": "Subtítulos de las portadas de la fiesta secreta de la isla, en el mismo orden que los titulares (una línea larga: unos 100 caracteres como mucho). HUECOS que puedes usar dentro de la frase: {TT} nombre de la fiesta en mayúsculas, {W} el lugar con su artículo ({^W} con mayúscula), {T} la hora de fin (4:10), {H} el personaje que llevabas, {V} un famoso muerto, {F} un famoso invitado, {G} un invitado vivo, {I} el VIP, {N} nº de bajas, {M} invitados de la fiesta. Escríbelos tal cual, con las llaves. Deja EXACTAMENTE 8 frases (una por hueco, en este orden). Sin ventana de tiempo calculada para este texto: recomendado 48 caracteres o menos (cabe en un globo).",
+    "subtitulos": [
+      {"es": "Los dinosaurios piden la hoja de reclamaciones. Se la comen.", "en": "The dinosaurs ask for the complaints book. Then eat it."},
+      {"es": "El asesino no comparte. El T-Rex tiene los brazos demasiado cortos para quejarse.", "en": "The killer does not share. The T-Rex's arms are too short to complain."},
+      {"es": "{G} dio de comer a un velocirraptor y conserva los diez dedos. Récord del parque.", "en": "{G} fed a raptor and still has ten fingers. A park record."},
+      {"es": "{N} visitantes menos. Los dinosaurios miran al asesino con resentimiento.", "en": "{N} fewer visitors. The dinosaurs eye the killer with resentment."},
+      {"es": "Dentro de un millón de años lo encontrará un paleontólogo. Con el selfi.", "en": "In a million years a palaeontologist will find {V.him}. With the selfie."},
+      {"es": "No dejó propina. Los dinosaurios nunca dejan propina.", "en": "No tip. Dinosaurs never tip."},
+      {"es": "Vieron una pata de tres metros y decidieron que era jurisdicción de otros.", "en": "They saw a three-metre leg and decided it was someone else's jurisdiction."},
+      {"es": "Objetivo cumplido. El T-Rex lo vio todo y no pudo aplaudir: brazos cortos.", "en": "Objective met. The T-Rex saw it all and could not clap: short arms."}
+    ],
+    "_titulares": "Titulares de las portadas de la fiesta secreta de la isla (se escriben en MAYÚSCULAS; la condición de cada portada es: 1: sin condición; 2: sin condición; 3: calm; 4: many; 5: famousdead; 6: dead:animal; 7: police; 8: medal). HUECOS que puedes usar dentro de la frase: {TT} nombre de la fiesta en mayúsculas, {W} el lugar con su artículo ({^W} con mayúscula), {T} la hora de fin (4:10), {H} el personaje que llevabas, {V} un famoso muerto, {F} un famoso invitado, {G} un invitado vivo, {I} el VIP, {N} nº de bajas, {M} invitados de la fiesta. Escríbelos tal cual, con las llaves. Titular corto: unos 60 caracteres como mucho. Deja EXACTAMENTE 8 frases (una por hueco, en este orden). Sin ventana de tiempo calculada para este texto: recomendado 48 caracteres o menos (cabe en un globo).",
+    "titulares": [
+      {"es": "ISLA NUBLADA: EL PARQUE TEMÁTICO CIERRA, OTRA VEZ", "en": "ISLA NUBLADA: THE THEME PARK CLOSES, AGAIN"},
+      {"es": "{N} BAJAS EN LA ISLA Y EL T-REX PIDE SU PARTE", "en": "{N} DOWN ON THE ISLAND AND THE T-REX WANTS ITS SHARE"},
+      {"es": "ISLA NUBLADA SIN BAJAS: LOS DINOSAURIOS, A DIETA", "en": "ISLA NUBLADA, NO DEATHS: THE DINOSAURS ARE ON A DIET"},
+      {"es": "LA ISLA SE QUEDA SIN VISITANTES Y LOS DINOSAURIOS, SIN MERIENDA", "en": "THE ISLAND LOSES ITS VISITORS AND THE DINOSAURS THEIR SNACK"},
+      {"es": "{V} VINO A LA ISLA A VER DINOSAURIOS Y SE CONVIRTIÓ EN FÓSIL", "en": "{V} CAME TO SEE DINOSAURS AND BECAME A FOSSIL"},
+      {"es": "EL T-REX DESAYUNA A {V} Y PIDE LA CUENTA", "en": "THE T-REX HAS {V} FOR BREAKFAST AND ASKS FOR THE BILL"},
+      {"es": "LA POLICÍA LLEGA A LA ISLA Y SE VUELVE A NADO", "en": "THE POLICE REACH THE ISLAND AND SWIM BACK"},
+      {"es": "ISLA NUBLADA: EL ASESINO SOBREVIVE Y SE LLEVA LA MEDALLA", "en": "ISLA NUBLADA: THE KILLER SURVIVES AND TAKES THE MEDAL"}
+    ]
+  },
+  "fiesta_neon": {
+    "_ayuda": "Portadas del periódico: las portadas de la fiesta «neon».",
+    "_subtitulos": "Subtítulos de las portadas de la fiesta «neon», en el mismo orden que los titulares (una línea larga: unos 100 caracteres como mucho). HUECOS que puedes usar dentro de la frase: {TT} nombre de la fiesta en mayúsculas, {W} el lugar con su artículo ({^W} con mayúscula), {T} la hora de fin (4:10), {H} el personaje que llevabas, {V} un famoso muerto, {F} un famoso invitado, {G} un invitado vivo, {I} el VIP, {N} nº de bajas, {M} invitados de la fiesta. Escríbelos tal cual, con las llaves. Deja EXACTAMENTE 8 frases (una por hueco, en este orden). Sin ventana de tiempo calculada para este texto: recomendado 48 caracteres o menos (cabe en un globo).",
+    "subtitulos": [
+      {"es": "La caja fuerte sigue llena. La sala de espera, ya no.", "en": "The safe is still full. The waiting room is not."},
+      {"es": "Los clientes que quedan han pedido cambiar de banco. Y de barrio.", "en": "The remaining customers want to switch banks. And neighbourhoods."},
+      {"es": "La cola avanzó dos puestos en toda la noche. Es lo de siempre.", "en": "The queue moved two places all night. Business as usual."},
+      {"es": "El director lo considera «una reestructuración». La tinta del bolígrafo, también.", "en": "The manager calls it \"restructuring\". So does the pen on the chain."},
+      {"es": "En la ventanilla 3 aún está su número. Ya no lo va a necesitar.", "en": "Window 3 still shows {V.his} ticket number. It will not be needed."},
+      {"es": "Pidió un recibo al salir. Se lo dieron con una sonrisa forzada.", "en": "He asked for a receipt on the way out. They gave it with a forced smile."},
+      {"es": "Las cámaras grabaron seis horas de un helecho. El helecho no declara.", "en": "The cameras recorded six hours of a fern. The fern will not testify."},
+      {"es": "Objetivo cumplido. Es la primera vez que este banco da algo sin comisión.", "en": "Objective met. The first thing this bank ever gave without a fee."}
+    ],
+    "_titulares": "Titulares de las portadas de la fiesta «neon» (se escriben en MAYÚSCULAS; la condición de cada portada es: 1: sin condición; 2: sin condición; 3: calm; 4: many; 5: famousdead; 6: police; 7: unseen; 8: medal). HUECOS que puedes usar dentro de la frase: {TT} nombre de la fiesta en mayúsculas, {W} el lugar con su artículo ({^W} con mayúscula), {T} la hora de fin (4:10), {H} el personaje que llevabas, {V} un famoso muerto, {F} un famoso invitado, {G} un invitado vivo, {I} el VIP, {N} nº de bajas, {M} invitados de la fiesta. Escríbelos tal cual, con las llaves. Titular corto: unos 60 caracteres como mucho. Deja EXACTAMENTE 8 frases (una por hueco, en este orden). Sin ventana de tiempo calculada para este texto: recomendado 48 caracteres o menos (cabe en un globo).",
+    "titulares": [
+      {"es": "ATRACO EN EL BANCO: SE LLEVAN A LOS CLIENTES, NO EL DINERO", "en": "BANK JOB: THEY TOOK THE CUSTOMERS, NOT THE MONEY"},
+      {"es": "EL BANCO CIERRA CON {N} BAJAS Y TODAS LAS COMISIONES", "en": "THE BANK CLOSES WITH {N} DOWN AND EVERY FEE CHARGED"},
+      {"es": "UN DÍA NORMAL EN EL BANCO: NADIE MURIÓ, NADIE COBRÓ", "en": "A NORMAL DAY AT THE BANK: NOBODY DIED, NOBODY GOT PAID"},
+      {"es": "EL BANCO PIERDE {N} CLIENTES EN UNA SOLA NOCHE", "en": "THE BANK LOSES {N} CUSTOMERS IN ONE NIGHT"},
+      {"es": "{V} FUE A PEDIR UNA HIPOTECA Y LE DIERON LA PERPETUA", "en": "{V} ASKED FOR A MORTGAGE AND GOT A LIFE SENTENCE"},
+      {"es": "LA POLICÍA RODEA EL BANCO; EL ASESINO SALE POR CAJA", "en": "POLICE SURROUND THE BANK; THE KILLER LEAVES VIA THE TILL"},
+      {"es": "NI LAS CÁMARAS DEL BANCO VIERON NADA", "en": "NOT EVEN THE BANK'S CAMERAS SAW A THING"},
+      {"es": "EL BANCO CONCEDE UNA MEDALLA AL ASESINO SIN PEDIRLE AVAL", "en": "THE BANK GIVES THE KILLER A MEDAL, NO GUARANTOR NEEDED"}
+    ]
+  },
+  "fiesta_pirate": {
+    "_ayuda": "Portadas del periódico: las portadas de la fiesta «pirate».",
+    "_subtitulos": "Subtítulos de las portadas de la fiesta «pirate», en el mismo orden que los titulares (una línea larga: unos 100 caracteres como mucho). HUECOS que puedes usar dentro de la frase: {TT} nombre de la fiesta en mayúsculas, {W} el lugar con su artículo ({^W} con mayúscula), {T} la hora de fin (4:10), {H} el personaje que llevabas, {V} un famoso muerto, {F} un famoso invitado, {G} un invitado vivo, {I} el VIP, {N} nº de bajas, {M} invitados de la fiesta. Escríbelos tal cual, con las llaves. Deja EXACTAMENTE 8 frases (una por hueco, en este orden). Sin ventana de tiempo calculada para este texto: recomendado 48 caracteres o menos (cabe en un globo).",
+    "subtitulos": [
+      {"es": "El capitán busca tripulación nueva. Ofrece ron y poco futuro.", "en": "The captain seeks a new crew. He offers rum and little future."},
+      {"es": "El loro repite los nombres de todos. Es el único que se los sabe.", "en": "The parrot repeats everyone's name. The only one who knows them."},
+      {"es": "{G} lo llevó en el ojo bueno toda la noche. Se dio contra el mástil seis veces.", "en": "{G} wore it on the good eye all night. Hit the mast six times."},
+      {"es": "{N} piratas menos. El ron, sin embargo, está a salvo en la bodega.", "en": "{N} fewer pirates. The rum, however, is safe in the hold."},
+      {"es": "La X marcaba el sitio. El sitio no era bueno.", "en": "X marked the spot. The spot was a bad one."},
+      {"es": "Pidieron permiso para subir. El asesino se lo denegó y se fue en el bote.", "en": "They asked permission to come aboard. The killer said no and left by dinghy."},
+      {"es": "{N} bajas y los testigos solo tenían un ojo cada uno. Y ron en el otro.", "en": "{N} down and the witnesses had one eye each. And rum in the other."},
+      {"es": "Objetivo cumplido. El cofre tenía más arena que oro, pero la medalla es buena.", "en": "Objective met. More sand than gold in the chest, but the medal is real."}
+    ],
+    "_titulares": "Titulares de las portadas de la fiesta «pirate» (se escriben en MAYÚSCULAS; la condición de cada portada es: 1: sin condición; 2: sin condición; 3: calm; 4: many; 5: famousdead; 6: police; 7: unseen; 8: medal). HUECOS que puedes usar dentro de la frase: {TT} nombre de la fiesta en mayúsculas, {W} el lugar con su artículo ({^W} con mayúscula), {T} la hora de fin (4:10), {H} el personaje que llevabas, {V} un famoso muerto, {F} un famoso invitado, {G} un invitado vivo, {I} el VIP, {N} nº de bajas, {M} invitados de la fiesta. Escríbelos tal cual, con las llaves. Titular corto: unos 60 caracteres como mucho. Deja EXACTAMENTE 8 frases (una por hueco, en este orden). Sin ventana de tiempo calculada para este texto: recomendado 48 caracteres o menos (cabe en un globo).",
+    "titulares": [
+      {"es": "BARCO PIRATA: LOS INVITADOS PASAN POR LA TABLA SIN TABLA", "en": "PIRATE SHIP: THE GUESTS WALK THE PLANK WITHOUT A PLANK"},
+      {"es": "AL ABORDAJE: {N} BAJAS EN CUBIERTA", "en": "BOARDING PARTY: {N} DOWN ON DECK"},
+      {"es": "BARCO PIRATA SIN BAJAS: SOLO UN PARCHE EN EL OJO EQUIVOCADO", "en": "PIRATE SHIP, NO DEATHS: ONLY ONE PATCH ON THE WRONG EYE"},
+      {"es": "EL BARCO PIRATA SE QUEDA SIN TRIPULACIÓN Y CON MUCHO RON", "en": "THE PIRATE SHIP LOSES ITS CREW AND KEEPS PLENTY OF RUM"},
+      {"es": "{V} BUSCABA EL TESORO Y ENCONTRÓ LA X", "en": "{V} WAS LOOKING FOR THE TREASURE AND FOUND THE X"},
+      {"es": "LA ARMADA ABORDA EL BARCO PIRATA... CON PERMISO", "en": "THE NAVY BOARDS THE PIRATE SHIP... POLITELY"},
+      {"es": "NADIE VIO NADA EN EL BARCO PIRATA: MEDIA TRIPULACIÓN LLEVA PARCHE", "en": "NOBODY SAW A THING: HALF THE CREW WEARS AN EYE PATCH"},
+      {"es": "EL ASESINO DEL BARCO PIRATA SE LLEVA EL COFRE: UNA MEDALLA", "en": "THE PIRATE SHIP KILLER TAKES THE CHEST: A MEDAL"}
+    ]
+  },
+  "fiesta_ranch": {
+    "_ayuda": "Portadas del periódico: las portadas de la fiesta «ranch».",
+    "_subtitulos": "Subtítulos de las portadas de la fiesta «ranch», en el mismo orden que los titulares (una línea larga: unos 100 caracteres como mucho). HUECOS que puedes usar dentro de la frase: {TT} nombre de la fiesta en mayúsculas, {W} el lugar con su artículo ({^W} con mayúscula), {T} la hora de fin (4:10), {H} el personaje que llevabas, {V} un famoso muerto, {F} un famoso invitado, {G} un invitado vivo, {I} el VIP, {N} nº de bajas, {M} invitados de la fiesta. Escríbelos tal cual, con las llaves. Deja EXACTAMENTE 8 frases (una por hueco, en este orden). Sin ventana de tiempo calculada para este texto: recomendado 48 caracteres o menos (cabe en un globo).",
+    "subtitulos": [
+      {"es": "Los arquitectos calculan otros cien años. Los invitados no llegaron ni a las doce.", "en": "The architects reckon another hundred years. The guests did not reach midnight."},
+      {"es": "Los turistas que quedan han pedido una foto con la escena del crimen.", "en": "The tourists still standing asked for a photo with the crime scene."},
+      {"es": "Noche tranquila. A {G} le robaron el móvil dos veces, el mismo carterista.", "en": "A quiet night. {G} had the phone stolen twice, by the same pickpocket."},
+      {"es": "El ayuntamiento, encantado. Los hosteleros, de luto por {N} cuentas sin pagar.", "en": "The council is delighted. The bars mourn {N} unpaid bills."},
+      {"es": "Quería quedarse a vivir en Barcelona. Casi. Su guía turístico sigue esperando en la puerta.", "en": "Wanted to stay in Barcelona. Sort of. The tour guide is still waiting at the door."},
+      {"es": "Uno se cayó en un adoquín. El asesino le ayudó a levantarse y se fue.", "en": "One tripped on a cobble. The killer helped him up and walked off."},
+      {"es": "{N} bajas y {N} fotos de la fachada. Ni una del sospechoso.", "en": "{N} down and plenty of photos of the façade. Not one of the suspect."},
+      {"es": "Objetivo cumplido. La medalla, de mosaico, viene sin terminar, como todo.", "en": "Objective met. The mosaic medal comes unfinished, like everything else."}
+    ],
+    "_titulares": "Titulares de las portadas de la fiesta «ranch» (se escriben en MAYÚSCULAS; la condición de cada portada es: 1: sin condición; 2: sin condición; 3: calm; 4: many; 5: famousdead; 6: police; 7: unseen; 8: medal). HUECOS que puedes usar dentro de la frase: {TT} nombre de la fiesta en mayúsculas, {W} el lugar con su artículo ({^W} con mayúscula), {T} la hora de fin (4:10), {H} el personaje que llevabas, {V} un famoso muerto, {F} un famoso invitado, {G} un invitado vivo, {I} el VIP, {N} nº de bajas, {M} invitados de la fiesta. Escríbelos tal cual, con las llaves. Titular corto: unos 60 caracteres como mucho. Deja EXACTAMENTE 8 frases (una por hueco, en este orden). Sin ventana de tiempo calculada para este texto: recomendado 48 caracteres o menos (cabe en un globo).",
+    "titulares": [
+      {"es": "BARCELONA: LA FIESTA ACABA ANTES QUE LAS OBRAS DEL TEMPLO", "en": "BARCELONA: THE PARTY ENDS BEFORE THE CHURCH WORKS DO"},
+      {"es": "{N} BAJAS EN BARCELONA Y NI UN TAXI LIBRE", "en": "{N} DOWN IN BARCELONA AND NOT ONE FREE TAXI"},
+      {"es": "BARCELONA SIN BAJAS: SOLO TE ROBAN LA CARTERA", "en": "BARCELONA, NO DEATHS: THEY ONLY PICK YOUR POCKET"},
+      {"es": "BARCELONA SE QUEDA SIN TURISTAS POR PRIMERA VEZ", "en": "BARCELONA RUNS OUT OF TOURISTS FOR THE FIRST TIME"},
+      {"es": "{V} VINO A VER EL TEMPLO Y SE QUEDÓ... SIN VIDA", "en": "{V} CAME TO SEE THE CHURCH AND STAYED... FOR GOOD"},
+      {"es": "LOS MOSSOS LLEGAN A LA PLAZA... EN PATINETE", "en": "THE POLICE REACH THE SQUARE... ON SCOOTERS"},
+      {"es": "BARCELONA: TODOS MIRABAN LA FACHADA, NADIE AL ASESINO", "en": "BARCELONA: EVERYONE WATCHED THE FAÇADE, NOBODY THE KILLER"},
+      {"es": "BARCELONA DA SU MEDALLA AL ASESINO; ÉL PIDE UN TRENCADÍS", "en": "BARCELONA GIVES THE KILLER A MEDAL; HE WANTS IT IN MOSAIC"}
+    ]
+  },
+  "fiesta_roof": {
+    "_ayuda": "Portadas del periódico: las portadas de la fiesta «roof».",
+    "_subtitulos": "Subtítulos de las portadas de la fiesta «roof», en el mismo orden que los titulares (una línea larga: unos 100 caracteres como mucho). HUECOS que puedes usar dentro de la frase: {TT} nombre de la fiesta en mayúsculas, {W} el lugar con su artículo ({^W} con mayúscula), {T} la hora de fin (4:10), {H} el personaje que llevabas, {V} un famoso muerto, {F} un famoso invitado, {G} un invitado vivo, {I} el VIP, {N} nº de bajas, {M} invitados de la fiesta. Escríbelos tal cual, con las llaves. Deja EXACTAMENTE 8 frases (una por hueco, en este orden). Sin ventana de tiempo calculada para este texto: recomendado 48 caracteres o menos (cabe en un globo).",
+    "subtitulos": [
+      {"es": "Las vistas eran espectaculares. Las caídas, también.", "en": "The views were spectacular. So were the falls."},
+      {"es": "La vecina del quinto pide que nadie toque sus sábanas. Nadie las tocó.", "en": "The lady from the fifth floor asks that nobody touch her sheets. Nobody did."},
+      {"es": "Los del cuarto ven la tele en blanco y negro. Culpan a {G}.", "en": "The fourth floor now watches TV in black and white. They blame {G}."},
+      {"es": "{N} invitados menos. Las palomas ya ocupan las sillas y piden copa.", "en": "{N} fewer guests. The pigeons have taken the chairs and want drinks."},
+      {"es": "Su último selfi en la azotea tiene unas vistas preciosas. Por detrás, el asesino.", "en": "The last selfie on the rooftop has a gorgeous view. Behind: the killer."},
+      {"es": "Subieron catorce pisos andando. Cuando llegaron, ya no quedaba fiesta.", "en": "Fourteen floors on foot. When they arrived, the party was over."},
+      {"es": "{N} bajas a espaldas de la ciudad más bonita. La ciudad tampoco miraba.", "en": "{N} down behind the city's back. The city was not looking either."},
+      {"es": "Objetivo cumplido. Es la primera vez que la comunidad se pone de acuerdo.", "en": "Objective met. The first time the residents ever agreed on anything."}
+    ],
+    "_titulares": "Titulares de las portadas de la fiesta «roof» (se escriben en MAYÚSCULAS; la condición de cada portada es: 1: sin condición; 2: sin condición; 3: calm; 4: many; 5: famousdead; 6: police; 7: unseen; 8: medal). HUECOS que puedes usar dentro de la frase: {TT} nombre de la fiesta en mayúsculas, {W} el lugar con su artículo ({^W} con mayúscula), {T} la hora de fin (4:10), {H} el personaje que llevabas, {V} un famoso muerto, {F} un famoso invitado, {G} un invitado vivo, {I} el VIP, {N} nº de bajas, {M} invitados de la fiesta. Escríbelos tal cual, con las llaves. Titular corto: unos 60 caracteres como mucho. Deja EXACTAMENTE 8 frases (una por hueco, en este orden). Sin ventana de tiempo calculada para este texto: recomendado 48 caracteres o menos (cabe en un globo).",
+    "titulares": [
+      {"es": "AZOTEA: LA FIESTA MÁS ALTA DE LA CIUDAD TERMINA POR LOS SUELOS", "en": "ROOFTOP: THE HIGHEST PARTY IN TOWN ENDS ON THE FLOOR"},
+      {"es": "{N} BAJAS EN LA AZOTEA Y LA ROPA TENDIDA, INTACTA", "en": "{N} DOWN ON THE ROOFTOP AND THE WASHING IS UNTOUCHED"},
+      {"es": "AZOTEA SIN BAJAS: SOLO UNA ANTENA TORCIDA", "en": "ROOFTOP, NO DEATHS: ONLY ONE BENT AERIAL"},
+      {"es": "LA AZOTEA SE QUEDA SOLA CON LAS PALOMAS", "en": "THE ROOFTOP IS LEFT TO THE PIGEONS"},
+      {"es": "{V} SUBIÓ A VER LAS ESTRELLAS. YA LAS VE DE CERCA", "en": "{V} WENT UP TO SEE THE STARS. NOW SEES THEM UP CLOSE"},
+      {"es": "LA POLICÍA SUBE A LA AZOTEA; EL ASCENSOR NO FUNCIONA", "en": "THE POLICE GO UP TO THE ROOF; THE LIFT IS BROKEN"},
+      {"es": "NADIE VIO NADA EN LA AZOTEA: TODOS MIRABAN EL SKYLINE", "en": "NOBODY SAW A THING ON THE ROOF: EVERYONE WATCHED THE SKYLINE"},
+      {"es": "LA COMUNIDAD DE VECINOS DA UNA MEDALLA AL ASESINO DE LA AZOTEA", "en": "THE RESIDENTS' ASSOCIATION GIVES THE ROOFTOP KILLER A MEDAL"}
+    ]
+  },
+  "fiesta_skate": {
+    "_ayuda": "Portadas del periódico: las portadas de la fiesta «skate».",
+    "_subtitulos": "Subtítulos de las portadas de la fiesta «skate», en el mismo orden que los titulares (una línea larga: unos 100 caracteres como mucho). HUECOS que puedes usar dentro de la frase: {TT} nombre de la fiesta en mayúsculas, {W} el lugar con su artículo ({^W} con mayúscula), {T} la hora de fin (4:10), {H} el personaje que llevabas, {V} un famoso muerto, {F} un famoso invitado, {G} un invitado vivo, {I} el VIP, {N} nº de bajas, {M} invitados de la fiesta. Escríbelos tal cual, con las llaves. Deja EXACTAMENTE 8 frases (una por hueco, en este orden). Sin ventana de tiempo calculada para este texto: recomendado 48 caracteres o menos (cabe en un globo).",
+    "subtitulos": [
+      {"es": "Los patinadores lo clasifican como «truco de nivel experto». Nadie lo quiere copiar.", "en": "The skaters rate it \"expert-level trick\". Nobody wants to copy it."},
+      {"es": "Las rodilleras sirvieron de poco. Los cascos, de menos.", "en": "The knee pads did little. The helmets even less."},
+      {"es": "{G} intentó un giro de 900 grados. Se quedó en 90 y en el suelo.", "en": "{G} tried a 900. Managed a 90, on the ground."},
+      {"es": "{N} tablas sin dueño bajan la rampa una y otra vez. Algunas lo hacen mejor.", "en": "{N} boards with no owner keep rolling down the ramp. Some do it better."},
+      {"es": "Los jueces le dieron un diez por actitud. La actitud no le salvó.", "en": "The judges gave {V.him} a ten for attitude. Attitude did not help."},
+      {"es": "Tardaron una hora en salir. Un patinador les cobró la clase.", "en": "It took an hour to climb out. A skater charged them for the lesson."},
+      {"es": "{N} bajas fuera de plano. Los vídeos solo muestran zapatillas.", "en": "{N} down out of shot. The videos only show trainers."},
+      {"es": "Objetivo cumplido. La medalla viene con pegatinas y una lija.", "en": "Objective met. The medal comes with stickers and grip tape."}
+    ],
+    "_titulares": "Titulares de las portadas de la fiesta «skate» (se escriben en MAYÚSCULAS; la condición de cada portada es: 1: sin condición; 2: sin condición; 3: calm; 4: many; 5: famousdead; 6: police; 7: unseen; 8: medal). HUECOS que puedes usar dentro de la frase: {TT} nombre de la fiesta en mayúsculas, {W} el lugar con su artículo ({^W} con mayúscula), {T} la hora de fin (4:10), {H} el personaje que llevabas, {V} un famoso muerto, {F} un famoso invitado, {G} un invitado vivo, {I} el VIP, {N} nº de bajas, {M} invitados de la fiesta. Escríbelos tal cual, con las llaves. Titular corto: unos 60 caracteres como mucho. Deja EXACTAMENTE 8 frases (una por hueco, en este orden). Sin ventana de tiempo calculada para este texto: recomendado 48 caracteres o menos (cabe en un globo).",
+    "titulares": [
+      {"es": "SKATE PARK: LA RAMPA MÁS PELIGROSA ERA EL ASESINO", "en": "SKATE PARK: THE MOST DANGEROUS RAMP WAS THE KILLER"},
+      {"es": "{N} BAJAS EN EL SKATE PARK: NINGUNA POR CAÍDA", "en": "{N} DOWN AT THE SKATE PARK: NOT ONE FROM A FALL"},
+      {"es": "SKATE PARK SIN BAJAS: SOLO TRES TOBILLOS Y UN EGO", "en": "SKATE PARK WITH NO DEATHS: JUST THREE ANKLES AND ONE EGO"},
+      {"es": "EL SKATE PARK SE QUEDA SIN PATINADORES; LAS TABLAS RUEDAN SOLAS", "en": "THE SKATE PARK LOSES ITS SKATERS; THE BOARDS ROLL ON ALONE"},
+      {"es": "{V} INTENTÓ SU ÚLTIMO TRUCO. ERA EL ÚLTIMO DE VERDAD", "en": "{V} TRIED ONE LAST TRICK. IT REALLY WAS THE LAST"},
+      {"es": "LA POLICÍA PERSIGUE AL ASESINO Y SE CAE EN EL BOWL", "en": "THE POLICE CHASE THE KILLER AND FALL INTO THE BOWL"},
+      {"es": "NADIE VIO NADA EN EL SKATE PARK: TODOS GRABABAN SU TRUCO", "en": "NOBODY SAW A THING: EVERYONE WAS FILMING THEIR TRICK"},
+      {"es": "EL SKATE PARK DA SU MEDALLA AL ASESINO: «QUÉ ESTILO»", "en": "THE SKATE PARK GIVES THE KILLER ITS MEDAL: \"WHAT STYLE\""}
+    ]
+  },
+  "fiesta_snow": {
+    "_ayuda": "Portadas del periódico: las portadas de la fiesta «snow».",
+    "_subtitulos": "Subtítulos de las portadas de la fiesta «snow», en el mismo orden que los titulares (una línea larga: unos 100 caracteres como mucho). HUECOS que puedes usar dentro de la frase: {TT} nombre de la fiesta en mayúsculas, {W} el lugar con su artículo ({^W} con mayúscula), {T} la hora de fin (4:10), {H} el personaje que llevabas, {V} un famoso muerto, {F} un famoso invitado, {G} un invitado vivo, {I} el VIP, {N} nº de bajas, {M} invitados de la fiesta. Escríbelos tal cual, con las llaves. Deja EXACTAMENTE 8 frases (una por hueco, en este orden). Sin ventana de tiempo calculada para este texto: recomendado 48 caracteres o menos (cabe en un globo).",
+    "subtitulos": [
+      {"es": "La nieve estaba perfecta. Los esquiadores, no tanto.", "en": "The snow was perfect. The skiers, less so."},
+      {"es": "El encargado sigue saludando a cada silla. Por costumbre.", "en": "The operator still waves at every chair. Out of habit."},
+      {"es": "Sospechan de {G}. {G} dice que fue el sol.", "en": "{G} is suspected. {G} blames the sun."},
+      {"es": "Se alquilan baratos. Algunos todavía tienen botas dentro.", "en": "For rent, cheap. Some still have boots in them."},
+      {"es": "Su monitor dice que iba demasiado rápido. Hacia el final.", "en": "The instructor says {V.he} was going too fast. Towards the end."},
+      {"es": "Los perros del trineo se negaron a seguir al asesino. Dicen que les dio un hueso.", "en": "The sled dogs refused to follow the killer. They say he gave them a bone."},
+      {"es": "{N} bajas y todos los testigos veían borroso desde las once.", "en": "{N} down and every witness saw a blur from eleven onwards."},
+      {"es": "Objetivo cumplido. En el eslalon de invitados no tuvo rival.", "en": "Objective met. Unbeatable in the guest slalom."}
+    ],
+    "_titulares": "Titulares de las portadas de la fiesta «snow» (se escriben en MAYÚSCULAS; la condición de cada portada es: 1: sin condición; 2: sin condición; 3: calm; 4: many; 5: famousdead; 6: police; 7: unseen; 8: medal). HUECOS que puedes usar dentro de la frase: {TT} nombre de la fiesta en mayúsculas, {W} el lugar con su artículo ({^W} con mayúscula), {T} la hora de fin (4:10), {H} el personaje que llevabas, {V} un famoso muerto, {F} un famoso invitado, {G} un invitado vivo, {I} el VIP, {N} nº de bajas, {M} invitados de la fiesta. Escríbelos tal cual, con las llaves. Titular corto: unos 60 caracteres como mucho. Deja EXACTAMENTE 8 frases (una por hueco, en este orden). Sin ventana de tiempo calculada para este texto: recomendado 48 caracteres o menos (cabe en un globo).",
+    "titulares": [
+      {"es": "ESTACIÓN DE ESQUÍ: TEMPORADA CERRADA ANTES DE TIEMPO", "en": "SKI RESORT: SEASON OVER EARLY"},
+      {"es": "{N} BAJAS EN LA NIEVE: EL TELESILLA SUBE VACÍO", "en": "{N} DOWN IN THE SNOW: THE CHAIRLIFT GOES UP EMPTY"},
+      {"es": "ESTACIÓN DE ESQUÍ SIN BAJAS: SOLO UN MUÑECO DE NIEVE DECAPITADO", "en": "SKI RESORT, NO DEATHS: ONLY ONE SNOWMAN BEHEADED"},
+      {"es": "LA ESTACIÓN DE ESQUÍ SE QUEDA SIN ESQUIADORES Y CON {N} PARES DE ESQUÍS", "en": "THE RESORT LOSES ITS SKIERS AND KEEPS {N} PAIRS OF SKIS"},
+      {"es": "{V} BAJÓ LA PISTA NEGRA. LA NEGRA DE VERDAD", "en": "{V} TOOK THE BLACK RUN. THE REALLY BLACK ONE"},
+      {"es": "LA POLICÍA SUBE A LA ESTACIÓN EN TRINEO", "en": "THE POLICE GO UP TO THE RESORT BY SLED"},
+      {"es": "NADIE VIO NADA EN LA ESTACIÓN: LAS GAFAS SE EMPAÑARON", "en": "NOBODY SAW A THING AT THE RESORT: THE GOGGLES FOGGED UP"},
+      {"es": "LA ESTACIÓN DE ESQUÍ CUELGA AL ASESINO LA MEDALLA DE ORO", "en": "THE SKI RESORT HANGS THE GOLD MEDAL ON THE KILLER"}
+    ]
+  },
+  "fiesta_stadium": {
+    "_ayuda": "Portadas del periódico: las portadas de la fiesta «stadium».",
+    "_subtitulos": "Subtítulos de las portadas de la fiesta «stadium», en el mismo orden que los titulares (una línea larga: unos 100 caracteres como mucho). HUECOS que puedes usar dentro de la frase: {TT} nombre de la fiesta en mayúsculas, {W} el lugar con su artículo ({^W} con mayúscula), {T} la hora de fin (4:10), {H} el personaje que llevabas, {V} un famoso muerto, {F} un famoso invitado, {G} un invitado vivo, {I} el VIP, {N} nº de bajas, {M} invitados de la fiesta. Escríbelos tal cual, con las llaves. Deja EXACTAMENTE 8 frases (una por hueco, en este orden). Sin ventana de tiempo calculada para este texto: recomendado 48 caracteres o menos (cabe en un globo).",
+    "subtitulos": [
+      {"es": "El árbitro pitó el final. Muchos aficionados ya no lo oyeron.", "en": "The referee blew the final whistle. Many fans did not hear it."},
+      {"es": "Tras doce minutos de revisión, el VAR confirma: no es fuera de juego, es un asesino.", "en": "After twelve minutes of review, VAR confirms: not offside, a killer."},
+      {"es": "Le insultaron noventa minutos. Lo de siempre: ya ni lo nota.", "en": "Ninety minutes of insults. The usual: he no longer notices."},
+      {"es": "{N} asientos libres. El club los venderá como «grada de animación tranquila».", "en": "{N} empty seats. The club will sell them as \"the quiet supporters' end\"."},
+      {"es": "Salió del campo en camilla. La afición le dedicó una ola. Sin ganas.", "en": "Left the pitch on a stretcher. The crowd did a Mexican wave for {V.him}. Half-hearted."},
+      {"es": "Perdieron tres a cero contra los recogepelotas. El asesino, mientras, se fue.", "en": "They lost three-nil to the ball boys. The killer, meanwhile, left."},
+      {"es": "{N} bajas sin una sola tarjeta. El colegiado pide revisar sus gafas.", "en": "{N} down without a single card. The ref wants his glasses checked."},
+      {"es": "Objetivo cumplido. Dio la vuelta al campo solo. El eco aplaudió.", "en": "Objective met. He did a lap of honour alone. The echo applauded."}
+    ],
+    "_titulares": "Titulares de las portadas de la fiesta «stadium» (se escriben en MAYÚSCULAS; la condición de cada portada es: 1: sin condición; 2: sin condición; 3: calm; 4: many; 5: famousdead; 6: police; 7: unseen; 8: medal). HUECOS que puedes usar dentro de la frase: {TT} nombre de la fiesta en mayúsculas, {W} el lugar con su artículo ({^W} con mayúscula), {T} la hora de fin (4:10), {H} el personaje que llevabas, {V} un famoso muerto, {F} un famoso invitado, {G} un invitado vivo, {I} el VIP, {N} nº de bajas, {M} invitados de la fiesta. Escríbelos tal cual, con las llaves. Titular corto: unos 60 caracteres como mucho. Deja EXACTAMENTE 8 frases (una por hueco, en este orden). Sin ventana de tiempo calculada para este texto: recomendado 48 caracteres o menos (cabe en un globo).",
+    "titulares": [
+      {"es": "ESTADIO: EL PARTIDO ACABA SIN GOLES PERO CON PRÓRROGA", "en": "STADIUM: THE MATCH ENDS GOALLESS BUT WITH EXTRA TIME"},
+      {"es": "{N} BAJAS EN LA GRADA: EL VAR LO REVISA", "en": "{N} DOWN IN THE STANDS: VAR IS CHECKING"},
+      {"es": "ESTADIO SIN BAJAS: EL ÚNICO HERIDO, EL ÁRBITRO", "en": "STADIUM WITH NO DEATHS: THE ONLY CASUALTY IS THE REFEREE"},
+      {"es": "EL ESTADIO JUEGA A PUERTA CERRADA SIN QUERERLO", "en": "THE STADIUM PLAYS BEHIND CLOSED DOORS BY ACCIDENT"},
+      {"es": "{V} PIDIÓ EL CAMBIO... Y SE LO DIERON PARA SIEMPRE", "en": "{V} ASKED TO BE SUBBED OFF... PERMANENTLY"},
+      {"es": "LOS ANTIDISTURBIOS ENTRAN AL CAMPO Y SE PONEN A JUGAR", "en": "RIOT POLICE TAKE THE PITCH AND START PLAYING"},
+      {"es": "NADIE VIO NADA EN EL ESTADIO: TODOS MIRABAN LA PELOTA", "en": "NOBODY SAW A THING AT THE STADIUM: ALL EYES ON THE BALL"},
+      {"es": "EL ASESINO DEL ESTADIO GANA LA MEDALLA SIN JUGAR LA FINAL", "en": "THE STADIUM KILLER WINS THE MEDAL WITHOUT PLAYING THE FINAL"}
+    ]
+  },
+  "fiesta_station": {
+    "_ayuda": "Portadas del periódico: las portadas de la fiesta «station».",
+    "_subtitulos": "Subtítulos de las portadas de la fiesta «station», en el mismo orden que los titulares (una línea larga: unos 100 caracteres como mucho). HUECOS que puedes usar dentro de la frase: {TT} nombre de la fiesta en mayúsculas, {W} el lugar con su artículo ({^W} con mayúscula), {T} la hora de fin (4:10), {H} el personaje que llevabas, {V} un famoso muerto, {F} un famoso invitado, {G} un invitado vivo, {I} el VIP, {N} nº de bajas, {M} invitados de la fiesta. Escríbelos tal cual, con las llaves. Deja EXACTAMENTE 8 frases (una por hueco, en este orden). Sin ventana de tiempo calculada para este texto: recomendado 48 caracteres o menos (cabe en un globo).",
+    "subtitulos": [
+      {"es": "Ni los gritos. Control de misión pregunta si va todo bien. No contesta nadie.", "en": "Nor the screams. Mission control asks if all is well. Nobody answers."},
+      {"es": "Cada baja espacial lleva catorce firmas. El asesino firmó todas.", "en": "Each space casualty needs fourteen signatures. The killer signed them all."},
+      {"es": "Lleva tres horas dando vueltas. {G} dice que es suyo.", "en": "It has been orbiting for three hours. {G} says it is {G.his}."},
+      {"es": "{N} astronautas menos. El experimento de las lechugas, en cambio, va genial.", "en": "{N} fewer astronauts. The lettuce experiment, on the other hand, is going great."},
+      {"es": "Control de misión lo clasifica como «basura espacial». Con cariño.", "en": "Mission control lists {V.him} as \"space debris\". Fondly."},
+      {"es": "El cohete sale el jueves. Para entonces, el asesino ya estará en la Luna.", "en": "The rocket leaves on Thursday. By then the killer will be on the Moon."},
+      {"es": "{N} bajas a 400 kilómetros de altura. La Tierra tampoco vio nada.", "en": "{N} down at 400 kilometres up. The Earth did not see anything either."},
+      {"es": "Objetivo cumplido. La medalla flota alrededor de su cuello, que es lo suyo.", "en": "Objective met. The medal floats around his neck, as it should."}
+    ],
+    "_titulares": "Titulares de las portadas de la fiesta «station» (se escriben en MAYÚSCULAS; la condición de cada portada es: 1: sin condición; 2: sin condición; 3: calm; 4: many; 5: famousdead; 6: police; 7: unseen; 8: medal). HUECOS que puedes usar dentro de la frase: {TT} nombre de la fiesta en mayúsculas, {W} el lugar con su artículo ({^W} con mayúscula), {T} la hora de fin (4:10), {H} el personaje que llevabas, {V} un famoso muerto, {F} un famoso invitado, {G} un invitado vivo, {I} el VIP, {N} nº de bajas, {M} invitados de la fiesta. Escríbelos tal cual, con las llaves. Titular corto: unos 60 caracteres como mucho. Deja EXACTAMENTE 8 frases (una por hueco, en este orden). Sin ventana de tiempo calculada para este texto: recomendado 48 caracteres o menos (cabe en un globo).",
+    "titulares": [
+      {"es": "ESTACIÓN ESPACIAL: EN EL ESPACIO NADIE OYE LA MÚSICA", "en": "SPACE STATION: IN SPACE NOBODY CAN HEAR THE MUSIC"},
+      {"es": "{N} BAJAS EN ÓRBITA: TOCA RELLENAR MUCHOS FORMULARIOS", "en": "{N} DOWN IN ORBIT: A LOT OF PAPERWORK AHEAD"},
+      {"es": "ESTACIÓN ESPACIAL SIN BAJAS: SOLO UN BOCADILLO FLOTANDO", "en": "SPACE STATION, NO DEATHS: ONLY A SANDWICH FLOATING ABOUT"},
+      {"es": "LA ESTACIÓN ESPACIAL QUEDA DESHABITADA; LAS PLANTAS SIGUEN CRECIENDO", "en": "THE SPACE STATION IS EMPTY; THE PLANTS KEEP GROWING"},
+      {"es": "{V} VINO AL ESPACIO A FLOTAR. AHORA FLOTA, PERO MAL", "en": "{V} CAME TO SPACE TO FLOAT. NOW FLOATS, BADLY"},
+      {"es": "LA POLICÍA LLEGA A LA ESTACIÓN ESPACIAL... DENTRO DE TRES DÍAS", "en": "THE POLICE REACH THE SPACE STATION... IN THREE DAYS"},
+      {"es": "NADIE VIO NADA EN LA ESTACIÓN: TODOS MIRABAN LA TIERRA", "en": "NOBODY SAW A THING: EVERYONE WAS LOOKING AT THE EARTH"},
+      {"es": "MEDALLA ESPACIAL PARA EL ASESINO: LA PRIMERA EN ÓRBITA", "en": "A SPACE MEDAL FOR THE KILLER: THE FIRST IN ORBIT"}
+    ]
+  },
+  "fiesta_train": {
+    "_ayuda": "Portadas del periódico: las portadas de la fiesta «train».",
+    "_subtitulos": "Subtítulos de las portadas de la fiesta «train», en el mismo orden que los titulares (una línea larga: unos 100 caracteres como mucho). HUECOS que puedes usar dentro de la frase: {TT} nombre de la fiesta en mayúsculas, {W} el lugar con su artículo ({^W} con mayúscula), {T} la hora de fin (4:10), {H} el personaje que llevabas, {V} un famoso muerto, {F} un famoso invitado, {G} un invitado vivo, {I} el VIP, {N} nº de bajas, {M} invitados de la fiesta. Escríbelos tal cual, con las llaves. Deja EXACTAMENTE 8 frases (una por hueco, en este orden). Sin ventana de tiempo calculada para este texto: recomendado 48 caracteres o menos (cabe en un globo).",
+    "subtitulos": [
+      {"es": "El de las 23:15 sigue sin llegar. Los que lo esperaban, tampoco van a llegar.", "en": "The 23:15 has still not arrived. Nor will those waiting for it."},
+      {"es": "Renfre se disculpa «por las molestias». Las molestias, de momento, no responden.", "en": "Renfre apologises \"for the inconvenience\". The inconvenienced do not reply."},
+      {"es": "{G} le hizo una foto como prueba. La foto salió movida.", "en": "{G} took a photo as proof. It came out blurred."},
+      {"es": "{N} maletas sin dueño en la cinta. Seguridad las vigila por si se van.", "en": "{N} suitcases with no owner on the belt. Security watches in case they leave."},
+      {"es": "El tren de mercancías tampoco respetó a {V}. Pitó, eso sí.", "en": "The goods train did not respect {V} either. It did honk."},
+      {"es": "Su billete era de ida y vuelta. Solo usó la ida.", "en": "The ticket was a return. Only the outward half was used."},
+      {"es": "El asesino ya había cogido el de las doce y media, que salió puntual.", "en": "The killer had taken the 12:30, which left on time."},
+      {"es": "Objetivo cumplido. Incluye asiento junto a la ventanilla y un café frío.", "en": "Objective met. Comes with a window seat and a cold coffee."}
+    ],
+    "_titulares": "Titulares de las portadas de la fiesta «train» (se escriben en MAYÚSCULAS; la condición de cada portada es: 1: sin condición; 2: sin condición; 3: calm; 4: many; 5: dead:car; 6: famousdead; 7: police; 8: medal). HUECOS que puedes usar dentro de la frase: {TT} nombre de la fiesta en mayúsculas, {W} el lugar con su artículo ({^W} con mayúscula), {T} la hora de fin (4:10), {H} el personaje que llevabas, {V} un famoso muerto, {F} un famoso invitado, {G} un invitado vivo, {I} el VIP, {N} nº de bajas, {M} invitados de la fiesta. Escríbelos tal cual, con las llaves. Titular corto: unos 60 caracteres como mucho. Deja EXACTAMENTE 8 frases (una por hueco, en este orden). Sin ventana de tiempo calculada para este texto: recomendado 48 caracteres o menos (cabe en un globo).",
+    "titulares": [
+      {"es": "ESTACIÓN DE TREN: LA FIESTA SALE CON RETRASO Y ACABA ANTES", "en": "TRAIN STATION: THE PARTY LEAVES LATE AND ENDS EARLY"},
+      {"es": "{N} VIAJEROS NO LLEGAN A SU DESTINO", "en": "{N} PASSENGERS NEVER REACH THEIR DESTINATION"},
+      {"es": "ESTACIÓN SIN BAJAS: SOLO UN TREN PUNTUAL, Y NADIE SE LO CREE", "en": "STATION, NO DEATHS: ONE TRAIN ON TIME, AND NOBODY BELIEVES IT"},
+      {"es": "LA ESTACIÓN SE QUEDA SIN VIAJEROS Y LAS MALETAS DAN VUELTAS", "en": "THE STATION LOSES ITS PASSENGERS; THE SUITCASES GO ROUND"},
+      {"es": "{V} NO RESPETÓ LA LÍNEA AMARILLA DEL ANDÉN", "en": "{V} IGNORED THE YELLOW LINE ON THE PLATFORM"},
+      {"es": "{V} PERDIÓ EL TREN. Y TODO LO DEMÁS", "en": "{V} MISSED THE TRAIN. AND EVERYTHING ELSE"},
+      {"es": "LA POLICÍA LLEGA EN EL TREN DE LAS DOCE... QUE LLEGA A LA UNA", "en": "THE POLICE COME ON THE MIDNIGHT TRAIN... WHICH ARRIVES AT ONE"},
+      {"es": "MEDALLA PARA EL ASESINO DE LA ESTACIÓN: PRIMERA CLASE", "en": "A MEDAL FOR THE STATION KILLER: FIRST CLASS"}
+    ]
+  }
+}

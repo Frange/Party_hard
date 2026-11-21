@@ -1,0 +1,50 @@
+{
+  "_ayuda": [
+    "INFIERNO: Murrey en el combate contra Satán, los pies de la caída y del trono y el final gracioso donde Murrey te da el premio.",
+    "Los momentos del combate llevan un hueco fijo cada uno. Las burlas de derrota son una lista que gira. El final gracioso tiene 6 frases con tiempo fijo.",
+    "Las claves que empiezan por _ son comentarios y el juego las ignora. Más ayuda: assets/text/LEEME_TEXTOS.txt."
+  ],
+  "murrey_combate": {
+    "_ayuda": "Murrey en el combate contra Satán: lo que comenta desde la grada en cada momento.",
+    "_derrotas": "Las burlas de la pantalla de derrota, una por muerte y vuelta a empezar (puedes poner más o menos). Sin ventana de tiempo calculada para este texto: recomendado 48 caracteres o menos (cabe en un globo).",
+    "derrotas": [
+      {"es": "Auch. Eso me dolió hasta a mí.", "en": "Ouch. Even I felt that one."},
+      {"es": "Tranquilo: el Infierno no se va a ninguna parte.", "en": "Relax: Hell isn't going anywhere."},
+      {"es": "¿Otra vez? Me encanta tu constancia.", "en": "Again? I love your persistence."},
+      {"es": "Satán te manda un saludo. Con cariño.", "en": "Satan sends his regards. With love."}
+    ],
+    "_momentos": "Por orden: inicio, el jefe se levanta, esqueleto, mitad de vida, último golpe. Deja EXACTAMENTE 5 frases (una por hueco, en este orden). Sin ventana de tiempo calculada para este texto: recomendado 48 caracteres o menos (cabe en un globo).",
+    "momentos": [
+      {"es": "Tranquilo, yo miro desde la grada.", "en": "Relax, I'm watching from the stands."},
+      {"es": "¿Todos muertos? Ahora viene el jefe.", "en": "Everyone dead? Now comes the boss."},
+      {"es": "¡Esqueleto! Te sienta mejor que el traje.", "en": "A skeleton! Suits you better than the suit."},
+      {"es": "¡Mitad de vida! Se le nota el sudor.", "en": "Half his life! You can see him sweat."},
+      {"es": "¡Un solo golpe más! No tiembles ahora.", "en": "One more blow! Don't shake now."}
+    ]
+  },
+  "caida_y_trono": {
+    "_ayuda": "Los pies de pantalla de la caída al Infierno y de la escena del trono.",
+    "_caida": "La caída al Infierno: pies de pantalla, en orden. Deja EXACTAMENTE 2 frases (una por hueco, en este orden). Longitud máxima segura por frase, en orden: 32, 51 (caracteres que se leen en el tiempo que sale en pantalla; cuenta la lengua más larga, español o inglés). Si te pasas, el juego avisa en la consola pero no corta nada.",
+    "caida": [
+      {"es": "La sangre sólo era la entrada.", "en": "The blood was only the entrance."},
+      {"es": "Bienvenido al Infierno. Se ruega no tocar al jefe.", "en": "Welcome to Hell. Please do not touch the boss."}
+    ],
+    "_trono": "La escena del trono (cuando ganas): pies de pantalla, en orden. Deja EXACTAMENTE 2 frases (una por hueco, en este orden). Longitud máxima segura por frase, en orden: 69, 91 (caracteres que se leen en el tiempo que sale en pantalla; cuenta la lengua más larga, español o inglés). Si te pasas, el juego avisa en la consola pero no corta nada.",
+    "trono": [
+      {"es": "El trono estaba vacío...", "en": "The throne was empty..."},
+      {"es": "...y ahora tiene nuevo dueño.", "en": "...and now it has a new owner."}
+    ]
+  },
+  "final_gracioso": {
+    "_ayuda": "El FINAL GRACIOSO de Murrey (te entrega el premio): lo que dice en su globo, en orden.",
+    "_frases": "Lo que dice Murrey en el final gracioso (una por hueco, en orden; se escribe a máquina). Deja EXACTAMENTE 6 frases (una por hueco, en este orden). Longitud máxima segura por frase, en orden: 67, 56, 49, 60, 67, 45 (caracteres que se leen en el tiempo que sale en pantalla; cuenta la lengua más larga, español o inglés). Si te pasas, el juego avisa en la consola pero no corta nada.",
+    "frases": [
+      {"es": "Disculpe, Majestad. Traigo el premio gordo.", "en": "Pardon me, Majesty. I bring the grand prize."},
+      {"es": "Ante usted... ¡el legendario \"Big Whoop\"!", "en": "Before you... the legendary \"Big Whoop\"!"},
+      {"es": "...Ups. Ese no era. Perdone.", "en": "...Oops. Wrong one. Sorry."},
+      {"es": "Toma: el modo DEBUG. Con todo mi cariño.", "en": "Here: DEBUG mode. With all my love."},
+      {"es": "¡Y ahora, conga infernal!", "en": "And now, an infernal conga!"},
+      {"es": "Shhh. No se lo cuentes a nadie.", "en": "Shhh. Don't tell anybody."}
+    ]
+  }
+}

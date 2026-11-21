@@ -1,0 +1,43 @@
+{
+  "_ayuda": [
+    "RANGERS: lo que dicen los Rangers cuando acuden. Mismas situaciones que la policía.",
+    "Las claves que empiezan por _ son comentarios y el juego las ignora. Más ayuda: assets/text/LEEME_TEXTOS.txt."
+  ],
+  "situaciones": {
+    "_ayuda": "Frases por situación (globos sobre la cabeza).",
+    "_arrest": "Te detiene.",
+    "arrest": [
+      {"es": "¡JUSTICIA SERVIDA!", "en": "JUSTICE SERVED!"},
+      {"es": "¡OTRO VILLANO MENOS!", "en": "ANOTHER VILLAIN BITES THE DUST!"},
+      {"es": "¡EL POR EL PODER DEL GREYSKULL!", "en": "BY THE POWER OF GREYSKULL!"},
+      {"es": "¡VICTORIA PARA LOS RANGERS!", "en": "VICTORY FOR THE RANGERS!"},
+      {"es": "¡UN VILLANO MENOS EN LA CIUDAD!", "en": "ONE FEWER VILLAIN IN TOWN!"},
+      {"es": "¡A LA CELDA DEL ZURD!", "en": "TO THE ZURD CELL, IT'S MORPHLING TIME!"}
+    ],
+    "_halt": "Te da el alto.",
+    "halt": [
+      {"es": "¡SE ACABÓ EL JUEGO!", "en": "THE JIG IS UP!"},
+      {"es": "¡NO TE SALDRÁS CON LA TUYA!", "en": "YOU WON'T GET AWAY WITH IT!"},
+      {"es": "¡ES MORPHLING TIME!", "en": "IT'S MORPHLING TIME!"},
+      {"es": "¡ES HORA DE MORFAR... Y DE MORDERTE!", "en": "IT'S MORPHLING TIME... AND CHOMPIN' TIME!"},
+      {"es": "¡FIESTA TERMINADA!", "en": "PARTY OVER!"},
+      {"es": "¡NO ES UN JUEGO! ...BUENO, UN POCO!", "en": "IT'S NOT A GAME! ...WELL, KINDA!"}
+    ],
+    "_tired": "Está cansado de perseguir.",
+    "tired": [
+      {"es": "¡AÚN QUEDA PELEA!", "en": "THE FIGHT ISN'T OVER!"},
+      {"es": "¡NO NOS RENDIMOS!", "en": "WE WON'T SURRENDER!"},
+      {"es": "¡NECESITO RECARGAR EL MORFIN!", "en": "I NEED A MORPHING REFILL!"},
+      {"es": "¡NO ERA TAN FÁCIL EN LA TELE!", "en": "IT LOOKED EASIER ON TV!"}
+    ],
+    "_understood": "Acusa recibo de la orden de acudir.",
+    "understood": [
+      {"es": "¡RECIBIDO!", "en": "COPY THAT!"},
+      {"es": "¡VAMOS ALLÁ!", "en": "HERE WE GO!"},
+      {"es": "¡EN CAMINO, EQUIPO!", "en": "ON OUR WAY, TEAM!"},
+      {"es": "¡AL ZURD, EQUIPO!", "en": "TO THE ZURD, TEAM!"},
+      {"es": "¡TRANSFORMACIÓN LISTA!", "en": "TRANSFORMATION READY!"},
+      {"es": "¡CONTACTO!", "en": "CONTACT!"}
+    ]
+  }
+}

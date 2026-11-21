@@ -1,0 +1,136 @@
+{
+  "_ayuda": [
+    "DORMITORIO: lo que dice el durmiente de la ventana del menú principal (con la fiesta viva y con cada premio), los dos de la cama doble en el menú de 2 jugadores, el periquito y los gags de la ventana.",
+    "Los globos del durmiente giran en una lista: puedes poner más o menos frases. Los gags (OVNI, cacerola, pizza...) son un hueco por gag, con ventana fija.",
+    "Las claves que empiezan por _ son comentarios y el juego las ignora. Más ayuda: assets/text/LEEME_TEXTOS.txt."
+  ],
+  "habitacion": {
+    "_ayuda": "El durmiente de la ventana (menú principal y menú de 2 jugadores), el periquito y los gags de la ventana de la habitación.",
+    "_dos_camas_bronce_j1": "Menú de 2 jugadores con la fiesta apagada (premio bronce): lo que dice el azul, paciente. Sin ventana de tiempo calculada para este texto: recomendado 48 caracteres o menos (cabe en un globo).",
+    "dos_camas_bronce_j1": [
+      {"es": "al fin, silencio. buenas noches", "en": "at last, silence. good night"},
+      {"es": "dos camas, cero bajos: perfecto", "en": "two beds, zero bass: perfect"},
+      {"es": "zzz... ¿oyes la paz, tú también?", "en": "zzz... can you hear the peace too?"},
+      {"es": "qué silencio... da hasta miedo", "en": "so quiet... it's almost scary"}
+    ],
+    "_dos_camas_bronce_j2": "Menú de 2 jugadores con la fiesta apagada (premio bronce): lo que dice el rojo, nervioso. Sin ventana de tiempo calculada para este texto: recomendado 48 caracteres o menos (cabe en un globo).",
+    "dos_camas_bronce_j2": [
+      {"es": "¿ya está? ¿se acabó la fiesta?", "en": "that's it? the party is over?"},
+      {"es": "silencio... ¿seguro que no es trampa?", "en": "silence... sure it's not a trap?"},
+      {"es": "mañana fregamos... zzz", "en": "we'll mop up tomorrow... zzz"},
+      {"es": "¡por fin! ya no oigo ni mi rabia", "en": "at last! I can't even hear my rage"}
+    ],
+    "_dos_camas_normal_j1": "Menú de 2 jugadores con la fiesta viva: lo que murmura el azul (paciente). Sin ventana de tiempo calculada para este texto: recomendado 48 caracteres o menos (cabe en un globo).",
+    "dos_camas_normal_j1": [
+      {"es": "son las 3:47 de la mañana...", "en": "it's 3:47 in the morning..."},
+      {"es": "cuento ovejas y están bailando", "en": "I count sheep and they're dancing"},
+      {"es": "respira... solo es música... ¿verdad?", "en": "breathe... it's only music... right?"},
+      {"es": "contando dinosaurios: voy por el rex", "en": "counting dinosaurs: I'm up to the rex"},
+      {"es": "paz interior... paz interior... ¡PAZ!", "en": "inner peace... inner peace... PEACE!"},
+      {"es": "los tapones de papel no hacen magia", "en": "paper earplugs are not magic"},
+      {"es": "mañana tengo que madrugar...", "en": "I have to get up early tomorrow..."},
+      {"es": "si no los oigo, no existen", "en": "if I can't hear them, they don't exist"}
+    ],
+    "_dos_camas_normal_j2": "Menú de 2 jugadores con la fiesta viva: lo que grita el rojo (nervioso). Sin ventana de tiempo calculada para este texto: recomendado 48 caracteres o menos (cabe en un globo).",
+    "dos_camas_normal_j2": [
+      {"es": "¡BAJA ESE VOLUMEN, PEDAZO DE ANIMAL!", "en": "TURN IT DOWN, YOU ABSOLUTE BEAST!"},
+      {"es": "¡que algunos curramos mañana!", "en": "some of us have work tomorrow!"},
+      {"es": "¿eso es un bajo o un terremoto?", "en": "is that a bass or an earthquake?"},
+      {"es": "voy a ir en pijama a cantarles", "en": "I'm going over in pyjamas to sing at them"},
+      {"es": "¿3:47 y con reguetón? ¡sinvergüenzas!", "en": "3:47 and reggaeton? you scoundrels!"},
+      {"es": "¡a ver si les revienta el altavoz!", "en": "hope their speaker explodes!"},
+      {"es": "mi almohada ya pide la baja", "en": "my pillow has filed for sick leave"},
+      {"es": "¡DJ de pacotilla, pon una nana!", "en": "cheap DJ, play a lullaby!"},
+      {"es": "¡cierra la ventana, Paco!", "en": "close the window, Dave!"},
+      {"es": "otra canción más y me hago vecino", "en": "one more song and I move in"}
+    ],
+    "_dos_camas_oro_j1": "Menú de 2 jugadores con la fiesta apagada (premio oro): lo que dice el azul, paciente. Sin ventana de tiempo calculada para este texto: recomendado 48 caracteres o menos (cabe en un globo).",
+    "dos_camas_oro_j1": [
+      {"es": "paz total y los dos roncando", "en": "total peace and both of us snoring"},
+      {"es": "dos en la cama y cero fiestas", "en": "two in bed and zero parties"},
+      {"es": "la última fiesta ya es leyenda", "en": "the last party is legend now"},
+      {"es": "zzz... fin de la historia", "en": "zzz... the end of the story"}
+    ],
+    "_dos_camas_oro_j2": "Menú de 2 jugadores con la fiesta apagada (premio oro): lo que dice el rojo, nervioso. Sin ventana de tiempo calculada para este texto: recomendado 48 caracteres o menos (cabe en un globo).",
+    "dos_camas_oro_j2": [
+      {"es": "¡ya no suena nada! ¡a roncar!", "en": "nothing plays now! time to snore!"},
+      {"es": "¡campeones del silencio, hermano!", "en": "silence champions, bro!"},
+      {"es": "tanta paz y yo tan feliz", "en": "so much peace and I'm so happy"},
+      {"es": "zzz... ¡soñé que ganábamos!", "en": "zzz... I dreamt we won!"}
+    ],
+    "_dos_camas_plata_j1": "Menú de 2 jugadores con la fiesta apagada (premio plata): lo que dice el azul, paciente. Sin ventana de tiempo calculada para este texto: recomendado 48 caracteres o menos (cabe en un globo).",
+    "dos_camas_plata_j1": [
+      {"es": "somos dos y duermen los dos", "en": "there are two of us and both sleep"},
+      {"es": "la ciudad entera, en silencio", "en": "the whole city, silent"},
+      {"es": "zzz... hermano, ni un pío", "en": "zzz... bro, not a peep"},
+      {"es": "el silencio pesa, pero abriga", "en": "silence is heavy, but warm"}
+    ],
+    "_dos_camas_plata_j2": "Menú de 2 jugadores con la fiesta apagada (premio plata): lo que dice el rojo, nervioso. Sin ventana de tiempo calculada para este texto: recomendado 48 caracteres o menos (cabe en un globo).",
+    "dos_camas_plata_j2": [
+      {"es": "¡a dormir, que se acabó lo bueno!", "en": "off to sleep, the fun is over!"},
+      {"es": "¡ni una fiesta más! ...bueno, una", "en": "no more parties! ...well, one"},
+      {"es": "¡hasta las ovejas roncan ya!", "en": "even the sheep are snoring!"},
+      {"es": "¡buenas noches, hermano!", "en": "good night, bro!"}
+    ],
+    "_durmiente_bronce": "Lo que dice el durmiente de la ventana del menú cuando la fiesta de enfrente ya está apagada (premio bronce). Sin ventana de tiempo calculada para este texto: recomendado 48 caracteres o menos (cabe en un globo).",
+    "durmiente_bronce": [
+      {"es": "silencio... qué raro", "en": "silence... how odd"},
+      {"es": "vecinos fuera de combate", "en": "neighbours knocked out"},
+      {"es": "ni un bajo. qué vacío", "en": "no bass. how empty"},
+      {"es": "zzz... ¿y si vuelven?", "en": "zzz... what if it's back?"},
+      {"es": "paz. ahora, a roncar", "en": "peace. now, snore time"}
+    ],
+    "_durmiente_normal": "Lo que dice el durmiente de la ventana del menú mientras la fiesta sigue viva (y en la intro). Sin ventana de tiempo calculada para este texto: recomendado 48 caracteres o menos (cabe en un globo).",
+    "durmiente_normal": [
+      {"es": "quiero dormiiiiiiir...", "en": "I wanna sleeeeeep... zzz..."},
+      {"es": "¡que paren la música ya!", "en": "turn that music off already!"},
+      {"es": "así no hay quien se duerma", "en": "nobody can sleep like this"},
+      {"es": "mi cama sí, tu bajo no", "en": "my bed yes, your bass no"},
+      {"es": "¡son las 3:47, por favor!", "en": "it's 3:47, for crying out loud!"},
+      {"es": "mañana tengo que madrugar", "en": "I have to get up early tomorrow"},
+      {"es": "¿es que ellos no madrugan?", "en": "don't they ever get up early?"},
+      {"es": "¡un poco de respeto, ya!", "en": "a little respect, please!"},
+      {"es": "ni con la almohada encima", "en": "not even with the pillow on"},
+      {"es": "voy a llamar a la poli...", "en": "I'm calling the cops..."},
+      {"es": "hasta mis ovejas bailan", "en": "even my sheep dance"}
+    ],
+    "_durmiente_oro": "Lo que dice el durmiente de la ventana del menú cuando la fiesta de enfrente ya está apagada (premio oro). Sin ventana de tiempo calculada para este texto: recomendado 48 caracteres o menos (cabe en un globo).",
+    "durmiente_oro": [
+      {"es": "tanta paz da risa", "en": "so much peace is funny"},
+      {"es": "siesta de oro merecida", "en": "a well-earned golden nap"},
+      {"es": "zzz... rey del silencio", "en": "zzz... king of silence"},
+      {"es": "bajos jubilados, bien", "en": "bass retired, good"},
+      {"es": "viva el colchón, ¡zzz!", "en": "long live the mattress"}
+    ],
+    "_durmiente_plata": "Lo que dice el durmiente de la ventana del menú cuando la fiesta de enfrente ya está apagada (premio plata). Sin ventana de tiempo calculada para este texto: recomendado 48 caracteres o menos (cabe en un globo).",
+    "durmiente_plata": [
+      {"es": "sin bajos: lujo de lunes", "en": "no bass: Monday luxury"},
+      {"es": "la fiesta acabó. a lo mío", "en": "party's over. my time"},
+      {"es": "cinco minutitos más...", "en": "five more minutes..."},
+      {"es": "soñé que apagaba todo", "en": "I dreamt I switched it off"},
+      {"es": "hasta oigo ovejas, mira", "en": "I can even hear sheep"}
+    ],
+    "_gags_ventana": "Los pies de los gags de la ventana de la habitación (OVNI, cacerola, pizza, fantasma, cuadro, mando, despertador), en el orden del juego. Cuadro estrecho: máximo 30 caracteres para que quepa en la ventana. Deja EXACTAMENTE 7 frases (una por hueco, en este orden). Longitud máxima segura por frase, en orden: 98, 81, 114, 81, 130, 81, 98 (caracteres que se leen en el tiempo que sale en pantalla; cuenta la lengua más larga, español o inglés). Si te pasas, el juego avisa en la consola pero no corta nada.",
+    "gags_ventana": [
+      {"es": "¿Un OVNI? Pues vale.", "en": "A UFO? Fine, whatever."},
+      {"es": "¡CLANG, CLANG!", "en": "CLANG, CLANG!"},
+      {"es": "¿Alguien pidió pizza?", "en": "Did anyone order pizza?"},
+      {"es": "¡Buuu! ...perdón.", "en": "Boo! ...sorry."},
+      {"es": "¡Torcido! ...ya está.", "en": "Crooked! ...there."},
+      {"es": "El mando va solo...", "en": "The pad moves by itself..."},
+      {"es": "¡RIIING!", "en": "RIIING!"}
+    ],
+    "_periquito_ruidoso": "El periquito de la habitación con la fiesta viva (por orden). Sin ventana de tiempo calculada para este texto: recomendado 48 caracteres o menos (cabe en un globo).",
+    "periquito_ruidoso": [
+      {"es": "¡Baja ese bajo!", "en": "Turn that bass down!"},
+      {"es": "¡Que paren ya!", "en": "Make it stop!"},
+      {"es": "¡Pío! ¿Y mi siesta?", "en": "Tweet! What about my nap?"}
+    ],
+    "_periquito_tranquilo": "El periquito con la fiesta apagada (por orden). Sin ventana de tiempo calculada para este texto: recomendado 48 caracteres o menos (cabe en un globo).",
+    "periquito_tranquilo": [
+      {"es": "¡Buenas noches!", "en": "Good night!"},
+      {"es": "¡Shhh! Pío.", "en": "Shhh! Tweet."},
+      {"es": "Un poco de paz.", "en": "A little peace."}
+    ]
+  }
+}
