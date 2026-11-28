@@ -223,12 +223,20 @@ func (g *Game) menuTwoSpeech(dst *ebiten.Image, t, dy float64) {
 	g.flushMenuBubbles(dst, t)
 }
 
+// menuBubblePad / menuBubbleExtraH: the ink of the 1 px font spans rows 3..13 of its cell plus the shadow (to row 14): with
+// 3 blank rows over the text and 10 more rows in the box, the margin is 6 px above and below, whatever the lines.
+const (
+	menuBubblePad    = 3.0
+	menuBubbleExtraH = 10.0
+)
+
 // menuSay asks for player i's current sentence over (x, y); minX keeps the balloon off the list.
 func (g *Game) menuSay(i int, x, y, minX float64) {
 	tier := g.menuTier()
 	g.bubble(i+7001, bubGuest, Vec{x, y}, menuLineTier(i, g.time, tier, windowPartyDead(false, tier, g.bedQuiet)), i == 1, 0)
 	r := &bubbleReqs[len(bubbleReqs)-1]
-	r.w += 6 // a little more air to the sides of the letters than in the party (the two lines of the long ones were tight)
+	r.pad, r.h = menuBubblePad, r.h+menuBubbleExtraH // 6 px of paper over and under the ink (the second line used to touch the bottom edge)
+	r.w += 6                                         // a little more air to the sides of the letters than in the party (the two lines of the long ones were tight)
 	r.cx = x
 	if minX > 0 {
 		r.cx = math.Max(x, minX+r.w/2+2)

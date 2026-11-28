@@ -53,6 +53,9 @@ func (g *Game) escapeHellEnd() bool {
 	if h.end.stage < hesHold {
 		g.hellEndUnlock()
 	}
+	if h.end.stage == hesCode { // he was showing the code: it counts as told
+		g.hellCodeGiven()
+	}
 	h.end.done = true
 	g.finishHellToMenu()
 	return true

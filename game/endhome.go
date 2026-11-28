@@ -11,8 +11,8 @@ import (
 // The secret ending, last scene before "FIN": home at last.
 //
 // The same bedroom as the intro (and the menu), but the other way round: he comes in through the door,
-// gets into bed and the window shows the house across the street: the neighbours' party, alive as ever but on mute (bedWindowParty:
-// nobody lies dead, no bass). No music and no cricket (v1.9.1): a firefly blinks on the sill. The neighbour asks HIM for silence, the alarm clock tries its luck and loses, and he sleeps.
+// gets into bed and the window shows the house across the street: the neighbours of the party lie dead (bedSceneDead, bedroom_scene.go:
+// no dance, no bass) and the budgie goes to bed in its cage. No music and no cricket (v1.9.1): a firefly blinks on the sill. The neighbour asks HIM for silence, the alarm clock tries its luck and loses, and he sleeps.
 // ---------------------------------------------------------------------------
 
 // endHome is a stage of the ending (ending.go). Its number skips 10, which -endstage keeps for the
@@ -95,13 +95,15 @@ func (g *Game) drawHome(dst *ebiten.Image, e *endState) {
 	// he gets in UNDER the blanket: it is lifted, he slides in and it covers him (bedsleep.go, renderSleeper)
 	// (the hero has faded out completely by homeInBed-0.2, and the body comes in from below the screen: no overlap, no cut)
 	en := clampF((t-(homeInBed-0.2))/2.6, 0, 1)
-	g.bedQuiet, g.bedEmpty, g.bedNoTalk, g.bedWindowParty = true, t < homeInBed-0.2, true, true
+	g.bedQuiet, g.bedEmpty, g.bedNoTalk, g.bedWindowParty = true, t < homeInBed-0.2, true, false
+	g.bedSceneOn(e)
 	bed1 = bedPose{enter: en}
 	g.time = e.total
 	if two {
 		bedTwo, bedPoses = true, [2]bedPose{{enter: en}, {enter: clampF((t-(homeInBed+0.1))/2.6, 0, 1)}}
 	}
 	g.drawBedroom(c)
+	g.bedSceneOff()
 	bedTwo, bed1, bedPoses = false, bedPose{}, [2]bedPose{}
 	g.bedQuiet, g.bedEmpty, g.bedNoTalk, g.bedWindowParty = oq, oe, on, false
 	g.homeDoorDraw(c, t)

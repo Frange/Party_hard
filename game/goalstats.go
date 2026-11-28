@@ -120,7 +120,7 @@ func (g *Game) careerRows() (left, right [][2]string) {
 	ks, ksAll := g.careerGot(cardKiller)
 	cp, cpAll := g.careerGot(cardCop)
 	right = [][2]string{
-		{"Trofeos", careerOf(g.trophyCount(), len(trophyList))},
+		{"Trofeos", careerOf(g.trophyCount(), trophyMainTotal())},
 		{"Personajes", careerOf(ch, chAll)},
 		{"VIPs conocidos", careerOf(vp, vpAll)},
 		{"Asesinos vencidos", careerOf(ks, ksAll)},
@@ -148,7 +148,7 @@ const (
 )
 
 func (g *Game) drawCareer(dst *ebiten.Image) {
-	g.drawText(dst, careerOf(g.trophyCount(), len(trophyList)), 770, 66, rgb(0xf0e060), 1.6)
+	g.drawText(dst, careerOf(g.trophyCount(), trophyMainTotal()), 770, 66, rgb(0xf0e060), 1.6)
 	left, right := g.careerRows()
 	col := func(rows [][2]string, x0, x1 float64) {
 		for i, r := range rows {
@@ -168,6 +168,7 @@ func (g *Game) drawCareer(dst *ebiten.Image) {
 	col(left, careerLX0, careerLX1)
 	col(right, careerRX0, careerRX1)
 	g.drawText(dst, careerSinceLine(g.progress.Started), 244, 452, rgb(0x8a86a0), 1)
+	g.drawCareerVictims(dst) // the three most killed victims, with a line of Murrey (records_victims.go)
 }
 
 // levelRowsWon: distinct parties of the list (campaignSlots, 25 rows) won at least once; with island, +1 for the secret
@@ -175,6 +176,9 @@ func (g *Game) drawCareer(dst *ebiten.Image) {
 func levelRowsWon(p *Progress, island bool) int {
 	n := 0
 	for _, i := range campaignSlots() {
+		if isBonusIdx(i) {
+			continue // the LABERINTONTO (v1.9.3) is a bonus party: "Veterano" (25) and "Imbatible" (25 + the island) keep their meaning
+		}
 		if i < campaignN && p.Stats[fmt.Sprintf("won_%d", i)] > 0 {
 			n++
 		}

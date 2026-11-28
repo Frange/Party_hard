@@ -22,7 +22,13 @@ const (
 	setRowDev2 = int(actCount) + 3 // what player 2 plays with
 	setRowP2   = int(actCount) + 4 // + the player actions: the keys of player 2
 	setRows    = setRowP2 + actPlayerCount
+	// setRowBlood: the ambient blood switch (left column, under the language). Outside setRows: it is only a stop of the
+	// selection while it is unlocked (settingsBloodNav); locked it is a padlock you cannot select.
+	setRowBlood = setRows
 )
+
+// settingsBloodNav: the blood row can be selected (kept up to date by updateSettings / the tests).
+var settingsBloodNav bool
 
 // isBindRow: a row with the two columns (key, pad). For player 1 it is the action itself,
 // for player 2 the row is setRowP2 + action.
@@ -73,7 +79,7 @@ type setItem struct {
 // rowTab: the tab a row belongs to (-1: the language and the tabs, shared by both).
 func rowTab(r int) int {
 	switch {
-	case r == setRowLang || r == setRowTabs:
+	case r == setRowLang || r == setRowTabs || r == setRowBlood:
 		return -1
 	case r == setRowDev2 || r >= setRowP2:
 		return 1
@@ -129,7 +135,11 @@ func settingsSyncTab(sel int) {
 // settingsRowAt moves from a row to the previous / next one as the screen shows them: the language, the
 // tabs and the rows of the tab shown (the rows are not numbered in the order they appear).
 func settingsRowAt(sel, dir int) int {
-	order := []int{setRowLang, setRowTabs}
+	order := []int{setRowLang}
+	if settingsBloodNav {
+		order = append(order, setRowBlood)
+	}
+	order = append(order, setRowTabs)
 	for _, it := range settingsLayout() {
 		if it.row >= 0 {
 			order = append(order, it.row)
@@ -207,6 +217,10 @@ func (g *Game) updateSettings() {
 		return
 	}
 	settingsSyncTab(g.setSel)
+	settingsBloodNav = g.bloodUnlocked()
+	if !settingsBloodNav && g.setSel == setRowBlood {
+		g.setSel = setRowLang
+	}
 	if g.capturing {
 		// the next key (or pad button) pressed becomes the binding; Esc cancels
 		if escJust() {
@@ -245,6 +259,9 @@ func (g *Game) updateSettings() {
 		}
 		if setLangOver(mx, my) {
 			return setRowLang
+		}
+		if settingsBloodNav && setBloodOver(mx, my) {
+			return setRowBlood
 		}
 		if setTabAt(mx, my) >= 0 {
 			return setRowTabs
@@ -289,6 +306,9 @@ func (g *Game) updateSettings() {
 	}
 	if g.setSel == setRowLang && (actRight.just() || actLeft.just()) {
 		toggleLanguage()
+	}
+	if g.setSel == setRowBlood && (actRight.just() || actLeft.just()) {
+		g.bloodToggle()
 	}
 	if g.setSel == setRowTabs {
 		if actRight.just() {
@@ -337,6 +357,8 @@ func (g *Game) updateSettings() {
 			settingsJoin = 2
 		case g.setSel == setRowLang:
 			toggleLanguage()
+		case g.setSel == setRowBlood:
+			g.bloodToggle()
 		case g.setSel == setRowTabs:
 			if !mouseConfirm {
 				g.settingsSetTab(1 - settingsTab)
@@ -424,6 +446,7 @@ func (g *Game) drawSettings(dst *ebiten.Image) {
 	}
 	settingsSyncTab(g.setSel)
 	g.drawSettingsLang(dst)
+	g.drawSettingsBlood(dst)
 	fillRect(dst, 230, 14, 700, 512, rgba(0x05070e, 232))
 	fillRect(dst, 230, 14, 700, 1, rgba(0x6a4ab0, 160))
 	fillRect(dst, 230, 525, 700, 1, rgba(0x6a4ab0, 160))
@@ -508,6 +531,12 @@ func (g *Game) drawSettings(dst *ebiten.Image) {
 	}
 }
 
+// creditsLegal: the technology and licence line of the credits (settings and the end credits), with the disclaimer above it.
+const creditsLegal = "Hecho con Go y Ebitengine (Apache-2.0). Los avisos completos de terceros están en el archivo NOTICE y la licencia del juego en el archivo LICENSE."
+
+// creditsFree: the free-game notice under it (v1.9.1): no money is asked, parodies are parodies, Ko-fi is only a link.
+const creditsFree = "Juego totalmente gratuito: no se pide nada. Las parodias son parodias, sin vínculo con sus titulares. El enlace a la página del proyecto (Ko-fi) es externo e independiente del juego y de las marcas parodiadas."
+
 func (g *Game) drawCredits(dst *ebiten.Image) {
 	fillRect(dst, 240, 60, 680, 430, rgb(0x05070e))
 	fillRect(dst, 240, 60, 680, 1, rgb(0xff6a8a))
@@ -522,7 +551,9 @@ func (g *Game) drawCredits(dst *ebiten.Image) {
 		g.drawText(dst, r[0], 330, y, rgb(0x3fb59a), 1.6)
 		g.drawText(dst, r[1], 500, y, rgb(0xffe060), 1.6)
 	}
-	g.drawTextC(dst, "Gracias por jugar", 580, 420, rgb(0xff6a8a), 1.4)
+	g.drawWrapped(dst, creditsLegal, 290, 362, 580, rgb(0xb8b0d0))
+	g.drawWrapped(dst, creditsFree, 290, 362+float64(14*g.wrapCount(creditsLegal, 580)+8), 580, rgb(0xb8b0d0))
+	g.drawTextC(dst, "Gracias por jugar", 580, 464, rgb(0xff6a8a), 1.4)
 }
 
 var _ = fmt.Sprint

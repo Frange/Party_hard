@@ -145,19 +145,21 @@ func TestShopUnboughtFirst(t *testing.T) {
 		if len(items) != len(shopCatalog[g.shopTab]) {
 			t.Fatalf("the view has %d items, the catalog %d", len(items), len(shopCatalog[g.shopTab]))
 		}
-		seenOwned, lastP := false, -1
+		seenOwned := false
+		var last []rune
 		for _, it := range items {
 			own := g.shopOwns(it)
 			if own && !seenOwned {
-				seenOwned, lastP = true, -1
+				seenOwned, last = true, nil
 			}
 			if !own && seenOwned {
 				t.Fatalf("%s is not bought and comes after bought ones", it.id)
 			}
-			if it.price < lastP {
-				t.Fatalf("%s breaks the price order inside its group", it.id)
+			k := collateKey(tr(it.name))
+			if last != nil && collateLess(k, last) {
+				t.Fatalf("%s breaks the alphabetical order inside its group", it.id)
 			}
-			lastP = it.price
+			last = k
 		}
 	}
 	check()
@@ -169,8 +171,8 @@ func TestShopUnboughtFirst(t *testing.T) {
 	}
 	check()
 	items := g.shopItems()
-	if items[len(items)-1].id != first.id && !g.shopOwns(items[len(items)-1]) {
-		t.Fatal("what was just bought must go to the end")
+	if idx := indexOfItem(items, first.id); idx < g.shopFirstOwned(items) {
+		t.Fatal("what was just bought must go to the owned section")
 	}
 	if g.shopItems()[g.shopSel].id == first.id {
 		t.Fatal("the cursor must stay on the row, now showing the next one not bought")
@@ -186,4 +188,13 @@ func TestShopUnboughtFirst(t *testing.T) {
 		g.shopTab = tab
 		check()
 	}
+}
+
+func indexOfItem(items []shopItem, id string) int {
+	for i, it := range items {
+		if it.id == id {
+			return i
+		}
+	}
+	return -1
 }

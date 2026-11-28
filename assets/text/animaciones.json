@@ -34,17 +34,17 @@
     ],
     "_murmullos_j1_2j": "Con 2 jugadores: lo que murmura el azul (el paciente), por orden. Deja EXACTAMENTE 4 frases (una por hueco, en este orden). Longitud máxima segura por frase, en orden: 24, 37, sin límite, sin límite (caracteres que se leen en el tiempo que sale en pantalla; cuenta la lengua más larga, español o inglés). Si te pasas, el juego avisa en la consola pero no corta nada.",
     "murmullos_j1_2j": [
-      "Otra fiesta más.",
-      "Con calma. Siempre hay un siguiente.",
-      "Respira, que es gratis.",
-      "Todo se arregla andando."
+      {"es": "Otra fiesta más.", "en": "Another party."},
+      {"es": "Con calma. Siempre hay un siguiente.", "en": "Easy. There's always a next one."},
+      {"es": "Respira, que es gratis.", "en": "Breathe, it's free."},
+      {"es": "Todo se arregla andando.", "en": "Everything gets fixed by walking."}
     ],
     "_murmullos_j2_2j": "Con 2 jugadores: lo que protesta el rojo (el nervioso), por orden. Deja EXACTAMENTE 4 frases (una por hueco, en este orden). Longitud máxima segura por frase, en orden: 24, 25, sin límite, sin límite (caracteres que se leen en el tiempo que sale en pantalla; cuenta la lengua más larga, español o inglés). Si te pasas, el juego avisa en la consola pero no corta nada.",
     "murmullos_j2_2j": [
-      "¡¡Qué harta me tiene!!",
-      "¡Ya vale de fiestas!",
-      "¡Yo así no aguanto!",
-      "¡Más rápido, que llegamos tarde!"
+      {"es": "¡¡Qué harta me tiene!!", "en": "I'm SO fed up!!"},
+      {"es": "¡Ya vale de fiestas!", "en": "Enough with the parties!"},
+      {"es": "¡Yo así no aguanto!", "en": "I can't take this!"},
+      {"es": "¡Más rápido, que llegamos tarde!", "en": "Faster, we're going to be late!"}
     ],
     "_pies": "Pies de pantalla del coche, en orden (abajo del todo). Deja EXACTAMENTE 4 frases (una por hueco, en este orden). Longitud máxima segura por frase, en orden: 82, 53, 43, 30 (caracteres que se leen en el tiempo que sale en pantalla; cuenta la lengua más larga, español o inglés). Si te pasas, el juego avisa en la consola pero no corta nada.",
     "pies": [
@@ -274,8 +274,8 @@
     ],
     "_calle_normal_2j": "Final normal, 2 jugadores: la calle, en orden. Deja EXACTAMENTE 3 frases (una por hueco, en este orden). Longitud máxima segura por frase, en orden: 84, 84, 72 (caracteres que se leen en el tiempo que sale en pantalla; cuenta la lengua más larga, español o inglés). Si te pasas, el juego avisa en la consola pero no corta nada.",
     "calle_normal_2j": [
-      "Después de acabar con todas las fiestas... a casa. El rojo, bostezando.",
-      "Un globo desinflándose. El rojo ya estaba a punto de pegar un salto.",
+      {"es": "Después de acabar con todas las fiestas... a casa. El rojo, bostezando.", "en": "After finishing off every single party... home. Red, yawning."},
+      {"es": "Un globo desinflándose. El rojo ya estaba a punto de pegar un salto.", "en": "A balloon deflating. Red was about to jump out of his skin."},
       {"es": "Los fantasmas de las fiestas les siguen. El azul saluda; el rojo huye.", "en": "The ghosts of the parties follow them. Blue waves; red flees."}
     ],
     "_calle_secreto_1j": "Final secreto, 1 jugador: la calle, en orden. Deja EXACTAMENTE 4 frases (una por hueco, en este orden). Longitud máxima segura por frase, en orden: 74, 74, 83, 83 (caracteres que se leen en el tiempo que sale en pantalla; cuenta la lengua más larga, español o inglés). Si te pasas, el juego avisa en la consola pero no corta nada.",
@@ -287,9 +287,9 @@
     ],
     "_calle_secreto_2j": "Final secreto, 2 jugadores: la calle, en orden. Deja EXACTAMENTE 4 frases (una por hueco, en este orden). Longitud máxima segura por frase, en orden: 99, 103, 112, 108 (caracteres que se leen en el tiempo que sale en pantalla; cuenta la lengua más larga, español o inglés). Si te pasas, el juego avisa en la consola pero no corta nada.",
     "calle_secreto_2j": [
-      "Un helicóptero les deja en casa. El piloto se va corriendo.",
-      "Huellas de T-Rex. El azul las esquiva. El rojo, no tanto.",
-      "Los fantasmas de todas las fiestas hacen la conga. El rojo grita.",
+      {"es": "Un helicóptero les deja en casa. El piloto se va corriendo.", "en": "A helicopter drops them off at home. The pilot runs away."},
+      {"es": "Huellas de T-Rex. El azul las esquiva. El rojo, no tanto.", "en": "T-Rex footprints. Blue dodges them. Red, not so much."},
+      {"es": "Los fantasmas de todas las fiestas hacen la conga. El rojo grita.", "en": "The ghosts of every party do the conga. Red screams."},
       {"es": "Hasta Murrey viene en su estaca, hablando sin parar.", "en": "Even Murrey comes along on his stake, talking non-stop."}
     ],
     "_cama_normal_1j": "Final normal, 1 jugador: la cama, en orden. Deja EXACTAMENTE 5 frases (una por hueco, en este orden). Longitud máxima segura por frase, en orden: 74, 111, 110, sin límite, 110 (caracteres que se leen en el tiempo que sale en pantalla; cuenta la lengua más larga, español o inglés). Si te pasas, el juego avisa en la consola pero no corta nada.",
@@ -302,11 +302,11 @@
     ],
     "_cama_normal_2j": "Final normal, 2 jugadores: la cama, en orden. Deja EXACTAMENTE 5 frases (una por hueco, en este orden). Longitud máxima segura por frase, en orden: 99, 145, 110, sin límite, 110 (caracteres que se leen en el tiempo que sale en pantalla; cuenta la lengua más larga, español o inglés). Si te pasas, el juego avisa en la consola pero no corta nada.",
     "cama_normal_2j": [
-      "Dos camas. Buenas noches. Uno ronca ya; el otro, aún no.",
-      "El rojo se sienta a contar ovejitas. En voz alta.",
-      "Hasta las ovejas se han puesto el pijama. Y roncan menos que el azul.",
-      "Una almohada voladora y... silencio. Por fin.",
-      "Estrellas. Sólo estrellas. Zzz... zzz..."
+      {"es": "Dos camas. Buenas noches. Uno ronca ya; el otro, aún no.", "en": "Two beds. Good night. One is snoring already; the other, not yet."},
+      {"es": "El rojo se sienta a contar ovejitas. En voz alta.", "en": "Red sits up to count little sheep. Out loud."},
+      {"es": "Hasta las ovejas se han puesto el pijama. Y roncan menos que el azul.", "en": "Even the sheep have put their pyjamas on. And they snore less than Blue."},
+      {"es": "Una almohada voladora y... silencio. Por fin.", "en": "A flying pillow and... silence. At last."},
+      {"es": "Estrellas. Sólo estrellas. Zzz... zzz...", "en": "Stars. Only stars. Zzz... zzz..."}
     ],
     "_cama_secreto_1j": "Final secreto, 1 jugador: la cama, en orden. Deja EXACTAMENTE 7 frases (una por hueco, en este orden). Longitud máxima segura por frase, en orden: 74, 92, 92, 56, 56, 58, 72 (caracteres que se leen en el tiempo que sale en pantalla; cuenta la lengua más larga, español o inglés). Si te pasas, el juego avisa en la consola pero no corta nada.",
     "cama_secreto_1j": [
@@ -320,18 +320,18 @@
     ],
     "_cama_secreto_2j": "Final secreto, 2 jugadores: la cama, en orden. Deja EXACTAMENTE 7 frases (una por hueco, en este orden). Longitud máxima segura por frase, en orden: 99, 115, 103, 56, 56, 59, 92 (caracteres que se leen en el tiempo que sale en pantalla; cuenta la lengua más larga, español o inglés). Si te pasas, el juego avisa en la consola pero no corta nada.",
     "cama_secreto_2j": [
-      "Dos camas. Un T-Rex lejano que ya no ruge. Buenas noches.",
-      "El rojo cuenta ovejitas. El azul ya sueña con ellas.",
+      {"es": "Dos camas. Un T-Rex lejano que ya no ruge. Buenas noches.", "en": "Two beds. A distant T-Rex that no longer roars. Good night."},
+      {"es": "El rojo cuenta ovejitas. El azul ya sueña con ellas.", "en": "Red counts little sheep. Blue is already dreaming of them."},
       {"es": "¡Esa oveja tiene dientes! Y la siguiente es verde.", "en": "That sheep has teeth! And the next one is green."},
       {"es": "La última oveja es un T-Rex. Por supuesto.", "en": "The last sheep is a T-Rex. Of course."},
       {"es": "¿Pum... pum...? Otra vez no. Otra vez no.", "en": "Thump... thump...? Not again. Not again."},
       {"es": "¡RAAAWR! ...y se acabó el altavoz del vecino.", "en": "RAAAWR! ...and that's the end of the neighbour's speaker."},
-      "Silencio. Sólo estrellas. Zzz... zzz..."
+      {"es": "Silencio. Sólo estrellas. Zzz... zzz...", "en": "Silence. Only stars. Zzz... zzz..."}
     ],
     "_casa": "«Mientras, en casa...»: pies de pantalla de la escena del dormitorio tras el primer final, en orden. Deja EXACTAMENTE 6 frases (una por hueco, en este orden). Longitud máxima segura por frase, en orden: 103, 82, 51, 51, 48, 32 (caracteres que se leen en el tiempo que sale en pantalla; cuenta la lengua más larga, español o inglés). Si te pasas, el juego avisa en la consola pero no corta nada.",
     "casa": [
       {"es": "Mientras, en casa: llave, puerta y pijama.", "en": "Meanwhile, at home: key, door, pyjamas."},
-      {"es": "La ventana: la fiesta de siempre, pero sin sonido.", "en": "The window: the usual party, but on mute."},
+      {"es": "La ventana: los de la fiesta ya no bailan. Silencio.", "en": "The window: the party guests are not dancing any more. Silence."},
       {"es": "Ahora es el vecino el que pide silencio.", "en": "Now it's the neighbour asking for silence."},
       {"es": "Una luciérnaga parpadea. Sin ruido, por educación.", "en": "A firefly blinks. Silently, out of politeness."},
       {"es": "El despertador lo intenta. Hoy no, amigo.", "en": "The alarm clock tries its luck. Not today, pal."},
@@ -345,8 +345,8 @@
     ],
     "_puerta_normal_2j": "Final normal, 2 jugadores: la puerta, en orden. Deja EXACTAMENTE 3 frases (una por hueco, en este orden). Longitud máxima segura por frase, en orden: 72, 71, 79 (caracteres que se leen en el tiempo que sale en pantalla; cuenta la lengua más larga, español o inglés). Si te pasas, el juego avisa en la consola pero no corta nada.",
     "puerta_normal_2j": [
-      "El azul tiene la llave. El rojo, una lista de excusas.",
-      "Se atascan los dos en la puerta. Hasta el vecino apaga la luz.",
+      {"es": "El azul tiene la llave. El rojo, una lista de excusas.", "en": "Blue has the key. Red has a list of excuses."},
+      {"es": "Se atascan los dos en la puerta. Hasta el vecino apaga la luz.", "en": "They both jam in the door. Even the neighbour kills the light."},
       {"es": "Ni un bajo. Ni una voz. Ni un solo 'otra más'.", "en": "Not a bass note. Not a voice. Not a single 'one more'."}
     ],
     "_puerta_secreto_1j": "Final secreto, 1 jugador: la puerta, en orden. Deja EXACTAMENTE 5 frases (una por hueco, en este orden). Longitud máxima segura por frase, en orden: 56, 50, 56, 45, 48 (caracteres que se leen en el tiempo que sale en pantalla; cuenta la lengua más larga, español o inglés). Si te pasas, el juego avisa en la consola pero no corta nada.",
@@ -359,7 +359,7 @@
     ],
     "_puerta_secreto_2j": "Final secreto, 2 jugadores: la puerta, en orden. Deja EXACTAMENTE 5 frases (una por hueco, en este orden). Longitud máxima segura por frase, en orden: 79, 66, 55, 46, 111 (caracteres que se leen en el tiempo que sale en pantalla; cuenta la lengua más larga, español o inglés). Si te pasas, el juego avisa en la consola pero no corta nada.",
     "puerta_secreto_2j": [
-      "El azul con su llave. El rojo con sus bolsillos. Y los fantasmas, detrás.",
+      {"es": "El azul con su llave. El rojo con sus bolsillos. Y los fantasmas, detrás.", "en": "Blue with his key. Red with his pockets. And the ghosts, behind."},
       {"es": "¡Portazo! Los invitados fantasma se quedan fuera.", "en": "Slam! The ghost guests are left outside."},
       {"es": "El vecino pone la Música Fiestásica a todo volumen...", "en": "The neighbour cranks up the Fiestásica Music..."},
       {"es": "...y alguien muy grande ha oído el bajo.", "en": "...and somebody very big has heard the bass."},

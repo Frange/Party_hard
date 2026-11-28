@@ -135,6 +135,7 @@ type LevelDef struct {
 	PropScale   float64              // props added to the level when it loads (phones, toilets, items) get this size too
 	CharScale   float64              // 0 or 1 = normal; below 1 every person is drawn smaller and walks slower (the island)
 	VehScale    float64              // 0 or 1 = normal; below 1 the road vehicles (police, ambulance, ambient cars) are drawn and hit smaller (oval.go)
+	maze        *mazeGrid            // the hedge maze of the LABERINTONTO (maze_level.go); nil in every other party
 	edited      bool                 // an editor correction (override) was applied: no layout variants (layout.go)
 }
 
@@ -244,7 +245,7 @@ func buildLevelRaw(def *LevelDef) *Level {
 	l.solidsP = append(l.solidsP, bounds...)
 	l.solidsN = append(l.solidsN, bounds...)
 	l.initNav()
-	if isHellDef(def) { // hell has its own objects: no booths, toilets or items added (hell.go)
+	if isHellDef(def) || def.Title == royaleTitle { // hell has its own objects: no booths, toilets or items added (hell.go)
 		return l
 	}
 	if !comNoPhones(def) && l.ensurePhones(2) {
@@ -583,6 +584,18 @@ func (l *Level) NearestFree(p Vec) Vec {
 		}
 	}
 	return p
+}
+
+// clearFoot: can a walker with the player-sized foot box (SolidP) go in a straight line from a to b? (every 2 px)
+func (l *Level) clearFoot(a, b Vec) bool {
+	n := int(dist(a, b)/2) + 1
+	for i := 1; i <= n; i++ {
+		t := float64(i) / float64(n)
+		if l.SolidP(a.X+(b.X-a.X)*t, a.Y+(b.Y-a.Y)*t) {
+			return false
+		}
+	}
+	return true
 }
 
 func (l *Level) clearLine(a, b Vec) bool {

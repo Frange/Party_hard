@@ -28,7 +28,7 @@ func pirateAnimVar(name string, v int, t, x float64) int {
 	if !ok {
 		return v
 	}
-	return v&^1 | (int(t*fps)+int(x))%2
+	return v&^1 | ((int(t*fps)+int(x))%2+2)%2 // (a negative x or t gave -1: the OR of all ones, then index -1)
 }
 
 const (

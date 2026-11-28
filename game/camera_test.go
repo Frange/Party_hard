@@ -179,8 +179,8 @@ func TestCameraStealthCountsPassingThroughTheCone(t *testing.T) {
 	if g.sth.phase != sthRed || g.sth.detections != 1 {
 		t.Fatalf("stealth: standing in the cone must fire the red ALERT (phase %d)", g.sth.phase)
 	}
-	if !g.policeCalled || c.alert <= 0 {
-		t.Error("the alert calls the police and the cone shows red")
+	if g.policeCalled || c.alert <= 0 {
+		t.Error("the alert shows the cone red and there is no police in the stealth mode")
 	}
 }
 

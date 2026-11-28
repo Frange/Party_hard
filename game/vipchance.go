@@ -100,6 +100,9 @@ func vipDecide(r *rand.Rand, def *LevelDef, album map[string]int, misses *int, s
 
 // vipRoll: loadLevel asks it before building the level.
 func (g *Game) vipRoll(def *LevelDef) string {
+	if def != nil && def.Title == royaleTitle { // the ROYALE has no VIP zone (royale_level.go)
+		return ""
+	}
 	// shape, size, security and mini party: own dice (vipshape.go); the classic carpet when there is no zone
 	vipStyleDecision = vipRollStyle(vipStyleDice())
 	if st, ok := vipDebugStyle(); ok {

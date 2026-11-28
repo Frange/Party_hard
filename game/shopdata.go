@@ -515,6 +515,16 @@ func buildShopCatalog() {
 			c[t][i].desc = shopDescribe(t, c[t][i])
 		}
 	}
+	var names []string
+	for t := range c {
+		for _, it := range c[t] {
+			names = append(names, it.name)
+		}
+	}
+	for _, it := range shopRetired {
+		names = append(names, it.name)
+	}
+	registerShopNamesEN(names) // lang_i18nfix.go: "Sudadera rojo" -> "Red hoodie"
 	// every tab: cheapest first (the free default stays on top)
 	for t := range shopCatalog {
 		sort.SliceStable(shopCatalog[t], func(i, j int) bool { return shopCatalog[t][i].price < shopCatalog[t][j].price })

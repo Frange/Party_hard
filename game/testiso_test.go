@@ -67,6 +67,10 @@ func globSrc(pattern string) ([]string, error) {
 }
 
 func TestMain(m *testing.M) {
+	// never the user's assets/language.json (see lang.go)
+	langFileOff = true
+	// no festival in the tests of other systems: festival_test.go turns it on for its own (festival.go)
+	dbgFest = 1
 	if err := os.Chdir(".."); err != nil { // go test starts in game/: go up to the repository root
 		panic(err)
 	}

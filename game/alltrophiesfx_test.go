@@ -19,7 +19,7 @@ func fxGame(t *testing.T) *Game {
 	return g
 }
 
-// REGRESSION (v1.8.1): the trophy counter of the top right corner stays in the party, with 71/71 too.
+// REGRESSION (v1.8.1): the trophy counter of the top right corner stays in the party, with 72/72 too.
 func TestTrophyCounterAlwaysInParty(t *testing.T) {
 	g := fxGame(t)
 	for _, all := range []bool{false, true} {
@@ -38,9 +38,9 @@ func TestTrophyCounterAlwaysInParty(t *testing.T) {
 		g.drawTrophyHud(img)
 		rec := textRec
 		textRec = nil
-		want := "0/71"
+		want := "0/70"
 		if all {
-			want = "71/71"
+			want = "70/70"
 		}
 		found := false
 		for _, tx := range rec.texts {
@@ -51,7 +51,7 @@ func TestTrophyCounterAlwaysInParty(t *testing.T) {
 				}
 			}
 		}
-		if !found || len(trophyList) != 71 {
+		if !found || trophyMainTotal() != 70 || len(trophyList) != 78 {
 			t.Errorf("all=%v: text %q not drawn (list %d)", all, want, len(trophyList))
 		}
 		if trophyHudX+trophyHudW > screenW-16 || trophyHudY < 16 {

@@ -14,12 +14,12 @@ import (
 // the campaign: 28 parties (ALCALÁ DE HENARES 7th, GUADALAJARA 16th, ITALIA after the highway), the three new ones and the pirate ship
 // before the space station, the station last (then the secret island, which is not in the list: jurassic.go)
 func TestCampaignHasTheThreeNewParties(t *testing.T) {
-	if len(campaignLevels) != 28 {
-		t.Fatalf("the campaign has %d parties, want 28", len(campaignLevels))
+	if len(campaignLevels) != 32 {
+		t.Fatalf("the campaign has %d parties, want 32", len(campaignLevels))
 	}
 	want := map[int][2]string{6: {"alcala", "alcala"}, 15: {"guadalajara", "guadalajara"}, 20: {"highway", "highway"},
 		21: {"italy", "italy"}, 22: {"trainstation", "train"}, 23: {"oktoberfest", "cake"}, 24: {"hockey", "hockey"},
-		25: {"disco70", "disco70"}, 26: {"pirate", "pirate"}, 27: {"station", "station"}}
+		25: {"disco70", "disco70"}, 26: {"pirate", "pirate"}, 27: {"", "maze"}, 28: {"", "wally"}, 29: {"", "royale"}, 30: {"", "hunted"}, 31: {"station", "station"}}
 	for i, w := range want {
 		e := campaignLevels[i]
 		if e.kind != w[0] || e.icon != w[1] {
@@ -30,11 +30,11 @@ func TestCampaignHasTheThreeNewParties(t *testing.T) {
 		t.Fatalf("RULE: the space station must be the last listed party, and the island the one after it (got %q)", last.icon)
 	}
 	defs := builtinLevels()
-	if campaignN != 28 {
-		t.Fatalf("campaignN = %d, want 28 (some party did not build)", campaignN)
+	if campaignN != 32 {
+		t.Fatalf("campaignN = %d, want 32 (some party did not build)", campaignN)
 	}
 	for i, w := range map[int]string{6: "ALCALÁ DE HENARES", 15: "GUADALAJARA", 21: "ITALIA", 23: oktoberTitle, // v1.5.x: the OKTOBERFEZT in the birthday's place
-		24: "PISTA DE HOCKEY", 25: "DISCO SETENTERA", 26: "BARCO PIRATA", 27: "ESTACIÓN ESPACIAL"} {
+		24: "PISTA DE HOCKEY", 25: "DISCO SETENTERA", 26: "BARCO PIRATA", 27: mazeTitle, 28: wallyTitle, 29: royaleTitle, 30: huntedTitle, 31: "ESTACIÓN ESPACIAL"} {
 		if defs[i].Title != w {
 			t.Errorf("party %d is %q, want %q", i+1, defs[i].Title, w)
 		}
@@ -221,10 +221,10 @@ func TestSavedProgressCarriesTheRevision(t *testing.T) {
 // the old editor corrections of the station (c21_station, c24_station, c25_station, c26_station, c27_station) still
 // apply to it
 func TestStationKeepsItsOldOverride(t *testing.T) {
-	if campaignKey(27) != "c28_station" || campaignKeyRev5(27) != "c27_station" || campaignKeyRev3(27) != "c26_station" ||
-		campaignKeyRev2(27) != "c25_station" || campaignKeyRev1(27) != "c24_station" || legacyStationKey != "c21_station" {
-		t.Fatalf("keys: %s / %s / %s / %s / %s / %s", campaignKey(27), campaignKeyRev5(27), campaignKeyRev3(27), campaignKeyRev2(27),
-			campaignKeyRev1(27), legacyStationKey)
+	if campaignKey(31) != "c32_station" || campaignKeyRev7(31) != "c28_station" || campaignKeyRev5(31) != "c27_station" || campaignKeyRev3(31) != "c26_station" ||
+		campaignKeyRev2(31) != "c25_station" || campaignKeyRev1(31) != "c24_station" || legacyStationKey != "c21_station" {
+		t.Fatalf("keys: %s / %s / %s / %s / %s / %s", campaignKey(31), campaignKeyRev5(31), campaignKeyRev3(31), campaignKeyRev2(31),
+			campaignKeyRev1(31), legacyStationKey)
 	}
 }
 
@@ -232,8 +232,8 @@ func TestStationKeepsItsOldOverride(t *testing.T) {
 func TestUnlockWalksThroughTheNewParties(t *testing.T) {
 	builtinLevels()
 	g := testGame()
-	g.progress.Unlocked = 21 // the pirate ship (row 21) is the frontier
-	for _, ic := range []string{"pirate", "grave", "disco70"} {
+	g.progress.Unlocked = campaignNumber(pirateIdx) // the pirate ship (after the LABERINTONTO) is the frontier
+	for _, ic := range []string{"pirate", "royale", "grave", "disco70"} {
 		g.levelIdx = campaignIdx(ic)
 		before := g.progress.Unlocked
 		g.unlockNext()
@@ -243,12 +243,12 @@ func TestUnlockWalksThroughTheNewParties(t *testing.T) {
 	}
 	g.levelIdx = campaignIdx("festival") // the COMISARÍA opens the station
 	g.unlockNext()
-	if g.progress.Unlocked != 25 || !g.partyReached(campaignIdx("station")) {
-		t.Errorf("after the COMISARÍA the frontier is %d, want 25 (the station)", g.progress.Unlocked)
+	if g.progress.Unlocked != 29 || !g.partyReached(campaignIdx("station")) {
+		t.Errorf("after the COMISARÍA the frontier is %d, want 29 (the station)", g.progress.Unlocked)
 	}
 	g.levelIdx = campaignIdx("station")
 	g.unlockNext()
-	if g.progress.Unlocked != 25 {
+	if g.progress.Unlocked != 29 {
 		t.Errorf("the station is the last: frontier %d", g.progress.Unlocked)
 	}
 }
@@ -258,8 +258,8 @@ func TestUnlockWalksThroughTheNewParties(t *testing.T) {
 // ---------------------------------------------------------------------------------------------------------------
 
 func TestPartyListHasRoomForEverything(t *testing.T) {
-	rows := len(campaignLevels) + 2 // + ALEATORIO + ISLA
-	if rows > len(levelColX)*levelRowsPerCol || levelRowsPerCol != 10 {
+	rows := campaignShown() + 2 // + ALEATORIO + ISLA (the 3 retired parties are not listed)
+	if rows > len(levelColX)*levelRowsPerCol || levelRowsPerCol != 11 {
 		t.Fatalf("%d rows do not fit in %d columns of %d", rows, len(levelColX), levelRowsPerCol)
 	}
 	const textH = 8.0

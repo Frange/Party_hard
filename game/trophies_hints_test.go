@@ -84,11 +84,17 @@ func TestTrophyThresholdMigration(t *testing.T) {
 	t.Cleanup(func() { g.progress, g.toasts, g.trophyQuiet = prevP, nil, false })
 	g.toasts = nil
 	slots := campaignSlots()
-	if len(slots) != 25 {
-		t.Fatalf("%d rows in the list, the trophy wants 25", len(slots))
+	if len(slots) != 29 {
+		t.Fatalf("%d rows in the list, the trophy wants 29", len(slots))
+	}
+	var core []int // the 25 parties that count for the trophies (the LABERINTONTO is a bonus one: goalstats.go levelRowsWon)
+	for _, i := range slots {
+		if !isBonusIdx(i) {
+			core = append(core, i)
+		}
 	}
 	st := map[string]int{"wins": 500}
-	for _, i := range slots[:24] {
+	for _, i := range core[:24] {
 		st[fmt.Sprintf("won_%d", i)] = 9
 	}
 	g.progress.Trophies, g.progress.Stats = map[string]bool{"t_w100": true}, st // won with the old 100 wins
@@ -98,7 +104,7 @@ func TestTrophyThresholdMigration(t *testing.T) {
 	if g.progress.Trophies["t_w40"] || !g.progress.Trophies["t_w100"] {
 		t.Fatalf("24 rows: %v (500 wins must not count; the old holder keeps his)", g.progress.Trophies)
 	}
-	st[fmt.Sprintf("won_%d", slots[24])] = 1
+	st[fmt.Sprintf("won_%d", core[24])] = 1
 	g.syncRowStats()
 	g.trophyQuiet, g.trophyDirty = true, true
 	g.checkTrophies()

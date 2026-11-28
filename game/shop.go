@@ -3,8 +3,10 @@ package game
 import (
 	"fmt"
 	"image/color"
+	"math"
 	"math/rand"
 	"sort"
+	"strings"
 
 	"github.com/hajimehoshi/ebiten/v2"
 	"github.com/hajimehoshi/ebiten/v2/inpututil"
@@ -162,25 +164,77 @@ func (g *Game) playerSpecWith(skin, previewSlot, previewID string) *CharSpec {
 	return g.playerSpecFor(wardP, previewSlot, previewID)
 }
 
-// shopItems: the list of the current tab, the ones not bought yet first and the bought ones at the end (each
-// group keeps the catalog order, which is by price). It is recomputed on every call, so it follows tab changes and
-// purchases at once.
+// shopItems: the list of the current tab as the screen shows it: first the things still to get, then (after a divider)
+// the ones already got, each part in alphabetical order of the name shown in the language in force. Recomputed on every
+// call, so it follows tab changes, language changes and purchases at once.
 func (g *Game) shopItems() []shopItem { return shopUnboughtFirst(shopCatalog[g.shopTab]) }
 
-// shopUnboughtFirst: stable partition of a list, not owned first. The input is not modified.
-func shopUnboughtFirst(list []shopItem) []shopItem {
-	out := make([]shopItem, 0, len(list))
-	for _, it := range list {
-		if !(it.price == 0 || ownedID(it.id)) {
-			out = append(out, it)
+// collateKey: the sort key of a name for the alphabetical lists: lower case, accents ignored, "ñ" right after "n".
+func collateKey(s string) []rune {
+	out := make([]rune, 0, len(s))
+	for _, r := range strings.ToLower(s) {
+		var b rune
+		switch r {
+		case 'á', 'à', 'ä', 'â':
+			b = 'a'
+		case 'é', 'è', 'ë', 'ê':
+			b = 'e'
+		case 'í', 'ì', 'ï', 'î':
+			b = 'i'
+		case 'ó', 'ò', 'ö', 'ô':
+			b = 'o'
+		case 'ú', 'ù', 'ü', 'û':
+			b = 'u'
+		case 'ç':
+			b = 'c'
+		case 'ñ':
+			out = append(out, 'n'*2+1)
+			continue
+		default:
+			b = r
 		}
-	}
-	for _, it := range list {
-		if it.price == 0 || ownedID(it.id) {
-			out = append(out, it)
-		}
+		out = append(out, b*2)
 	}
 	return out
+}
+
+func collateLess(a, b []rune) bool {
+	for i := 0; i < len(a) && i < len(b); i++ {
+		if a[i] != b[i] {
+			return a[i] < b[i]
+		}
+	}
+	return len(a) < len(b)
+}
+
+// shopUnboughtFirst: the not owned first, then the owned, each part alphabetical by the shown name (ties keep the
+// catalog order). The input is not modified.
+func shopUnboughtFirst(list []shopItem) []shopItem {
+	keys := make(map[string][]rune, len(list))
+	for _, it := range list {
+		keys[it.id] = collateKey(tr(it.name))
+	}
+	part := func(own bool) []shopItem {
+		var out []shopItem
+		for _, it := range list {
+			if (it.price == 0 || ownedID(it.id)) == own {
+				out = append(out, it)
+			}
+		}
+		sort.SliceStable(out, func(i, j int) bool { return collateLess(keys[out[i].id], keys[out[j].id]) })
+		return out
+	}
+	return append(part(false), part(true)...)
+}
+
+// shopFirstOwned: the index of the first owned item of a list built by shopUnboughtFirst (len(items): none).
+func (g *Game) shopFirstOwned(items []shopItem) int {
+	for i, it := range items {
+		if g.shopOwns(it) {
+			return i
+		}
+	}
+	return len(items)
 }
 
 // shopGo moves to another list (a position in shopFlat).
@@ -722,6 +776,7 @@ func (g *Game) drawShop(dst *ebiten.Image) {
 	if g.wardTwo() && (g.shopTab == shopOutfits || g.shopTab == shopAccess) {
 		g.drawText(dst, fmt.Sprintf("Se pone el J%d (Tab: cambiar)", wardP+1), 640, 410, playerColor(wardP), 1) // under the card (it ends at y=400)
 	}
+	firstOwned := g.shopFirstOwned(items)
 	for i := 0; i < shopRows; i++ {
 		idx := g.shopScroll + i
 		if idx >= len(items) {
@@ -729,6 +784,9 @@ func (g *Game) drawShop(dst *ebiten.Image) {
 		}
 		it := items[idx]
 		y := 146 + float64(i)*28
+		if idx == firstOwned && i > 0 && firstOwned > 0 { // the divider between "to get" and "got" (the 3 px gap above the row)
+			fillRect(dst, 244, y-5, 356, 2, rgb(0x3fb59a))
+		}
 		col := rgb(0x3fb59a)
 		pre := "  "
 		if idx == g.shopSel {
@@ -753,8 +811,18 @@ func (g *Game) drawShop(dst *ebiten.Image) {
 		}
 		g.drawText(dst, tag, shopRowRight-g.textW(tag, 1.3), y, tcol, 1.3)
 	}
+	if len(items) > shopRows { // scroll bar: where the visible window is inside the whole list
+		th := math.Max(12, float64(shopRows*28-4)*float64(shopRows)/float64(len(items)))
+		ty := 144 + (float64(shopRows*28-4)-th)*float64(g.shopScroll)/float64(len(items)-shopRows)
+		fillRect(dst, 606, 144, 3, shopRows*28-4, rgba(0x2a2240, 200))
+		fillRect(dst, 606, ty, 3, th, rgb(0x3fb59a))
+	}
 	if len(items) > shopRows {
 		g.drawText(dst, fmt.Sprintf("%d/%d", g.shopSel+1, len(items)), 244, 408, rgb(0x6a6680), 1)
+	}
+	if n := len(items) - firstOwned; n > 0 && firstOwned > 0 {
+		s := fmt.Sprintf("CONSEGUIDOS: %d", n)
+		g.drawText(dst, s, 600-g.textW(s, 1), 408, rgb(0x3fb59a), 1)
 	}
 	if g.shopSel >= 0 && g.shopSel < len(items) {
 		it := items[g.shopSel]
@@ -864,6 +932,25 @@ func (g *Game) drawWrapped(dst *ebiten.Image, s string, x, y, w float64, col col
 	if line != "" {
 		g.drawText(dst, line, x, y, col, 1)
 	}
+}
+
+// wrapCount: how many lines drawWrapped uses for s at width w.
+func (g *Game) wrapCount(s string, w float64) int {
+	s = tr(s)
+	n, line := 1, ""
+	for _, wd := range strings.Fields(s) {
+		t := wd
+		if line != "" {
+			t = line + " " + wd
+		}
+		if g.textW(t, 1) > w && line != "" {
+			n++
+			line = wd
+		} else {
+			line = t
+		}
+	}
+	return n
 }
 
 // animalAllowed: free animals are always there; the rest must be bought.

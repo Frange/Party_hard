@@ -17,11 +17,11 @@ func TestAlcalaSeventhOfTheList(t *testing.T) {
 	if ai != alcalaIdx || alcalaIdx != 6 || campaignLevels[ai-1].icon != "eiffel" || campaignLevels[ai+1].icon != "boat" {
 		t.Fatalf("ALCALÁ at %d (alcalaIdx %d): it must come right after PARÍS", ai, alcalaIdx)
 	}
-	if campaignSlotOf(ai) != 11 || campaignNumber(ai) != 12 || campaignAtSlot(11) != ai { // (v1.7.0 order: row 12)
-		t.Fatalf("ALCALÁ is row %d of the list, want 12", campaignSlotOf(ai)+1)
+	if campaignSlotOf(ai) != 12 || campaignNumber(ai) != 13 || campaignAtSlot(12) != ai { // (v1.9.205 order: row 13)
+		t.Fatalf("ALCALÁ is row %d of the list, want 13", campaignSlotOf(ai)+1)
 	}
-	if len(campaignLevels) != 28 || campaignN != 28 || campaignShown() != 25 { // (GUADALAJARA joined in v1.4.0 too; the funfair left in v1.7.0)
-		t.Fatalf("%d parties, %d built, %d shown: want 28 / 28 / 25", len(campaignLevels), campaignN, campaignShown())
+	if len(campaignLevels) != 32 || campaignN != 32 || campaignShown() != 29 { // (GUADALAJARA joined in v1.4.0 too; the funfair left in v1.7.0)
+		t.Fatalf("%d parties, %d built, %d shown: want 32 / 32 / 29", len(campaignLevels), campaignN, campaignShown())
 	}
 	slots := campaignSlots()
 	if campaignLevels[slots[len(slots)-1]].icon != "station" || campaignLevels[slots[len(slots)-2]].icon != "festival" {
@@ -414,7 +414,7 @@ func TestAlcalaOldOverrideKeys(t *testing.T) {
 		t.Error("the parties before ALCALÁ keep their key")
 	}
 	st := campaignIdx("station")
-	if campaignKey(st) != "c28_station" || campaignKeyRev3(st) != "c26_station" || campaignKeyRev2(st) != "c25_station" ||
+	if campaignKey(st) != "c32_station" || campaignKeyRev3(st) != "c26_station" || campaignKeyRev2(st) != "c25_station" ||
 		campaignKeyRev1(st) != "c24_station" {
 		t.Errorf("the station keys: %q %q %q %q", campaignKey(st), campaignKeyRev3(st), campaignKeyRev2(st), campaignKeyRev1(st))
 	}

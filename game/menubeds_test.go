@@ -124,8 +124,15 @@ func TestPlayersNoteClear(t *testing.T) {
 						if two {
 							bedLeft = 1e9
 						}
-						nx, ny := playersNotePos(x, y, w, bedLeft)
-						n := rc{nx, ny + 3, nx + w + 1, ny + 12 + 1} // glyphs of the line + shadow
+						old := twoPlayerMode
+						twoPlayerMode = two
+						lines, lxs, lys := g.playersNoteLayout(note, x, y, bedLeft)
+						twoPlayerMode = old
+						var ns []rc
+						for k, ln := range lines {
+							ns = append(ns, rc{lxs[k], lys[k] + 3, lxs[k] + g.textW(ln, 1) + 1, lys[k] + 12 + 1}) // glyphs of the line + shadow
+						}
+						_ = w
 						var others []rc
 						for j, id2 := range list {
 							if j == i {
@@ -135,25 +142,32 @@ func TestPlayersNoteClear(t *testing.T) {
 							others = append(others, rc{110, y2 + 5, 110 + g.textW(menuLabel(id2)+" ◄", 2.2) + 1, y2 + 24})
 						}
 						sw := g.textW("Nadie te dejó dormir. Ahora nadie saldrá de la fiesta.", 1)
-						others = append(others, rc{640 - sw/2, menuSloganY + 3, 640 + sw/2, menuSloganY + 13})
+						sloganIdx := len(others)
+						others = append(others, rc{menuModeAxis(two) - sw/2, menuSloganY + 3, menuModeAxis(two) + sw/2, menuSloganY + 13})
 						nw := g.textW(tr(menuModeName(tierGold)), 1.5)
-						others = append(others, rc{menuModeNameX - nw/2, menuModeNameY, menuModeNameX + nw/2, menuModeNameY + 12}) // the mode name
+						others = append(others, rc{menuModeAxis(two) - nw/2, menuModeNameY, menuModeAxis(two) + nw/2, menuModeNameY + 12}) // the mode name
 						others = append(others, rc{0, 0, screenW, logoBottom})
 						mw := g.textW("Termina la fiesta actual antes de empezar otra", 1.6)
-						others = append(others, rc{660 - mw/2, 262 + 4, 660 + mw/2, 262 + 20}) // the message of the menu
+						others = append(others, rc{menuModeAxis(two) - mw/2, 262 + 4, menuModeAxis(two) + mw/2, 262 + 20}) // the message of the menu
 						bx := menuBedsX(two)[0][0] - 14
 						top := 250.0
 						if two {
 							top += menuBedShiftYFor(y)
 						}
 						others = append(others, rc{bx, top, bx + 60, 480})
-						for k, o := range others {
-							if d := gap(n, o); d < 4 {
-								t.Errorf("%s two=%v dbg=%v save=%v: %q %v is %.1f px from %v (item %d), needs >= 4", lang, two, dbg, save, note, n, d, o, k)
+						for _, n := range ns {
+							for k, o := range others {
+								need := 4.0
+								if k == sloganIdx && two { // the slogan of the menu: 12 px in two players (rule of the margins)
+									need = 12
+								}
+								if d := gap(n, o); d < need {
+									t.Errorf("%s two=%v dbg=%v save=%v: %q %v is %.1f px from %v (item %d), needs >= %.0f", lang, two, dbg, save, note, n, d, o, k, need)
+								}
 							}
-						}
-						if n.x1 > 1100 {
-							t.Errorf("%s: note too far right", lang)
+							if n.x1 > 1100 {
+								t.Errorf("%s: note too far right", lang)
+							}
 						}
 					}
 				}

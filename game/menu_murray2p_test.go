@@ -52,20 +52,20 @@ func TestMurrey2PQuestionAndAcceptAlone(t *testing.T) {
 	if g.murray.phase != murrayAccept || !g.progress.HellUnlocked {
 		t.Fatal("accept did not work in 2P")
 	}
-	// the hell itself: one player only, 2 players back in the menu
+	// the hell itself: two players now (Satan and Satanasa, hell_2p.go); the switch stays as it was
 	h := layerGame(t, true)
 	pinSession(t, h, 11)
 	pinDice(t, 11)
 	snapshotGlobals(t)
 	progressFrozen = true
 	h.startHell()
-	if twoPlayerMode || !h.hellFromTwo || h.p2 != nil || !h.isHell() || len(h.players()) != 1 {
+	if !twoPlayerMode || h.hellFromTwo || h.p2 == nil || !h.isHell() || len(h.players()) != 2 || h.hell.b2 == nil {
 		t.Fatalf("hell from 2P: two=%v from=%v p2=%v players=%d", twoPlayerMode, h.hellFromTwo, h.p2 != nil, len(h.players()))
 	}
 	h.mode = ModeMenu
 	frames(t, h, 2)
-	if !twoPlayerMode || h.hellFromTwo {
-		t.Fatal("the 2-player switch did not come back in the menu")
+	if !twoPlayerMode {
+		t.Fatal("the 2-player switch changed in the menu")
 	}
 	h.loadLevel(0)
 }
@@ -119,7 +119,7 @@ func TestMurrey2PIconGeometry(t *testing.T) {
 	}
 	for _, lang := range []string{"es", "en"} {
 		uiLang = lang
-		for _, l := range []string{menuVersionLine(), menuHomageLine} {
+		for _, l := range []string{menuVersionLine()} {
 			if lx := float64(screenW) - menuCornerMargin - g.textW(l, 1); lx < x+w+12 && y+h > 497-12 {
 				t.Errorf("[%s] the 2P icon is too close to %q", lang, l)
 			}

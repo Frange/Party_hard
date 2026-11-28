@@ -900,8 +900,13 @@ func sleepFrameBytes(ps sleepPose, who int, look sleepLook) (w, h int, pix []byt
 	return r.w, r.h, r.pix
 }
 
-// hugPillow: the second pillow he hugs, with a darker rim so it reads as a pillow and not as a pale wrinkle of the sheet.
+// hugPillow: the second pillow he hugs. v1.9.2: it read as an empty grey outline ("what is that thing in the bed?"):
+// the rim was dark and the fill the colour of the sheet. Now it is a plump near-white pillow with a soft blue rim, a
+// highlight along the top and a seam down the middle, so nobody takes it for a cable.
 func (r *sleepRaster) hugPillow(hug float64, pc color.RGBA) {
-	r.limb(bv{11, 7.4}, bv{26, 7.8}, 3.3*hug+0.9, 3.1*hug+0.9, shade(pc, 0.72), nil)
-	r.limb(bv{11, 7.4}, bv{26, 7.8}, 3.3*hug, 3.1*hug, pc, nil)
+	fill := mixc(pc, rgb(0xf6f4ee), 0.7)
+	r.limb(bv{11, 7.4}, bv{26, 7.8}, 3.3*hug+0.9, 3.1*hug+0.9, mixc(fill, rgb(0x6a74a0), 0.55), nil)
+	r.limb(bv{11, 7.4}, bv{26, 7.8}, 3.3*hug, 3.1*hug, fill, nil)
+	r.limb(bv{12.5, 6.2}, bv{24.5, 6.5}, 0.7*hug, 0.7*hug, mixc(fill, rgb(0xffffff), 0.6), nil)    // light on the top
+	r.limb(bv{18.5, 5.4}, bv{18.8, 9.6}, 0.35*hug, 0.35*hug, mixc(fill, rgb(0x8890b4), 0.45), nil) // the seam
 }

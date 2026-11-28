@@ -49,13 +49,17 @@ var bed1 bedPose
 // bedSkyClip: the rectangle the sky was last clipped to (the cloud test reads it).
 var bedSkyClip image.Rectangle
 
+// bedSceneDead / bedSceneBird: the bedroom of the endings (after the parties are over): the window shows the guests lying dead
+// (no dance, no jumps, no music) and the budgie is there, flying to its cage and then asleep (bedroom_scene.go).
+var bedSceneDead, bedSceneBird bool
+
 func (g *Game) drawBedroom(dst *ebiten.Image) {
 	t := g.time
 	quiet := g.bedQuiet             // the ending: the neighbours are asleep too
 	gold := g.bedTier() == tierGold // everything won: a golden room, the party in the window is dead and he sleeps in peace
 	// the neighbours lie dead in their blood from the moment the story is finished (menutier.go: bronze, silver, gold)
-	dead := windowPartyDead(false, g.bedTier(), quiet) && !g.bedWindowParty
-	litWin := !quiet || g.bedWindowParty // the window shows the party (the scene at home: alive but on mute)
+	dead := (windowPartyDead(false, g.bedTier(), quiet) && !g.bedWindowParty) || bedSceneDead
+	litWin := !quiet || g.bedWindowParty || bedSceneDead // the window shows the party (the scene at home: alive but on mute)
 	wall, floor := rgb(0x16202c), rgb(0x0d1420)
 	if gold {
 		wall, floor = rgb(0x3a2c10), rgb(0x241a08)
@@ -187,6 +191,9 @@ func (g *Game) drawBedroom(dst *ebiten.Image) {
 		}
 		fr(sx, ry+rh-40, 14, 30, rgb(0x14121c))
 		pul := 2 + 2*math.Abs(math.Sin(t*8))
+		if dead { // nobody plays any music: the cones stand still
+			pul = 2
+		}
 		fe(sx+7, ry+rh-18, pul+2, pul+2, rgb(0x3a3648))
 	}
 	for k, c := range []uint32{0xe03a8a, 0x3ad0a8, 0xf0c030} { // balloons
@@ -204,7 +211,7 @@ func (g *Game) drawBedroom(dst *ebiten.Image) {
 		fr(rx+rw/2-26, ry+rh-30, 52, 26, rgb(0x1a1226))
 		fr(rx+rw/2-22, ry+rh-26, 44, 18, rgb(0x2a2a4a)) // a pile of tired people on the sofa, asleep
 	}
-	if g.bedWindowParty { // musical notes float up from the silent party: only to look at
+	if g.bedWindowParty && !dead { // musical notes float up from the silent party: only to look at
 		for k := 0; k < 4; k++ {
 			f := math.Mod(t*0.35+float64(k)/4, 1)
 			nx, ny := 640+float64(k)*60+math.Sin(t*2+float64(k))*6, 108-f*42
@@ -231,6 +238,9 @@ func (g *Game) drawBedroom(dst *ebiten.Image) {
 	fr(728, 36, 4, 162, rgb(0x08101a))
 	fr(540, 208, 380, 10, rgb(0x2a1e18))
 	fr(540, 208, 380, 2, rgb(0x4a3528))
+	if bedSceneBird && !rich {
+		g.drawCageBack(dst, tier, t) // the cage of the budgie (the cinematics keep the old room, the bird lives here too)
+	}
 
 	// ---- the bed, in the middle, with the hero tossing and turning --------
 	const bx0, bx1, by0, by1 = 332.0, 712.0, 268.0, 440.0
@@ -280,6 +290,8 @@ func (g *Game) drawBedroom(dst *ebiten.Image) {
 	}
 	if rich { // the lights, the dust, the gags and the budgie go over the night tint
 		g.bedDecorFront(dst, tier, t)
+	} else if bedSceneBird {
+		g.drawSceneBudgie(dst, t)
 	}
 	dst.DrawImage(g.as.vignette, nil)
 	if !g.bedEmpty && !g.bedNoTalk && !hasBackButton(g.mode) && (!bedTwo || bedShiftX != 0) {
@@ -374,7 +386,7 @@ func (g *Game) drawSleeperTalk(dst *ebiten.Image) {
 			g.drawText(dst, "Z", math.Round(hx0-8+f*34+float64(i)*3), math.Round(hy0-44-f*40), rgba(0xe8f0ff, uint8(240*(1-f))), float64(2+i))
 		}
 	case 2:
-		dead := windowPartyDead(false, g.bedTier(), g.bedQuiet)
+		dead := g.windowDead()
 		ls := sleeperLinesFor(g.bedTier(), dead) // dead window: no noise, but another party elsewhere (bedroom_tier_lines.go)
 		g.speechBubble(dst, hx0, hy0-48, ls[g.talkN%len(ls)])
 	case 4:
@@ -398,14 +410,16 @@ var sleeperLines = []string{
 
 // speechBubble draws a small comic balloon centred over (x, y).
 func (g *Game) speechBubble(dst *ebiten.Image, x, y float64, s string) {
-	w := math.Round(g.textW(s, 2)) + 24
+	// v1.9.2: sized by the real ink (bubbleFor) and the text centred in it by textInBox: whole pixels everywhere, so the
+	// letters are never glued to an edge or cut by the box and the box is as sharp as the text.
+	w, h := g.bubbleFor(s, 2, 12, 4, true)
 	bx := math.Round(math.Max(8, math.Min(screenW-8-w, x-w/2)))
-	by := math.Round(y - 34)
-	fillRect(dst, bx-2, by-2, w+4, 34, rgb(0x14121c))
-	fillRect(dst, bx, by, w, 30, rgb(0xfffaf0))
-	fillRect(dst, math.Round(x)-4, by+30, 9, 4, rgb(0xfffaf0)) // tail towards the head
-	fillRect(dst, math.Round(x)-2, by+34, 5, 3, rgb(0xfffaf0))
-	g.drawTextC(dst, s, bx+w/2, by-1, rgb(0x14102a), 2)
+	by := math.Round(y - 4 - h) // the same foot as before (the tail starts 4 px over y)
+	fillRect(dst, bx-2, by-2, w+4, h+4, rgb(0x14121c))
+	fillRect(dst, bx, by, w, h, rgb(0xfffaf0))
+	fillRect(dst, math.Round(x)-4, by+h, 9, 4, rgb(0xfffaf0)) // tail towards the head
+	fillRect(dst, math.Round(x)-2, by+h+4, 5, 3, rgb(0xfffaf0))
+	g.textInBox(dst, s, bx, by, w, h, rgb(0x14102a), 2, true)
 }
 
 var _ = color.RGBA{}

@@ -1,6 +1,6 @@
 # Party Rock! (a fan-made party-game clone) with a built-in sprite and level editor
 
-A fan-made homage to the original *Party Hard* (Pinokl Games / tinyBuild), written in Go with [Ebiten](https://ebitengine.org/). Not affiliated with them.
+A fan-made party game written in Go with [Ebiten](https://ebitengine.org/).
 All art is procedural pixel art; everything else (characters, objects, animals, levels) can be replaced from the `assets/` folder.
 Made by **Frange**. Credits and the full homage notice are in the in-game *Settings > Credits* screen.
 
@@ -77,3 +77,9 @@ one picks the device: both on the keyboard (P1 W A S D · Space · E · F · lef
 `.` stab · `,` use · `/` dance), one on the keyboard and one on a gamepad, or both on gamepads. The default is automatic
 (no pad: shared keyboard; one pad: P1 keyboard, P2 pad; two pads: one each) and pads are noticed when plugged in or
 pulled out. Settings > PLAYERS and > PLAYER 2 CONTROLS rebind everything.
+
+## Free game / project page
+
+Party Rock! is totally free. No money is asked for and nothing depends on any payment. The parodies are parodies: they are not affiliated with, or endorsed by, the owners of the brands, characters or works they poke fun at. Project page: https://ko-fi.com/frange_tips (external link, also a small cup icon in the main menu; the game is free and nothing is asked). See `LICENSE`.
+
+*This is not the best game in the World, this is just a tribute.*

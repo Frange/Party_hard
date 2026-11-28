@@ -74,7 +74,7 @@ func (g *Game) updatePyroWorld(dt float64) {
 	if pyroNow && g.blaze.pyroAt == 0 && !g.blaze.pyroDone && g.lvl.Def.CharScale == 0 { // the flag is read after the level has been planned
 		g.blaze.pyroAt = g.time + 2
 	}
-	if g.blaze.pyroAt > 0 && !g.blaze.pyroDone && g.time >= g.blaze.pyroAt {
+	if g.blaze.pyroAt > 0 && !g.blaze.pyroDone && g.time >= g.blaze.pyroAt && !g.bossArena { // (not in the fight of a DJ boss: boss_arena.go)
 		g.blaze.pyroDone = true
 		g.spawnPyro()
 	}

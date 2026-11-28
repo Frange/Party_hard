@@ -168,7 +168,7 @@ var funnyNames = []funnyName{
 	{"El Chulo del Barrio", false},
 	{"Capitán Chancla", false},
 	{"Capitán Siesta", false},
-	{"Hombre Araña de Cocina", false},
+	{"Spaiderman de Cocina", false},
 	{"Doctor Sinvergüenza", false},
 	{"El Murciélago Cojo", false},
 	{"Súper Abuela", true},

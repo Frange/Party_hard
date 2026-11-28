@@ -258,7 +258,7 @@ func (g *Game) minimapFrame() {
 
 // minimapShown: the panel exists now.
 func (g *Game) minimapShown() bool {
-	return minimapOn && g.mode == ModePlay && g.lvl != nil && !g.helpOv && !g.dc.has(dmNoMap)
+	return minimapOn && g.mode == ModePlay && g.lvl != nil && !g.helpOv && !g.dc.has(dmNoMap) && !g.mazeOn() && !g.royaleOn() // (the LABERINTONTO has no map: that is the point)
 }
 
 // updateMinimapInput: TAB or □ switch the minimap (session only).

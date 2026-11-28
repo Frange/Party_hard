@@ -320,13 +320,24 @@ func TestPoliceSearch10to15sThenLeave(t *testing.T) {
 						// until his last mate is done, so the 10-15 s hold for the last one of the crew, and they all
 						// leave in the same frame
 						last := c.searchT
+						early := false // v1.9.1 (area C, C10): a legitimate way out that is NOT the crew leaving together (see below)
 						for _, o := range g.cops {
 							if o.veh == c.veh && !o.medic {
 								if o.state != cLeave {
+									// standDown / relieveCop (ambulance.go): a higher group took over (c is not of the unit that answers now)
+									// or the case closed and the mate, who had been on scene for less than copMinStay, seals off the place
+									// (cCordon). Both send ONE officer back at once while his mate is still working: not a crew leaving.
+									if c.kind != g.respKind || o.kind != g.respKind || o.state == cCordon || o.state == cExamine {
+										early = true
+										continue
+									}
 									t.Fatalf("level %d: an officer left without his mate (mate state %d)", lv, o.state)
 								}
 								last = math.Min(last, o.searchT)
 							}
+						}
+						if early {
+							continue
 						}
 						if c.searchT < 10 || last > 15.2 {
 							t.Fatalf("level %d: an officer went back after %.1fs of search (last of the crew %.1f, max %.1f, onScene %.1f, kind %d, t %.1f, states %s, resp %d)", lv, c.searchT, last, c.maxSearch, c.onSceneT, c.kind, g.time, hist[c], g.respKind)

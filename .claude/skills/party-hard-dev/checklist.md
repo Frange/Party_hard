@@ -8,7 +8,8 @@ Marca cada punto; si alguno no se puede hacer, dilo en el informe.
 2. `go vet ./game/ .` sin salida.
 3. Tus tests y los relacionados, `go test -count=1 -run "TuTest|Lang|Famous|Overlap" ./game/`; si falla uno que no es tuyo puede ser trabajo de otro agente a medias: espera y repite.
 4. Traducciones: `go test -count=1 -run Lang ./game/` (textos nuevos con su entrada en `lang_data.go`, sin claves huérfanas; bocadillos ≤ 48 caracteres).
-5. Capturas de lo que cambiaste (`party-hard-dev` secciones 6 y 7), leídas y descritas.
+5. Capturas de lo que cambiaste (`party-hard-dev` secciones 6 y 7), leídas y descritas; si tocas texto, menú o dormitorio: menú, dormitorio, ventana y cama en ES y EN con zoom.
+5b. Texto/globos nuevos: escala entera, nearest, `g.bubbleFor` + `g.textInBox` (game/textfix.go), centrado con la misma medida con la que se dibuja, 16 px de margen; `go test -run 'TestTextCentred|TestTextCrisp' ./game/` en verde.
 6. Con 1 jugador todo igual (si tocaste el núcleo, el juego o el input).
 7. No tocaste `assets/progress.json`; no dejaste procesos ni binarios en `/tmp`.
 8. Informe en el formato QUÉ HICE / EVIDENCIAS / NO VERIFICADO / AVISOS, con resultados reales.

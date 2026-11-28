@@ -404,8 +404,10 @@ func buildAnimSrcs() []*textSrc {
 		"La secuencia del 110 % (Murrey te habla en el menú tras completar el juego). Cada texto es una burbuja con ENTER para seguir.",
 		pairTab("propuesta", "La propuesta del 110 %: una burbuja por frase, por orden.", &murrayProposal, nil).freeText(murreyFree),
 		pairTab("tras_el_infierno", "La primera vez que vuelves al menú tras el Infierno.", &murrayTold, nil).freeText(murreyFree),
-		pairVarTab("truco_inicio", "Antes del truco del menú principal.", &murrayCodeLead).freeText(murreyFree),
-		pairVarTab("truco_fin", "Después del truco del menú principal.", &murrayCodeTail).freeText(murreyFree),
+		pairVarTab("codigo_titulo", "El título de la tarjeta del código.", &murreyDebugTitle).freeText(murreyCodeFree),
+		pairVarTab("codigo_final_infierno", "Bajo las flechas, al final del Infierno.", &murreyCodeFull).freeText(murreyCodeFree),
+		pairVarTab("codigo_menu", "Bajo las flechas, en el menú (más breve).", &murreyCodeShort).freeText(murreyCodeFree),
+		pairTab("charla_menu", "Lo que dice solo el Murrey fijo del menú (el globo tiene 2 líneas).", &murreyChat, nil).freeText("Globo del menú: máximo 36 caracteres (2 líneas)."),
 		pairVarTab("pregunta", "La pregunta: «una última fiesta, ¿vienes?» (1 jugador).", &murrayAskLine).freeText(murreyFree),
 		pairVarTab("pregunta_2j", "La misma pregunta con 2 jugadores.", &murrayAskLine2).freeText(murreyFree),
 		pairVarTab("otra_vuelta", "Cuando ya ganaste el Infierno: ¿otra vuelta?", &murrayAgain).freeText(murreyFree),
@@ -421,6 +423,8 @@ func buildAnimSrcs() []*textSrc {
 	out = append(out, animSection("murrey.json", "tarjeta_final_normal",
 		"Murrey en la última tarjeta del FINAL NORMAL («¿ FINAL ?»): pistas y quejas, una cada 7 s.",
 		pairTab("frases", "Frases de Murrey en el final normal (puedes poner más o menos; que no se repitan con las del secreto).", &finMurrayLinesNormal, secWin)))
+
+	out = append(out, murfxTextSections()...) // area C: progress lines, hints, goodbye, trips, budgie, Keny (texts_murfx.go)
 
 	// ===== infierno.json =====
 	out = append(out, animSection("infierno.json", "murrey_combate",
@@ -660,7 +664,9 @@ var _ = strings.TrimSpace
 // freeText: el texto que se escribe en la ayuda del grupo cuando no hay ventana de tiempo.
 func (t animTab) freeText(s string) animTab { t.free = s; return t }
 
-const murreyFree = "Burbuja que espera a ENTER: sin límite de tiempo. Máximo 48 caracteres para que quepa en el globo."
+const murreyFree = "Burbuja que espera a ENTER: sin límite de tiempo. Máximo 72 caracteres (3 líneas) para que quepa en el globo."
+
+const murreyCodeFree = "Texto de la tarjeta del código: máximo 72 caracteres (2 líneas)."
 
 // ---- prensa: portadas del periódico ---------------------------------------------------------------------------------
 

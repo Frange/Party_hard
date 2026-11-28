@@ -76,42 +76,30 @@ func TestMenuHasNoRemovedFootLines(t *testing.T) {
 	}
 }
 
-// version and homage: two lines, both right aligned to the same margin, nothing over them
+// the version line: right aligned to the 16 px margin, nothing over it; the menu no longer names the original game's
+// publisher (that lives only in the credits, v1.9.1)
 func TestMenuVersionRightAligned(t *testing.T) {
 	for _, lang := range []string{"es", "en"} {
 		texts := menuTexts(t, lang, false)
-		var ver, hom *textRect
+		var ver *textRect
 		for i := range texts {
-			switch {
-			case texts[i].s == "v."+gameVersion+" - Frange 2k26":
+			if texts[i].s == "v."+gameVersion+" - Frange 2k26" {
 				ver = &texts[i]
-			case strings.HasPrefix(texts[i].s, "Homenaje a Party Hard"), strings.HasPrefix(texts[i].s, "Homage to Party Hard"):
-				hom = &texts[i]
+			}
+			if strings.Contains(texts[i].s, "Pinokl") || strings.Contains(texts[i].s, "tinyBuild") || strings.HasPrefix(texts[i].s, "Hom") {
+				t.Errorf("[%s] the menu still names the original game's publisher: %q", lang, texts[i].s)
 			}
 		}
-		if ver == nil || hom == nil {
-			t.Fatalf("[%s] version or homage line missing", lang)
+		if ver == nil {
+			t.Fatalf("[%s] version line missing", lang)
 		}
-		if !strings.Contains(hom.s, "Pinokl Games · tinyBuild)") {
-			t.Errorf("[%s] homage text cut: %q", lang, hom.s)
-		}
-		for _, r := range []*textRect{ver, hom} {
-			if edge := r.x + r.w; edge < float64(screenW)-menuCornerMargin-0.5 || edge > float64(screenW)-menuCornerMargin+0.5 {
-				t.Errorf("[%s] %q right edge %.1f, want %.1f", lang, r.s, edge, float64(screenW)-menuCornerMargin)
-			}
-		}
-		if ver.y >= hom.y {
-			t.Errorf("[%s] the version must sit above the homage", lang)
+		if edge := ver.x + ver.w; edge < float64(screenW)-menuCornerMargin-0.5 || edge > float64(screenW)-menuCornerMargin+0.5 {
+			t.Errorf("[%s] %q right edge %.1f, want %.1f", lang, ver.s, edge, float64(screenW)-menuCornerMargin)
 		}
 		for i := range texts {
 			o := &texts[i]
-			if o == ver || o == hom {
-				continue
-			}
-			for _, r := range []*textRect{ver, hom} {
-				if o.x < r.x+r.w && r.x < o.x+o.w && o.y < r.y+r.h && r.y < o.y+o.h {
-					t.Errorf("[%s] %q overlaps %q", lang, o.s, r.s)
-				}
+			if o != ver && o.x < ver.x+ver.w && ver.x < o.x+o.w && o.y < ver.y+ver.h && ver.y < o.y+o.h {
+				t.Errorf("[%s] %q overlaps %q", lang, o.s, ver.s)
 			}
 		}
 	}

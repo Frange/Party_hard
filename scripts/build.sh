@@ -52,8 +52,8 @@ if [ -d assets ]; then
   for d in mac win; do
     cp -R assets $OUT/$d/assets
     # personal data stays out of the packages: your own save and editor preferences
-    rm -f $OUT/$d/assets/progress.json* $OUT/$d/assets/editor_prefs.json* $OUT/$d/assets/settings.json* $OUT/$d/assets/.held_objects_fixed $OUT/$d/debug.flag $OUT/$d/assets/debug.flag
-    cp LEEME.txt ASSETS.md CHANGELOG.md $OUT/$d/
+    rm -f $OUT/$d/assets/progress.json* $OUT/$d/assets/editor_prefs.json* $OUT/$d/assets/settings.json* $OUT/$d/assets/last_title.json* $OUT/$d/assets/.held_objects_fixed $OUT/$d/debug.flag $OUT/$d/assets/debug.flag
+    cp LEEME.txt ASSETS.md CHANGELOG.md LICENSE NOTICE $OUT/$d/
     printf 'Party Rock! v%s\n' "$VERSION" > $OUT/$d/VERSION.txt
     # music of music/, more/ and DJ/ is shipped; intros/*.mp3 is not (only .bpm and README)
     mkdir -p $OUT/$d/music $OUT/$d/more $OUT/$d/DJ $OUT/$d/intros
@@ -63,7 +63,7 @@ if [ -d assets ]; then
     [ -d intros ] && cp intros/*.bpm $OUT/$d/intros/ 2>/dev/null || true
     [ -f intros/README.md ] && cp intros/README.md $OUT/$d/intros/ || true
     # safety net: no personal data, imports, backups or intros mp3 in the package
-    find $OUT/$d \( -name 'progress.json*' -o -name 'settings.json*' -o -name 'editor_prefs.json*' -o -name '.DS_Store' -o -name 'debug.flag' \) -type f -delete
+    find $OUT/$d \( -name 'progress.json*' -o -name 'settings.json*' -o -name 'last_title.json*' -o -name 'editor_prefs.json*' -o -name '.DS_Store' -o -name 'debug.flag' \) -type f -delete
     rm -f $OUT/$d/intros/*.mp3
     find $OUT/$d \( -name imports -o -name AI_with_Claude -o -name 'assets_backup_*' \) -type d -prune -exec rm -rf {} +
   done

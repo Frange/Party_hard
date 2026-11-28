@@ -48,6 +48,7 @@ var auditSpanishHints = []string{": saltar", ": salir", "volver al menú", "Otra
 
 var auditSpanishOK = []auditExc{
 	{"", "PixelKing", "", "a tester's name in the credits"},
+	{"", "  Canapé tray", "", "canapé is an English word too (the weapon of the shop; the audit now reaches it: lists are alphabetical)"},
 	{"", "You beat Isla Nublada (Parque Fiestásico).", "", "names of the last party: proper names, never translated (debugprize.go)"},
 }
 
@@ -266,10 +267,15 @@ func auditRender(g *Game, sh auditShot, lang string) (rec *textRecorder, err str
 
 func firstFrames(b []byte) string {
 	var keep []string
-	for _, l := range strings.Split(string(b), "\n") {
-		if strings.Contains(l, "partyhardy.") && !strings.Contains(l, "auditRender") {
-			keep = append(keep, strings.TrimSpace(l))
-			if len(keep) == 3 {
+	ls := strings.Split(string(b), "\n")
+	for i, l := range ls {
+		if (strings.Contains(l, "partyhardy.") || strings.Contains(l, "partyhardy/game.")) && !strings.Contains(l, "auditRender") { // (the package path is partyhardy/game)
+			fr := strings.TrimSpace(l)
+			if i+1 < len(ls) { // the next line holds file:line
+				fr += "  @ " + strings.TrimSpace(ls[i+1])
+			}
+			keep = append(keep, fr)
+			if len(keep) == 6 {
 				break
 			}
 		}
@@ -283,10 +289,22 @@ func auditReset(g *Game) {
 	// killers a test planted by hand (Slasher{state: slHunt} without charset, suspect_test.go...) stay in the shared game and
 	// the world draw of a menu screen would crash on them (drawSlasher, cs nil) depending on the -shuffle order
 	g.slasher, g.slot2.s = nil, nil
+	// guests a test planted by hand without charset (TestHUDStatusIconsOnlyWhenActive, poison, vip...) stay in the shared game and
+	// the world draw of a menu screen would crash on them (drawActor, cs nil) depending on the -shuffle order
+	kept := g.guests[:0:0]
+	for _, gu := range g.guests {
+		if gu != nil && gu.cs != nil {
+			kept = append(kept, gu)
+		}
+	}
+	g.guests = kept
 	for i := range g.kp.xSlot {
 		g.kp.xSlot[i].s = nil
 	}
 	g.challenge = false
+	g.kofi = kofiState{} // the Ko-fi question (kofi.go)
+	murfxBud = murfxBudSt{}
+	budCursor = ebiten.CursorPosition
 	g.shopBuyOpen, g.shopBuyFocus = false, false
 	g.dc, g.dcArm = nil, nil
 	g.rt = nil               // the RETO (reto.go)
@@ -304,6 +322,7 @@ func auditReset(g *Game) {
 	helpCursorFn = ebiten.CursorPosition
 	g.menuMsgT = 0
 	g.toasts = nil
+	g.rec = recState{} // the record pop-ups a party test left (records_toast.go)
 	g.progress.Unlocked = 99
 	if g.progress.Stats == nil {
 		g.progress.Stats = map[string]int{}

@@ -156,6 +156,8 @@ func devKindLevel(kind string) *LevelDef {
 	switch kind {
 	case "oktoberfest", "oktober":
 		return oktoberDef()
+	case "royale", "battleroyal": // debug (captures): the BATTLE ROYAL
+		return royaleLevel()
 	}
 	return nil
 }

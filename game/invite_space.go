@@ -53,26 +53,17 @@ func tri(u, l float64) float64 {
 	return m
 }
 
-// invFloatPos: where the envelope floats at flight time f, and how it is turned (radians).
-func invFloatPos(f float64) (x, y, rot float64) {
-	x = invRoomX0 + tri(330+invFloatSpeedX*f, invRoomX1-invRoomX0)
-	y = invRoomY0 + tri(70+invFloatSpeedY*f, invRoomY1-invRoomY0)
-	rot = 0.5*f + 0.4*math.Sin(f*1.7)
-	return
-}
+// invRestX, invRestY: the fixed place of the closed envelope (v1.9.1: it does not fly any more, it rests on the floor of the cabin).
+const invRestX, invRestY = 480.0, 345.0
+
+// invFloatPos: where the envelope is (always the same place, no turn).
+func invFloatPos(f float64) (x, y, rot float64) { return invRestX, invRestY, 0 }
 
 // invEnvelopeAt: centre, turn and scale of the envelope for the phase and times it is in.
 func invEnvelopeAt(iv *inviteState) (x, y, rot, sc float64) {
 	switch iv.phase {
-	case invArrive:
-		fx, fy, fr := invFloatPos(iv.fly)
-		u := easeOut(clampF(iv.fly/1.5, 0, 1)) // it slides out of the hatch into the free flight
-		x, y, rot = mixf(invHatchX+40, fx, u), mixf(invHatchY+40, fy, u), fr
-		sc = mixf(0.25, invFloatScale, u)
-		return
-	case invWait:
-		x, y, rot = invFloatPos(iv.fly)
-		return x, y, rot, invFloatScale
+	case invArrive, invWait:
+		return invRestX, invRestY, 0, invFloatScale
 	}
 	// opening: it stops, turns upright and comes to the middle
 	fx, fy, fr := invFloatPos(iv.openFly)
@@ -463,40 +454,9 @@ func (g *Game) invEnvSprite(iv *inviteState) *ebiten.Image {
 	return im
 }
 
-// drawFloatingEnvelope: the envelope, turned and scaled, with its trail, its glints and the sparks of a bounce.
+// drawFloatingEnvelope: the envelope, still, at its place, with a soft glow and its glints (no flight, no trail).
 func (g *Game) drawFloatingEnvelope(dst *ebiten.Image, e *endState, iv *inviteState) {
 	x, y, rot, sc := invEnvelopeAt(iv)
-	f := iv.fly
-	if iv.phase == invArrive || iv.phase == invWait {
-		// the trail: the places it was at a moment ago
-		for k := 10; k >= 1; k-- {
-			px, py, _ := invFloatPos(f - float64(k)*0.06)
-			if iv.phase == invArrive && f < 1.5 {
-				continue
-			}
-			a := uint8(130 * (1 - float64(k)/11))
-			s := 3 + 2*float64(k%2)
-			fillRect(dst, math.Round(px), math.Round(py), s, s, rgba(0xfff0b0, a))
-		}
-		// a spark where it has just hit a wall
-		for axis := 0; axis < 2; axis++ {
-			spd, l, base := invFloatSpeedX, invRoomX1-invRoomX0, 330.0
-			if axis == 1 {
-				spd, l, base = invFloatSpeedY, invRoomY1-invRoomY0, 70.0
-			}
-			u := base + spd*f
-			age := math.Mod(u, l) / spd // seconds since the turn
-			if f < 1.5 || age > 0.35 {
-				continue
-			}
-			k := age / 0.35
-			for i := 0; i < 6; i++ {
-				ang := float64(i)*1.05 + float64(axis)
-				d := 8 + 26*k
-				fillRect(dst, math.Round(x+math.Cos(ang)*d), math.Round(y+math.Sin(ang)*d), 3, 3, rgba(0xfff6c0, uint8(230*(1-k))))
-			}
-		}
-	}
 	// the envelope itself
 	im := g.invEnvSprite(iv)
 	op := &ebiten.DrawImageOptions{}

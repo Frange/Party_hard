@@ -43,7 +43,10 @@ func Main() {
 	helpOvF := flag.Bool("helpov", false, "open the controls help window at once (debug)")
 	padHintsF := flag.Bool("padhints", false, "the written hints name the gamepad buttons, as if a pad were in use (debug)")
 	profF := flag.String("cpuprofile", "", "write a CPU profile to this file (debug)")
+	bossF := flag.String("boss", "", "JEFE DJ (test), debug: start this boss's party in boss mode (barcelona; boss_debug.go)")
+	bossDeathsF := flag.Int("bossdeaths", 0, "with -boss: the deaths of the run, to see the sizes of the afro and Murrey (debug)")
 	hellF := flag.Int("hell", 0, "EL INFIERNO, debug: 1 start it, 2 Satan rises, 3 a blow to Satan, 4 skeleton effect, 5 final animation, 6 the party list with the hell row (hell_debug.go)")
+	hellV2F := flag.Int("hellv2", 0, "EL INFIERNO, debug: the improved Satan (hell_v2.go): 1 on; 2 he teleports, 3 he screams, 4 lightning shield, 5 he summons imps (with -hell 2); 6 Satanasa lashes (with -twop)")
 	jurF := flag.Bool("jurassic", false, "start the island of the last party directly (debug)")
 	debugEd := flag.Int("edorig", 0, "editor: debug mode on, open the n-th (1..21) original scenario (debug)")
 	playSceneF := flag.Int("playscene", 0, "play scene N of the ESCENAS list (1 intro ... 9 secret ending, 10 fall into hell, 11 the new Satan); with -shot / -shottick (debug)")
@@ -54,11 +57,12 @@ func Main() {
 	jpUnlF := flag.Bool("jpunlocked", false, "pretend the island is unlocked and open the list of parties (debug)")
 	jpArrF := flag.Bool("jparrival", false, "play the helicopter arrival on the island (after the letter) and then the island (debug; with -players 2 for two)")
 	invPhaseF := flag.Int("invitephase", -1, "start the invitation directly in this phase (0 arrives, 1 waits, 2 opens, 3 reads, 4 counts, 5 blows up) (debug)")
-	invAtF := flag.Float64("inviteat", 0, "with -invitephase: seconds into that phase (the flight of the envelope runs from the start) (debug)")
+	invAtF := flag.Float64("inviteat", 0, "with -invitephase: seconds into that phase (debug)")
 	invAutoF := flag.Float64("inviteauto", 0, "the invitation presses continue by itself at this second (debug)")
 	firstRunF := flag.Bool("firstrun", false, "pretend it is the first time: empty progress in memory, nothing is saved (debug)")
 	introF := flag.Bool("intro", false, "play the intro directly (debug)")
 	titleF := flag.Bool("title", false, "show the title screen even with debug flags (debug)")
+	titleVarF := flag.Int("titlevar", 0, "show title number N (1-15) of the 15 opening titles, even with debug flags; nothing is saved (debug; -shot / -shottick for a capture)")
 	noTitleF := flag.Bool("notitle", false, "do not show the title screen when the program opens (debug)")
 	endF := flag.Int("ending", 0, "play the ending directly: 1 without every trophy, 2 with them, 3 the invitation (debug)")
 	vlaneF := flag.Bool("vlane", false, "boat / space levels: the vehicles arrive down a vertical lane (debug)")
@@ -79,8 +83,11 @@ func Main() {
 	settingsF := flag.Bool("settings", false, "open the settings screen (debug)")
 	menuModeF := flag.String("menumode", "", "menu progress mode shown, in memory only: normal|bronce|plata|oro (debug, with -shot)")
 	menuDbgF := flag.Bool("menudebug", false, "main menu with the DEBUG row unlocked (debug, with -shot)")
+	kofiShotF := flag.Bool("kofishot", false, "main menu with the project-page question open (debug, with -shot)")
 	murrayShotF := flag.Bool("murrayshot", false, "main menu in gold with Murrey's offer asking (debug, with -shot)")
 	bloodShotF := flag.Int("bloodshot", -1, "gold menu frozen at this percent (0-100) of the blood transition (debug, with -shot)")
+	kofiF := flag.Int("kofi", 0, "main menu: 1 the Ko-fi icon selected, 2 its question open (debug, with -shot)")
+	budHoverF := flag.Bool("budgiehover", false, "main menu: the budgie greets as if the pointer were over it (debug, with -shot)")
 	mainSelF := flag.Int("mainsel", -1, "main menu: start with this row selected (debug, with -shot)")
 	playersF := flag.Int("players", 0, "1 or 2: the players switch of the main menu, without saving it (debug)")
 	setSelF := flag.Int("setsel", 0, "settings screen: the selected row (debug)")
@@ -88,6 +95,7 @@ func Main() {
 	iconF := flag.Bool("iconmode", false, "draw only the logo on a dark background (used to make the app icon)")
 	bandF := flag.Int("band", 0, "always play band N (1-11) in the party, debug")
 	cutF := flag.Bool("cutphones", false, "cut every red phone a few seconds after the start (debug)")
+	skateDemoF := flag.Int("skatedemo", 0, "robbed skateboard scenes for captures: 1 kid, 2 board dropped, 3 riding, 4 trick, 5 ram, 6 police, 7 kickflip, 8 backflip, 9 manual, 10 blow, 11 grind (debug)")
 	kidsF := flag.Bool("kidsnow", false, "the three kids arrive a few seconds after the start (debug)")
 	ringF := flag.Int("ring", 0, "1 red / 2 yellow: a guest rings a phone at second 2 (debug)")
 	pyroF := flag.Bool("pyronow", false, "the arsonist walks into the party a moment after the start (debug)")
@@ -119,7 +127,11 @@ func Main() {
 	todF := flag.String("timeofday", "", "TIME OF DAY of the open-air parties of the list: day, dusk or night (timeofday.go, debug, progress frozen)")
 	blameF := flag.Bool("blamenow", false, "at ~2 s a guest is killed next to another one and the police are called: the officer takes the passer-by for the suspect (wrongsuspect.go, debug)")
 	camKillF := flag.Bool("camkill", false, "in a level with a camera (3, 5-ish: house party, disco, cinema, casino, station): at ~3 s a guest is killed in front of the camera, to see the red LED/cone and WANTED (debug)")
+	sthDemoF := flag.Int("sthdemo", 0, "with -stealth: 1 = detected at 1 s (alert, radio), 2 = box on with the suspicion \"?\" half full (debug)")
+	sthUnlockF := flag.Bool("sthunlock", false, "the stealth button of the level selector counts every party as won (debug)")
 	stealthBoxF := flag.Bool("stealthbox", false, "with -stealth: start with the cardboard box already on (debug)")
+	bloodDemoF := flag.Int("blooddemo", 0, "ambient blood: pretend N deaths in the party (N<0: pretend the mode is locked) (blood_ambient.go) (debug)")
+	goreToastF := flag.Int("goretoast", 0, "EXPERIMENT: the little message of N kills (10, 20...) shown at the start (gorefx.go) (debug)")
 	copMemF := flag.Bool("copmemory", false, "DEBUG option on: a scared witness who meets an officer or a guard tells on you (suspect.go) (debug)")
 	stealthF := flag.Bool("stealth", false, "play the STEALTH mode (win a party unseen, cardboard box on E), with -level N for the party (debug)")
 	stealth2F := flag.Bool("stealth2p", false, "play the STEALTH mode with TWO players: 1 decoy (noise on F), 2 sneaks past; with -level N for the party (debug)")
@@ -161,6 +173,8 @@ func Main() {
 	goalTabF := flag.Int("goaltab", 0, "the OBJETIVOS tab to show: 0 trophies, 1 characters, 2 VIPs, 3 killers, 4 police; with -albumdemo example cards, alone the save as it is (debug, nothing saved)")
 	trophyF := flag.Bool("trophyscreen", false, "open the trophies screen (debug)")
 	shopF := flag.Bool("shopscreen", false, "open the shop screen (debug)")
+	shopSelF := flag.Int("shopsel", 0, "with -shopscreen: the row selected (the list scrolls to it; debug)")
+	shopOwnF := flag.Bool("shopown", false, "with -shopscreen: pretend a few items are already owned, in memory only (debug)")
 	wardPageF := flag.Int("wardpage", 0, "with -wardrobe: the page of the wardrobe, 0 character, 1 killers, 2 police (lends some killers and 24 escapes) (debug)")
 	escapesF := flag.Int("escapes", -1, "with -albumdemo or -wardrobe: the escapes the save has, in memory only (debug)")
 	wardF := flag.Int("wardrobe", 0, "open the wardrobe with 1 or 2 players, with some clothes lent (debug, progress frozen)")
@@ -354,6 +368,8 @@ func Main() {
 		g.startLevel(*level - 1)
 	}
 	g.dbg.copMemory = *copMemF
+	g.goreFlags(*goreToastF)
+	g.ambBlood.demo = *bloodDemoF
 	g.dbgCamKill = *camKillF
 	dbgBlame, dbgBlameSetup, dbgBlameLog = *blameF, *blameF, *blameF
 	dbgLastGuests = *lastGuestsF
@@ -388,6 +404,7 @@ func Main() {
 		dbgStorm, dbgDawn = *stormF, float64(*dawnF)
 		g.weatherLevelReset()
 	}
+	dbgSthUnlock, dbgSthDemo = *sthUnlockF, *sthDemoF
 	if *stealthF || *stealth2F {
 		progressFrozen = true
 		if *stealth2F {
@@ -474,8 +491,14 @@ func Main() {
 		progressFrozen = true
 		g.startLevel(specialJurassic)
 	}
+	if *hellV2F > 0 {
+		hellV2, hellV2Force = true, *hellV2F
+	}
 	if *hellF > 0 {
 		g.hellFlag(*hellF)
+	}
+	if *bossF != "" {
+		g.bossFlag(*bossF, *bossDeathsF)
 	}
 	if *jpArrF {
 		progressFrozen = true
@@ -498,7 +521,19 @@ func Main() {
 		}
 		g.progress.Stats["played"] = maxI(g.progress.Stats["played"], 1)
 	}
+	if *kofiShotF {
+		g.kofiAskOpen()
+		g.kofi.askT = 9
+	}
 	g.applyMurrayFlags(*murrayShotF, *bloodShotF) // menu_murray_debug.go
+	if *kofiF == 1 {
+		g.kofi.sel = true
+	} else if *kofiF == 2 {
+		g.kofiAskOpen()
+	}
+	if *budHoverF {
+		budHoverShot = true
+	}
 	if *mainSelF >= 0 {
 		g.mainSel = *mainSelF
 	}
@@ -546,7 +581,9 @@ func Main() {
 		g.hellFinaleFrozen(float64(*finaleF) / 10)
 	}
 	if *murreyIconF {
-		g.dbg.tier = tierGold + 1
+		if *menuModeF == "" { // with -menumode the icon shows in that mode (captures of every tier)
+			g.dbg.tier = tierGold + 1
+		}
 		g.murray.iconForce = true
 		g.time = 0.5
 	}
@@ -596,6 +633,7 @@ func Main() {
 	}
 	levelDoneDemo = *levelDoneDemoF
 	g.dbgRing = *ringF
+	skateDemo = *skateDemoF
 	if *kidsF {
 		g.kidPlan = []kidPlan{{"sam_sam", 3, false}, {"cesar", 6, false}, {"diego", 9, false}}
 	}
@@ -603,9 +641,14 @@ func Main() {
 	if *trophyF {
 		g.mode = ModeTrophies
 		g.trophySel = *edtab
+		mouseMenuOff = *edtab > 0
 		if !*allTrF { // with -alltrophies the grid shows every icon won (in colour)
 			g.progress.Trophies = map[string]bool{"t_first": true}
 			g.toasts = []trophyToast{{name: "Primera sangre", reward: "Gorro de novato", t: 0.2}}
+			if *edtab >= trophyMainTotal() { // the optional section: its own pop-up (teal) and one of them won
+				g.progress.Trophies["t_medic"] = true
+				g.toasts = []trophyToast{{name: "Choca esos cinco", reward: "Sombrero de fiesta del periquito", t: 0.5, opt: true}}
+			}
 		}
 	}
 	if *albumDemoF > 0 {
@@ -634,6 +677,15 @@ func Main() {
 		g.shopTab = *edtab
 		if g.shopTab == shopChars || g.shopTab == shopKillers || g.shopTab == shopPolice || g.shopTab == shopUniforms { // not sold any more (they are goals)
 			g.shopTab = shopFlat[0]
+		}
+		if *shopOwnF {
+			progressFrozen = true
+			g.progress.Owned = append(g.progress.Owned, "hair:baldmane", "hat:fez", "mask:skull", "cape:roja", "out:zebra", "out:lab")
+			g.syncShop()
+		}
+		if n := len(g.shopItems()); *shopSelF > 0 && n > 0 {
+			g.shopSel = minI(*shopSelF, n-1)
+			g.shopScroll = maxI(0, minI(g.shopSel-shopRows+1, n-shopRows))
 		}
 	}
 	if *wardF > 0 {
@@ -720,6 +772,9 @@ func Main() {
 	}
 	// the very first time (nothing saved, intro not seen): the program opens with the intro
 	// the title opens the program; any debug flag (a level, a shot, -intro...) skips it, except -title itself
+	if *titleVarF >= 1 && *titleVarF <= titleVariantN {
+		titleForce, *titleF = *titleVarF, true
+	}
 	if g.mode == ModeMenu && (*titleF || (!*noTitleF && plainStart())) {
 		g.startTitle()
 	} else if g.mode == ModeMenu && !noAssets && g.firstRun() {
@@ -848,7 +903,7 @@ func plainStartFor(fs *flag.FlagSet) bool {
 	plain := true
 	fs.Visit(func(f *flag.Flag) {
 		switch f.Name {
-		case "mute", "lang", "noassets", "title", "notitle":
+		case "mute", "lang", "noassets", "title", "notitle", "titlevar":
 		default:
 			plain = false
 		}

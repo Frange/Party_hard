@@ -91,7 +91,7 @@ func (g *Game) updateEvents(dt float64) {
 	}
 	g.handsStep() // the hands of Satan and God come at the time their dice gave (hands.go)
 	// the island and hell have no random set pieces (the DEBUG forced one does come)
-	if (g.time >= g.eventT && !g.noRandomExtras()) || g.forceEv > 0 && g.time > 1 {
+	if (g.time >= g.eventT && !g.noRandomExtras() && !g.bossArena) || g.forceEv > 0 && g.time > 1 && !g.bossArena { // (the fight of a DJ boss: no events, boss_arena.go)
 		if fastEv {
 			g.eventT = g.time + 14 + g.rng.Float64()*6
 		} else {

@@ -49,7 +49,10 @@ func (g *Game) hellFires(screen *ebiten.Image, items []drawItem) []drawItem {
 	// the fire beside the throne, higher while Satan is up
 	for _, sg := range []float64{-1, 1} {
 		sg := sg
-		items = append(items, drawItem{hellSeat.Y - 1, func() { g.hellFlame(screen, g.wx(hellSeat.X+sg*52), g.wy(hellSeat.Y-6), 16, sg*3) }})
+		if sg == 1 && hellTwo() { // the pink throne stands there (hellItems2 lights its own)
+			continue
+		}
+		items = append(items, drawItem{hellSeat.Y - 1, func() { g.hellFlame(screen, g.wx(hellSeatRed().X+sg*52), g.wy(hellSeat.Y-6), 16, sg*3) }})
 	}
 	items = append(items, drawItem{1, func() { g.hellScene(screen) }})
 	return items
@@ -62,7 +65,7 @@ func (g *Game) hellHidesHUD() bool {
 // hellListed: does the party list show EL INFIERNO? Only once it was WON (Progress.HellDone, v1.9.1; Progress.HellUnlocked, the
 // old "offer accepted" mark, no longer shows the row), and only with one player. Before that the way in is Murrey (menu_murray.go).
 func (g *Game) hellListed() bool {
-	return (g.progress.HellDone || hellForceListed) && !twoPlayerMode
+	return g.progress.HellDone || hellForceListed
 }
 
 // hellRow: the row of the party list where hell is (after the island when that is listed); -1 when it is not listed.
@@ -98,18 +101,20 @@ func (g *Game) drawHellUI(dst *ebiten.Image) {
 		return
 	}
 	if h.phase >= hpRise && h.phase <= hpDying {
-		g.drawSatanBar(dst)
+		if h.b2 != nil {
+			g.drawHell2Bars(dst)
+		} else {
+			g.drawSatanBar(dst)
+		}
+	}
+	if h.b2 != nil {
+		g.drawHell2Hint(dst)
 	}
 	g.drawHellMurrey(dst) // his cameo in the bottom right corner (hell_murray.go)
 	if h.bannerT > 0 && h.banner != "" {
-		a := uint8(255 * math.Min(1, h.bannerT/0.5))
-		g.drawTextC(dst, tr(h.banner), 480, 106, alphaCol(rgb(0x000000), a), 2)
-		g.drawTextC(dst, tr(h.banner), 480, 104, color.RGBA{0xff, 0x60, 0x40, a}, 2)
-		if h.banner2 != "" {
-			g.drawTextC(dst, tr(h.banner2), 480, 136, color.RGBA{0xf0, 0xe0, 0xa0, a}, 1)
-		}
+		g.drawHellBanner(dst, h.banner, h.banner2, uint8(255*math.Min(1, h.bannerT/0.5)))
 	}
-	if g.hellSkeleton() && h.phase == hpFight {
+	if g.hellAnySkeleton() && h.phase == hpFight && !g.hellAnyFallen() {
 		g.drawTextC(dst, tr("ESQUELETO: otro golpe y caes"), 480, hellBarY+42, rgb(0xe8e2cc), 1)
 	}
 	if h.phase == hpEnd {
@@ -150,4 +155,39 @@ func hellThumb() *ebiten.Image {
 		hellThumbImg = ebiten.NewImageFromImage(thumbShrink(paintHell().toRGBA()))
 	}
 	return hellThumbImg
+}
+
+// hellBannerY: the top of the box of the banner (3.2 s messages of the party of hell): on the floor, 12 px under the feet of
+// the thrones and 12 px over the lava of the sides, never over the thrones (v1.9.2: it used to sit on their base).
+const hellBannerY, hellBannerPadY, hellBannerGapY = 190.0, 5.0, 3.0
+
+// hellBannerBox: the box of the banner (screen x, y, w, h) and the heights of its two lines (s1 at scale 2, s2 at scale 1).
+func (g *Game) hellBannerBox(s1, s2 string) (bx, by, bw, bh, h1, h2 float64) {
+	const padX = 14.0
+	w1, h1 := g.bubbleFor(s1, 2, 0, 0, true)
+	w, h := w1, h1
+	if s2 != "" {
+		var w2 float64
+		w2, h2 = g.bubbleFor(s2, 1, 0, 0, true)
+		w, h = math.Max(w1, w2), h1+hellBannerGapY+h2
+	}
+	bw, bh = w+2*padX, h+2*hellBannerPadY
+	return math.Round(screenW/2 - bw/2), hellBannerY, bw, bh, h1, h2
+}
+
+// drawHellBanner: the banner in a dark box (paper) centred on the screen, its two lines sized and centred with bubbleFor and
+// textInBox (crisp, whole scale, equal margins). a = the fade.
+func (g *Game) drawHellBanner(dst *ebiten.Image, s1, s2 string, a uint8) {
+	s1 = tr(s1)
+	if s2 != "" {
+		s2 = tr(s2)
+	}
+	bx, by, bw, bh, h1, h2 := g.hellBannerBox(s1, s2)
+	fillRect(dst, bx, by, bw, bh, alphaCol(rgb(0x1a0404), uint8(float64(a)*0.8)))
+	fillRect(dst, bx, by, bw, 1, alphaCol(rgb(0xff6040), a))
+	fillRect(dst, bx, by+bh-1, bw, 1, alphaCol(rgb(0xff6040), a))
+	g.textInBox(dst, s1, bx, by+hellBannerPadY, bw, h1, color.RGBA{0xff, 0x60, 0x40, a}, 2, true)
+	if s2 != "" {
+		g.textInBox(dst, s2, bx, by+hellBannerPadY+h1+hellBannerGapY, bw, h2, color.RGBA{0xf0, 0xe0, 0xa0, a}, 1, true)
+	}
 }

@@ -308,7 +308,7 @@ func (g *Game) gyCallCrew(run *gyRun) {
 		}
 	}
 	if len(run.crew) > 0 {
-		g.say("¡Llegan los Cazafantasmos! A por los fantasmas")
+		g.say("¡Llegan los Ghostbusterz! A por los fantasmas")
 		g.snd.Play("alert")
 	}
 }

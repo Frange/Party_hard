@@ -11,10 +11,11 @@ import (
 
 // ---------------------------------------------------------------------------
 // The DEBUG secret (v1.8.2, retold in v1.9.1). The secret code (up, up, down, down, left, right, left, right) in the main menu offers
-// the DEBUG row (konamiStep; nothing to win, it lasts until the game is closed and nothing is saved) ONLY once EL INFIERNO was won
-// (Progress.HellDone, redesign of v1.9.1): the reward for finishing the 110 %. At 100 % COMPLETED (the gold mode) the player is
+// the DEBUG row (konamiStep; nothing to win, it lasts until the game is closed and nothing is saved) on ANY save, even a new one
+// (v1.9.1: the rule "only after beating Satan" was revoked, the developer needs it to test). At 100 % COMPLETED (the gold mode) with the secret island won (murreyReady) the player is
 // told in the party to go back to the menu, where Murrey proposes the hell (menu_murray.go) WITHOUT telling the code; after beating
-// Satan the first time back in the menu he tells it (and offers the hell again); his icon then stays to hear it again.
+// Satan the first time Murrey shows the code on a card at the end of the hell (hell_end.go hesCode), which turns DEBUG on for that
+// session; his icon stays fixed in the menu to recall it.
 // Progress.DebugPrize: 0 = not yet, 1 = 100 % reached and Murrey has not spoken yet (saved so: if the game is closed before the
 // player sees it, he comes out next time), 2 = he spoke (the icon shows). Old saves have 0 (omitempty: the signed save does
 // not change until then); a save with 2 never repeats the sequence. Wiping the progress drops it. The talk waits for the
@@ -29,7 +30,7 @@ const (
 // konamiSeq: the secret sequence of the main menu.
 var konamiSeq = []Action{actUp, actUp, actDown, actDown, actLeft, actRight, actLeft, actRight}
 
-// debugAvail: is the DEBUG row of the main menu offered? (the secret code, which konamiStep lets through only after the hell was won, a
+// debugAvail: is the DEBUG row of the main menu offered? (the secret code, which konamiStep accepts on any save, a
 // command line flag or the developer file)
 func (g *Game) debugAvail() bool {
 	return g.debugMenu || g.konamiOn || debugFlagFile()
@@ -55,9 +56,6 @@ func (g *Game) konamiStep() bool {
 		return false
 	}
 	g.konami = 0
-	if !g.progress.HellDone && !g.debugMenu && !debugFlagFile() {
-		return false // the secret only works after beating Satan (a development flag or debug.flag skip the rule)
-	}
 	if !g.konamiOn {
 		g.konamiOn = true
 		g.mainSel = 0 // the DEBUG row is the first
@@ -95,12 +93,17 @@ var (
 	debugFlagForce int // tests: 1 = file present, -1 = absent (0 = look at the disk)
 )
 
+// murreyReady: the condition of Murrey's offer (v1.9.1): EVERYTHING at 100 % (the gold menu: every party, every trophy that counts
+// -the optional 2-player ones do not, trophies_opt.go-, every character, VIP, killer, cop and the whole shop) AND the secret island
+// (Isla Nublada / Parque Fiestásico) won, with its ending seen. Never a DEBUG override.
+func (g *Game) murreyReady() bool { return g.menuTier() == tierGold && g.islandWon() }
+
 // grantDebugPrize: the save is at 100 % COMPLETED (menuTier() == tierGold: the whole campaign, every trophy and the whole shop, the
 // same measure as the "COMPLETADO" block; the real state of the save, never a -menumode or DEBUG override). Only once, and never
 // inside a DEBUG session (its progress is a copy). It runs in the menu and, every half second, inside a party: there the player is
 // told with a notification of the queue of pop-ups (done100Toast) to go back to the menu, where Murrey waits (menu_murray.go).
 func (g *Game) grantDebugPrize() {
-	if g.progress.DebugPrize != 0 || debugSnap != nil || g.dbg.tier != 0 || g.menuTier() != tierGold {
+	if g.progress.DebugPrize != 0 || debugSnap != nil || g.dbg.tier != 0 || !g.murreyReady() {
 		return
 	}
 	g.progress.DebugPrize = debugPrizePending
@@ -120,7 +123,7 @@ func (g *Game) grantDebugPrize() {
 // down over the screen for toastLife seconds (trophies.go drawToast), and Murrey waits in the menu as always.
 func (g *Game) updateDone100Result(dt float64) {
 	if g.done100Res > 0 {
-		if g.done100Res += dt; g.done100Res > toastLife {
+		if g.done100Res += dt; g.done100Res > done100Life {
 			g.done100Res = -1 // shown: never again until the next 100 % (it never comes: the prize is granted once)
 		}
 		return
@@ -131,6 +134,18 @@ func (g *Game) updateDone100Result(dt float64) {
 	if g.done100T++; g.done100T%30 == 0 {
 		g.grantDebugPrize()
 	}
+}
+
+// done100Life: how long the pop-up "100 % COMPLETADO" stays (v1.9.1: 4 s more than the other pop-ups, toastLife; it is the one
+// that sends the player to Murrey, so it must be read in peace).
+const done100Life = toastLife + 4.0
+
+// toastLifeOf: the seconds a pop-up of the queue stays on screen.
+func toastLifeOf(tt trophyToast) float64 {
+	if tt.done100 {
+		return done100Life
+	}
+	return toastLife
 }
 
 // queueDone100Toast: the pop-up "100 % COMPLETADO" joins the queue of the party (trophies.go draws it like a trophy).

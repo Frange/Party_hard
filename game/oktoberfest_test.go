@@ -48,8 +48,8 @@ func TestOktoberInCampaignAndTitle(t *testing.T) {
 	if e.kind != "oktoberfest" || e.title != oktoberTitle || e.retired {
 		t.Fatalf("campaign entry %+v", e)
 	}
-	if row := campaignSlotOf(idx); row != 18 { // (v1.7.0 order)
-		t.Errorf("the OKTOBERFEZT is row %d of the list, want 19", row+1)
+	if row := campaignSlotOf(idx); row != 19 { // (v1.9.205 order)
+		t.Errorf("the OKTOBERFEZT is row %d of the list, want 20", row+1)
 	}
 	for _, e := range campaignLevels {
 		if e.kind == "birthday" || e.title == "FIESTA DE CUMPLEAÑOS" {

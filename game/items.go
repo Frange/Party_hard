@@ -345,7 +345,7 @@ func (g *Game) usePromptRects() []bubRect {
 			}
 		})
 	}
-	return out
+	return append(out, g.vendorPromptRects()...) // the vendor's own prompt is not a prop (pe_vendor.go)
 }
 
 // clearOfTags (two players): the y for a text of width w centred on x whose top is at ty so that it does not

@@ -99,6 +99,9 @@ func TestGuestTotalNeverExceedsCap(t *testing.T) {
 					continue
 				}
 				g := capTotalGame(t, i, int64(101+i*7)+map[bool]int64{false: 0, true: 3}[forced], two)
+				if g.lvl.Def.Title == royaleTitle { // 300 people on purpose: the user's explicit exception (royale_play.go)
+					continue
+				}
 				if g.goalMax() > ceiling {
 					t.Errorf("L%02d %s two=%v: goalMax %d above the ceiling %d", i+1, g.lvl.Def.Title, two, g.goalMax(), ceiling)
 				}

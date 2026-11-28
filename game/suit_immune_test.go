@@ -105,7 +105,8 @@ func TestSuitNoUnguardedLose(t *testing.T) {
 		b, _ := readSrcOrDie(f)
 		lines := strings.Split(string(b), "\n")
 		for i, l := range lines {
-			if !re.MatchString(l) || f == "daily.go" {
+			// daily.go: the daily clock. pause_debug.go: the DEBUG "lose the party" row, which on purpose clears every immunity first.
+			if !re.MatchString(l) || f == "daily.go" || f == "pause_debug.go" {
 				continue
 			}
 			ok := false

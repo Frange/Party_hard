@@ -136,7 +136,7 @@ func endLenFor(stage int, secret bool) float64 {
 		if secret {
 			return partyCreditsLen
 		}
-		return 30
+		return 48 // the rows (666 px at 20 px/s) and the legal paragraphs under them (with the free-game notice, v1.9.1: 44 s before) must roll in, and stay readable 3 s, before the stage ends
 	case endStinger:
 		return 8.5
 	case endHome:
@@ -518,7 +518,9 @@ func (g *Game) drawBedEnd(dst *ebiten.Image, e *endState) {
 	}
 	g.time = e.total
 	e.bed.Fill(rgb(0x08060c))
+	g.bedSceneOn(e)
 	g.drawBedroom(e.bed)
+	g.bedSceneOff()
 	// a slow zoom on the bed
 	zoom := 1 + math.Min(0.22, e.t/endLen(endBed)*0.3)
 	dst.Fill(rgb(0x05060c))
@@ -644,6 +646,8 @@ func (g *Game) drawEndCredits(dst *ebiten.Image, e *endState) {
 		y += 38
 	}
 	g.drawWrapped(dst, "Juego hecho como homenaje al Party Hard original, desarrollado por Pinokl Games y distribuido por tinyBuild. Este proyecto es de fans y no tiene ninguna relación oficial con ellos.", 190, y+16, 580, rgb(0xb8b0d0))
+	g.drawWrapped(dst, creditsLegal, 190, y+16+56, 580, rgb(0xb8b0d0))
+	g.drawWrapped(dst, creditsFree, 190, y+16+56+float64(14*g.wrapCount(creditsLegal, 580)+8), 580, rgb(0xb8b0d0))
 	fillRect(dst, 0, 500, screenW, screenH-500, rgb(0x04050c)) // the names roll away behind this strip: they never run through the hint line
 	fade := math.Min(1, e.t/1.5)
 	fillRect(dst, 0, 0, screenW, screenH, rgba(0x000000, uint8(255*(1-fade))))

@@ -4,38 +4,41 @@ import (
 	"fmt"
 	"image/color"
 	"math"
+	"math/rand"
 	"strconv"
 
 	"github.com/hajimehoshi/ebiten/v2"
+	"github.com/hajimehoshi/ebiten/v2/inpututil"
 )
 
 // ---------------------------------------------------------------------------
-// STEALTH mode ("modo SIGILO"): its own mode, apart from the normal game. Only here do these rules apply
-// (g.stealth is false everywhere else and every hook starts with that check).
+// STEALTH mode ("modo SIGILO"), rebuilt in v1.9.204: its own mode, apart from the normal game. Only here do these rules
+// apply (g.stealth is false everywhere else and every hook starts with that check).
 //
-// ENTRY POINT (one place, easy to move): startStealth(levelIdx). Today it is reached from the DEBUG menu
-// (row stealthMenuLabel, debugmode.go) and from the flag -stealth [-level N] (main.go). To put it in the
-// main menu later, just call g.startStealth(i) from there.
+// ENTRY POINTS: the LEVEL SELECTOR (stealth_select.go: only once every party of the campaign has been won, and only in
+// the parties listed in sthLevels), the DEBUG menu row stealthMenuLabel and the flag -stealth [-level N] (main.go).
+// startStealth(levelIdx) is the one place that starts it.
 //
 // RULES
-//   - The party is won as usual (nobody left alive) but UNSEEN: if the player was never detected the end
-//     panel says "SIN SER VISTO" and a toast shows the badge (it is not saved: the progress is frozen).
-//   - DETECTED = somebody has the player inside their vision cone (guests, guards and officers: the same
-//     ranges as the normal game) for sthSeeTime seconds, or somebody saw a kill (suspectSeenBy).
-//   - Phases after a detection: RED ("ALERTA", sthRedTime s): the police are called and look for him
-//     non-stop (g.wanted is held up); being seen again resets the timer. Then YELLOW ("PRECAUCION",
-//     sthYellowTime s): the officers keep working but the chase is over; being seen again goes back to
-//     red. Then calm again.
-//   - THE CARDBOARD BOX (E): with it on, nobody detects the player (guests, guards, officers) and he
-//     walks at sthBoxSpeed of his speed and cannot attack. It fails (the box is blown, red phase) when
-//     somebody BUMPS into him (anybody closer than sthBoxBump px) or when he stands still for
-//     sthBoxStill s in front of an officer or a guard closer than sthBoxNear px. It cannot be put on
-//     during the red phase.
-//   - Facilitation (only in this mode): the party has sthGuests guests instead of 45-60 (more space),
-//     sthHedges extra short hedges that make corridors (stealthDef: a copy of the level, the original is
-//     untouched), no random events or killers, and the vision cones of guards and officers are drawn.
-//   - One player. With the 2 players switch on, the second player is simply dropped for this party (the
-//     switch itself is not touched, the next normal party has two again).
+//   - The party is won as usual (nobody left alive) but UNSEEN: if the player was never detected the end panel says
+//     "SIN SER VISTO" and a toast shows the badge (it is not saved: the progress is frozen while the mode runs).
+//   - ONLY THE BOX AND THE KNIFE: no traps, no poison, no clothes or suits, no hiding places (the level is stripped of
+//     them in stealthDef, the keys do nothing and the help does not list them).
+//   - NO POLICE. FIVE SOLDIERS (sthsoldier.go): immune, each with his post (safety zone) and his round; they talk by
+//     walkie-talkie and share the last known position of the player. A guest or a camera that detects the player makes
+//     the nearest soldier run to the spot at least.
+//   - DETECTED = somebody has the player inside their cone (guests, soldiers) for sthSeeTime seconds, or somebody saw a
+//     kill (suspectSeenBy). Phases: RED ("ALERTA", sthRedTime s): the five soldiers hunt him; seen again resets the
+//     timer; a soldier that reaches him captures him. YELLOW ("PRECAUCION", sthYellowTime s): less active; a body
+//     found by a soldier opens it too. Then GREEN: back to their zones, normal round.
+//   - THE CARDBOARD BOX (E): with it on, nobody detects the player and he walks at sthBoxSpeed and cannot attack. It
+//     does NOT work with an alert (red or yellow): it falls off when the alert starts and cannot be put on until it is
+//     green again. If somebody sees him MOVING in the box the suspicion meter ("?") fills and the box is torn off
+//     (broken for sthBoxRepair s). It also fails when somebody BUMPS into him or when he stands still in front of a
+//     soldier closer than sthBoxNear px for sthBoxStill s.
+//   - Facilitation: sthGuests guests instead of 45-60 (sthGuests2P with two players), sthHedges extra short hedges that
+//     make corridors (stealthDef: a copy of the level, the original is untouched), no random events or killers.
+//   - TWO PLAYERS: the same rules with more guests (and the decoy noise of stealth2p.go, which only moves soldiers).
 // ---------------------------------------------------------------------------
 
 const (
@@ -45,18 +48,26 @@ const (
 )
 
 const (
-	sthRedTime    = 12.0  // seconds of ALERT
-	sthYellowTime = 8.0   // seconds of CAUTION
-	sthSeeTime    = 0.45  // seconds inside a cone before it counts as detected
+	sthRedTime    = 14.0  // seconds of ALERT
+	sthYellowTime = 10.0  // seconds of CAUTION
+	sthSeeTime    = 0.40  // seconds inside a cone before it counts as detected
+	sthSeeAlert   = 0.22  // ...with an alert on: they are ready
 	sthBoxSpeed   = 0.5   // speed under the box
 	sthBoxBump    = 11.0  // closer than this somebody bumps into the box
-	sthBoxNear    = 60.0  // an officer / guard closer than this and in front...
+	sthBoxNear    = 60.0  // a soldier closer than this and in front...
 	sthBoxStill   = 2.0   // ...and the player standing still this long: the box is blown
-	sthGuests     = 24    // guests of a stealth party
+	sthSusTime    = 2.0   // seconds in the sight of somebody, moving in the box, for the suspicion to fill
+	sthSusRange   = 110.0 // how far a guest notices a box that walks (soldiers: x1.3)
+	sthBoxRepair  = 6.0   // seconds a torn box cannot be put on again
+	sthGuests     = 36    // guests of a stealth party (1 player)
+	sthGuests2P   = 52    // ...and with two players (the normal game adds 20-30; the hard cap of 95 is never near)
 	sthHedges     = 7     // short hedges added to make corridors
-	sthNoiseNear  = 130.0 // 2 players: the decoy needs an officer or guard this close to make the noise
+	sthGraceTime  = 4.0   // seconds of play at the start without detection (the player stands in the open)
+	sthIntroTime  = 3.0   // seconds of the MODO SIGILO plate (the action key skips it after sthIntroMin)
+	sthIntroMin   = 0.5
+	sthNoiseNear  = 130.0 // 2 players: the decoy needs a soldier this close to make the noise
 	sthNoiseThrow = 90.0  // ...and the noise falls this far in front of him
-	sthNoiseRange = 330.0 // guards and officers this close to the noise go to it
+	sthNoiseRange = 330.0 // soldiers this close to the noise go to it
 	sthNoiseTime  = 6.0   // seconds they stay on it
 	sthNoiseCD    = 4.0   // seconds before the same player can make another one
 )
@@ -65,9 +76,11 @@ const stealthMenuLabel = "Modo SIGILO: ganar sin ser visto (caja de cartón)"
 
 // sthPlayer: what is kept per player (the detection is per player, the phase panel is shared).
 type sthPlayer struct {
-	meter float64 // 0..1: how long somebody has been looking at him
-	box   bool    // wearing the cardboard box
-	still float64 // seconds standing still in the box in front of an authority
+	meter  float64 // 0..1: how long somebody has been looking at him
+	box    bool    // wearing the cardboard box
+	still  float64 // seconds standing still in the box in front of a soldier
+	sus    float64 // 0..1: how suspicious the watchers are of the box that moves (the "?")
+	repair float64 // seconds left before a torn box can be put on again
 }
 
 type stealthState struct {
@@ -78,6 +91,28 @@ type stealthState struct {
 	exT        float64 // seconds left of the big "!"
 	exMax      float64
 	boxBlown   float64 // seconds left of the "box blown" flash
+	boxTorn    int     // boxes torn off by the suspicion
+	grace      float64 // seconds left at the start in which nobody can detect him yet (he is in the open)
+	intro      float64 // seconds left of the MODO SIGILO plate (the game is stopped while it shows)
+	introAge   float64
+
+	// the soldiers (sthsoldier.go)
+	sold       []*sthSoldier
+	rng        *rand.Rand
+	seer       *sthSoldier // the soldier that has the player in his cone this frame
+	responder  *sthSoldier // who runs to the last warning
+	lastKnown  Vec         // the last known position of the player, shared on the radio
+	lastKnownT float64
+	hasKnown   bool
+	radioFree  float64 // game time before which no new position report is made
+	radioQ     []sthRadioLine
+	radios     int // lines said on the walkie-talkie (tests)
+	lastSay    string
+	bodyFree   float64
+	bodies     int // bodies found by the soldiers or reported
+	alerts     int // dispatches (a new alert or a new position in red)
+	hitSoldier int // blows given to a soldier
+	captures   int
 
 	// 2 players (-stealth2p, DEBUG): player 2's own state, who caused each detection, and the decoy noise
 	two      sthPlayer
@@ -85,7 +120,7 @@ type stealthState struct {
 	culprit  int    // who caused the last detection (0 / 1)
 	whistles [2]int // noises made by each player
 	cd       [2]float64
-	noiseT   float64 // seconds left of the noise that guards and officers walk to
+	noiseT   float64 // seconds left of the noise that the soldiers walk to
 	noisePos Vec
 	noiseAt  float64 // timer to send them again
 	noiseFx  float64 // seconds of the ring drawn where the noise fell
@@ -108,17 +143,22 @@ func (g *Game) stealthBegin() {
 	g.sth = stealthState{}
 }
 
-// startStealth: the single entry point of the mode (level index into levelDefs). The caller has frozen
-// the progress (DEBUG session or debug flag).
+// startStealth: the single entry point of the mode (level index into levelDefs). The caller has frozen the
+// progress (the selector: startStealthFromSelector; DEBUG session or debug flag).
 func (g *Game) startStealth(i int) {
 	g.startStealthN(i, false)
 }
 
-// startStealth2P: the same mode with two players (DEBUG menu row and -stealth2p): player 1 is the decoy,
-// player 2 sneaks past (stealth2p.go).
+// startStealth2P: the same mode with two players (DEBUG menu row and -stealth2p).
 func (g *Game) startStealth2P(i int) { g.startStealthN(i, true) }
 
-func (g *Game) startStealthN(i int, two bool) {
+func (g *Game) startStealthN(i int, two bool) { g.startStealthRun(i, two, false) }
+
+// startStealthRetry: the party is played again after a death or a capture (R, the retry of the defeat): the plate
+// of the mode is not shown again.
+func (g *Game) startStealthRetry(i int) { g.startStealthRun(i, g.stealth2, true) }
+
+func (g *Game) startStealthRun(i int, two, retry bool) {
 	g.stealth2Next = two
 	if i < 0 || i >= len(levelDefs) {
 		i = 0
@@ -127,35 +167,68 @@ func (g *Game) startStealthN(i int, two bool) {
 	g.loadLevel(i)
 	g.stealthLayer()
 	g.mode = ModePlay
+	g.sth.grace = sthGraceTime
+	if !retry {
+		g.sth.intro, g.sth.introAge = sthIntroTime, 0
+	}
 	if g.snd != nil {
 		g.snd.StartMusic()
 	}
 	if two {
-		g.say(fmt.Sprintf("SIGILO 2J: uno hace de señuelo (%s / %s), el otro pasa", actKeyName(0, actDance), actKeyName(1, actDance)))
+		g.say(fmt.Sprintf("SIGILO 2J: ¡cuidado con los soldados! %s / %s: ruido", actKeyName(0, actDance), actKeyName(1, actDance)))
 		return
 	}
 	g.say(fmt.Sprintf("SIGILO: que nadie te vea. %s = caja", actKeyName(0, actInteract)))
 }
 
-// stealthExit leaves the mode after the party: back to the DEBUG menu (or the main menu).
+// stealthExit leaves the mode after the party: back to the level selector (when it came from there), the DEBUG menu
+// or the main menu.
 func (g *Game) stealthExit() {
 	g.stealthNext, g.stealth2Next = false, false
+	fromSel := g.sthFrozen != nil
 	g.loadLevel(0) // stealthBegin puts the mode off
-	if g.debugAvail() {
+	switch {
+	case fromSel:
+		g.mode = ModeLevelSelect
+	case g.debugAvail():
 		g.mode = ModeDebug
-	} else {
+	default:
 		g.mode = ModeMenu
 	}
+}
+
+// stealthIntroTick: the plate of the mode stops the game (nothing moves, no clock) for sthIntroTime seconds; the
+// action key skips it. True while it is up. Esc / R still work (they go to the normal code).
+func (g *Game) stealthIntroTick(dt float64) bool {
+	s := &g.sth
+	if !g.stealth || s.intro <= 0 {
+		return false
+	}
+	if actBack.justKeys() || pauseStartPressed() || inpututil.IsKeyJustPressed(ebiten.KeyR) {
+		s.intro = 0
+		return false
+	}
+	s.intro -= dt
+	s.introAge += dt
+	if s.introAge >= sthIntroMin && (actInteract.just() || actConfirm.just() || inpututil.IsMouseButtonJustPressed(ebiten.MouseButtonLeft)) {
+		s.intro = 0
+	}
+	return s.intro > 0
 }
 
 // stealthDef: a copy of the level with a few short hedges more, placed on reachable free floor, away from
 // the start, the performers and the guards' routes (the original definition is not touched).
 func stealthDef(def *LevelDef) *LevelDef {
-	if propKinds["hedge"] == nil {
-		return def
-	}
 	cp := *def
-	cp.Props = append([]PropInst(nil), def.Props...)
+	cp.Props = nil
+	for _, in := range def.Props { // only the box and the knife: no traps, poison, clothes or hiding places
+		if !sthStripKind(propKinds[in.Kind]) && in.Kind != "closet" && in.Kind != "wardrobe" {
+			cp.Props = append(cp.Props, in)
+		}
+	}
+	if propKinds["hedge"] == nil {
+		return &cp
+	}
 	so := seatsOff // the hedges go first; the seats of seats.go are placed round them afterwards
 	seatsOff = true
 	tmp := buildLevel(&cp)
@@ -216,16 +289,41 @@ func stealthHedgeBlocks(def *LevelDef, pr *Prop) bool {
 	return foot.Has(def.Start.X, def.Start.Y)
 }
 
-// stealthLayer: what is done to the party once it is loaded: fewer guests, no random events.
+// sthStripKind: the props that the stealth mode takes away: traps, poison (bowl and flask), clothes and suits (items,
+// wardrobes) and every hiding place.
+func sthStripKind(k *PropKind) bool {
+	return k != nil && (k.Hide || k.Poison || k.Trap != "" || k.Item != "")
+}
+
+func sthStripProp(pr *Prop) bool {
+	return sthStripKind(pr.K) || pr.Name == "closet" || pr.Name == "wardrobe"
+}
+
+// sthGuestCount: guests of a stealth party (more with two players, as in the normal game).
+func sthGuestCount(two bool) int {
+	if two {
+		return sthGuests2P
+	}
+	return sthGuests
+}
+
+// stealthLayer: what is done to the party once it is loaded: fewer guests, no random events, no police, no
+// traps / poison / clothes / hiding places, and the five soldiers.
 func (g *Game) stealthLayer() {
-	g.twoExtra = 0 // no extra guests; one player only unless this is the 2 players stealth (wantTwoPlayers)
-	n := 0
+	g.twoExtra = 0 // the count of guests is set below (two players: sthGuests2P)
+	n, keep := 0, sthGuestCount(g.stealth2)
 	for _, gu := range g.guests {
 		if gu.perf != "" || gu.out() || gu.py != nil {
 			continue
 		}
-		if n++; n > sthGuests { // the extra ones (groups too) are gone, like in enforceGuestCap
+		if n++; n > keep { // the extra ones (groups too) are gone, like in enforceGuestCap
 			gu.gone = true
+		}
+	}
+	g.guards, g.cops = nil, nil // no police and no security guards: the soldiers (sthsoldier.go)
+	for _, pr := range g.lvl.Props {
+		if !pr.gone && sthStripProp(pr) { // whatever the level generator added after stealthDef
+			pr.gone = true
 		}
 	}
 	g.total = g.aliveCount()
@@ -236,29 +334,33 @@ func (g *Game) stealthLayer() {
 	}
 	const never = 1e9
 	g.arrivalT, g.slasherT, g.slot2.t, g.eventT, g.murderT, g.cheerT, g.streakT = never, never, never, never, never, never, never
+	g.sthSpawnSoldiers()
 }
 
 // ---- the cardboard box ---------------------------------------------------------------------------
 
+// stealthBoxed: wearing the box AND calm: with any alert the box does not work.
 func (g *Game) stealthBoxed(p *Player) bool {
-	return g.stealth && p != nil && g.sth.of(g.playerIndex(p)).box
+	return g.stealth && p != nil && g.sth.of(g.playerIndex(p)).box && g.sth.phase == sthCalm
 }
 
 // stealthInteract: E puts the box on or takes it off (before any other use of E).
 func (g *Game) stealthInteract(p *Player) bool {
-	if !g.stealth || p != g.p || p.hidden || p.dead || p.carrying != nil {
+	if !g.stealth || p == nil || p != g.p || p.hidden || p.dead || p.carrying != nil {
 		return false
 	}
 	s := &g.sth
 	sp := s.of(g.playerIndex(p))
 	switch {
 	case sp.box:
-		sp.box, sp.still = false, 0
+		sp.box, sp.still, sp.sus = false, 0, 0
 		g.say("Caja fuera")
-	case s.phase == sthRed:
-		g.say("¡Con la alerta no puedes esconderte!")
+	case s.phase != sthCalm:
+		g.say("¡Con la alerta la caja no sirve!")
+	case sp.repair > 0:
+		g.say("La caja está rota: espera un poco")
 	default:
-		sp.box, sp.still = true, 0
+		sp.box, sp.still, sp.sus = true, 0, 0
 		g.say("Caja puesta: nadie te ve")
 	}
 	return true
@@ -282,8 +384,10 @@ func (g *Game) stealthNoAttack() bool {
 
 // ---- detection and phases ------------------------------------------------------------------------
 
-// stealthSeen: somebody has the player inside their vision cone (same ranges as the normal game).
+// stealthSeen: somebody has the player inside their vision cone (guests: the same ranges as the normal game;
+// the soldiers see further). s.seer is the soldier that has him, if it is one.
 func (g *Game) stealthSeen(p *Player) bool {
+	g.sth.seer = nil
 	if g.cameraSees(p.pos) { // a security camera has him in its cone (camera.go)
 		return true
 	}
@@ -295,13 +399,9 @@ func (g *Game) stealthSeen(p *Player) bool {
 			return true
 		}
 	}
-	for _, gd := range g.guards {
-		if !gd.dead && g.sees(gd.pos, gd.dir, p.pos, guardRange, guardDot) {
-			return true
-		}
-	}
-	for _, c := range g.cops {
-		if !c.medic && c.state != cLeave && g.sees(c.pos, c.dir, p.pos, copRange, copDot) {
+	for _, sd := range g.sth.sold {
+		if g.sthSoldierSees(sd, p.pos) {
+			g.sth.seer = sd
 			return true
 		}
 	}
@@ -309,7 +409,7 @@ func (g *Game) stealthSeen(p *Player) bool {
 }
 
 // stealthBoxBusted: under the box nobody sees the player, but somebody can bump into him or he can be
-// standing still in front of an officer / a guard for too long.
+// standing still in front of a soldier for too long.
 func (g *Game) stealthBoxBusted(p *Player, dt float64) bool {
 	sp := g.sth.of(g.playerIndex(p))
 	bump := func(at Vec) bool { return dist(at, p.pos) < sthBoxBump }
@@ -319,25 +419,11 @@ func (g *Game) stealthBoxBusted(p *Player, dt float64) bool {
 		}
 	}
 	near := false
-	for _, gd := range g.guards {
-		if gd.dead {
-			continue
-		}
-		if bump(gd.pos) {
+	for _, sd := range g.sth.sold {
+		if bump(sd.pos) {
 			return true
 		}
-		if g.sees(gd.pos, gd.dir, p.pos, sthBoxNear, guardDot) {
-			near = true
-		}
-	}
-	for _, c := range g.cops {
-		if c.medic || c.state == cLeave {
-			continue
-		}
-		if bump(c.pos) {
-			return true
-		}
-		if g.sees(c.pos, c.dir, p.pos, sthBoxNear, copDot) {
+		if g.sees(sd.pos, sd.dir, p.pos, sthBoxNear, sthSoldDot) {
 			near = true
 		}
 	}
@@ -347,6 +433,45 @@ func (g *Game) stealthBoxBusted(p *Player, dt float64) bool {
 		sp.still = 0
 	}
 	return sp.still >= sthBoxStill
+}
+
+// stealthBoxSuspect: somebody who sees the box MOVE gets suspicious (the "?" over it fills); full, the box is torn
+// off and broken for a while. Standing still in the box is quiet (but see stealthBoxBusted).
+func (g *Game) stealthBoxSuspect(p *Player, sp *sthPlayer, dt float64) {
+	rate := 0.0
+	if p.moving {
+		for _, gu := range g.guests {
+			if gu.out() || gu.state == gSleep || gu.state == gLift || gu.state == gZombie {
+				continue
+			}
+			if g.sees(gu.pos, gu.dir, p.pos, sthSusRange, guestDot) {
+				rate = math.Max(rate, 1)
+			}
+		}
+		for _, sd := range g.sth.sold {
+			if g.sees(sd.pos, sd.dir, p.pos, sthSusRange*1.3, sthSoldDot) {
+				rate = math.Max(rate, 1.5)
+				if sd.mark == "" {
+					sd.mark, sd.markT = "?", 0.8
+				}
+			}
+		}
+	}
+	if rate > 0 {
+		sp.sus += dt / sthSusTime * rate
+	} else {
+		sp.sus = math.Max(0, sp.sus-dt*0.7)
+	}
+	if sp.sus >= 1 {
+		s := &g.sth
+		sp.box, sp.still, sp.sus, sp.repair = false, 0, 0, sthBoxRepair
+		s.boxBlown = 2.5
+		s.boxTorn++
+		if g.snd != nil {
+			g.snd.Play("thud")
+		}
+		g.say("¡Han visto que la caja se mueve! Te la quitan")
+	}
 }
 
 func (g *Game) updateStealth(dt float64) {
@@ -360,7 +485,12 @@ func (g *Game) updateStealth(dt float64) {
 	if s.boxBlown > 0 {
 		s.boxBlown -= dt
 	}
+	if s.grace > 0 {
+		s.grace -= dt
+	}
 	g.updateStealthNoise(dt)
+	g.updateSoldiers(dt)
+	g.sthDebugDemo()
 	if g.livePlayers() == 0 {
 		return
 	}
@@ -371,18 +501,12 @@ func (g *Game) updateStealth(dt float64) {
 	}
 	switch s.phase {
 	case sthRed:
-		s.t -= dt
-		if !g.playerCleared() {
-			g.wanted = math.Max(g.wanted, 45) // the police look for them non-stop
-		}
-		if s.t <= 0 {
-			s.phase, s.t = sthYellow, sthYellowTime
-			g.clearPlayer() // the chase is over: the officers go back to their search
+		if s.t -= dt; s.t <= 0 {
+			g.sthSetPhase(sthYellow, sthYellowTime)
 		}
 	case sthYellow:
-		s.t -= dt
-		if s.t <= 0 {
-			s.phase, s.t = sthCalm, 0
+		if s.t -= dt; s.t <= 0 {
+			g.sthSetPhase(sthCalm, 0)
 		}
 	}
 }
@@ -391,18 +515,31 @@ func (g *Game) updateStealth(dt float64) {
 func (g *Game) stealthWatch(p *Player, dt float64) {
 	s := &g.sth
 	sp := s.of(g.playerIndex(p))
+	if sp.repair > 0 {
+		sp.repair -= dt
+	}
 	switch {
-	case p.hidden: // in a bush: nobody sees him
+	case p.hidden: // (no hiding places in this mode; kept for a player placed in one by hand)
 		sp.meter = math.Max(0, sp.meter-dt*1.5)
-	case sp.box:
+	case g.stealthBoxed(p):
 		sp.meter = 0
 		if g.stealthBoxBusted(p, dt) {
 			s.boxBlown = 2.5
 			g.stealthDetectBy(p)
+		} else {
+			g.stealthBoxSuspect(p, sp, dt)
 		}
 	default:
-		if g.stealthSeen(p) {
-			sp.meter += dt / sthSeeTime
+		sp.sus = 0
+		if s.grace <= 0 && g.stealthSeen(p) {
+			k := dt / sthSeeTime
+			if s.phase != sthCalm {
+				k = dt / sthSeeAlert
+			}
+			if s.seer != nil && dist(s.seer.pos, p.pos) < 60 {
+				k *= 1.5
+			}
+			sp.meter += k
 		} else {
 			sp.meter = math.Max(0, sp.meter-dt*1.5)
 		}
@@ -412,8 +549,8 @@ func (g *Game) stealthWatch(p *Player, dt float64) {
 	}
 }
 
-// stealthDetect: the player was detected. First time (or from caution): the alert sound, the big "!",
-// the police are called. During the red phase it only starts the time again.
+// stealthDetect: the player was detected. First time (or from caution): the alert sound, the big "!", the soldiers
+// are warned. During the red phase it only starts the time again (and the soldiers get the new position).
 func (g *Game) stealthDetect() { g.stealthDetectBy(g.p) }
 
 // stealthDetectBy: player p was detected. The red alert is for both players; it remembers who caused it.
@@ -424,16 +561,24 @@ func (g *Game) stealthDetectBy(p *Player) {
 	s := &g.sth
 	i := g.playerIndex(p)
 	sp := s.of(i)
-	sp.meter = 0
+	sp.meter, sp.sus = 0, 0
 	if sp.box {
 		sp.box, sp.still = false, 0
 		s.boxBlown = 2.5
 	}
+	seer := s.seer
+	s.seer = nil
 	if s.phase == sthRed {
 		s.t = sthRedTime
+		if !s.hasKnown || dist(p.pos, s.lastKnown) > 70 {
+			g.sthShare(p.pos, seer, true)
+			g.sthDispatch(p.pos)
+		} else {
+			s.lastKnown, s.lastKnownT = p.pos, g.time
+		}
 		return
 	}
-	s.phase, s.t = sthRed, sthRedTime
+	g.sthSetPhase(sthRed, sthRedTime)
 	s.detections++
 	s.by[i]++
 	s.culprit = i
@@ -441,8 +586,8 @@ func (g *Game) stealthDetectBy(p *Player) {
 	g.stealthSound()
 	g.say("¡Te han visto!")
 	g.killPos = p.pos
-	g.raisePolice(p.pos, true)
-	g.withPlayer(p, func() { g.markPlayerWanted(70) })
+	g.sthShare(p.pos, seer, true)
+	g.sthDispatch(p.pos)
 }
 
 // stealthAlertSfx: the alert sting, synthesised like every sound of the game: three quick rising square
@@ -580,7 +725,7 @@ func (g *Game) stealthPhaseColor() color.RGBA {
 	return sthColCalm
 }
 
-// drawStealth: cones, the detection bar, the big "!" and the phase panel.
+// drawStealth: cones, the detection bar, the "?" of the box, the big "!", the soldiers' radio and the phase panel.
 func (g *Game) drawStealth(dst *ebiten.Image) {
 	if !g.stealth || g.mode != ModePlay || g.lvl == nil || g.p == nil {
 		return
@@ -590,23 +735,15 @@ func (g *Game) drawStealth(dst *ebiten.Image) {
 	if s.phase == sthRed {
 		alpha = 56
 	}
-	for _, gd := range g.guards {
-		if !gd.dead {
-			g.stealthCone(dst, gd.pos, gd.dir, guardRange, guardDot, rgba(0xff9628, alpha))
-		}
-	}
-	for _, c := range g.cops {
-		if !c.medic && c.state != cLeave {
-			g.stealthCone(dst, c.pos, c.dir, copRange, copDot, rgba(0x4696ff, alpha))
-		}
-	}
+	g.drawSoldierCones(dst, alpha)
 	sc := g.charSc
 	if sc <= 0 {
 		sc = 1
 	}
 	for i, p := range g.players() {
 		px, top := math.Round(g.wx(p.pos.X)), math.Round(g.wy(p.pos.Y))-44*sc
-		if m := s.of(i).meter; m > 0.02 && !p.dead { // how close he is to being detected
+		sp := s.of(i)
+		if m := sp.meter; m > 0.02 && !p.dead { // how close he is to being detected
 			bw := 24.0
 			fillRect(dst, px-bw/2-1, top-1, bw+2, 5, rgb(0x14102a))
 			c := sthColYellow
@@ -615,11 +752,23 @@ func (g *Game) drawStealth(dst *ebiten.Image) {
 			}
 			fillRect(dst, px-bw/2, top, math.Round(bw*math.Min(1, m)), 3, c)
 		}
+		if sp.box && sp.sus > 0.02 && !p.dead { // the box that moves: the "?" of the watchers fills up
+			c := sthColYellow
+			if sp.sus > 0.6 {
+				c = sthColRed
+			}
+			bw := 24.0
+			by := top - 4 + 4*sc
+			fillRect(dst, px-bw/2-1, by-1, bw+2, 5, rgb(0x14102a))
+			fillRect(dst, px-bw/2, by, math.Round(bw*math.Min(1, sp.sus)), 3, c)
+			g.bigText(dst, "?", px, by-24, c, rgb(0x14102a), 2)
+		}
 		if s.exT > 0 && i == s.culprit {
 			g.drawBigBang(dst, px, top-8, s)
 		}
 	}
 	g.drawStealthNoise(dst)
+	g.drawSoldierTalk(dst)
 	g.drawStealthHUD(dst)
 }
 
@@ -660,14 +809,14 @@ func (g *Game) drawStealthHUD(dst *ebiten.Image) {
 	}
 	switch s.phase {
 	case sthRed:
-		label, sub = "ALERTA", "Los polis te buscan sin parar"
+		label, sub = "ALERTA", "Los soldados te buscan sin parar"
 		if g.stealth2 {
 			sub = g.stealthCulpritText()
 		}
 	case sthYellow:
 		label, sub = "PRECAUCIÓN", "Siguen buscando: no te dejes ver"
 	default:
-		if s.box {
+		if s.box || (g.stealth2 && s.two.box) {
 			sub = fmt.Sprintf("CAJA PUESTA · %s: quitarla", actKeyName(0, actInteract))
 			if g.stealth2 {
 				sub = fmt.Sprintf("%s: caja (puesta) · %s o %s: ruido", actKeyName(0, actInteract), actKeyName(0, actDance), actKeyName(1, actDance))
@@ -689,32 +838,89 @@ func (g *Game) drawStealthHUD(dst *ebiten.Image) {
 	}
 }
 
+// drawStealthBanner: the plate "MODO SIGILO" at the start of the party (the game is stopped): the title, the goal and how
+// to skip it. Whole scales, centred with the same measure it is drawn with.
+func (g *Game) drawStealthBanner(dst *ebiten.Image) {
+	s := &g.sth
+	if !g.stealth || g.mode != ModePlay || s.intro <= 0 {
+		return
+	}
+	const y0, h = 160.0, 220.0
+	fillRect(dst, 0, y0, screenW, h, rgba(0x04060a, 225))
+	fillRect(dst, 0, y0, screenW, 3, rgb(0x8ab04a))
+	fillRect(dst, 0, y0+h-3, screenW, 3, rgb(0x8ab04a))
+	g.bigText(dst, "MODO SIGILO", screenW/2, y0+26, rgb(0xd8f08a), rgb(0x1c2a10), 5)
+	goal := "Acaba con todos sin que te vean"
+	g.drawTextC(dst, goal, screenW/2, y0+104, rgb(0xf4f0e0), 2)
+	g.drawTextC(dst, "5 soldados vigilan: solo tienes la caja y el cuchillo", screenW/2, y0+140, rgb(0xb8d090), 1.5)
+	hint := fmt.Sprintf("%s: continuar", actKeyName(0, actInteract))
+	if s.introAge < sthIntroMin {
+		hint = " "
+	}
+	g.drawTextC(dst, hint, screenW/2, y0+180, rgb(0xa8a0c8), 1)
+	fillRect(dst, 16, y0+h-8, math.Round((screenW-32)*clampF(s.intro/sthIntroTime, 0, 1)), 2, rgb(0x6a8a3a))
+}
+
 // strings of the mode in English (added to the dictionary of tr(); lang_data.go stays untouched)
 func init() {
 	for es, en := range map[string]string{
-		"EN SIGILO":                                        "STEALTH",
-		"ALERTA":                                           "ALERT",
-		"PRECAUCIÓN":                                       "CAUTION",
-		"%s: ponerte la caja":                              "%s: put the box on",
-		"CAJA PUESTA · %s: quitarla":                       "BOX ON · %s: take it off",
-		"SIGILO: que nadie te vea. %s = caja":              "STEALTH: stay unseen. %s = box",
-		"Quita la caja para atacar (%s)":                   "Take the box off to attack (%s)",
-		"Los polis te buscan sin parar":                    "The cops keep looking for you",
-		"Siguen buscando: no te dejes ver":                 "They still search: stay unseen",
-		"Caja puesta: nadie te ve":                         "Box on: nobody sees you",
-		"Caja fuera":                                       "Box off",
-		"¡Con la alerta no puedes esconderte!":             "No hiding during the alert!",
-		"¡Te han visto!":                                   "You were seen!",
-		"SIN SER VISTO":                                    "UNSEEN",
-		"Modo sigilo":                                      "Stealth mode",
-		"Fantasma perfecto: nadie te detectó":              "Perfect ghost: nobody spotted you",
-		"Fiesta limpia, pero te detectaron:":               "Clean party, but you were spotted:",
-		"ENTER: salir del modo sigilo":                     "ENTER: leave the stealth mode",
-		stealthMenuLabel:                                   "STEALTH mode: win unseen (cardboard box)",
-		"Policía con memoria (el testigo asustado delata)": "Police with memory (a scared witness tells on you)",
+		"EN SIGILO":                           "STEALTH",
+		"ALERTA":                              "ALERT",
+		"PRECAUCIÓN":                          "CAUTION",
+		"%s: ponerte la caja":                 "%s: put the box on",
+		"CAJA PUESTA · %s: quitarla":          "BOX ON · %s: take it off",
+		"SIGILO: que nadie te vea. %s = caja": "STEALTH: stay unseen. %s = box",
+		"SIGILO 2J: ¡cuidado con los soldados! %s / %s: ruido":  "STEALTH 2P: watch the soldiers! %s / %s: noise",
+		"Quita la caja para atacar (%s)":                        "Take the box off to attack (%s)",
+		"Los soldados te buscan sin parar":                      "The soldiers keep looking for you",
+		"Siguen buscando: no te dejes ver":                      "They still search: stay unseen",
+		"Caja puesta: nadie te ve":                              "Box on: nobody sees you",
+		"Caja fuera":                                            "Box off",
+		"¡Con la alerta la caja no sirve!":                      "The box is useless during an alert!",
+		"La caja está rota: espera un poco":                     "The box is torn: wait a little",
+		"¡Han visto que la caja se mueve! Te la quitan":         "They saw the box move! It is torn off",
+		"¡Te han visto!":                                        "You were seen!",
+		"SIN SER VISTO":                                         "UNSEEN",
+		"Modo sigilo":                                           "Stealth mode",
+		"Fantasma perfecto: nadie te detectó":                   "Perfect ghost: nobody spotted you",
+		"Fiesta limpia, pero te detectaron:":                    "Clean party, but you were spotted:",
+		"ENTER: salir del modo sigilo":                          "ENTER: leave the stealth mode",
+		stealthMenuLabel:                                        "STEALTH mode: win unseen (cardboard box)",
+		"MODO SIGILO":                                           "STEALTH MODE",
+		"Acaba con todos sin que te vean":                       "Take everyone out without being seen",
+		"5 soldados vigilan: solo tienes la caja y el cuchillo": "5 soldiers on watch: you only have the box and the knife",
+		"%s: continuar":                                         "%s: continue",
+		"Los soldados son inmunes: ¡el golpe ha hecho ruido!":   "Soldiers are immune: the blow made noise!",
+		"Los soldados te han capturado":                         "The soldiers captured you",
+		"¡Última posición: zona norte!":                         "Last position: north zone!",
+		"¡Última posición: zona sur!":                           "Last position: south zone!",
+		"¡Última posición: zona este!":                          "Last position: east zone!",
+		"¡Última posición: zona oeste!":                         "Last position: west zone!",
+		"¡Última posición: zona centro!":                        "Last position: centre zone!",
+		"Recibido, cambio.":                                     "Copy that, over.",
+		"Cuerpo localizado, cambio.":                            "Body located, over.",
+		"Lo hemos perdido. Ojo abierto, cambio.":                "We lost him. Eyes open, over.",
+		"Policía con memoria (el testigo asustado delata)":      "Police with memory (a scared witness tells on you)",
+		"Zona despejada. A los puestos.":                        "Area clear. Back to posts.",
 	} {
 		if _, ok := langDataEN[es]; !ok {
 			langDataEN[es] = en
 		}
+	}
+}
+
+// dbgSthDemo: -sthdemo N (debug, captures): 1 = the player is detected at 1 s (alert, radio, soldiers running);
+// 2 = box on and half full "?" (the suspicion of a box that moves).
+var dbgSthDemo int
+
+func (g *Game) sthDebugDemo() {
+	s := &g.sth
+	switch {
+	case dbgSthDemo == 1 && g.time > 1 && s.detections == 0:
+		s.grace = 0
+		g.stealthDetect()
+	case dbgSthDemo == 2:
+		s.grace = 0
+		s.box, s.sus = true, 0.55
 	}
 }

@@ -90,9 +90,12 @@ func TestHellDumpBackground(t *testing.T) {
 }
 
 // hellGame: the shared game with EL INFIERNO loaded (1 player), everything put back when the test ends.
-func hellGame(t *testing.T) *Game {
+func hellGame(t *testing.T) *Game { return hellGameN(t, false) }
+
+// hellGameN: the same for one player (false) or two (true: Satan and Satanasa).
+func hellGameN(t *testing.T, two bool) *Game {
 	t.Helper()
-	g := layerGame(t, false)
+	g := layerGame(t, two)
 	pinSession(t, g, 11)
 	pinDice(t, 11)
 	prevSnd, prevProg, prevFl, prevPend := g.snd, progressFrozen, hellForceListed, hellDbgPending
@@ -245,12 +248,17 @@ func TestHellFinalAnimationEndsInGoldMenu(t *testing.T) {
 	if h.phase != hpDying {
 		t.Fatal("not dying")
 	}
-	frames := 0
-	for ; g.mode == ModePlay && frames < 60*80; frames++ {
+	frames, animFrames := 0, 0
+	for ; g.mode == ModePlay && frames < 60*100; frames++ {
 		g.time += 1.0 / 60
+		hellCodeEnter(g)
 		g.updateHell(1.0 / 60)
+		if animFrames == 0 && g.hell != nil && g.hell.phase == hpEnd && g.hell.end.stage >= hesCode {
+			animFrames = frames // the ANIMATION ends where the card of the code begins (the cards wait for ENTER)
+		}
 	}
-	secs := float64(frames) / 60
+	navFake = nil
+	secs := float64(animFrames) / 60
 	if g.mode != ModeMenu {
 		t.Fatalf("the animation did not end in the menu after %.1f s (mode %d)", secs, g.mode)
 	}
@@ -308,8 +316,8 @@ func TestHellCountsForNothing(t *testing.T) {
 			t.Fatal("hell must not be one of the normal levels")
 		}
 	}
-	if len(trophyList) != 71 {
-		t.Errorf("the trophies are %d, hell must not add any (71)", len(trophyList))
+	if len(trophyList) != 78 || trophyMainTotal() != 70 {
+		t.Errorf("the trophies are %d (%d counting), hell must not add any (78 / 70)", len(trophyList), trophyMainTotal())
 	}
 }
 
@@ -364,8 +372,8 @@ func TestHellRowInTheList(t *testing.T) {
 	pm := twoPlayerMode
 	twoPlayerMode = true
 	t.Cleanup(func() { twoPlayerMode = pm })
-	if g.hellRow(shown) != -1 {
-		t.Fatal("hell must not be offered to two players")
+	if g.hellRow(shown) < 0 { // two players play hell too (hell_2p.go)
+		t.Fatal("hell must be offered to two players as well")
 	}
 	if g.listRows(shown) > levelRowsPerCol*3 {
 		t.Fatalf("the list needs %d rows: it only has room for %d", g.listRows(shown), levelRowsPerCol*3)

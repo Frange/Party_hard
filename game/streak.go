@@ -65,6 +65,7 @@ func (g *Game) streakKill(i int) {
 	}
 	r.streakN[i]++
 	r.streakBest[i] = maxI(r.streakBest[i], r.streakN[i])
+	g.recStreakKill(i) // the records of the career and of the party (records_core.go)
 }
 
 // streakApply: the kill value v (after the chain) with the streak multiplier of the player who just killed.

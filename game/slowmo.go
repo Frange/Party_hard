@@ -88,7 +88,7 @@ func (g *Game) slowTick() {
 	s.t += 1.0 / 60
 	if s.t >= slowTotal {
 		s.active = false
-		if g.aliveCount() == 0 {
+		if g.aliveCount() == 0 || g.mazeDone() { // (the maze is won with the DJ, not with the last guest)
 			g.completeLevel()
 		}
 	}

@@ -214,6 +214,7 @@ func (g *Game) rocketFadeAndHint(dst *ebiten.Image, in *interState) {
 	if t > rkFade {
 		fillRect(dst, 0, 0, screenW, screenH, rgba(0x000000, uint8(255*math.Min(1, (t-rkFade)/(rocketLen-rkFade)))))
 	}
+	g.murfxInterTip(dst, in) // Murrey's advice about the party this trip goes to (murfx_tips.go)
 	g.drawTextC(dst, rocketSkipHint(), 480, 524, rgba(0x8a86a0, 170), 1)
 }
 

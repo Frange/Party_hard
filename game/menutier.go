@@ -112,6 +112,17 @@ func menuModeName(tier int) string {
 // the bed (y 250) and clear of the 2P speech bubbles (x 700+ and x < 400, y 200-300) and of the menu message (y 262).
 const menuModeNameX, menuModeNameY = 518.0, 228.0
 
+// menuModeAxis: the vertical axis the name of the mode, its slogan and the menu message hang from (all three centred on
+// it, so they read as one block): the middle of the window over the one bed, the middle of the two beds in 2 players
+// (v1.9.2: the slogan used to hang from x=640 and the name from 518, so the block looked off-centre).
+func menuModeAxis(two bool) float64 {
+	if !two {
+		return menuModeNameX
+	}
+	b := menuBedsX(true)
+	return float64(int((b[0][0] + b[1][1]) / 2))
+}
+
 // parseMenuMode: the value of -menumode (normal|bronce|plata|oro, also bronze/silver/gold/0..3) as a tier.
 func parseMenuMode(s string) (int, bool) {
 	switch strings.ToLower(strings.TrimSpace(s)) {

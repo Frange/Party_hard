@@ -112,14 +112,15 @@ func TestInterludesAfterLevels5And10(t *testing.T) {
 	g := testGame()
 	// v1.7.0 order (campaignOrder): the car after the 5th row (the CIRCUITO DE NASHCAR), the boat after the 10th (LAS
 	// VEGAS)
-	circ, vegas := campaignIdx("circuit"), campaignIdx("casino")
-	if k, ok := g.interludeAfter(circ); !ok || k != interCar {
-		t.Error("after the circuit (5th row) there must be the car interlude")
+	// (v1.9.205: TODOS CONTRA TI is the 5th row, the circuit the 6th, the BANCO the 10th and LAS VEGAS the 11th)
+	hunt, bank := campaignIdx(huntedIcon), campaignIdx("neon")
+	if k, ok := g.interludeAfter(hunt); !ok || k != interCar {
+		t.Error("after TODOS CONTRA TI (5th row) there must be the car interlude")
 	}
-	if k, ok := g.interludeAfter(vegas); !ok || k != interBoat {
-		t.Error("after LAS VEGAS (10th row of the list) there must be the boat interlude")
+	if k, ok := g.interludeAfter(bank); !ok || k != interBoat {
+		t.Error("after the BANCO (10th row of the list) there must be the boat interlude")
 	}
-	if p := interludePlaces(interCar); p[0] != campaignIdx("house") || p[4] != circ {
+	if p := interludePlaces(interCar); p[0] != campaignIdx("house") || p[4] != hunt {
 		t.Errorf("the car remembers %v, want the first five rows", p)
 	}
 	for _, i := range []int{0, 3, 4, 5, 6, 8, 9, 10, 20} {
@@ -129,10 +130,10 @@ func TestInterludesAfterLevels5And10(t *testing.T) {
 	}
 	g.markSeen("seen_interlude5")
 	g.markSeen("seen_interlude10")
-	if _, ok := g.interludeAfter(circ); ok {
+	if _, ok := g.interludeAfter(hunt); ok {
 		t.Error("the first interlude shows again")
 	}
-	if _, ok := g.interludeAfter(vegas); ok {
+	if _, ok := g.interludeAfter(bank); ok {
 		t.Error("the second interlude shows again")
 	}
 }

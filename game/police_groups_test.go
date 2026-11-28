@@ -116,6 +116,10 @@ func TestPoliceGroupsSearchHarder(t *testing.T) {
 // playGame: a real party loaded headless, in play, the player untouchable.
 func playGame(t *testing.T, level int, seed int64) *Game {
 	t.Helper()
+	// plain party: the campaign boss (protected DJ, clean arena) is not what these tests watch; put back at the end
+	prevBoss := bossCampaignOn
+	bossCampaignOn = false
+	t.Cleanup(func() { bossCampaignOn = prevBoss })
 	g := layerGame(t, false)
 	// the audit game is shared by many tests: give back what this one changes
 	god, rng := g.god, g.rng

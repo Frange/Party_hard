@@ -357,6 +357,34 @@ func buildTextSrcs() []*textSrc {
 			}
 			venueLines[g] = ls
 		}})
+	// BATTLE ROYAL: what the ten guests shout at the player who hides in a corner (royale_hide.go)
+	out = append(out, &textSrc{file: "locales.json", section: "gallina_battle_royal", max: textBubbleRunes,
+		help: "Lo que gritan los invitados del BATTLE ROYAL al jugador que se esconde en una esquina (salen 3 de los 10 que van a por él).",
+		desc: func(g string) string { return "Gritos contra el que se esconde («gallina»)." },
+		get: func() map[string][]string {
+			ls := make([]string, len(royHideLines))
+			for i, l := range royHideLines {
+				ls[i] = l.es
+			}
+			return map[string][]string{"gritos": ls}
+		},
+		set: func(g string, ps []phrase) {
+			if g != "gritos" || len(ps) == 0 {
+				return
+			}
+			ls := make([]venueLine, len(ps))
+			for i, p := range ps {
+				en := p.en
+				if en == "" {
+					en = langDataEN[p.es]
+				}
+				if en == "" {
+					en = p.es
+				}
+				ls[i] = venueLine{p.es, en}
+			}
+			royHideLines = ls
+		}})
 	for _, sec := range []struct {
 		name, help string
 		m          *map[string][]string

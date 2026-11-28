@@ -536,71 +536,89 @@ func TestBedroomDecorLayout(t *testing.T) {
 	snapshotLang(t)
 	snapshotGlobals(t)
 	g := animGame(t)
-	for _, two := range []bool{false, true} {
-		twoPlayerMode = two
-		for _, lang := range []string{"es", "en"} {
-			uiLang = lang
-			var ui []decRect
-			list := g.menuList()
-			for i, id := range list {
-				y := menuRowY(i, len(list))
-				w := g.textW(menuLabel(id), 2.2) + 24
-				if id == menuPlayers {
-					w = 190
+	// the menu must not depend on what an earlier test left in the shared game: the DEBUG row (it adds a tenth row and moves
+	// JUGADORES down onto the radiator) is pinned here, on and off, and restored at the end (found with -shuffle)
+	oDbg, oKon, oForce := g.debugMenu, g.konamiOn, debugFlagForce
+	t.Cleanup(func() { g.debugMenu, g.konamiOn, debugFlagForce = oDbg, oKon, oForce })
+	g.konamiOn, debugFlagForce = false, -1
+	for _, dbg := range []bool{false, true} {
+		g.debugMenu = dbg
+		for _, two := range []bool{false, true} {
+			twoPlayerMode = two
+			for _, lang := range []string{"es", "en"} {
+				uiLang = lang
+				var ui []decRect
+				list := g.menuList()
+				for i, id := range list {
+					y := menuRowY(i, len(list))
+					w := g.textW(menuLabel(id), 2.2) + 24
+					if id == menuPlayers {
+						w = 190
+					}
+					ui = append(ui, decRect{"fila " + menuLabel(id), 110, y, w, 22})
 				}
-				ui = append(ui, decRect{"fila " + menuLabel(id), 110, y, w, 22})
-			}
-			ui = append(ui,
-				decRect{"logo", 90, 0, 150, 112}, decRect{"titulo de modo", 110, 124, 150, 14},
-				decRect{"vitrina", caseX, caseY, caseW, caseH},
-				decRect{"HUD", 812, 16, 132, 70},
-				decRect{"icono Murrey", 774, 332, 170, 150},
-				decRect{"version", 640, 494, 310, 40},
-				decRect{"nombre del modo", 440, 224, 160, 14}, decRect{"lema", 470, 246, 340, 10})
-			var beds []decRect
-			if two {
-				for _, b := range menuBedsX(true) {
-					beds = append(beds, decRect{"cama", b[0] - 16, 250, b[1] - b[0] + 30, 212})
+				ui = append(ui,
+					decRect{"logo", 90, 0, 150, 112}, decRect{"titulo de modo", 110, 124, 150, 14},
+					decRect{"vitrina", caseX, caseY, caseW, caseH},
+					decRect{"HUD", 812, 16, 132, 70},
+					decRect{"icono Murrey", 774, 332, 170, 150},
+					decRect{"version", 640, 494, 310, 40},
+					decRect{"nombre del modo", 440, 224, 160, 14}, decRect{"lema", 470, 246, 340, 10})
+				var beds []decRect
+				if two {
+					for _, b := range menuBedsX(true) {
+						beds = append(beds, decRect{"cama", b[0] - 16, 250, b[1] - b[0] + 30, 212})
+					}
+					beds = append(beds, decRect{"mesa", bedSideTableX0 + menuBedShiftX, 304, 56, 120})
+				} else {
+					beds = append(beds, decRect{"cama", 320, 250, 400, 212}, decRect{"mesilla", 280, 304, 40, 100})
 				}
-				beds = append(beds, decRect{"mesa", bedSideTableX0 + menuBedShiftX, 304, 56, 120})
-			} else {
-				beds = append(beds, decRect{"cama", 320, 250, 400, 212}, decRect{"mesilla", 280, 304, 40, 100})
-			}
-			for _, b := range bedDecorBoxes(two, 0) {
-				d := decRect{b.name, b.x, b.y, b.w, b.h}
-				if d.x < 16 || d.y < 0 || d.x+d.w > screenW-16 || d.y+d.h > screenH-16 {
-					t.Errorf("two=%v %s: %s leaves the 16 px margin", two, lang, b.name)
+				boxes := bedDecorBoxes(two, 0)
+				if dbg { // with the DEBUG row the radiator is not drawn (bedDecorBack): JUGADORES sits right over it
+					kept := boxes[:0:0]
+					for _, b := range boxes {
+						if b.name != decRadiator.name {
+							kept = append(kept, b)
+						}
+					}
+					boxes = kept
 				}
-				for _, u := range ui {
-					if gap := rectsGap(d, u); gap < 12 {
-						t.Errorf("two=%v %s: %s is %.0f px from %s (needs 12)", two, lang, b.name, gap, u.name)
+				for _, b := range boxes {
+					d := decRect{b.name, b.x, b.y, b.w, b.h}
+					if d.x < 16 || d.y < 0 || d.x+d.w > screenW-16 || d.y+d.h > screenH-16 {
+						t.Errorf("two=%v %s: %s leaves the 16 px margin", two, lang, b.name)
+					}
+					for _, u := range ui {
+						if gap := rectsGap(d, u); gap < 12 {
+							t.Errorf("two=%v %s: %s is %.0f px from %s (needs 12)", two, lang, b.name, gap, u.name)
+						}
+					}
+					for _, bd := range beds {
+						if gap := rectsGap(d, bd); gap < 4 {
+							t.Errorf("two=%v %s: %s is %.0f px from %s (needs 4)", two, lang, b.name, gap, bd.name)
+						}
 					}
 				}
-				for _, bd := range beds {
-					if gap := rectsGap(d, bd); gap < 4 {
-						t.Errorf("two=%v %s: %s is %.0f px from %s (needs 4)", two, lang, b.name, gap, bd.name)
-					}
-				}
-			}
-			// decor against decor: 4 px (the lamp's cord and the bracket are part of their pieces)
-			bx := bedDecorBoxes(two, 0)
-			for i := range bx {
-				for j := i + 1; j < len(bx); j++ {
-					a, b := bx[i], bx[j]
-					if (a.name == "estante" || b.name == "estante") || (a.name == "lampara colgante" || b.name == "lampara colgante") {
-						continue // the shelf carries the console, the pad, the TV and the lamp; the pendant lamp hangs in front of the wall over the window
-					}
-					if gap := rectsGap(decRect{a.name, a.x, a.y, a.w, a.h}, decRect{b.name, b.x, b.y, b.w, b.h}); gap < 4 {
-						t.Errorf("two=%v: %s and %s are %.0f px apart", two, a.name, b.name, gap)
+				// decor against decor: 4 px (the lamp's cord and the bracket are part of their pieces)
+				bx := boxes
+				for i := range bx {
+					for j := i + 1; j < len(bx); j++ {
+						a, b := bx[i], bx[j]
+						if (a.name == "estante" || b.name == "estante") || (a.name == "lampara colgante" || b.name == "lampara colgante") {
+							continue // the shelf carries the console, the pad, the TV and the lamp; the pendant lamp hangs in front of the wall over the window
+						}
+						if gap := rectsGap(decRect{a.name, a.x, a.y, a.w, a.h}, decRect{b.name, b.x, b.y, b.w, b.h}); gap < 4 {
+							t.Errorf("two=%v: %s and %s are %.0f px apart", two, a.name, b.name, gap)
+						}
 					}
 				}
 			}
 		}
-	}
-	// the rug leaves when the beds slide down a lot (DEBUG row)
-	for _, b := range bedDecorBoxes(true, 36) {
-		if b.name == "alfombra" {
-			t.Error("the rug stays under the beds that slid down")
+		// the rug leaves when the beds slide down a lot (DEBUG row)
+		for _, b := range bedDecorBoxes(true, 36) {
+			if b.name == "alfombra" {
+				t.Error("the rug stays under the beds that slid down")
+			}
 		}
 	}
 }

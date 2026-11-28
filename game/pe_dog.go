@@ -32,7 +32,7 @@ const (
 	dogKillPts = 5
 )
 
-var dogNoIcons = map[string]bool{"boat": true, "hockey": true, "station": true}
+var dogNoIcons = map[string]bool{"boat": true, "hockey": true, "station": true, "maze": true, wallyIcon: true, royaleIcon: true, huntedIcon: true} // (the maze: corridors of 32 px, no room for a stray dog)
 
 var dogBarks = pevTexts("¡Guau!", "¡Guau, guau!", "¡Arf, arf!", "Grrr... ¡mío!", "¡Rrrguau!", "¡Guau! ¿Qué es eso?")
 var dogDeadLine = pevTexts("El perro callejero ya no ladrará más")[0]

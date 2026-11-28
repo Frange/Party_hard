@@ -491,7 +491,7 @@ func buildLevel(def *LevelDef) *Level {
 		}
 	}
 	l := buildLevelRaw(def)
-	if isHellDef(def) {
+	if isHellDef(def) || def.Title == royaleTitle {
 		return l // no tables, seats, bull or roadworks in hell (hell.go)
 	}
 	l.addTables()

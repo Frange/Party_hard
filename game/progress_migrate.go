@@ -54,7 +54,7 @@ import "fmt"
 // ---------------------------------------------------------------------------
 
 const (
-	campaignRev      = 7  // v1.7.0: 28 parties, three retired, the list in the order of campaignOrder (Unlocked = open rows)
+	campaignRev      = 10 // v1.9.205: TODOS CONTRA TI moved from row 26 to row 5 (rows 5..25 one down, no index changes). rev 9 (v1.9.3): 29 parties, three retired (the LABERINTONTO inserted at mazeIdx); rev 7 = the list in the order of campaignOrder (Unlocked = open rows)
 	rev6CampaignN    = 28 // rev 6: parties (two retired: 10 and 14)
 	oldCampaignN     = 21 // rev 0: parties before the three new ones
 	oldStationIdx    = 20 // rev 0: index of the space station
@@ -116,6 +116,18 @@ func migrateProgressTo(p *Progress, rev int) {
 	if p.CampaignRev < 7 && rev >= 7 {
 		migrateRev7(p)
 		p.CampaignRev = 7
+	}
+	if p.CampaignRev < 8 && rev >= 8 {
+		migrateRev8(p)
+		p.CampaignRev = 8
+	}
+	if p.CampaignRev < 9 && rev >= 9 {
+		migrateRev9(p)
+		p.CampaignRev = 9
+	}
+	if p.CampaignRev < 10 && rev >= 10 {
+		migrateRev10(p)
+		p.CampaignRev = 10
 	}
 }
 
@@ -224,6 +236,29 @@ func migrateRev7(p *Progress) {
 	p.Unlocked = open
 }
 
+// Rev 7 -> 8 (v1.9.3): the LABERINTONTO is inserted at mazeIdx (27), right before the space station, and in the LIST between
+// the FIESTA EN LA AZOTEA and the BARCO PIRATA (campaignOrder). Only the station changes its index (27 -> 28): its won_27 moves to
+// won_28; every other won_N, medal (by icon), album card and trophy stays. The open rows: whoever had passed the FIESTA EN LA AZOTEA
+// (the BARCO PIRATA or later was open) keeps everything that was open and the maze opens too (not won); whoever had not
+// keeps exactly what was open (the maze is the next one after the AZOTEA). Nobody loses a party, nobody gets a win.
+const (
+	rev7CampaignN = 28 // rev 7: parties (the station is the last, index 27)
+	rev8MazeRow   = 20 // the row (0 based) of the LABERINTONTO in the list
+	rev8Rows      = 26 // rows of the list now (25 + the maze)
+)
+
+// migrateRev8: 28 parties -> 29 (the LABERINTONTO inserted at mazeIdx).
+func migrateRev8(p *Progress) {
+	if !campaignCustom && p.Unlocked > rev8MazeRow {
+		p.Unlocked = minI(p.Unlocked+1, rev8Rows)
+	}
+	if p.Stats != nil {
+		for i := rev7CampaignN - 1; i >= mazeIdx; i-- { // from the end, so nothing is overwritten
+			moveStat(p.Stats, fmt.Sprintf("won_%d", i), fmt.Sprintf("won_%d", i+1))
+		}
+	}
+}
+
 // moveStat renames a stat (a zero or a missing value just disappears from the old name).
 func moveStat(st map[string]int, from, to string) {
 	v, ok := st[from]
@@ -235,3 +270,49 @@ func moveStat(st map[string]int, from, to string) {
 		st[to] = v
 	}
 }
+
+// Rev 9 -> 10 (v1.9.205): TODOS CONTRA TI moves from row 26 of the list to row 5, and the rows 5..25 move one place down (the
+// rows from 27 on do not change). NO party changes its index, so won_N, the editor keys, the medals (by icon), the album and the
+// trophies stay exactly as they were; only Unlocked (open ROWS) changes. A row that was open stays open (the party that was at
+// old row o is at the new row rev10NewRow(o)) and the new row 5 opens when the row before it (row 4) is open, which is the
+// case whenever the old save had 5 or more rows open ("they find it open when they reach the row before"): a save with fewer than
+// 5 rows open keeps them and meets TODOS CONTRA TI as soon as it beats the 4th row. Nobody loses a party, nobody gets a win.
+const (
+	rev10HuntedRow = 4  // the row (0 based) of TODOS CONTRA TI now
+	rev10OldHunted = 25 // ...and before (0 based)
+)
+
+// rev10NewRow: where the party that was at old row o is now.
+func rev10NewRow(o int) int {
+	switch {
+	case o == rev10OldHunted:
+		return rev10HuntedRow
+	case o >= rev10HuntedRow && o < rev10OldHunted:
+		return o + 1
+	}
+	return o
+}
+
+func migrateRev10(p *Progress) {
+	if campaignCustom || p.Unlocked < 1 {
+		return
+	}
+	open := p.Unlocked
+	if open > rev10HuntedRow { // the old row 5 (circuit) or any later one was open: the hunt (row 5) is open too
+		if open > rev10OldHunted { // everything up to the old hunt was open: the same rows stay open
+			open = p.Unlocked
+		} else {
+			open = p.Unlocked + 1
+		}
+	}
+	p.Unlocked = minI(open, rev9Rows)
+}
+
+// bonusWon: the campaign party with that icon ("hunted", "wally", "royale", ...) has been won at least once (won_N of its index).
+func (g *Game) bonusWon(icon string) bool {
+	i := campaignIdx(icon)
+	return i >= 0 && g.progress.Stats[fmt.Sprintf("won_%d", i)] > 0
+}
+
+// huntedWon: TODOS CONTRA TI has been won at least once (the key that unlocks the ambient blood, to be done by another agent).
+func (g *Game) huntedWon() bool { return g.bonusWon(huntedIcon) }

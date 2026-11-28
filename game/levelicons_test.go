@@ -14,8 +14,8 @@ func TestEveryListedPartyHasAPictureIcon(t *testing.T) {
 			icons = append(icons, e.icon)
 		}
 	}
-	if len(icons) != 27 { // v1.7.0: the funfair was retired (25 parties)
-		t.Fatalf("%d icons in the list (25 parties + island + random expected)", len(icons))
+	if len(icons) != 31 { // v1.7.0: the funfair was retired (25 parties); v1.9.3: + the LABERINTONTO (26)
+		t.Fatalf("%d icons in the list (29 parties + island + random expected)", len(icons))
 	}
 	seen := map[string]bool{}
 	for _, ic := range icons {

@@ -398,3 +398,22 @@ func TestEndingsWithFrozenProgressWriteNothing(t *testing.T) {
 		t.Fatal("the endings wrote a progress.json while frozen")
 	}
 }
+
+// the plain ending's credits (rows + the disclaimer + the technology/licence line) roll fully into view before the stage ends.
+func TestPlainCreditsReachTheLegalLines(t *testing.T) {
+	h := 0.0
+	for _, r := range endCreditRows(false) {
+		switch {
+		case r[0] == "":
+			h += 28
+		case r[1] == "Fiesta Nocturna":
+			h += 98
+		default:
+			h += 38
+		}
+	}
+	reach := endCreditSpeed(false) * endLenFor(endCredits, false)
+	if bottom := 560 + h - reach + 16 + 56 + 28; bottom > 484 { // the second paragraph (two lines) ends 16 px above the strip at 500
+		t.Errorf("the legal lines of the credits end at y=%.0f when the stage ends (want <= 484)", bottom)
+	}
+}

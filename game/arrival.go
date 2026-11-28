@@ -623,6 +623,7 @@ func (g *Game) drawArrival(dst *ebiten.Image, e *endState) {
 		fillRect(dst, math.Round(480-w/2), 436, w, 44, rgba(0x000000, uint8(170*al)))
 		g.drawTextC(dst, flight, 480, 446, rgba(0xf4f0ff, uint8(255*al)), 2)
 	}
+	g.murfxArrivalTip(dst, t) // Murrey's advice about the island, at the top (murfx_tips.go)
 	if tl < 0.5 {
 		fillRect(dst, 0, 0, screenW, screenH, rgba(0x000000, uint8(255*(1-tl/0.5))))
 	}

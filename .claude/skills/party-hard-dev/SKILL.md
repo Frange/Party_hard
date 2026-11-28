@@ -137,6 +137,15 @@ Regla del usuario, fija para siempre: **SIEMPRE MARGEN: ninguna caja, cuadro, pe
 - Proceso: captura silenciosa (sección 7) de la pantalla en ES y EN y con las cifras/nombres más largos; y un TEST DE GEOMETRÍA que compruebe que los rectángulos no se tocan (distancia >= mínimo) ni salen de la pantalla. Patrón existente: `shop_layout_test.go`, `lang_box_test.go`, `TestShopPointsLineClearOfGroups`.
 - Revisa 1 y 2 jugadores, y TODAS las pantallas que compartan el layout o la función tocada, no solo la que pidió el usuario.
 
+## 9c. Texto y globos: siempre nítidos y centrados (regla permanente del usuario, 2026-11-24)
+
+"El agente que genera textos y animaciones que tenga esto siempre en cuenta, que si no tenemos que rehacerlo cada vez." Todo texto, globo, subtítulo, popup o animación con texto cumple:
+- Escala ENTERA (`pxScale`), filtro nearest (nunca `FilterLinear` en texto), posiciones enteras (`math.Round`); un lienzo pequeño escalado emborrona: dibuja el texto en pantalla, no en el lienzo.
+- Centrado con la MISMA medida con la que se dibuja (`g.textW` con la misma escala), nunca con números a ojo.
+- El globo se dimensiona al texto + relleno, no al revés: `g.bubbleFor(txt, escala, padX, padY, sombra)` (game/textfix.go) y el texto se coloca con `g.textInBox(dst, txt, x, y, w, h, color, escala, sombra)`: mismo papel arriba y abajo del trazo real de la letra (la fuente tiene la tinta en las filas 3..13 de su celda de 16 y la sombra suma `pxOff`).
+- Usa SIEMPRE esos helpers (o `drawText`/`drawTextC`/`drawInkText`) en vez de dibujar texto a mano; `text.Draw` solo en los archivos que ya lo tienen (lo vigila `TestTextCrispSources`).
+- Márgenes: 16 px al borde de pantalla, >= 4 px de papel arriba y abajo del texto dentro del globo (`TestTextCentred*`). Captura de cada globo nuevo, ampliada y leída.
+
 ## 10. Antes de entregar
 
 - **VERSIÓN Y CHANGELOG (regla del usuario, 2026-11-10)**: cada tanda con novedades sube la versión semver en `version.go` (`gameVersion`; menor = x.y.Z, medio = x.Y.0, grande = X.0.0) y añade su entrada arriba en `CHANGELOG.md` (`## [vX.Y.Z] - AAAA-MM-DD - menor|medio|grande`, listas Añadido/Cambiado/Arreglado, en español, sin nombres exactos de personas reales ni de personajes: siempre la versión con una letra cambiada, sección 2 punto 7) ANTES del build; BUILD verifica que la constante, la cabecera del CHANGELOG y el `VERSION.txt` de los dos zips coinciden y lo reporta (`build.sh` se niega a compilar si constante y CHANGELOG no coinciden; `TestVersionMatchesChangelog`); los tags y commits son del usuario. La versión sale en el menú principal (abajo a la derecha), en Créditos y en el título de la ventana: todo lee `gameVersion`/`versionLabel()` (version.go), nunca un número escrito a mano.
@@ -144,3 +153,8 @@ Como agente de implementación entregas **tu informe** (sección 0), no un build
 - Regla de datos (2026-11-04): toda bandera de depuración/captura congela el progreso antes de cargar niveles (debugFlagsActive en main.go); las capturas se hacen desde una carpeta temporal con COPIA de assets, nunca desde el proyecto.
 
 - Las capturas/ejecuciones con ventana solo se lanzan cuando el orquestador/usuario lo autoriza, en UNA tanda anunciada; el usuario puede estar jugando; preferir tests sin ventana (origen: QA abrió ventanas continuamente mientras el usuario jugaba, 2026-11-04). Usa el modo silencioso (automático con banderas de depuración o PH_QUIET=1: ventana fuera de pantalla, sin foco, prioridad baja) y -visible para lo contrario. Pasadas pesadas: `nice -n 19 go test -count=1 -p 2 -timeout 20m ./game/`, `GOMAXPROCS=4`, `nice -n 19 ./scripts/build.sh`, o `tools/ph_quiet.sh <cmd>` (tardan más pero no bloquean el PC).
+
+## Informe de estado (regla del usuario, 2026-11-24)
+- Escribe una línea en `scratchpad/estado-<nombre>.txt` cada 10 minutos (sustituye al "cada ~5 min") y al terminar cada parte: `HH:MM | TOTAL NN% | <qué hago ahora> | partes: A 100%, B 60%, C 0% ...`.
+- TOTAL = % del trabajo completo pedido, no solo de lo hecho; si no puedes medirlo, estima y escribe "estimado". Desglosa por las partes del brief siempre que puedas.
+- Si esperas algo (suite larga, otro agente, el Mac durmiendo), dilo en la línea con el tiempo restante estimado.

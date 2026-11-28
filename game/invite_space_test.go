@@ -52,18 +52,16 @@ func TestInviteSpaceTextsClear(t *testing.T) {
 	}
 }
 
-// the flight of the envelope never leaves the cabin and it really bounces off the walls
-func TestInviteEnvelopeFloatsInsideTheCabin(t *testing.T) {
-	var minX, maxX, minY, maxY = 1e9, -1e9, 1e9, -1e9
-	for f := 0.0; f < 120; f += 1.0 / 30 {
-		x, y, _ := invFloatPos(f)
-		minX, maxX, minY, maxY = min(minX, x), max(maxX, x), min(minY, y), max(maxY, y)
-	}
-	if minX < invRoomX0-1e-9 || maxX > invRoomX1+1e-9 || minY < invRoomY0-1e-9 || maxY > invRoomY1+1e-9 {
-		t.Fatalf("it leaves the cabin: x %.0f..%.0f y %.0f..%.0f", minX, maxX, minY, maxY)
-	}
-	if maxX-minX < 0.95*(invRoomX1-invRoomX0) || maxY-minY < 0.95*(invRoomY1-invRoomY0) {
-		t.Errorf("it does not reach the walls: x %.0f..%.0f y %.0f..%.0f", minX, maxX, minY, maxY)
+// v1.9.1: the envelope does not fly: same place and no turn at every moment of the arrival and the wait
+func TestInviteEnvelopeDoesNotFly(t *testing.T) {
+	for _, ph := range []int{invArrive, invWait} {
+		for f := 0.0; f < 60; f += 0.37 {
+			iv := &inviteState{phase: ph, t: f, fly: f}
+			x, y, rot, sc := invEnvelopeAt(iv)
+			if x != invRestX || y != invRestY || rot != 0 || sc != invFloatScale {
+				t.Fatalf("phase %d f=%.2f: envelope moves (%.1f,%.1f rot %.2f sc %.2f)", ph, f, x, y, rot, sc)
+			}
+		}
 	}
 }
 

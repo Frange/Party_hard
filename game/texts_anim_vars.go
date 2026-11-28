@@ -44,7 +44,7 @@ var partyCapTxt = []string{
 
 var homeCapTxt = []string{
 	"Mientras, en casa: llave, puerta y pijama.",
-	"La ventana: la fiesta de siempre, pero sin sonido.",
+	"La ventana: los de la fiesta ya no bailan. Silencio.",
 	"Ahora es el vecino el que pide silencio.",
 	"Una luciérnaga parpadea. Sin ruido, por educación.",
 	"El despertador lo intenta. Hoy no, amigo.",

@@ -68,6 +68,7 @@ func (g *Game) hellGuestUpdate(gu *Guest, dt float64) bool {
 	if h == nil || !g.isHell() || p == nil || h.phase != hpSeated || gu.out() {
 		return false
 	}
+	defer g.hellAs(p)() // two players: the hits of the one he hunts
 	a := h.atkOf(gu)
 	if a == nil {
 		if len(h.atkers) >= hellMaxAtk || p.dead || p.hidden || h.cool[gu] > g.time {

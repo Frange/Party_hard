@@ -40,7 +40,7 @@
     "_frases": "Lo que dice Murrey en el final gracioso (una por hueco, en orden; se escribe a máquina). Deja EXACTAMENTE 6 frases (una por hueco, en este orden). Longitud máxima segura por frase, en orden: 67, 56, 49, 60, 67, 45 (caracteres que se leen en el tiempo que sale en pantalla; cuenta la lengua más larga, español o inglés). Si te pasas, el juego avisa en la consola pero no corta nada.",
     "frases": [
       {"es": "Disculpe, Majestad. Traigo el premio gordo.", "en": "Pardon me, Majesty. I bring the grand prize."},
-      {"es": "Ante usted... ¡el legendario \"Big Whoop\"!", "en": "Before you... the legendary \"Big Whoop\"!"},
+      {"es": "Ante usted... ¡el legendario \"Big Whoap\"!", "en": "Before you... the legendary \"Big Whoap\"!"},
       {"es": "...Ups. Ese no era. Perdone.", "en": "...Oops. Wrong one. Sorry."},
       {"es": "Toma: el modo DEBUG. Con todo mi cariño.", "en": "Here: DEBUG mode. With all my love."},
       {"es": "¡Y ahora, conga infernal!", "en": "And now, an infernal conga!"},

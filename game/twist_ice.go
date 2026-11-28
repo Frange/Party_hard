@@ -79,7 +79,7 @@ func (l *Level) slipAt(p Vec, class int) (slipK, bool) {
 		}
 		return k, true
 	}
-	if l.OnIce(p) {
+	if l.OnIce(p) || (bossIceAt != nil && bossIceAt(l, p)) { // (the ice DJ VENTISCA leaves: boss_ski.go)
 		return slipClass(slipK{iceAccel, iceFriction, 1}, class), true
 	}
 	if l.onSkiSnow(p) {
@@ -118,3 +118,6 @@ func init() {
 		start: func(g *Game, _ *rand.Rand, _ bool) twistImpl { return twistIce{} },
 	})
 }
+
+// bossIceAt: the patches of ice of the boss of the ski party (boss_ski.go); nil when there are none.
+var bossIceAt func(l *Level, p Vec) bool

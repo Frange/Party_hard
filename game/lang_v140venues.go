@@ -1,7 +1,7 @@
 package game
 
 // English text of the v1.4.0 venue elements: the race cars of the CIRCUITO (racetrack.go) and the night of the living
-// dead of the CEMENTERIO (graveyard.go). "Cazafantasmos" is a proper name: the same in both languages.
+// dead of the CEMENTERIO (graveyard.go). "Ghostbusterz" is a proper name: the same in both languages.
 func init() {
 	for es, en := range map[string]string{
 		"¡COCHE!":      "CAR!",
@@ -13,9 +13,9 @@ func init() {
 		"¡AAAAH!":       "AAAAH!",
 		"¡UN FANTASMA!": "A GHOST!",
 		"¡QUE ME COGE!": "IT'S GOT ME!",
-		"¡Llegan los Cazafantasmos! A por los fantasmas": "The Cazafantasmos are here! Get those ghosts",
-		"¡Fantasma atrapado!":                            "Ghost trapped!",
-		"¡UY! ESE NO ERA":                                "OOPS! WRONG ONE",
+		"¡Llegan los Ghostbusterz! A por los fantasmas": "The Ghostbusterz are here! Get those ghosts",
+		"¡Fantasma atrapado!":                           "Ghost trapped!",
+		"¡UY! ESE NO ERA":                               "OOPS! WRONG ONE",
 	} {
 		if _, ok := langDataEN[es]; !ok {
 			langDataEN[es] = en

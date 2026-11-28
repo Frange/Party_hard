@@ -17,6 +17,15 @@ var hellDbgFinaleAt float64
 // hellForceListed: the hell row of the party list shows although the offer was not accepted (debug).
 var hellForceListed bool
 
+// hellDebugTwo: the DEBUG row "Ir al INFIERNO con 2 jugadores": hell with Satan and Satanasa; the switch goes back to 1 player at the menu.
+func (g *Game) hellDebugTwo() {
+	if !twoPlayerMode {
+		twoPlayerMode, g.hellFromTwo = true, true
+		refreshPlayerDevices()
+	}
+	g.hellDebugAct(0)
+}
+
 func (g *Game) hellDebugAct(i int) {
 	g.debugBegin()
 	hellDbgPending = i // 0 only goes there; 1.. act once there
@@ -63,9 +72,19 @@ func (g *Game) hellDebugTick() {
 		if hellDbgFinaleAt >= 100 {
 			e.stage, e.t, e.skins = hesCard, hellDbgFinaleAt-100, true
 		}
+		if hellDbgFinaleAt >= 200 { // the card of the code of DEBUG
+			e.stage, e.t, e.skins = hesCode, hellDbgFinaleAt-200, false
+		}
+		if hellDbgFinaleAt >= 300 { // the card of the totals (records_credits.go)
+			e.stage, e.t, e.skins = hesStats, hellDbgFinaleAt-300, false
+		}
 	case 4: // the final animation: Satan falls at once
 		g.hellForceFight()
 		h.hp = 1
+		if h.b2 != nil { // two players: both fall at once
+			h.b2.hp = 1
+			g.hellAsBoss(1, g.hellHitSatan)
+		}
 		g.hellHitSatan()
 	}
 }
@@ -86,5 +105,8 @@ func (g *Game) hellForceFight() {
 	}
 	if h.phase <= hpRise {
 		h.phase, h.t, h.sb, h.sbT = hpFight, 0, sbChase, 0
+		if h.b2 != nil {
+			h.b2.sb, h.b2.sbT = sbChase, 0
+		}
 	}
 }

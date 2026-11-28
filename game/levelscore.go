@@ -98,6 +98,7 @@ type runStats struct {
 	jailed               int  // 2P: times a player was taken into custody
 	wasHeld              [2]bool
 	slasher              bool // another killer walked the party
+	duoDown              bool // 2P: somebody died in this party (no optional trophy "Ni un rasguño", trophies2p.go)
 	knifed               bool // the knife (or hands, guards, officers, killer) took a life: no "noknife" trophy
 	fin                  finishBreak
 	done                 bool // fin is the real final breakdown (the level was completed)

@@ -44,7 +44,7 @@ func (f *allTrophiesFx) update(dt float64) {
 // everyTrophyWon: the whole list is won.
 func (g *Game) everyTrophyWon() bool {
 	for _, t := range trophyList {
-		if !g.progress.Trophies[t.id] {
+		if !t.optional() && !g.progress.Trophies[t.id] {
 			return false
 		}
 	}

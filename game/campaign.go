@@ -68,6 +68,15 @@ var campaignLevels = []campaignEntry{
 	// the BARCO PIRATA goes right before the space station (pirate.go); saves of the 25-party layout are moved by
 	// progress_migrate.go (CampaignRev 3)
 	{kind: "pirate", seed: 613, title: "BARCO PIRATA", icon: "pirate"},
+	// the LABERINTONTO (v1.9.3, maze.go family) goes right before the space station in the INDEX list (mazeIdx = 27: the
+	// station moved to 28, CampaignRev 8) but sits between the FIESTA EN LA AZOTEA and the BARCO PIRATA in the party LIST
+	// (campaignOrder): never next to a party with a boss. Its definition is rebuilt with a new seed every time it is loaded.
+	{level: mazeLevel, icon: mazeIcon},
+	// THE THREE BONUS PARTIES OF v1.9.204 (bonus_parties.go, CampaignRev 9): WALLY (index 28), the ROYALE (29) and ALL AGAINST YOU
+	// (30); the space station moved from 28 to 31. In the LIST they are spread between normal parties (campaignOrder).
+	{level: func() *LevelDef { return bonusBuild[wallyIcon]() }, icon: wallyIcon},
+	{level: func() *LevelDef { return bonusBuild[royaleIcon]() }, icon: royaleIcon},
+	{level: func() *LevelDef { return bonusBuild[huntedIcon]() }, icon: huntedIcon},
 	// RULE: the last two parties are ALWAYS the space station and then the secret island (jurassic.go, not listed here).
 	{kind: "station", seed: 239, title: "ESTACIÓN ESPACIAL", icon: "station"},
 }
@@ -80,29 +89,33 @@ var campaignLevels = []campaignEntry{
 var campaignOrder = []string{
 	"house",       //  1 FIESTA EN CASA
 	"boat",        //  2 CRUCERO NOCTURNO
-	"ranch",       //  3 BARCELONA
+	"ranch",       //  3 BARCELONA (boss)
 	"stadium",     //  4 ESTADIO
-	"circuit",     //  5 CIRCUITO DE NASHCAR
-	"beach",       //  6 MIAMI BEACH
-	"guadalajara", //  7 GUADALAJARA
-	"bull",        //  8 PLAZA DE TOROS
-	"neon",        //  9 BANCO
-	"casino",      // 10 LAS VEGAS
-	"snow",        // 11 ESTACIÓN DE ESQUÍ
-	"alcala",      // 12 ALCALÁ DE HENARES
-	"highway",     // 13 AUTOPISTA
-	"italy",       // 14 ITALIA
-	"skate",       // 15 SKATE PARK
-	"hockey",      // 16 PISTA DE HOCKEY
-	"eiffel",      // 17 PARÍS
-	"train",       // 18 ESTACIÓN DE TREN
-	"cake",        // 19 OKTOBERFEZT
-	"roof",        // 20 FIESTA EN LA AZOTEA
-	"pirate",      // 21 BARCO PIRATA
-	"grave",       // 22 CEMENTERIO
-	"disco70",     // 23 DISCO SETENTERA
-	"festival",    // 24 COMISARÍA
-	"station",     // 25 ESTACIÓN ESPACIAL
+	"hunted",      //  5 TODOS CONTRA TI (bonus; v1.9.205, CampaignRev 10: it moved here from row 26; rows 5..25 moved one down)
+	"circuit",     //  6 CIRCUITO DE NASHCAR
+	"beach",       //  7 MIAMI BEACH
+	"guadalajara", //  8 GUADALAJARA
+	"bull",        //  9 PLAZA DE TOROS
+	"neon",        // 10 BANCO
+	"casino",      // 11 LAS VEGAS
+	"snow",        // 12 ESTACIÓN DE ESQUÍ (boss)
+	"alcala",      // 13 ALCALÁ DE HENARES
+	"highway",     // 14 AUTOPISTA
+	"italy",       // 15 ITALIA
+	"skate",       // 16 SKATE PARK
+	"hockey",      // 17 PISTA DE HOCKEY
+	"eiffel",      // 18 PARÍS
+	"train",       // 19 ESTACIÓN DE TREN (boss)
+	"cake",        // 20 OKTOBERFEZT
+	"wally",       // 21 ENCUENTRA AL DISTINTO (bonus: never next to a boss, the maze or another bonus)
+	"roof",        // 22 FIESTA EN LA AZOTEA
+	"maze",        // 23 LABERINTONTO (bonus)
+	"pirate",      // 24 BARCO PIRATA
+	"royale",      // 25 ROYALE de 300 (bonus)
+	"grave",       // 26 CEMENTERIO
+	"disco70",     // 27 DISCO SETENTERA
+	"festival",    // 28 COMISARÍA
+	"station",     // 29 ESTACIÓN ESPACIAL
 }
 
 // legacyStationKey: the editor override name of the space station in the 21-party campaign.
@@ -116,6 +129,40 @@ func campaignIdx(icon string) int {
 		}
 	}
 	return -1
+}
+
+// rev8Index: where party i (current layout) was in the 29-party layout (rev 8, before the three bonus parties of rev 9 were inserted
+// at wallyIdx..huntedIdx); -1 for those three. Only the space station moved (28 -> 31).
+func rev8Index(i int) int {
+	switch {
+	case isNewBonusIdx(i):
+		return -1
+	case i > huntedIdx:
+		return i - 3
+	}
+	return i
+}
+
+// campaignKeyRev8: the editor key that party i had in the 29-party layout: only the space station moved (c29_station -> c32_station);
+// "" for every other party.
+func campaignKeyRev8(i int) string {
+	if i <= huntedIdx || i >= len(campaignLevels) {
+		return ""
+	}
+	return fmt.Sprintf("c%02d_%s", rev8Index(i)+1, campaignLevels[i].icon)
+}
+
+// rev7Index: where party i (current layout) was in the 28-party layout (rev 7, before the LABERINTONTO was inserted at
+// mazeIdx); -1 for the maze itself. The older key helpers below read the index of the layout they know.
+func rev7Index(i int) int {
+	i = rev8Index(i)
+	switch {
+	case i < 0 || i == mazeIdx:
+		return -1
+	case i > mazeIdx:
+		return i - 1
+	}
+	return i
 }
 
 // rev5Index: where party i (current layout) was in the 27-party layout (rev 5, before GUADALAJARA was inserted at
@@ -147,8 +194,9 @@ func rev3Index(i int) int {
 // rev2ItalyIdx and the BARCO PIRATA at rev3PirateIdx), "" for those two, for ALCALÁ and for the parties that did not
 // move.
 func campaignKeyRev1(i int) string {
-	j := rev3Index(i)
-	if j < 0 || j <= rev2ItalyIdx || j == rev3PirateIdx || i >= len(campaignLevels) {
+	i7 := rev7Index(i)
+	j := rev3Index(i7)
+	if i7 < 0 || j < 0 || j <= rev2ItalyIdx || j == rev3PirateIdx || i >= len(campaignLevels) {
 		return ""
 	}
 	old := j - 1 // the parties behind ITALIA moved one place
@@ -161,8 +209,9 @@ func campaignKeyRev1(i int) string {
 // campaignKeyRev2: the editor key that party i had in the 25-party layout (before the BARCO PIRATA was inserted at
 // rev3PirateIdx), "" for the pirate ship, ALCALÁ and the parties that did not move.
 func campaignKeyRev2(i int) string {
-	j := rev3Index(i)
-	if j < 0 || j <= rev3PirateIdx || i >= len(campaignLevels) {
+	i7 := rev7Index(i)
+	j := rev3Index(i7)
+	if i7 < 0 || j < 0 || j <= rev3PirateIdx || i >= len(campaignLevels) {
 		return ""
 	}
 	return fmt.Sprintf("c%02d_%s", j, campaignLevels[i].icon)
@@ -171,8 +220,22 @@ func campaignKeyRev2(i int) string {
 // campaignKeyRev3: the editor key that party i had in the 26-party layout (before ALCALÁ DE HENARES was inserted at
 // alcalaIdx), "" for ALCALÁ, GUADALAJARA and the parties before ALCALÁ (their key did not change).
 func campaignKeyRev3(i int) string {
-	j := rev5Index(i)
-	if j <= alcalaIdx || i >= len(campaignLevels) {
+	i7 := rev7Index(i)
+	j := rev5Index(i7)
+	if i7 < 0 || j <= alcalaIdx || i >= len(campaignLevels) {
+		return ""
+	}
+	return fmt.Sprintf("c%02d_%s", j, campaignLevels[i].icon)
+}
+
+// campaignKeyRev7: the editor key that party i had in the 28-party layout (before the LABERINTONTO was inserted at
+// mazeIdx): only the space station moved (c28_station -> c29_station); "" for every other party.
+func campaignKeyRev7(i int) string {
+	if i >= len(campaignLevels) {
+		return ""
+	}
+	j := rev8Index(i) // the index in the 29-party layout
+	if j <= mazeIdx {
 		return ""
 	}
 	return fmt.Sprintf("c%02d_%s", j, campaignLevels[i].icon)
@@ -181,10 +244,11 @@ func campaignKeyRev3(i int) string {
 // campaignKeyRev5: the editor key that party i had in the 27-party layout (before GUADALAJARA was inserted at
 // guadalajaraIdx), "" for GUADALAJARA and the parties before it (their key did not change).
 func campaignKeyRev5(i int) string {
-	if i <= guadalajaraIdx || i >= len(campaignLevels) {
+	i7 := rev7Index(i)
+	if i7 < 0 || i7 <= guadalajaraIdx || i >= len(campaignLevels) {
 		return ""
 	}
-	return fmt.Sprintf("c%02d_%s", i, campaignLevels[i].icon)
+	return fmt.Sprintf("c%02d_%s", i7, campaignLevels[i].icon)
 }
 
 // campaignN: how many campaign levels built successfully. Filled in by
@@ -210,7 +274,7 @@ func builtinLevels() []*LevelDef {
 		if d := resolveCampaign(e); d != nil {
 			d.Icon = e.icon
 			la := levelOverrides[campaignKey(i)]
-			for _, k := range []string{campaignKeyRev5(i), campaignKeyRev3(i), campaignKeyRev2(i), campaignKeyRev1(i)} { // an editor
+			for _, k := range []string{campaignKeyRev8(i), campaignKeyRev7(i), campaignKeyRev5(i), campaignKeyRev3(i), campaignKeyRev2(i), campaignKeyRev1(i)} { // an editor
 				if la == nil && k != "" { // correction saved before GUADALAJARA, ALCALÁ, the BARCO PIRATA or ITALIA keeps the old number
 					la = levelOverrides[k]
 				}

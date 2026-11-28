@@ -208,6 +208,9 @@ func defaultBindings() Bindings {
 var binds = defaultBindings()
 
 func (a Action) held() bool {
+	if moveFake != nil && moveFake[a] { // tests hold a key without a keyboard (nil in the game)
+		return true
+	}
 	b := bindsFor(inputP)[a]
 	for _, k := range b.Keys {
 		if k != noKey && keyAllowed(inputP, k) && ebiten.IsKeyPressed(k) {
@@ -219,6 +222,9 @@ func (a Action) held() bool {
 
 // navFake: tests press actions without a keyboard (nil in the game).
 var navFake map[Action]bool
+
+// moveFake: keys held down in tests (maze_stuck_test.go); nil in the game.
+var moveFake map[Action]bool
 
 func (a Action) just() bool {
 	if navFake != nil && navFake[a] {
@@ -610,6 +616,8 @@ func saveBindings() {
 		put("p2_"+actionIDs[i], bindingTo(binds2[i]))
 	}
 	put("players", savedPlayers{Two: twoPlayerMode, Dev1: devPref[0], Dev2: devPref[1]})
+	put("ambient_blood", ambientBloodPref)
+	put("blood_notice", bloodNoticeSeen)
 	put("controls_rev", controlsRev)
 	if data, err := json.MarshalIndent(out, "", "  "); err == nil {
 		os.WriteFile(path, data, 0o644)

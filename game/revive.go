@@ -459,6 +459,9 @@ func (g *Game) reviveNow(job *reviveJob) {
 	t.immT = 2
 	g.rev.done++
 	g.stat("revives", 1)
+	if g.rev.done >= 3 {
+		g.statMax("duo_heal3", 1) // the optional trophy "Médico de guardia": 3 in one party (trophies2p.go)
+	}
 	g.snd.Play("win")
 	g.burst(Vec{t.pos.X, t.pos.Y - 14}, 16, 70, rgb(0x70ff90), 0.7, 2, -20)
 	g.say("¡Tu compañero ha vuelto de entre los muertos!")
@@ -568,7 +571,7 @@ func (g *Game) drawParamedicSay(dst *ebiten.Image, s string, cx, y float64) {
 // drawReviveHud: what is left of each player's ambulance ("Ambulancia: J1 1 · J2 1"), a countdown while it
 // comes, the notice box while a dead partner can still be saved, and a short grey line when he cannot.
 func (g *Game) drawReviveHud(dst *ebiten.Image) {
-	if g.mode != ModePlay || !g.is2P() {
+	if g.mode != ModePlay || !g.is2P() || g.isHell() { // (hell has no ambulance: the partner lifts the fallen one, hell_2p.go)
 		return
 	}
 	defer g.drawHurtClocks(dst) // after the notice box (the box is the first panel drawn)

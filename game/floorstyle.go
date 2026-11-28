@@ -43,7 +43,7 @@ var floorStyleTable = map[string]string{
 	"alcala": fsWood, "boat": fsRipple, "funfair": fsLava, "stadium": fsEQ, "disco": fsLava, "festival": fsChecker,
 	"skate": fsVinyl, "grave": fsWood, "cinema": fsChecker, "guadalajara": fsTiles, "circuit": fsEQ, "snow": fsMirror,
 	"roof": fsEQ, "casino": fsWood, "highway": fsLava, "italy": fsHearts, "train": fsChecker, "cake": fsWood, // "cake": the OKTOBERFEZT (its plank platform)
-	"hockey": fsMirror, "pirate": fsWood, "station": fsPad,
+	"hockey": fsMirror, "pirate": fsWood, "station": fsPad, "maze": fsTiles, "wally": fsRipple, "royale": fsVinyl, "hunted": fsHearts,
 }
 
 // floorStyleAlt: the style of the 30 % (always another one, also of the same mood).

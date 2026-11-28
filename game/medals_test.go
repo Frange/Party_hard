@@ -246,6 +246,10 @@ func TestMedalStickyMenuTier(t *testing.T) {
 	q.Stats[fmt.Sprintf("won_%d", pirateIdx)] = 1
 	q.Stats[fmt.Sprintf("won_%d", alcalaIdx)] = 1      // (ALCALÁ DE HENARES, new in v1.4.0)
 	q.Stats[fmt.Sprintf("won_%d", guadalajaraIdx)] = 1 // (GUADALAJARA, new in v1.4.0)
+	q.Stats[fmt.Sprintf("won_%d", mazeIdx)] = 1        // (the LABERINTONTO, new in v1.9.3)
+	for i := wallyIdx; i <= huntedIdx; i++ {           // (the three bonus parties of v1.9.204)
+		q.Stats[fmt.Sprintf("won_%d", i)] = 1
+	}
 	g.progress = q
 	g.medalLegacyInit()
 	if g.menuTier() != tierBronze || g.allTrophies() {

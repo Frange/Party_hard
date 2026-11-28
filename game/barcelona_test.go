@@ -21,7 +21,7 @@ func TestBarcelonaFourthOfTheList(t *testing.T) {
 	if campaignKey(bi) != "c04_ranch" {
 		t.Errorf("the editor key moved: %q", campaignKey(bi))
 	}
-	if len(campaignLevels) != 28 || campaignN != 28 {
+	if len(campaignLevels) != 32 || campaignN != 32 {
 		t.Fatalf("%d parties, %d built", len(campaignLevels), campaignN)
 	}
 	d := levelDefs[bi]

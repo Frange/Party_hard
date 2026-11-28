@@ -28,6 +28,8 @@ const (
 	hesBlack
 	hesFinale // the comic finale of Murrey (hell_finale.go)
 	hesCard   // the card of the new skins (only the first time)
+	hesCode   // Murrey shows the secret code of DEBUG (the first time, and in a replay of the scene)
+	hesStats  // the last card: the totals of the career (records_credits.go), then the menu
 )
 
 // the lengths of the stages (seconds); hesWalk lasts until he arrives
@@ -44,6 +46,14 @@ const hellNewSatanScale = 1.4
 
 var hellApproach = Vec{480, 140} // where he stops in front of the dais steps before climbing
 
+// hellApproachRed: the same, in front of the red throne (it moves left with two players).
+func hellApproachRed() Vec {
+	if hellTwo() {
+		return Vec{hellApproach.X - hellTwinShift, hellApproach.Y}
+	}
+	return hellApproach
+}
+
 type hellEnd struct {
 	stage  int
 	t      float64
@@ -57,6 +67,9 @@ type hellEnd struct {
 	did    map[string]bool
 	hold   bool    // debug: the finale is frozen at e.t (captures)
 	enterG float64 // ENTER does nothing until e.t passes this (the guard after a jump)
+	// two players (hell_2p.go): the second one walks to the pink throne
+	pos2  Vec
+	path2 []Vec
 }
 
 // hidePlayer: from the moment he sits the final animation paints him itself.
@@ -64,15 +77,22 @@ func (e *hellEnd) hidePlayer() bool { return e.stage >= hesSit }
 
 // hellEndBegin: Satan is gone: the animation starts with the player walking to the throne.
 func (g *Game) hellEndBegin() {
-	h, p := g.hell, g.p
+	h, p := g.hell, g.first()
 	h.phase, h.t = hpEnd, 0
 	e := &h.end
 	*e = hellEnd{stage: hesWalk, pos: p.pos}
-	e.path = g.lvl.Path(p.pos, hellApproach)
+	e.path = g.lvl.Path(p.pos, hellApproachRed())
 	g.hellBanner("", "", 0)
 	g.snd.Play("win")
 	p.dead = false
 	p.knockT, p.stunT = 0, 0
+	if g.is2P() { // both walk to their thrones (a fallen one is up again for the end)
+		p2 := g.p2
+		e.pos2 = p2.pos
+		e.path2 = g.lvl.Path(p2.pos, hellApproach2)
+		p2.dead = false
+		p2.knockT, p2.stunT = 0, 0
+	}
 }
 
 func hellPathLen(from Vec, path []Vec) float64 {
@@ -85,7 +105,7 @@ func hellPathLen(from Vec, path []Vec) float64 {
 }
 
 func (g *Game) hellEndUpdate(dt float64) {
-	h, p := g.hell, g.p
+	h, p := g.hell, g.first()
 	e := &h.end
 	if e.hold {
 		return
@@ -106,18 +126,40 @@ func (g *Game) hellEndUpdate(dt float64) {
 			p.anim += dt * stridePhase(speed)
 		}
 		e.pos = p.pos
-		if len(e.path) == 0 || dist(p.pos, hellApproach) < 3 {
+		arrived := len(e.path) == 0 || dist(p.pos, hellApproachRed()) < 3
+		if g.is2P() {
+			p2 := g.p2
+			if len(e.path2) > 0 {
+				var dir Dir
+				vel := Vec{}
+				m, _ := followIce(&p2.pos, &vel, &dir, &e.path2, speed, dt)
+				p2.moving = m
+				p2.dir = dir
+				p2.anim += dt * stridePhase(speed)
+			}
+			e.pos2 = p2.pos
+			arrived = arrived && (len(e.path2) == 0 || dist(p2.pos, hellApproach2) < 3)
+		}
+		if arrived {
 			p.moving = false
 			e.stage, e.t = hesSit, 0
 			e.pos = p.pos
+			if g.is2P() {
+				g.p2.moving = false
+				e.pos2 = g.p2.pos
+			}
 		}
 	case hesSit:
 		// he climbs onto the seat, turns and sits
 		k := math.Min(1, e.t/(hellSitT*0.6))
-		e.pos = Vec{p.pos.X + (hellSeat.X-p.pos.X)*k, p.pos.Y + (hellSeat.Y-p.pos.Y)*k}
+		e.pos = Vec{p.pos.X + (hellSeatRed().X-p.pos.X)*k, p.pos.Y + (hellSeatRed().Y-p.pos.Y)*k}
+		if g.is2P() {
+			e.pos2 = Vec{g.p2.pos.X + (hellSeat2.X-g.p2.pos.X)*k, g.p2.pos.Y + (hellSeat2.Y-g.p2.pos.Y)*k}
+		}
 		if e.t >= hellSitT {
 			e.stage, e.t = hesTransform, 0
-			e.pos = hellSeat
+			e.pos = hellSeatRed()
+			e.pos2 = hellSeat2
 			e.nextLt = 0.9
 			g.snd.Play("thunder")
 		}
@@ -153,22 +195,66 @@ func (g *Game) hellEndUpdate(dt float64) {
 			if e.skins {
 				e.stage, e.t = hesCard, 0
 			} else {
-				g.hellEndLeave(e)
+				g.hellEndCode(e)
 			}
 		}
 	case hesCard:
 		if e.t >= hellFinaleCard || (e.t > hellFinaleGuard && (actConfirm.just() || ebitenClick())) {
-			g.hellEndLeave(e)
+			g.hellEndCode(e)
 		}
+	case hesCode:
+		// Murrey types the phrase; ENTER shows it whole and the next ENTER leaves (nothing closes by itself)
+		if e.t > hellFinaleGuard && (actConfirm.just() || ebitenClick()) {
+			if need := g.murrayCodeTyped(murreyCodeFull[0], true); e.t < need {
+				e.t = need
+			} else {
+				g.hellCodeGiven()
+				g.hellEndLeave(e)
+			}
+		}
+	case hesStats:
+		g.hellStatsUpdate(e)
 	}
+}
+
+// hellCodeWanted: does the end of hell show the card of the code? The first time (the code was never told) and in a replay of the
+// scene (ESCENAS / DEBUG): winning hell again from the party list does not repeat it.
+func (g *Game) hellCodeWanted() bool { return g.hellReplayOn() || !g.progress.HellTold }
+
+// hellEndCode: the finale (and the card of the skins) is over: the card of the code, or the way out.
+func (g *Game) hellEndCode(e *hellEnd) {
+	if g.hellCodeWanted() {
+		e.stage, e.t = hesCode, 0
+		return
+	}
+	g.hellEndLeave(e)
+}
+
+// hellCodeGiven: Murrey has shown the code. The first time (a real game) it is remembered (Progress.HellTold: he never repeats it by
+// himself) and DEBUG is ON when the player is back in the menu; the code keeps working whenever he wants. A replay changes nothing.
+func (g *Game) hellCodeGiven() {
+	if g.hellReplayOn() {
+		return
+	}
+	if !g.progress.HellTold { // (saveProgress writes nothing while the progress is frozen)
+		g.progress.HellTold = true
+		saveProgress(g.progress)
+	}
+	g.konamiOn = true
+	g.murreyJustTold = true
 }
 
 // hellEndLeave: the animation is over: back to the main menu (or to where a replay came from).
 func (g *Game) hellEndLeave(e *hellEnd) {
-	if !e.done {
-		e.done = true
-		g.finishHellToMenu()
+	if e.done {
+		return
 	}
+	if e.stage != hesStats { // the card of the totals comes first (records_credits.go)
+		e.stage, e.t = hesStats, 0
+		return
+	}
+	e.done = true
+	g.finishHellToMenu()
 }
 
 // hellEndEffects: the fire and the lightning of the transformation (more and more as it goes).
@@ -188,10 +274,15 @@ func (g *Game) hellEndEffects(dt float64) {
 		if g.rng.Intn(2) == 0 {
 			sg = -1
 		}
-		g.hellFire(Vec{hellSeat.X + sg*(36+g.rng.Float64()*8), hellSeat.Y - g.rng.Float64()*50}, 1)
+		g.hellFire(Vec{hellSeatRed().X + sg*(36+g.rng.Float64()*8), hellSeat.Y - g.rng.Float64()*50}, 1)
 	}
 	if p > 0.5 {
-		g.hellFire(Vec{hellSeat.X + (g.rng.Float64()-0.5)*50, hellSeat.Y - 20 - g.rng.Float64()*30}, 2)
+		g.hellFire(Vec{hellSeatRed().X + (g.rng.Float64()-0.5)*50, hellSeat.Y - 20 - g.rng.Float64()*30}, 2)
+	}
+	if g.is2P() { // the pink throne burns too
+		for i := 0; i < n; i++ {
+			g.hellFire(Vec{hellSeat2.X + (g.rng.Float64()-0.5)*80, hellSeat2.Y - g.rng.Float64()*50}, 1)
+		}
 	}
 	e.nextLt -= dt
 	if e.nextLt <= 0 && e.stage == hesTransform {
@@ -205,7 +296,10 @@ func (g *Game) hellEndEffects(dt float64) {
 		e.flash = 0.35
 		g.shake = 1.0
 		g.snd.Play("boom")
-		g.hellFire(hellSeat, 30)
+		g.hellFire(hellSeatRed(), 30)
+		if g.is2P() {
+			g.hellFire(hellSeat2, 30)
+		}
 	}
 }
 
@@ -247,14 +341,21 @@ func (g *Game) hellEndUnlock() {
 }
 
 // drawHellEndPlayer: the player sitting on the throne (and what he turns into).
-func (g *Game) drawHellEndPlayer(dst *ebiten.Image) {
+func (g *Game) drawHellEndPlayer(dst *ebiten.Image) { g.drawHellEndPlayerAt(dst, 0) }
+
+// drawHellEndPlayerAt: player i (0, or 1 with two players: he sits on the pink throne and becomes the purple Satan).
+func (g *Game) drawHellEndPlayerAt(dst *ebiten.Image, i int) {
 	h := g.hell
 	e := &h.end
 	if h == nil || e.stage < hesSit || e.stage >= hesBlack {
 		return
 	}
 	tint, horns, satan := e.look()
-	x, y := g.wx(e.pos.X), g.wy(e.pos.Y)
+	pos, cs := e.pos, g.first().cs
+	if i == 1 {
+		pos, cs = e.pos2, g.p2.cs
+	}
+	x, y := g.wx(pos.X), g.wy(pos.Y)
 	if satan {
 		// the new Satan: the picture of the skin "Satán" (wings, horns, sword) with a glow and flames
 		for i := 0; i < 4; i++ {
@@ -262,7 +363,7 @@ func (g *Game) drawHellEndPlayer(dst *ebiten.Image) {
 			fillRect(dst, x-62-float64(i)*4, y-112-float64(i)*3, 124+float64(i)*8, 120+float64(i)*5, alphaCol(rgb(0xff4a18), a))
 		}
 		wingsUp := e.stage != hesHold || int(e.t*2.4)%2 == 0
-		img := newSatanImg(0, satPoseSit, wingsUp)
+		img := newSatanImg(i, satPoseSit, wingsUp)
 		s := hellNewSatanScale                     // bigger than the boss: he is the master of the house now
 		if u := e.revealAge(); u >= 0 && u < 0.5 { // he swells at the change
 			s *= 1 + 0.5*math.Pow(1-u/0.5, 2)
@@ -282,7 +383,7 @@ func (g *Game) drawHellEndPlayer(dst *ebiten.Image) {
 	}
 	// the player: sitting, tinted red more and more, with horns growing, glowing eyes and wings unfolding
 	anim, phase := AnimSitRest, g.time*0.9
-	img, _ := g.p.cs.img(anim, DirDown, phase)
+	img, _ := cs.img(anim, DirDown, phase)
 	if e.stage == hesTransform {
 		p := e.t / hellTransformT
 		if w := math.Min(1, math.Max(0, (p-0.3)/0.22)); w > 0 { // the wings grow out of his back
@@ -342,6 +443,9 @@ func (g *Game) hellEndWings(dst *ebiten.Image, x, y, k float64) {
 
 // ---- the screen over the world -----------------------------------------------------------------------
 
+// hellEndCaptions2: the second caption of the end with two players (two owners, two thrones).
+var hellEndCaptions2 = [2]string{"...y ahora tiene dos dueños.", "...and now it has two owners."}
+
 var hellEndCaptions = [][2]string{
 	{"El trono estaba vacío...", "The throne was empty..."},
 	{"...y ahora tiene nuevo dueño.", "...and now it has a new owner."},
@@ -354,6 +458,18 @@ func (g *Game) drawHellEndOver(dst *ebiten.Image) {
 	switch e.stage { // the finale and what follows are whole pictures of their own
 	case hesFinale:
 		g.drawHellFinale(dst, e.t)
+		return
+	case hesCode:
+		fillRect(dst, 0, 0, screenW, screenH, color.RGBA{0, 0, 0, 255})
+		g.drawMurreyCodeCard(dst, e.t, murreyCodeFull[0], true)
+		if e.t > hellFinaleGuard && g.murrayCodeTyped(murreyCodeFull[0], true) <= e.t && int(g.time*2)%2 == 0 {
+			bw, bh := murreyStageCodeW+2*finBubPad, murrayCodeH
+			g.drawText(dst, "▶", murreyStageBubX+bw-finBubPad-8, murreyStageBubY+bh-14, rgb(0xd07010), 1.3)
+		}
+		g.drawTextC(dst, tr("ENTER: continuar"), 480, 496, rgb(0xb8b0d0), 1)
+		return
+	case hesStats:
+		g.drawHellStats(dst, e.t)
 		return
 	case hesCard:
 		fillRect(dst, 0, 0, screenW, screenH, color.RGBA{0, 0, 0, 255})
@@ -397,6 +513,9 @@ func (g *Game) drawHellEndOver(dst *ebiten.Image) {
 			alpha = uint8(255 * math.Max(0, 1-e.t/(hellFadeT*0.6)))
 		}
 		s := tr(hellEndCaptions[cap][0])
+		if cap == 1 && g.is2P() {
+			s = tr(hellEndCaptions2[0])
+		}
 		col := color.RGBA{0xff, 0xd8, 0x90, alpha}
 		g.drawTextC(dst, s, 480, 456, alphaCol(rgb(0x000000), alpha), 2)
 		g.drawTextC(dst, s, 480, 454, col, 2)

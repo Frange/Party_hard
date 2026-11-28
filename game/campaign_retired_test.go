@@ -17,7 +17,7 @@ func TestRetiredPartiesKeptButNotPlayed(t *testing.T) {
 	if !campaignRetired(club) || !campaignRetired(cine) || campaignRetired(d70) || !campaignRetired(campaignIdx("funfair")) {
 		t.Fatal("DISCOTECA, CINE and (v1.7.0) PARQUE DE ATRACCIONES must be retired, the DISCO SETENTERA must not")
 	}
-	if len(campaignLevels) != 28 || campaignN != 28 || campaignShown() != 25 || len(retiredParties()) != 3 {
+	if len(campaignLevels) != 32 || campaignN != 32 || campaignShown() != 29 || len(retiredParties()) != 3 {
 		t.Fatalf("%d entries, %d built, %d shown", len(campaignLevels), campaignN, campaignShown())
 	}
 	slots := campaignSlots()
@@ -125,16 +125,22 @@ func TestRetiredSkippedByUnlockAndInterludes(t *testing.T) {
 	g.progress = Progress{Unlocked: 4, Stats: map[string]int{}}
 	g.levelIdx = campaignIdx("stadium") // row 4, the frontier
 	g.unlockNext()
-	if g.progress.Unlocked != 5 || !g.partyReached(campaignIdx("circuit")) {
-		t.Errorf("after the stadium: unlocked %d, want 5 (the circuit)", g.progress.Unlocked)
+	if g.progress.Unlocked != 5 || !g.partyReached(campaignIdx(huntedIcon)) { // (v1.9.205: ALL AGAINST YOU is row 5)
+		t.Errorf("after the stadium: unlocked %d, want 5 (ALL AGAINST YOU)", g.progress.Unlocked)
 	}
-	g.progress.Unlocked, g.levelIdx = 22, campaignIdx("grave") // row 22
+	if g.campaignMenuSel() != campaignSlotOf(campaignIdx(huntedIcon)) {
+		t.Errorf("CONTINUAR puts the cursor on row %d, want ALL AGAINST YOU's %d", g.campaignMenuSel(), campaignSlotOf(campaignIdx(huntedIcon)))
+	}
+	g.levelIdx = campaignIdx(huntedIcon)
 	g.unlockNext()
-	if g.progress.Unlocked != 23 || !g.partyReached(campaignIdx("disco70")) {
-		t.Errorf("after the graveyard: unlocked %d, want 23 (the 70s disco)", g.progress.Unlocked)
+	if g.progress.Unlocked != 6 || !g.partyReached(campaignIdx("circuit")) {
+		t.Errorf("after ALL AGAINST YOU: unlocked %d, want 6 (the circuit)", g.progress.Unlocked)
 	}
-	if g.campaignMenuSel() != campaignSlotOf(campaignIdx("disco70")) {
-		t.Errorf("CONTINUAR puts the cursor on row %d, want the 70s disco's %d", g.campaignMenuSel(), campaignSlotOf(campaignIdx("disco70")))
+	gr := campaignSlotOf(campaignIdx("grave")) + 1 // its row (the 70s disco follows it)
+	g.progress.Unlocked, g.levelIdx = gr, campaignIdx("grave")
+	g.unlockNext()
+	if g.progress.Unlocked != gr+1 || !g.partyReached(campaignIdx("disco70")) {
+		t.Errorf("after the graveyard: unlocked %d, want %d (the 70s disco)", g.progress.Unlocked, gr+1)
 	}
 	for _, i := range retiredParties() {
 		if g.partyReached(i) {

@@ -272,6 +272,9 @@ func (g *Game) goalDetailContent() gdContent {
 			status, scol = tr("Premio desbloqueado: "), rgb(0x70e090)
 		}
 		out.paras = []gdPara{{tr("Cómo conseguirlo: ") + tr(howHint(t.how)), rgb(0xb8b0d0)}, {status + tr(t.reward.name) + ". " + tr(t.reward.desc), scol}}
+		if t.optional() { // trophies_opt.go
+			out.paras = append(out.paras, gdPara{tr("Opcional de 2 jugadores: no cuenta para el 100 %."), colTrophyOpt})
+		}
 		return out
 	}
 	view := g.albumView()

@@ -110,9 +110,9 @@ func interludePlaces(kind int) []int {
 		// 70s disco and COMISARÍA; campaign_retired.go)
 		var out []int
 		st := campaignSlotOf(campaignIdx("station"))
-		for s := st - 5; s < st; s++ {
-			if i := campaignAtSlot(s); i >= 0 {
-				out = append(out, i)
+		for s := st - 1; s >= 0 && len(out) < 5; s-- { // (v1.9.204: the three new bonus parties are not part of the story: skipped)
+			if i := campaignAtSlot(s); i >= 0 && !isNewBonusIdx(i) {
+				out = append([]int{i}, out...)
 			}
 		}
 		if len(out) == 0 { // a custom campaign without a station
@@ -526,6 +526,7 @@ func (g *Game) drawInterlude(dst *ebiten.Image) {
 
 // interSkipHint: the little line at the bottom that says how to skip (twice, with the usual keys).
 func (g *Game) interSkipHint(dst *ebiten.Image, in *interState) {
+	g.murfxInterTip(dst, in) // Murrey's advice about the party this trip goes to (murfx_tips.go)
 	hint := skipTwiceHint()
 	col := rgba(0x8a86a0, 170)
 	if in.skipArm > 0 {

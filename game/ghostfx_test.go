@@ -52,6 +52,10 @@ func layerGame(t *testing.T, two bool) *Game {
 	g := auditGame(t)
 	pm, pd := twoPlayerMode, dbgTwoPlayers
 	t.Cleanup(func() { twoPlayerMode, dbgTwoPlayers = pm, pd })
+	// the fake key presses (navFake) are per test: hellCodeEnter and the finale tests leave ENTER "held" when they end, and the next
+	// test then skipped Murrey's wait, the fall into hell... (-shuffle). Clean at the start and at the end of every test that uses the game.
+	navFake = nil
+	t.Cleanup(func() { navFake = nil })
 	auditReset(g)
 	twoPlayerMode, dbgTwoPlayers = two, two
 	if g.as.playerCS == nil {

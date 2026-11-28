@@ -43,7 +43,7 @@ func (g *Game) complParts() []complPart {
 		{"1 VIP", "%d VIPs", vp, vpAll},
 		{"1 asesino", "%d asesinos", ks, ksAll},
 		{"1 policía", "%d policías", cp, cpAll},
-		{"1 trofeo", "%d trofeos", g.trophyCount(), len(trophyList)},
+		{"1 trofeo", "%d trofeos", g.trophyCount(), trophyMainTotal()},
 		{"1 de tienda", "%d de tienda", shop, shopAll},
 	}
 }

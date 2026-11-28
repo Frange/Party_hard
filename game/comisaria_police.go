@@ -28,7 +28,9 @@ const (
 func (g *Game) comisariaNow() bool { return g.lvl != nil && comisariaLevel(g.lvl.Def) }
 
 // comNoPhones: a level that must have no phone booths at all.
-func comNoPhones(def *LevelDef) bool { return comisariaLevel(def) }
+func comNoPhones(def *LevelDef) bool {
+	return comisariaLevel(def) || def.maze != nil || (def != nil && isBonusIcon(def.Icon))
+} // (the LABERINTONTO: no phone to call anybody, maze_level.go)
 
 // comHears: does this staff officer hear (or see) what happens at `at`?
 func (g *Game) comHears(gd *Guard, at Vec) bool {

@@ -267,7 +267,18 @@ func finTrickPick(i, n, k int) int {
 			idx++
 		}
 	}
-	return r.tricks[idx%len(r.tricks)]
+	return r.tricks[(idx+finTrickShift[i])%len(r.tricks)]
+}
+
+// finTrickShift: where in his repertoire each kid starts this time (v1.9.205: a different order every time the last card
+// comes up; 0 = the written order, which the tests use). Rolled while the card has not started its riders yet.
+var finTrickShift [3]int
+
+// finRollTricks picks a new start for each kid (any repertoire is the same length or longer than 7).
+func finRollTricks() {
+	for i := range finTrickShift {
+		finTrickShift[i] = rand.Intn(len(finRiders[i].tricks))
+	}
 }
 
 // finRideAt: the state of rider i at time t of the card. Pure (and allocation-free).
@@ -732,6 +743,7 @@ func finDrawScooter(view, f int, deck color.RGBA) *pixBuf {
 // drawFinRiders: the three kids, the farthest first (the ones on the near side of the loop pass in front).
 func (g *Game) drawFinRiders(dst *ebiten.Image, e *endState) {
 	if e.t < finRidersFrom {
+		finRollTricks()
 		return
 	}
 	finRidersDrawn++

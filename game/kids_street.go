@@ -14,8 +14,8 @@ import (
 //     two after the last one that had them (1, 3, 5...) AND the kids have somewhere reasonable to ride there
 //     (kidStreetFit: open ground connected to the party; never the space station, the pirate ship or the island). A
 //     party with no room passes the turn to the next one, and the count goes on from there. The SKATE PARK always
-//     has them (its bowls, skater_park.go), outside the rhythm. Today (v1.7.0, 25 rows): 1 3 5 7 9 11 13 (15
-//     skate) 16 19 22 24 (the train station, row 18, has no open ground: its turn passes to 19; the pirate ship none). Random mode: the same answer as the
+//     has them (its bowls, skater_park.go), outside the rhythm. Today (v1.9.205, 29 rows): 1 3 6 8 10 12 14 (16
+//     skate) 17 20 22 26 28 (ALL AGAINST YOU, row 5, and the train station, row 19, have none: their turn passes on; the pirate ship none). Random mode: the same answer as the
 //     campaign party of the same title; a venue that is not in the campaign gets them when its title hashes odd and
 //     it has room (kidStreetOnFor).
 //   - WHERE: on the open ground of the level (pavements, squares, gardens, beach...: Level.Outdoor), never on a
@@ -43,7 +43,7 @@ const (
 )
 
 // kidStreetNo: never there, whatever the ground says (zero gravity, a ship at sea).
-var kidStreetNo = map[string]bool{"station": true, "pirate": true}
+var kidStreetNo = map[string]bool{"station": true, "pirate": true, "maze": true, wallyIcon: true, royaleIcon: true, huntedIcon: true} // (the maze: no street, no kids on wheels)
 
 // kidStreetFit: the campaign parties with room for the three outside (TestKidStreetFitMatchesTheLevels measures it
 // on the built levels and fails if this list and the levels disagree).
@@ -474,9 +474,9 @@ func kidStreetInCell(l *Level, p Vec) bool {
 // kidStreetTricks: the tricks he can do on the flat (MuppetNotFound on his board, the other two on scooters).
 func kidStreetTricks(gu *Guest) []int {
 	if gu.cs != nil && gu.cs.Spec != nil && gu.cs.Spec.Name == "diego" {
-		return []int{trOllie, trKickflip, trHeelflip, trSpin180, trSpin360}
+		return []int{trOllie, trKickflip, trHeelflip, trSpin180, trSpin360, trGrab, trFlip, trSpin540} // v1.9.205: + grab, backflip, 540
 	}
-	return []int{trOllie, trTailwhip, trBarspin, trNoHander, trSpin180}
+	return []int{trOllie, trTailwhip, trBarspin, trNoHander, trSpin180, trFlip, trSpin360, trSpin540}
 }
 
 // kidStreetFleeTo: where a street kid runs from the player (far from him, inside the area).

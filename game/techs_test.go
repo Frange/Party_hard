@@ -45,10 +45,10 @@ func TestPhoneBooths(t *testing.T) {
 
 func TestCampaignHasTwentySix(t *testing.T) {
 	builtinLevels()
-	if campaignN != 28 || len(campaignLevels) != 28 {
+	if campaignN != 32 || len(campaignLevels) != 32 {
 		t.Fatalf("campaign has %d levels built of %d", campaignN, len(campaignLevels))
 	}
-	if campaignLevels[27].kind != "station" {
+	if campaignLevels[31].kind != "station" {
 		t.Fatal("the space station must be the last party")
 	}
 }

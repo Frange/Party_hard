@@ -66,6 +66,19 @@ func loadPlayerSettings() {
 	}
 	dropTakenDefaults2(saved)
 	resolveKeyClashes()
+	ambientBloodPref, bloodNoticeSeen = true, false // an old file without them: blood ON when unlocked, notice not shown yet
+	if m, ok := raw["ambient_blood"]; ok {
+		var b bool
+		if json.Unmarshal(m, &b) == nil {
+			ambientBloodPref = b
+		}
+	}
+	if m, ok := raw["blood_notice"]; ok {
+		var b bool
+		if json.Unmarshal(m, &b) == nil {
+			bloodNoticeSeen = b
+		}
+	}
 	twoPlayerMode, devPref = false, [2]int{devAutoPref, devAutoPref}
 	sp := savedPlayers{Dev1: devAutoPref, Dev2: devAutoPref}
 	if m, ok := raw["players"]; ok && json.Unmarshal(m, &sp) == nil {
@@ -240,9 +253,40 @@ func (g *Game) drawPlayersRow(dst *ebiten.Image, label string, y float64, sel bo
 		if !twoPlayerMode {
 			bedLeft = menuBedsX(false)[0][0] - 14
 		}
-		nx, ny := playersNotePos(x+g.textW("►", 2.2), y, g.textW(note, 1), bedLeft)
-		g.drawText(dst, note, nx, ny, rgb(0x8a86a0), 1)
+		lines, xs, ys := g.playersNoteLayout(note, x+g.textW("►", 2.2), y, bedLeft)
+		for k, ln := range lines {
+			g.drawText(dst, ln, xs[k], ys[k], rgb(0x8a86a0), 1)
+		}
 	}
+}
+
+// the slogan of the menu (draw.go), whose left end the note keeps 12 px away from
+const menuSloganText = "Nadie te dejó dormir. Ahora nadie saldrá de la fiesta."
+
+// playersNoteLayout: the lines of the funny note and where each goes. One line (playersNotePos) unless it would come within
+// 12 px of the slogan of the menu (2 players with DEBUG and a save: the row is level with the slogan, 3 px away): then it is
+// split in two short lines (at the space nearest the middle) that stack beside the big text of the row, 12 px apart.
+func (g *Game) playersNoteLayout(note string, arrowEnd, y, bedLeft float64) (lines []string, xs, ys []float64) {
+	w := g.textW(note, 1)
+	nx, ny := playersNotePos(arrowEnd, y, w, bedLeft)
+	sw := g.textW(menuSloganText, 1)
+	sl, sr := menuModeAxis(twoPlayerMode)-sw/2, menuModeAxis(twoPlayerMode)+sw/2
+	dx := math.Max(0, math.Max(sl-(nx+w+1), nx-sr))
+	dy := math.Max(0, math.Max(menuSloganY+3-(ny+13), ny+3-(menuSloganY+13)))
+	near := math.Hypot(dx, dy) < 12 && nx+w+4 <= bedLeft // (lifted over the bed in one player: it keeps its place, 5+ px from the slogan)
+	rs := []rune(note)
+	best := -1
+	for i, r := range rs {
+		if r == ' ' && (best < 0 || math.Abs(float64(i)-float64(len(rs))/2) < math.Abs(float64(best)-float64(len(rs))/2)) {
+			best = i
+		}
+	}
+	if !near || best < 0 {
+		return []string{note}, []float64{nx}, []float64{ny}
+	}
+	a, b := string(rs[:best]), string(rs[best+1:])
+	x := math.Floor(arrowEnd) + 12
+	return []string{a, b}, []float64{x, x}, []float64{y + 1, y + 13}
 }
 
 // playersNotePos is where the funny line of the JUGADORES row goes, given the right end of the last arrow,

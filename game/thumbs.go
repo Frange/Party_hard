@@ -67,6 +67,9 @@ func thumbImage(icon string) *ebiten.Image {
 		var src image.Image
 		if src, _, err = image.Decode(bytes.NewReader(data)); err == nil {
 			thumbLoads++
+			if icon == mazeIcon { // v1.9.204: the maze is a surprise: its picture is heavily blurred (colours, no layout)
+				src = thumbBlurHeavy(src)
+			}
 			im := ebiten.NewImageFromImage(src)
 			thumbCache[icon] = im
 			return im
@@ -207,9 +210,14 @@ func (g *Game) wrapScaled(s string, scale, w float64, max int) (lines []string, 
 // party under it at 1x, a thin divider, then the medal with the objective (1.5x, never bigger than the name; 1.3x or 1x when
 // the text is long) centred on the medal, and the special line at 1x under it. One block gap (selCardGap) between blocks.
 func (g *Game) levelCardLayout(title, sub string, titleCol, subCol color.RGBA, medal bool, goal, special string) cardLayout {
+	return g.levelCardLayoutRes(title, sub, titleCol, subCol, medal, goal, special, 0)
+}
+
+// levelCardLayoutRes: the same with `reserve` px kept free at the bottom of the box (the line of records, records_selector.go).
+func (g *Game) levelCardLayoutRes(title, sub string, titleCol, subCol color.RGBA, medal bool, goal, special string, reserve float64) cardLayout {
 	x0 := levelCardX + levelCardPad
 	w := levelCardW - 2*levelCardPad
-	top, bottom := levelCardY+levelCardPad, levelCardY+levelCardH-levelCardPad
+	top, bottom := levelCardY+levelCardPad, levelCardY+levelCardH-levelCardPad-reserve
 	try := func(goalS float64, final bool) (cardLayout, bool) {
 		var L cardLayout
 		L.medalY, L.divY, L.divX, L.divW = -1, -1, x0, w
@@ -237,17 +245,18 @@ func (g *Game) levelCardLayout(title, sub string, titleCol, subCol color.RGBA, m
 			if goalS == 1 {
 				maxGoal = 3
 			}
+			goalPitch := cardPitch(goalS) + float64(boolI(goalS == 1)) // v1.9.205: a goal of two lines at 1x keeps 6 px of air between them (the BANCO's)
 			ls, cut := g.wrapScaled(goal, goalS, x0+w-gx, maxGoal)
 			L.cut = L.cut || cut
-			if th := float64(len(ls)) * cardPitch(goalS); th > bh {
+			if th := float64(len(ls)) * goalPitch; th > bh {
 				bh = th
 			}
 			L.medalX, L.medalS = x0, 2
 			L.medalY = math.Round(y + (bh-2*medalIconH)/2)
-			ty := math.Round(y + (bh-float64(len(ls))*cardPitch(goalS))/2)
+			ty := math.Round(y + (bh-float64(len(ls))*goalPitch)/2)
 			for _, l := range ls {
 				L.lines = append(L.lines, cardLine{l, gx, ty, goalS, rgb(0xffd27a)})
-				ty += cardPitch(goalS)
+				ty += goalPitch
 			}
 			y += bh + selCardGap + 2
 			// the special line uses the whole width, under the medal row, at 1x
@@ -303,7 +312,7 @@ func (g *Game) levelCardFor(sel, shown int) (L cardLayout, medalState int, ok bo
 	case sel == g.hellRow(shown): // EL INFIERNO
 		return g.levelCardLayout(tr("EL INFIERNO"), tr("Fiesta secreta · música infernal"), rgb(0xe8502a), rgb(0xe0b0a0), false, "", ""), 0, true
 	case sel == shown+1 && g.jpListed(): // the island
-		return g.levelCardLayout(tr("ISLA NUBLADA"), partySubtitle("ISLA NUBLADA"), rgb(0xf0c030), rgb(0xe0d080), false, "", ""), 0, true
+		return g.levelCardLayoutRes(tr("ISLA NUBLADA"), partySubtitle("ISLA NUBLADA"), rgb(0xf0c030), rgb(0xe0d080), false, "", "", recCardReserve), 0, true
 	}
 	idx := campaignAtSlot(sel)
 	if idx < 0 || idx >= len(levelDefs) || !g.partyReached(idx) {
@@ -315,8 +324,13 @@ func (g *Game) levelCardFor(sel, shown int) (L cardLayout, medalState int, ok bo
 		special = objLang(o.special)
 	}
 	m := medalLevel(d.Icon)
-	return g.levelCardLayout(fmt.Sprintf("%d %s", sel+1, tr(d.Title)), partySubtitle(d.Title), rgb(0xff7a96), rgb(0xc8d0e0),
-		m, objGoalLine(d.Icon), special), g.medalOf(d.Icon), true
+	reserve := recCardReserve
+	if sthOffered(idx) { // the SIGILO button of the card takes the place of the special line (stealth_select.go)
+		reserve += sthBtnReserve
+		special = ""
+	}
+	return g.levelCardLayoutRes(fmt.Sprintf("%d %s", sel+1, tr(d.Title)), partySubtitle(d.Title), rgb(0xff7a96), rgb(0xc8d0e0),
+		m, objGoalLine(d.Icon), special, reserve), g.medalOf(d.Icon), true
 }
 
 func (g *Game) drawLevelCard(dst *ebiten.Image, shown int) {
@@ -342,6 +356,8 @@ func (g *Game) drawLevelCard(dst *ebiten.Image, shown int) {
 	}
 	if L, m, ok := g.levelCardFor(sel, shown); ok {
 		g.drawCardLayout(dst, L, m)
+		g.drawLevelRecords(dst, sel, shown)  // the best score and streak of the party (records_selector.go)
+		g.drawStealthButton(dst, sel, shown) // the SIGILO button of the two parties that offer it (stealth_select.go)
 	}
 }
 

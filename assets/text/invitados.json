@@ -343,11 +343,22 @@
     "_fuego": "Gritan cuando hay un incendio.",
     "fuego": [
       {"es": "¡FUEGO!", "en": "FIRE!"},
-      "¡ME QUEMO!",
+      {"es": "¡ME QUEMO!", "en": "I'M BURNING!"},
       {"es": "¡AAAH!", "en": "AAAH!"},
-      "¡AGUA!",
-      "¡QUE ARDE!",
-      "¡SOCORRO!"
+      {"es": "¡AGUA!", "en": "WATER!"},
+      {"es": "¡QUE ARDE!", "en": "IT'S ON FIRE!"},
+      {"es": "¡SOCORRO!", "en": "HELP!"}
+    ]
+  },
+  "keny_muerto": {
+    "_ayuda": "Lo que gritan los invitados de alrededor cuando matas a Keny (2 o 3 de ellos).",
+    "_frases": "Frases de reacción (sin tacos). Globo de invitado: máximo 48 caracteres.",
+    "frases": [
+      {"es": "¡Han matado a Keny!", "en": "They killed Keny!"},
+      {"es": "¡Keny ha caído otra vez!", "en": "Keny has fallen again!"},
+      {"es": "¡Pobre Keny!", "en": "Poor Keny!"},
+      {"es": "¡No! ¡Keny!", "en": "No! Keny!"},
+      {"es": "¡Han liquidado a Keny!", "en": "They got Keny!"}
     ]
   },
   "excusas": {

@@ -36,6 +36,8 @@ type titleState struct {
 	ringT    float64
 	seedBase uint32
 	musicOn  bool // the music was started (the first frame its track is built: StartMenuMusicWhenReady)
+	v        int  // which of the 30 titles (title_variants.go), 1..titleVariantN
+	back     Mode // where it goes when it ends: the main menu, or DEBUG (a preview of the page TÍTULOS)
 }
 
 // the timeline, in seconds
@@ -44,7 +46,7 @@ const (
 	tiParty     = 1.2  // PARTY slides in
 	tiSlam      = 1.75 // ROCK! hits the ground
 	tiSub       = 2.1  // the subtitle
-	tiHome      = 2.35 // "homenaje a Party Hard"
+	tiHome      = 2.35 // titleTribute
 	tiCredits   = 2.6  // former credits slot: no text is drawn now, it only keeps the sequence timing
 	tiCreditsIn = 0.5  // the credits fade in
 	// the fade to black starts on the dip of the anthem (menumusic.go: 4 bars of chorus = 7.75 s), so the
@@ -59,8 +61,11 @@ const (
 // titleDuration is how long the title lasts when nobody skips it.
 const titleDuration = tiEnd + tiFadeOut
 
-func (g *Game) startTitle() {
-	g.title = &titleState{seedBase: 0x9e3779b9}
+func (g *Game) startTitle() { g.startTitleVar(chooseTitleVariant(), ModeMenu) }
+
+// startTitleVar: title number v (1..30); when it ends the game goes to `back` (the menu, or DEBUG for a preview).
+func (g *Game) startTitleVar(v int, back Mode) {
+	g.title = &titleState{seedBase: 0x9e3779b9, v: clampI(v, 1, titleVariantN), back: back}
 	g.mode = ModeTitle
 	g.snd.StopMusic() // the music starts with the first frame of the title (updateTitle), in time with the picture
 	// the menu's track (usually already built: newGame asked for it as soon as the save was read)
@@ -69,7 +74,13 @@ func (g *Game) startTitle() {
 
 // finishTitle ends the title: the intro of the room the very first time, the main menu otherwise.
 func (g *Game) finishTitle() {
+	back := g.title.back
 	g.title = nil
+	if back == ModeDebug { // a preview from DEBUG > TÍTULOS: back to the list, nothing else
+		g.mode = ModeDebug
+		g.snd.StartMusic()
+		return
+	}
 	if !noAssets && g.firstRun() {
 		g.bootIntro()
 		return
@@ -206,18 +217,23 @@ func (g *Game) drawTitle(dst *ebiten.Image) {
 	}
 	t := ti.t
 	dst.Fill(rgb(0x05030a))
-	// a very dark gradient of the night, no dots
-	for y := 0; y < screenH; y += 6 {
-		k := float64(y) / screenH
-		fillRect(dst, 0, float64(y), screenW, 6, mixc(rgb(0x05030a), rgb(0x160a2a), k*0.9))
+	vr := titleVarOf(ti.v)
+	if vr.bg != nil {
+		vr.bg(g, dst, ti)
+	} else {
+		// a very dark gradient of the night, no dots
+		for y := 0; y < screenH; y += 6 {
+			k := float64(y) / screenH
+			fillRect(dst, 0, float64(y), screenW, 6, mixc(rgb(0x05030a), rgb(0x160a2a), k*0.9))
+		}
+		// the spotlights: they sweep, then settle crossed behind the logo
+		lights := smooth01((t - 0.3) / 0.8)
+		settle := smooth01((t - tiSlam) / 0.8)
+		a1 := lerp(0.55*math.Sin(t*1.7), 0.22, settle)
+		a2 := lerp(-0.55*math.Sin(t*1.7+0.9), -0.22, settle)
+		drawCone(dst, 150, a1, 0.9*lights, 0.24)
+		drawCone(dst, screenW-150, a2, 0.9*lights, 0.24)
 	}
-	// the spotlights: they sweep, then settle crossed behind the logo
-	lights := smooth01((t - 0.3) / 0.8)
-	settle := smooth01((t - tiSlam) / 0.8)
-	a1 := lerp(0.55*math.Sin(t*1.7), 0.22, settle)
-	a2 := lerp(-0.55*math.Sin(t*1.7+0.9), -0.22, settle)
-	drawCone(dst, 150, a1, 0.9*lights, 0.24)
-	drawCone(dst, screenW-150, a2, 0.9*lights, 0.24)
 
 	// the shake of the impact moves the whole logo block
 	ox, oy := 0.0, 0.0
@@ -238,31 +254,44 @@ func (g *Game) drawTitle(dst *ebiten.Image) {
 		}
 	}
 
-	// PARTY slides in from the left
+	// PARTY comes in
 	if t >= tiParty {
-		k := titleEase((t - tiParty) / 0.45)
-		px := lerp(-200, cx, k)
+		px, py, on := titlePartyAt(vr.party, t, cx)
 		col := rgb(0xffd030)
+		if vr.pal != nil {
+			col = vr.pal.party
+		}
+		out := rgb(0x302000)
+		if vr.pal != nil {
+			out = vr.pal.outline
+		}
 		if !neonOn(t) {
 			col = rgb(0x806818)
+			if vr.pal != nil {
+				col = mixc(vr.pal.party, rgb(0x000000), 0.45)
+			}
 		}
-		g.gradText(dst, "PARTY", math.Round(px)+ox, titleY-66+oy, col, col, rgb(0x302000), 5)
+		if on {
+			g.gradText(dst, "PARTY", math.Round(px)+ox, py+oy, col, col, out, 5)
+		}
 	}
-	// ROCK! falls and bounces
+	// ROCK! falls (or slides) in and bounces
 	if t >= tiSlam-0.34 {
-		y := titleY
-		if t < tiSlam {
-			k := (t - (tiSlam - 0.34)) / 0.34
-			y = lerp(-170, titleY, k*k)
-		} else {
-			d := t - tiSlam
-			y = titleY - 16*math.Abs(math.Sin(d*11))*math.Exp(-d*5.5)
-		}
+		rx, ry, on := titleRockAt(vr.rock, t, cx)
 		a, b := rgb(0xff2a3a), rgb(0x9040e0)
+		out := rgb(0x300050)
+		if vr.pal != nil {
+			a, b, out = vr.pal.rockA, vr.pal.rockB, vr.pal.outline
+		}
 		if !neonOn(t) {
 			a, b = rgb(0x70161e), rgb(0x3a2060)
+			if vr.pal != nil {
+				a, b = mixc(vr.pal.rockA, rgb(0x000000), 0.55), mixc(vr.pal.rockB, rgb(0x000000), 0.55)
+			}
 		}
-		g.gradText(dst, "ROCK!", cx+ox, math.Round(y)+oy, a, b, rgb(0x300050), 10)
+		if on {
+			g.gradText(dst, "ROCK!", math.Round(rx)+ox, math.Round(ry)+oy, a, b, out, 10)
+		}
 	}
 	// the shock rings of the slam
 	if ti.slammed {
@@ -281,11 +310,15 @@ func (g *Game) drawTitle(dst *ebiten.Image) {
 		k := smooth01((t - tiSub) / 0.5)
 		w := 330 * titleEase((t-tiSub)/0.7)
 		fillRect(dst, cx-w, titleY+182, 2*w, 2, mixc(rgb(0x05030a), rgb(0x9040e0), k))
-		spaced(g, dst, "FIESTA NOCTURNA", cx, titleY+194, 14, mixc(rgb(0x05030a), rgb(0xff7aa8), k), 2)
+		spaced(g, dst, titleSubtitle, cx, titleY+194, 14, mixc(rgb(0x05030a), rgb(0xff7aa8), k), 2)
 	}
 	if t >= tiHome {
 		k := smooth01((t - tiHome) / 0.5)
-		g.drawTextC(dst, "homenaje a Party Hard", cx, titleY+236, mixc(rgb(0x05030a), rgb(0x9a90c0), k), 1)
+		g.drawTextC(dst, titleTribute, cx, titleY+236, mixc(rgb(0x05030a), rgb(0x9a90c0), k), 1)
+	}
+
+	if vr.fg != nil {
+		vr.fg(g, dst, ti)
 	}
 
 	// the flash of the impact, the fade in and the fade out
@@ -307,6 +340,7 @@ func (g *Game) drawTitle(dst *ebiten.Image) {
 
 // spaced writes a line with a fixed gap between the letters, centred on cx, at whole pixels.
 func spaced(g *Game, dst *ebiten.Image, s string, cx, y, gap float64, c color.RGBA, scale float64) {
+	s = tr(s) // the whole phrase is translated first (the letters are drawn one by one)
 	runes := []rune(s)
 	total := 0.0
 	for _, r := range runes {
@@ -317,5 +351,23 @@ func spaced(g *Game, dst *ebiten.Image, s string, cx, y, gap float64, c color.RG
 	for _, r := range runes {
 		g.drawText(dst, string(r), x, math.Round(y), c, scale)
 		x += math.Round(g.textW(string(r), scale) + gap)
+	}
+}
+
+// the two lines under the logo: the subtitle and the tribute (ES/EN; the name of the work has one letter changed, as the owner's
+// policy asks, and it is never translated)
+const (
+	titleSubtitle = "FIESTA NOCTURNA"
+	titleTribute  = "tributo a Party Hard"
+)
+
+func init() {
+	for es, en := range map[string]string{
+		titleSubtitle: "NIGHT PARTY",
+		titleTribute:  "tribute to Party Hard",
+	} {
+		if _, ok := langDataEN[es]; !ok {
+			langDataEN[es] = en
+		}
 	}
 }

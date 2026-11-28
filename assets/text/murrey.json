@@ -55,61 +55,83 @@
   },
   "secuencia_110": {
     "_ayuda": "La secuencia del 110 % (Murrey te habla en el menú tras completar el juego). Cada texto es una burbuja con ENTER para seguir.",
-    "_animo": "Su respuesta al ACEPTAR. Burbuja que espera a ENTER: sin límite de tiempo. Máximo 48 caracteres para que quepa en el globo.",
+    "_animo": "Su respuesta al ACEPTAR. Burbuja que espera a ENTER: sin límite de tiempo. Máximo 72 caracteres (3 líneas) para que quepa en el globo.",
     "animo": [
       {"es": "¡Esa es la actitud! Agárrate fuerte...", "en": "That's the spirit! Hold on tight..."}
     ],
-    "_animo_2j": "Su respuesta al ACEPTAR con 2 jugadores. Burbuja que espera a ENTER: sin límite de tiempo. Máximo 48 caracteres para que quepa en el globo.",
+    "_animo_2j": "Su respuesta al ACEPTAR con 2 jugadores. Burbuja que espera a ENTER: sin límite de tiempo. Máximo 72 caracteres (3 líneas) para que quepa en el globo.",
     "animo_2j": [
       {"es": "¡Solo uno! J1 baja solo, J2 te espera...", "en": "Just one! P1 goes down alone, P2 waits..."}
     ],
-    "_ayuda": "La línea de ayuda bajo el diálogo. Burbuja que espera a ENTER: sin límite de tiempo. Máximo 48 caracteres para que quepa en el globo.",
+    "_ayuda": "La línea de ayuda bajo el diálogo. Burbuja que espera a ENTER: sin límite de tiempo. Máximo 72 caracteres (3 líneas) para que quepa en el globo.",
     "ayuda": [
       {"es": "ENTER: seguir · ESC: cerrar", "en": "ENTER: next · ESC: close"}
     ],
-    "_icono": "El texto junto al icono de Murrey en el menú (2 líneas). Burbuja que espera a ENTER: sin límite de tiempo. Máximo 48 caracteres para que quepa en el globo.",
+    "_charla_menu": "Lo que dice solo el Murrey fijo del menú (el globo tiene 2 líneas). Globo del menú: máximo 36 caracteres (2 líneas).",
+    "charla_menu": [
+      {"es": "Tengo algo que decirte", "en": "I have something to tell you"},
+      {"es": "¿Aburrido? Yo tengo un Infierno.", "en": "Bored? I have a Hell."},
+      {"es": "Hoy la fiesta la monto yo.", "en": "Tonight I throw the party."},
+      {"es": "El DEBUG: cosas de programadores.", "en": "DEBUG: programmer stuff."},
+      {"es": "Un cráneo que habla. Lo normal.", "en": "A talking skull. Perfectly normal."},
+      {"es": "Púlsame. Si te atreves.", "en": "Click me. If you dare."},
+      {"es": "Demonios con conga. Te lo dije.", "en": "Demons doing a conga. Told you."},
+      {"es": "Aquí abajo se cena a las 666.", "en": "Down here dinner is at 666."},
+      {"es": "Tranquilo, no muerdo. Mucho.", "en": "Relax, I don't bite. Much."},
+      {"es": "¿Recuerdas el código de flechas?", "en": "Remember the arrow code?"},
+      {"es": "Soy el único que no pierde la cabeza.", "en": "I'm the only one who keeps his head."},
+      {"es": "He visto cosas. Sobre todo fiestas.", "en": "I've seen things. Mostly parties."},
+      {"es": "¿Otra vuelta por mi casa?", "en": "Another round at my place?"},
+      {"es": "Ese trono te sentaba bien.", "en": "That throne suited you."}
+    ],
+    "_codigo_final_infierno": "Bajo las flechas, al final del Infierno. Texto de la tarjeta del código: máximo 72 caracteres (2 líneas).",
+    "codigo_final_infierno": [
+      {"es": "Pulsa el código sólo en el menú principal para activarlo cuando quieras", "en": "Enter the code only in the main menu to turn it on whenever you like"}
+    ],
+    "_codigo_menu": "Bajo las flechas, en el menú (más breve). Texto de la tarjeta del código: máximo 72 caracteres (2 líneas).",
+    "codigo_menu": [
+      {"es": "Pulsa el código en el menú principal", "en": "Enter the code in the main menu"}
+    ],
+    "_codigo_titulo": "El título de la tarjeta del código. Texto de la tarjeta del código: máximo 72 caracteres (2 líneas).",
+    "codigo_titulo": [
+      {"es": "MODO DEBUG", "en": "DEBUG MODE"}
+    ],
+    "_icono": "El texto junto al icono de Murrey en el menú (2 líneas). Burbuja que espera a ENTER: sin límite de tiempo. Máximo 72 caracteres (3 líneas) para que quepa en el globo.",
     "icono": [
       {"es": "Tengo algo que decirte", "en": "I have something to tell you"}
     ],
-    "_otra_vuelta": "Cuando ya ganaste el Infierno: ¿otra vuelta? Burbuja que espera a ENTER: sin límite de tiempo. Máximo 48 caracteres para que quepa en el globo.",
+    "_otra_vuelta": "Cuando ya ganaste el Infierno: ¿otra vuelta? Burbuja que espera a ENTER: sin límite de tiempo. Máximo 72 caracteres (3 líneas) para que quepa en el globo.",
     "otra_vuelta": [
-      {"es": "¿Otra vuelta por el Infierno? ¿Te apuntas?", "en": "Another round in Hell? Coming?"}
+      {"es": "¿Volver al Infierno?", "en": "Back to Hell?"}
     ],
-    "_otra_vuelta_2j": "Lo mismo con 2 jugadores. Burbuja que espera a ENTER: sin límite de tiempo. Máximo 48 caracteres para que quepa en el globo.",
+    "_otra_vuelta_2j": "Lo mismo con 2 jugadores. Burbuja que espera a ENTER: sin límite de tiempo. Máximo 72 caracteres (3 líneas) para que quepa en el globo.",
     "otra_vuelta_2j": [
       {"es": "Infierno otra vez: solo J1 baja. ¿Vienes?", "en": "Hell again: only P1 goes down. Coming?"}
     ],
-    "_pregunta": "La pregunta: «una última fiesta, ¿vienes?» (1 jugador). Burbuja que espera a ENTER: sin límite de tiempo. Máximo 48 caracteres para que quepa en el globo.",
+    "_pregunta": "La pregunta: «una última fiesta, ¿vienes?» (1 jugador). Burbuja que espera a ENTER: sin límite de tiempo. Máximo 72 caracteres (3 líneas) para que quepa en el globo.",
     "pregunta": [
-      {"es": "Una última fiesta, solo para valientes. ¿Vienes?", "en": "One last party, for the brave only. Coming?"}
+      {"es": "Una fiesta sólo para valientes ¿ Vienes ?", "en": "A party only for the brave. Coming ?"}
     ],
-    "_pregunta_2j": "La misma pregunta con 2 jugadores. Burbuja que espera a ENTER: sin límite de tiempo. Máximo 48 caracteres para que quepa en el globo.",
+    "_pregunta_2j": "La misma pregunta con 2 jugadores. Burbuja que espera a ENTER: sin límite de tiempo. Máximo 72 caracteres (3 líneas) para que quepa en el globo.",
     "pregunta_2j": [
       {"es": "Última fiesta: un solo valiente (J1). ¿Vienes?", "en": "Last party: one brave soul only (P1). Coming?"}
     ],
-    "_propuesta": "La propuesta del 110 %: una burbuja por frase, por orden. Burbuja que espera a ENTER: sin límite de tiempo. Máximo 48 caracteres para que quepa en el globo.",
+    "_propuesta": "La propuesta del 110 %: una burbuja por frase, por orden. Burbuja que espera a ENTER: sin límite de tiempo. Máximo 72 caracteres (3 líneas) para que quepa en el globo.",
     "propuesta": [
-      {"es": "¡Enhorabuena! Has completado el 100 % del juego.", "en": "Congrats! You completed 100 % of the game."},
-      {"es": "Acabaste con todas las fiestas del planeta...", "en": "You ended every party on this planet..."},
-      {"es": "Pero ¿qué te parece el 110 %?", "en": "But how about 110 %?"},
-      {"es": "Hay una fiesta más, pero no es de este mundo.", "en": "There is one more party, not of this world."},
-      {"es": "Complétala y te daré el secreto mejor guardado.", "en": "Beat it and I'll give you the best-kept secret."},
-      {"es": "Y no, no es el \"Big Whoop\".", "en": "And no, not the \"Big Whoop\"."},
-      {"es": "Es el modo DIOS... o bueno, aquí le dicen DEBUG.", "en": "It's GOD mode... or well, here it's called DEBUG."},
-      {"es": "Cosas de programadores, ya sabes.", "en": "Programmer stuff, you know."}
+      {"es": "Tengo algo que decirte", "en": "I have something to tell you"},
+      {"es": "Primero, enhorabuena trozo de carne con patas", "en": "First of all, congratulations, you chunk of meat with legs"},
+      {"es": "Has completado el 100% del juego", "en": "You have completed 100% of the game"},
+      {"es": "Acabaste con todas las fiestas de este mísero planeta", "en": "You ended all the parties of this miserable planet"},
+      {"es": "Pero... ¿ qué te parecería ir a una fiesta que no es de este mundo ?", "en": "But... how would you like to go to a party that is not of this world ?"},
+      {"es": "Complétala y te daré el secreto mejor guardado", "en": "Complete it and I will give you the best kept secret"},
+      {"es": "Unos lo llaman el One Pice, otros el Big Whoap...", "en": "Some call it the One Pice, others the Big Whoap..."},
+      {"es": "Por aquí lo llaman el modo Dios o Debug", "en": "Around here it is called God mode or Debug"},
+      {"es": "Cosas de programadores, ya sabes...", "en": "Programmer stuff, you know..."}
     ],
-    "_tras_el_infierno": "La primera vez que vuelves al menú tras el Infierno. Burbuja que espera a ENTER: sin límite de tiempo. Máximo 48 caracteres para que quepa en el globo.",
+    "_tras_el_infierno": "La primera vez que vuelves al menú tras el Infierno. Burbuja que espera a ENTER: sin límite de tiempo. Máximo 72 caracteres (3 líneas) para que quepa en el globo.",
     "tras_el_infierno": [
       {"es": "¡Menudo trono! El Infierno tiene nuevo jefe.", "en": "What a throne! Hell has a new boss."},
       {"es": "Prometido es prometido: toma el secreto.", "en": "A promise is a promise: take the secret."}
-    ],
-    "_truco_fin": "Después del truco del menú principal. Burbuja que espera a ENTER: sin límite de tiempo. Máximo 48 caracteres para que quepa en el globo.",
-    "truco_fin": [
-      {"es": "DEBUG activo hasta cerrar el juego.", "en": "DEBUG on until the game closes."}
-    ],
-    "_truco_inicio": "Antes del truco del menú principal. Burbuja que espera a ENTER: sin límite de tiempo. Máximo 48 caracteres para que quepa en el globo.",
-    "truco_inicio": [
-      {"es": "Psst... el truco del menú principal:", "en": "Psst... the main menu trick:"}
     ]
   },
   "tarjeta_final_secreto": {
@@ -230,6 +252,204 @@
       {"es": "Los créditos han pasado. Tus trofeos, no.", "en": "The credits rolled. Your trophies didn't."},
       {"es": "Los niños siguen dando vueltas. Como tú.", "en": "The kids keep going round. Like you."},
       {"es": "Patinadores a medianoche. ¿Y sus padres?", "en": "Skaters at midnight. Where are their parents?"}
+    ]
+  },
+  "progreso_menu": {
+    "_ayuda": "Lo que dice el Murrey fijo del menú según tu progreso real. Huecos entre llaves: {N} número, {T} total, {P} porcentaje. Globo de 2 líneas: máximo 34 caracteres.",
+    "_ausente_1_dia": "Al volver tras 1 día o más sin jugar. Globo de Murrey en el menú: máximo 34 caracteres (2 líneas).",
+    "ausente_1_dia": [
+      {"es": "¡Un día sin verte! Qué silencio.", "en": "A day without you! So quiet."},
+      {"es": "Ayer no viniste. Lo noté.", "en": "You skipped yesterday. I noticed."}
+    ],
+    "_ausente_30_dias": "Tras 30 días o más. Globo de Murrey en el menú: máximo 34 caracteres (2 líneas).",
+    "ausente_30_dias": [
+      {"es": "¡Un mes! Me salieron telarañas.", "en": "A month! I grew cobwebs."},
+      {"es": "Vuelves tras un mes. Bienvenido.", "en": "Back after a month. Welcome."}
+    ],
+    "_ausente_3_dias": "Tras 3 días o más. Globo de Murrey en el menú: máximo 34 caracteres (2 líneas).",
+    "ausente_3_dias": [
+      {"es": "¡Tres días! Creí que te fuiste.", "en": "Three days! I thought you left."},
+      {"es": "Cuánto tiempo. Se acumula polvo.", "en": "Long time. Dust is piling up."}
+    ],
+    "_ausente_7_dias": "Tras 7 días o más. Globo de Murrey en el menú: máximo 34 caracteres (2 líneas).",
+    "ausente_7_dias": [
+      {"es": "¡Una semana! Ya te daba por muerto.", "en": "A week! I had you down as dead."},
+      {"es": "Una semana sin fiesta. Qué tristeza.", "en": "A week without a party. Sad."}
+    ],
+    "_fiestas_que_faltan": "Cuando aún faltan fiestas ({N}). Globo de Murrey en el menú: máximo 34 caracteres (2 líneas).",
+    "fiestas_que_faltan": [
+      {"es": "Te faltan {N} fiestas. Ánimo.", "en": "{N} parties to go. Cheer up."},
+      {"es": "Quedan {N} fiestas por pisar.", "en": "{N} parties left to crash."},
+      {"es": "{N} fiestas esperan. Sin prisa.", "en": "{N} parties wait. No hurry."}
+    ],
+    "_isla_ganada": "Con la Isla Nublada ganada. Globo de Murrey en el menú: máximo 34 caracteres (2 líneas).",
+    "isla_ganada": [
+      {"es": "La Isla Nublada ya es tuya.", "en": "The Cloudy Island is yours now."},
+      {"es": "Sobreviviste a la isla. Raro.", "en": "You survived the island. Odd."}
+    ],
+    "_isla_pendiente": "Con la Isla Nublada sin ganar. Globo de Murrey en el menú: máximo 34 caracteres (2 líneas).",
+    "isla_pendiente": [
+      {"es": "La Isla Nublada te espera.", "en": "The Cloudy Island awaits you."},
+      {"es": "¿Y la Isla Nublada? Cobarde.", "en": "And the Cloudy Island? Coward."}
+    ],
+    "_modo_bronce": "En modo bronce: desconfiado. Globo de Murrey en el menú: máximo 34 caracteres (2 líneas).",
+    "modo_bronce": [
+      {"es": "Bronce... aún no me fío de ti.", "en": "Bronze... I don't trust you yet."},
+      {"es": "Modo bronce: apenas calientas.", "en": "Bronze mode: barely warming up."},
+      {"es": "Bronce. Demuestra algo más.", "en": "Bronze. Show me more."}
+    ],
+    "_modo_oro": "En modo oro: respetuoso. Globo de Murrey en el menú: máximo 34 caracteres (2 líneas).",
+    "modo_oro": [
+      {"es": "Oro. Me quito el cráneo ante ti.", "en": "Gold. I take my skull off to you."},
+      {"es": "Modo oro: eres de los míos.", "en": "Gold mode: you're one of us."},
+      {"es": "Oro puro. Te debo una fiesta.", "en": "Pure gold. I owe you a party."}
+    ],
+    "_modo_plata": "En modo plata: empieza a respetarte. Globo de Murrey en el menú: máximo 34 caracteres (2 líneas).",
+    "modo_plata": [
+      {"es": "Plata. Empiezo a respetarte.", "en": "Silver. I'm starting to respect you."},
+      {"es": "Modo plata: vas en serio.", "en": "Silver mode: you mean business."},
+      {"es": "Plata... casi me caes bien.", "en": "Silver... I almost like you."}
+    ],
+    "_porcentaje": "Según el % completado ({P}). Globo de Murrey en el menú: máximo 34 caracteres (2 líneas).",
+    "porcentaje": [
+      {"es": "Vas por el {P} % del juego.", "en": "You are at {P} % of the game."},
+      {"es": "Un {P} % hecho. Sigue así.", "en": "{P} % done. Keep going."},
+      {"es": "El {P} %. Lo huelo desde aquí.", "en": "{P} %. I can smell it from here."}
+    ],
+    "_trofeos": "Según los trofeos que llevas ({N} de {T}). Globo de Murrey en el menú: máximo 34 caracteres (2 líneas).",
+    "trofeos": [
+      {"es": "Llevas {N} trofeos. No está mal.", "en": "You have {N} trophies. Not bad."},
+      {"es": "{N} trofeos de {T}. Sigo mirando.", "en": "{N} trophies of {T}. I'm watching."},
+      {"es": "Con {N} trofeos ya das miedo.", "en": "With {N} trophies you're scary."},
+      {"es": "{N} trofeos... y yo sin ninguno.", "en": "{N} trophies... and I have none."}
+    ]
+  },
+  "pistas_trofeos": {
+    "_ayuda": "Pistas de Murrey sobre los trofeos que te faltan (el menú elige uno pendiente). Un trofeo sin pista usa la frase genérica. El orden de la lista es fijo (el trofeo de cada hueco lo decide el código).",
+    "_generica": "Si el trofeo no tiene pista propia: {NAME} es su nombre. Globo de Murrey en el menú: máximo 34 caracteres (2 líneas).",
+    "generica": [
+      {"es": "Aún te falta: {NAME}.", "en": "Still missing: {NAME}."}
+    ],
+    "_pistas": "Una pista vaga por trofeo, en el orden del código. Deja EXACTAMENTE 57 frases (una por hueco, en este orden). Globo de Murrey en el menú: máximo 34 caracteres (2 líneas).",
+    "pistas": [
+      {"es": "Todos empiezan con una. ¿Y tú?", "en": "Everyone starts with one. You?"},
+      {"es": "Un cuarto de cien. Cuenta.", "en": "A quarter of a hundred. Count."},
+      {"es": "Cien. Una cifra redonda y roja.", "en": "A hundred. Round and red."},
+      {"es": "Medio millar de bajas. Cuenta.", "en": "Half a thousand. Count them."},
+      {"es": "Dos mil. Eso ya es leyenda.", "en": "Two thousand. That's legend."},
+      {"es": "Cinco fiestas y ya eres de casa.", "en": "Five parties and you're family."},
+      {"es": "Quince fiestas: ya eres anfitrión.", "en": "Fifteen parties: you're the host."},
+      {"es": "Todas las fiestas. Todas.", "en": "Every party. Every single one."},
+      {"es": "Que nadie llame. Ni un teléfono.", "en": "Nobody calls. Not one phone."},
+      {"es": "Menos de tres minutos. Corre.", "en": "Under three minutes. Run."},
+      {"es": "Más de diez minutos... paciencia.", "en": "Over ten minutes... patience."},
+      {"es": "Cuatro estrellas: pica a la poli.", "en": "Four stars: poke the cops."},
+      {"es": "Cinco estrellas. Sin vuelta atrás.", "en": "Five stars. No way back."},
+      {"es": "Hay asesinos sueltos. Cázalos.", "en": "Killers on the loose. Hunt them."},
+      {"es": "Cinco monstruos. Ni uno menos.", "en": "Five monsters. Not one less."},
+      {"es": "Quinientos y llega el FBI.", "en": "Five hundred and the FBI shows."},
+      {"es": "Mata mil y sale el ejército.", "en": "Kill a thousand: the army comes."},
+      {"es": "Mil quinientos: llega el SWAT.", "en": "Fifteen hundred: SWAT arrives."},
+      {"es": "Dos mil: llegan los Rangers.", "en": "Two thousand: the Rangers come."},
+      {"es": "Mueve el esqueleto. Veinte veces.", "en": "Shake that skeleton. Twenty times."},
+      {"es": "Cien bailes. Tus rodillas, aparte.", "en": "A hundred dances. Knees extra."},
+      {"es": "Escóndete. Diez veces. Sin llorar.", "en": "Hide. Ten times. No crying."},
+      {"es": "El veneno no tiene prisa.", "en": "Poison is in no hurry."},
+      {"es": "Pon trampas. Y apártate.", "en": "Set traps. Then step back."},
+      {"es": "Hay más animales de los que ves.", "en": "More animals than you see."},
+      {"es": "Los guardias no se matan solos.", "en": "Guards don't kill themselves."},
+      {"es": "Mira bien: pasan cosas raras.", "en": "Look closely: weird things happen."},
+      {"es": "Mira al cielo. A veces pasan.", "en": "Look up. They sometimes pass."},
+      {"es": "Algo grande y viejo aparece.", "en": "Something big and old shows up."},
+      {"es": "A quién llamar... ya lo sabes.", "en": "Who to call... you know."},
+      {"es": "Diez mil puntos. Poca cosa.", "en": "Ten thousand points. Peanuts."},
+      {"es": "Cien mil. Piensa en grande.", "en": "A hundred thousand. Think big."},
+      {"es": "La tienda te echa de menos.", "en": "The shop misses you."},
+      {"es": "Treinta compras. Tu cartera llora.", "en": "Thirty buys. Your wallet cries."},
+      {"es": "Morir diez veces es un talento.", "en": "Dying ten times is a talent."},
+      {"es": "Ocho fiestas distintas. Viaja.", "en": "Eight different parties. Travel."},
+      {"es": "Las quince de la campaña. Todas.", "en": "All fifteen of the campaign."},
+      {"es": "Tres mil puntos en una sola noche.", "en": "Three thousand in a single night."},
+      {"es": "Una noche de récord, ya verás.", "en": "A record night, you'll see."},
+      {"es": "Compra los cerdos. Luego, a ellos.", "en": "Buy the pigs. Then, them."},
+      {"es": "Siete vidas y tú llevas la cuenta.", "en": "Seven lives and you keep count."},
+      {"es": "Treinta perros. Sin remordimientos.", "en": "Thirty dogs. No remorse."},
+      {"es": "Plumas. Muchas plumas.", "en": "Feathers. Lots of feathers."},
+      {"es": "Los teléfonos tienen cable. Córtalo.", "en": "Phones have cables. Cut them."},
+      {"es": "Un pirómano anda suelto. Búscalo.", "en": "An arsonist is loose. Find him."},
+      {"es": "Corta el cable y espera al técnico.", "en": "Cut the cable, wait for the tech."},
+      {"es": "A Keny le va fatal. Insiste.", "en": "Keny has it rough. Keep at it."},
+      {"es": "Uno huye en patinete. Por detrás.", "en": "One flees on a scooter. From behind."},
+      {"es": "Un travieso te debe cinco muertes.", "en": "A prankster owes you five deaths."},
+      {"es": "Un patinador te debe cinco muertes.", "en": "A skater owes you five deaths."},
+      {"es": "Una fiesta sin cuchillo. Se puede.", "en": "A party with no knife. Doable."},
+      {"es": "Si se apaga la luz, manos quietas.", "en": "If the lights go out, hands off."},
+      {"es": "La tienda entera. Entera.", "en": "The whole shop. The whole thing."},
+      {"es": "Un reto al día... y uno ya vale.", "en": "A challenge a day... one will do."},
+      {"es": "Cuando falta uno... no mueras.", "en": "When one is left... don't die."},
+      {"es": "Tres seguidos y sin pestañear.", "en": "Three in a row, no blinking."},
+      {"es": "Una invitación robada abre puertas.", "en": "A stolen invite opens doors."}
+    ]
+  },
+  "despedida": {
+    "_ayuda": "Lo que suelta Murrey al salir del juego desde el menú principal (se ve 1,5 s como mucho).",
+    "_bronce": "Solo en modo bronce. Globo de Murrey en el menú: máximo 34 caracteres (2 líneas).",
+    "bronce": [
+      {"es": "Aún te queda camino. Vuelve.", "en": "You've still a long way. Come back."}
+    ],
+    "_general": "Despedidas para cualquier modo. Globo de Murrey en el menú: máximo 34 caracteres (2 líneas).",
+    "general": [
+      {"es": "Vuelve cuando tengas ganas de sufrir.", "en": "Come back when you feel like suffering."},
+      {"es": "Te espero.", "en": "I'll be waiting."},
+      {"es": "Que no se apague la fiesta.", "en": "Don't let the party die."},
+      {"es": "Hasta la próxima, trozo de carne.", "en": "See you, chunk of meat."},
+      {"es": "Cierra al salir. Yo me quedo.", "en": "Lock up on your way out. I stay."},
+      {"es": "Aquí abajo siempre hay sitio.", "en": "Down here there's always room."}
+    ],
+    "_oro": "Solo en modo oro. Globo de Murrey en el menú: máximo 34 caracteres (2 líneas).",
+    "oro": [
+      {"es": "Leyenda, la puerta siempre abierta.", "en": "Legend, the door is always open."},
+      {"es": "Descansa, campeón. Yo vigilo.", "en": "Rest, champion. I'll keep watch."}
+    ],
+    "_plata": "Solo en modo plata. Globo de Murrey en el menú: máximo 34 caracteres (2 líneas).",
+    "plata": [
+      {"es": "Casi eres de los míos. Vuelve.", "en": "Almost one of mine. Come back."}
+    ]
+  },
+  "consejos_llegada": {
+    "_ayuda": "El consejo de Murrey en las pantallas de viaje a la fiesta (interludios y llegada a la isla): uno por fiesta, en el orden del código.",
+    "_consejos": "Un consejo por fiesta jugable (una línea). Deja EXACTAMENTE 30 frases (una por hueco, en este orden). Una línea corta: máximo 44 caracteres.",
+    "consejos": [
+      {"es": "En casa, cuidado con los vecinos.", "en": "At home, mind the neighbours."},
+      {"es": "En el crucero, el mar no perdona.", "en": "On the cruise, the sea won't forgive."},
+      {"es": "En Barcelona, no te fíes del que baila.", "en": "In Barcelona, don't trust the dancer."},
+      {"es": "En el estadio hay mucho aforo. Mucho.", "en": "The stadium is packed. Very packed."},
+      {"es": "En el óvalo, ojo con los coches.", "en": "On the oval, watch out for the cars."},
+      {"es": "En Miami, la arena delata tus pasos.", "en": "In Miami, the sand shows your steps."},
+      {"es": "En Guadalajara, el mariachi lo ve todo.", "en": "In Guadalajara, the mariachi sees all."},
+      {"es": "En esta no te acerques a los toros.", "en": "In this one, stay away from the bulls."},
+      {"es": "En el banco, la caja fuerte manda.", "en": "At the bank, the vault rules."},
+      {"es": "En Las Vegas, los VIP salen caros.", "en": "In Las Vegas, VIPs cost a lot."},
+      {"es": "En la nieve, el hielo no perdona.", "en": "On the snow, ice is unforgiving."},
+      {"es": "En Alcalá hay más ojos que adoquines.", "en": "In Alcalá there are more eyes than stones."},
+      {"es": "En la autopista, mira antes de cruzar.", "en": "On the highway, look before crossing."},
+      {"es": "En Italia, cuidado con la cocina.", "en": "In Italy, mind the kitchen."},
+      {"es": "En el skate park, los chavales corren.", "en": "At the skate park, the kids run fast."},
+      {"es": "En el hielo, resbalas tú también.", "en": "On the ice, you slip too."},
+      {"es": "En París, la torre no se mueve. Tú sí.", "en": "In Paris, the tower stays. You move."},
+      {"es": "En la estación, el tren no espera.", "en": "At the station, the train won't wait."},
+      {"es": "En Oktoberfezt, las jarras pesan.", "en": "At Oktoberfezt, the steins are heavy."},
+      {"es": "En la azotea, no mires abajo.", "en": "On the roof, don't look down."},
+      {"es": "En el barco, todo llega en lancha.", "en": "On the ship, everything comes by boat."},
+      {"es": "En el cementerio, nadie descansa.", "en": "In the graveyard, nobody rests."},
+      {"es": "En la disco, el suelo manda.", "en": "In the disco, the floor rules."},
+      {"es": "En la comisaría hay diez polis. Diez.", "en": "At the station there are ten cops. Ten."},
+      {"es": "En el espacio, nadie oye tu cuchillo.", "en": "In space, nobody hears your knife."},
+      {"es": "En la isla, lo que muerde, muerde fuerte.", "en": "On the island, what bites bites hard."},
+      {"es": "Todos iguales, menos uno. Mira de cerca.", "en": "All alike but one. Look closely."},
+      {"es": "Hoy te quiere todo el mundo. Para mal.", "en": "Everybody wants you today. Not in a good way."},
+      {"es": "De seiscientos, solo uno sale. Espera.", "en": "Of 600, only one leaves. Wait."},
+      {"es": "En el laberinto, nadie te espera. Todos sí.", "en": "In the maze, nobody waits. They all do."}
     ]
   }
 }

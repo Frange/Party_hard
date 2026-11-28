@@ -27,6 +27,14 @@ func landmarkFadeAmp(name string) (float64, bool) {
 		return 0.4, true
 	case strings.HasPrefix(name, "vg_"): // the lake, the wheel, the sphere and the cars of LAS VEGAS: never see-through
 		return 0, true
+	case name == "space_console": // the floating console of DJ SUPERNOVA (boss_space_draw.go)
+		return 0.4, true
+	case name == "boss_booth": // the booth of the DJ boss (boss_barcelona.go): a little see-through while a player is behind
+		return 0.4, true
+	case name == "space_disc": // the floor of the console of DJ SUPERNOVA: flat ground under everybody
+		return 0, true
+	case name == "boss_stage": // its platform: flat ground under everybody
+		return 0, true
 	case name == "alc_kiosk", name == "bcn_mosaic": // flat ground under everybody: never see-through
 		return 0, true
 	case name == "mia_hotel", name == "mia_shell": // the hotels and the band shell of MIAMI BEACH: solid all over, nobody

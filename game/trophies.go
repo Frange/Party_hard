@@ -99,7 +99,7 @@ var trophyList = []Trophy{
 	{"t_e5", "Testigo ocular", "Presencia 5 sucesos especiales.", "events", 5, wr(shopAccess, "haircol:tr_arco", "Pelo arcoíris", "haircol", func(s *CharSpec) { s.Hair = hx(0xe83aa8) }, "Colores para quien lo ha visto todo.")},
 	{"t_ufo", "Contactos", "Presencia el paso de un ovni.", "ev_1", 1, chr("tr_marciano", "El Marciano", "Un alienígena verde con corbata. Viene en misión de paz... y a por las patatas.")},
 	{"t_rex", "Era cretácica", "Presencia la llegada del T-Rex.", "ev_16", 1, chr("tr_paleontologo", "La Paleontóloga", "Con casco y pico. Sabe lo que es un dinosaurio y lo demuestra gritando.")},
-	{"t_ghost", "¿A quién llamarán?", "Presencia la llegada de los Cazafantasmos.", "ev_15", 1, wep("protones", "Aspiradora de protones", HoldVacuum, "Una mochila con un tubo. No atrapa fantasmas, pero deja el suelo limpio.")},
+	{"t_ghost", "¿A quién llamarán?", "Presencia la llegada de los Ghostbusterz.", "ev_15", 1, wep("protones", "Aspiradora de protones", HoldVacuum, "Una mochila con un tubo. No atrapa fantasmas, pero deja el suelo limpio.")},
 	{"t_m10k", "Primeros ahorros", "Gana 10000 puntos en total.", "earned", 10000, wr(shopOutfits, "out:tr_rapero", "Chaqueta de rapero dorada", "outfit", func(s *CharSpec) {
 		s.Top, s.Shirt, s.Shirt2, s.Pants = TopHoodie, hx(0xe8c040), hx(0xe8c040), hx(0x1a1a22)
 	}, "Con cadena imaginaria y muchas ínfulas.")},
@@ -130,6 +130,9 @@ var trophyList = []Trophy{
 	{"t_jailhelp", "Cómplice de fuga", "Ayuda 2 veces a tu compañero a escapar de la policía.", "jail_helps", 2, wr(shopAccess, "hat:tr_complice", "Gorra de cómplice", "hat", func(s *CharSpec) { s.Hat, s.HatCol = HatCap, hx(0x3a3a46) }, "Gris cárcel y con ganzúa en el ala. Nadie sospecha de quien lleva gorra.")},
 	{"t_pyro", "Bombero honorario", "Mata a un pirómano.", "pyros", 1, wr(shopAccess, "hat:tr_bombero", "Casco de bombero honorario", "hat", func(s *CharSpec) { s.Hat, s.HatCol = HatHardhat, hx(0xd02a2a) }, "Rojo brillante. Apaga lo que quieras, menos tu ego.")},
 	{"t_tech3", "Servicio técnico", "Consigue que los técnicos arreglen 3 teléfonos que tú cortaste.", "techs", 3, wr(shopAccess, "hat:tr_casco_tec", "Casco de técnico", "hat", func(s *CharSpec) { s.Hat, s.HatCol = HatHardhat, hx(0xf0c820) }, "Un casco amarillo de la furgoneta. Todavía huele a cable quemado.")},
+	{"t_kenny", "Pobre Keny", "Mata a Keny 15 veces.", "kill_kenny", 15, wr(shopOutfits, "out:tr_parka", "Parka naranja", "outfit", func(s *CharSpec) {
+		s.Top, s.Shirt, s.Shirt2, s.Pants = TopHoodie, hx(0xe8821e), hx(0xe8821e), hx(0x3a3a46)
+	}, "Con la capucha tan apretada que nadie te entiende. Tú, al menos, vuelves.")},
 }
 
 // reward presets
@@ -261,7 +264,7 @@ func (g *Game) checkTrophies() {
 		g.syncShop()
 		g.applyShop()
 		if !quiet && !g.trophyToasted[t.id] {
-			g.toasts = append(g.toasts, trophyToast{name: t.name, reward: t.reward.name, secret: secretTrophy[t.id]})
+			g.toasts = append(g.toasts, trophyToast{name: trophyPopupName(t), reward: t.reward.name, secret: secretTrophy[t.id], opt: t.optional()})
 			g.snd.Play("win")
 		}
 		if g.trophyToasted == nil {
@@ -298,6 +301,7 @@ type trophyToast struct {
 	name, reward string
 	t            float64
 	secret       bool
+	opt          bool // an optional 2-player trophy (trophies_opt.go): teal medal and heading
 	medal        int  // the objective of the level (levelobjectives.go): medalGold = its toast, 0 = a trophy
 	objFail      bool // ...the "failed" toast instead of the "met" one
 	lvl          *Level
@@ -336,7 +340,7 @@ func (g *Game) updateToasts(dt float64) {
 	if !(g.mode == ModePlay && g.bar.kind == barToast && g.barPaused()) { // a player under the bar (msgbar.go)
 		g.toasts[0].t += dt
 	}
-	if g.toasts[0].t > toastLife {
+	if g.toasts[0].t > toastLifeOf(g.toasts[0]) {
 		g.toasts = g.toasts[1:]
 	}
 }
@@ -345,6 +349,8 @@ func (g *Game) updateToasts(dt float64) {
 func trophyPill(tt trophyToast) bool { return tt.medal == 0 && tt.reto == 0 && tt.secretGuest == 0 }
 
 func (g *Game) drawToast(dst *ebiten.Image) {
+	// a RECORD pop-up goes with the trophy ones (records_toast.go)
+	defer g.drawRecordToast(dst)
 	if g.mode == ModeLevelDone && g.done100Res > 0 { // the 100 % found on the result screen (debugprize.go)
 		g.drawToastItem(dst, trophyToast{done100: true, t: g.done100Res})
 		return
@@ -375,11 +381,12 @@ func (g *Game) drawToastItem(dst *ebiten.Image, tt trophyToast) {
 		w, h = g.secretToastW(tt), medalToastH
 	}
 	slide := 1.0
+	life := toastLifeOf(tt)
 	switch {
 	case tt.t < 0.45:
 		slide = tt.t / 0.45
-	case tt.t > toastLife-0.45:
-		slide = (toastLife - tt.t) / 0.45
+	case tt.t > life-0.45:
+		slide = (life - tt.t) / 0.45
 	}
 	slide = slide * slide * (3 - 2*slide) // ease in/out
 	x := math.Round(screenW/2 - w/2)
@@ -408,11 +415,14 @@ func (g *Game) drawToastItem(dst *ebiten.Image, tt trophyToast) {
 		g.drawObjToast(dst, tt, x, y, h)
 		return
 	}
-	// the gold cup in a circle
+	// the gold cup in a circle (teal for an optional 2-player trophy)
 	cx, cy := x+36, y+h/2
 	filledEllipse(dst, cx, cy, 24, 24, rgb(0x2a2c3a))
-	filledEllipse(dst, cx, cy, 20, 20, rgb(0xe8c040))
+	filledEllipse(dst, cx, cy, 20, 20, trophyToastCol(tt))
 	cup := rgb(0x6a4a10)
+	if tt.opt {
+		cup = rgb(0x06302e)
+	}
 	fillRect(dst, cx-9, cy-11, 18, 10, cup)
 	filledEllipse(dst, cx, cy-1, 9, 8, cup)
 	fillRect(dst, cx-2, cy+5, 4, 5, cup)
@@ -423,17 +433,21 @@ func (g *Game) drawToastItem(dst *ebiten.Image, tt trophyToast) {
 	if tt.secret {
 		head = "¡Trofeo secreto desbloqueado!"
 	}
-	g.drawText(dst, head, x+72, y+9, rgb(0x9aa0b4), 1)
+	if tt.opt {
+		head = "¡Trofeo opcional desbloqueado!"
+	}
+	g.drawText(dst, head, x+72, y+9, trophyToastHead(tt), 1)
 	g.drawText(dst, tt.name, x+72, y+24, rgb(0xf4f6ff), 1.6)
-	g.drawText(dst, "Premio: "+tt.reward, x+72, y+46, rgb(0xe8c040), 1)
+	g.drawText(dst, "Premio: "+tt.reward, x+72, y+46, trophyToastCol(tt), 1)
 }
 
 func (g *Game) trophyDone(t Trophy) bool { return g.progress.Trophies[t.id] }
 
+// trophyCount: the trophies won that COUNT (the optional 2-player ones have their own counter, trophyOptCount).
 func (g *Game) trophyCount() int {
 	n := 0
 	for _, t := range trophyList {
-		if g.trophyDone(t) {
+		if !t.optional() && g.trophyDone(t) {
 			n++
 		}
 	}
@@ -464,7 +478,7 @@ func trophyCellXY(i int) (float64, float64) {
 
 // trophyKeepVisible scrolls the grid by whole rows so that the selection is in view.
 func (g *Game) trophyKeepVisible() {
-	row, first := g.trophySel/trophyCols, g.trophyScroll/trophyCols
+	row, first := trophySlotOf(g.trophySel, trophyMainInView())/trophyCols, g.trophyScroll/trophyCols
 	if row < first {
 		first = row
 	}
@@ -490,11 +504,11 @@ func (g *Game) updateTrophyList() {
 	if g.updateAlbumTabs() { // the album page has its own cursor (album.go)
 		return
 	}
-	n := len(trophyList)
+	n, nMain := len(trophyList), trophyMainInView()
 	click := g.mouseMenu(func(mx, my float64) int {
 		for i := 0; i < trophyRows; i++ {
 			x, y := trophyCellXY(i)
-			if idx := g.trophyScroll + i; idx < n && mx >= x && mx <= x+trophyCellW && my >= y && my <= y+trophyCellH {
+			if idx := trophyIdxAt(g.trophyScroll+i, nMain, n); idx >= 0 && mx >= x && mx <= x+trophyCellW && my >= y && my <= y+trophyCellH {
 				return idx
 			}
 		}
@@ -506,29 +520,19 @@ func (g *Game) updateTrophyList() {
 		}
 	}()
 	if _, wy := ebiten.Wheel(); wy != 0 {
-		g.trophySel = clampI(g.trophySel-int(wy)*trophyCols, 0, n-1)
+		g.trophySel = trophyRowMove(g.trophySel, nMain, n, -int(wy), false)
 	}
 	if inpututil.IsKeyJustPressed(ebiten.KeyPageDown) {
-		g.trophySel = clampI(g.trophySel+trophyRows, 0, n-1)
+		g.trophySel = trophyRowMove(g.trophySel, nMain, n, trophyGridRows, false)
 	}
 	if inpututil.IsKeyJustPressed(ebiten.KeyPageUp) {
-		g.trophySel = clampI(g.trophySel-trophyRows, 0, n-1)
+		g.trophySel = trophyRowMove(g.trophySel, nMain, n, -trophyGridRows, false)
 	}
 	if actDown.just() {
-		if g.trophySel+trophyCols < n {
-			g.trophySel += trophyCols
-		} else {
-			g.trophySel %= trophyCols
-		}
+		g.trophySel = trophyRowMove(g.trophySel, nMain, n, 1, true)
 	}
 	if actUp.just() {
-		if g.trophySel >= trophyCols {
-			g.trophySel -= trophyCols
-		} else if last := (n-1)/trophyCols*trophyCols + g.trophySel; last < n {
-			g.trophySel = last
-		} else {
-			g.trophySel = last - trophyCols
-		}
+		g.trophySel = trophyRowMove(g.trophySel, nMain, n, -1, true)
 	}
 	if actLeft.just() && g.trophySel > 0 {
 		g.trophySel--
@@ -543,15 +547,21 @@ func (g *Game) updateTrophyList() {
 // (catalogue order inside each group). trophySel / trophyScroll index this list.
 func (g *Game) trophyView() []Trophy {
 	out := make([]Trophy, 0, len(trophyList))
-	var done []Trophy
+	var done, optTodo, optDone []Trophy
 	for _, t := range trophyList {
-		if g.trophyDone(t) {
+		switch {
+		case t.optional() && g.trophyDone(t):
+			optDone = append(optDone, t)
+		case t.optional():
+			optTodo = append(optTodo, t)
+		case g.trophyDone(t):
 			done = append(done, t)
-		} else {
+		default:
 			out = append(out, t)
 		}
 	}
-	return append(out, done...)
+	out = append(append(out, done...), optTodo...) // the optional 2-player section goes last (trophies_opt.go)
+	return append(out, optDone...)
 }
 
 func (g *Game) drawTrophies(dst *ebiten.Image) {
@@ -575,21 +585,38 @@ func (g *Game) drawTrophyPanel(dst *ebiten.Image) {
 		g.drawAlbumPanel(dst)
 		return
 	}
-	g.drawText(dst, fmt.Sprintf("%d / %d", g.trophyCount(), len(trophyList)), 770, 66, rgb(0xf0e060), 1.6)
+	g.drawText(dst, fmt.Sprintf("%d / %d", g.trophyCount(), trophyMainTotal()), 770, 66, rgb(0xf0e060), 1.6)
 	view := g.trophyView()
+	nMain, hdr := trophyMainInView(), trophyHeaderRow(trophyMainInView(), len(view))
 	for i := 0; i < trophyRows; i++ {
-		idx := g.trophyScroll + i
-		if idx >= len(view) {
-			break
+		slot := g.trophyScroll + i
+		if hdr >= 0 && slot/trophyCols == hdr { // the heading row of the optional section
+			if slot%trophyCols == 0 {
+				_, hy := trophyCellXY(i)
+				g.drawTrophyOptHeader(dst, hy)
+			}
+			continue
+		}
+		idx := trophyIdxAt(slot, nMain, len(view))
+		if idx < 0 {
+			continue
 		}
 		t := view[idx]
 		x, y := trophyCellXY(i)
 		bg := rgba(0x120c24, 220)
+		if t.optional() {
+			bg = rgba(0x08201f, 230)
+		}
 		if idx == g.trophySel {
 			bg = rgba(0x3a2a6a, 235)
+			if t.optional() {
+				bg = rgba(0x0e4a46, 240)
+			}
 		}
 		fillRect(dst, x, y, trophyCellW, trophyCellH, bg)
-		if idx == g.trophySel {
+		if t.optional() {
+			drawTrophyOptFrame(dst, x, y, idx == g.trophySel)
+		} else if idx == g.trophySel {
 			fillRect(dst, x, y, trophyCellW, 2, rgb(0xff6a8a))
 			fillRect(dst, x, y+trophyCellH-2, trophyCellW, 2, rgb(0xff6a8a))
 			fillRect(dst, x, y, 2, trophyCellH, rgb(0xff6a8a))
@@ -614,6 +641,9 @@ func (g *Game) drawTrophyPanel(dst *ebiten.Image) {
 	} else {
 		g.drawText(dst, t.name, trophyGridX, trophyInfoY, rgb(0xf4f0ff), 1.3)
 		g.drawText(dst, tag, trophyGridX+g.textW(t.name, 1.3)+16, trophyInfoY+2, tc, 1)
+		if t.optional() { // the section of the trophy, in its colour, after the state
+			g.drawText(dst, tr("OPCIONALES")+" · 2J", trophyGridX+g.textW(t.name, 1.3)+16+g.textW(tag, 1)+16, trophyInfoY+2, colTrophyOpt, 1)
+		}
 		g.drawText(dst, tr("Cómo conseguirlo: ")+tr(howHint(t.how)), trophyGridX, trophyInfoY+22, rgb(0xb8b0d0), 1)
 	}
 	g.drawText(dst, "Los premios se usan desde la TIENDA, en su lista (marcados con TROFEO).", trophyGridX, trophyInfoY+40, rgb(0x8a86a0), 1)
@@ -664,11 +694,12 @@ const (
 
 func (g *Game) drawToastSide(dst *ebiten.Image, tt trophyToast) {
 	slide := 1.0
+	life := toastLifeOf(tt)
 	switch {
 	case tt.t < 0.45:
 		slide = tt.t / 0.45
-	case tt.t > toastLife-0.45:
-		slide = (toastLife - tt.t) / 0.45
+	case tt.t > life-0.45:
+		slide = (life - tt.t) / 0.45
 	}
 	slide = slide * slide * (3 - 2*slide)
 	w, h := toastSideW, toastSideH
@@ -696,8 +727,11 @@ func (g *Game) drawToastSide(dst *ebiten.Image, tt trophyToast) {
 	}
 	cx, cy := x+34, y+34
 	filledEllipse(dst, cx, cy, 24, 24, rgb(0x2a2c3a))
-	filledEllipse(dst, cx, cy, 20, 20, rgb(0xe8c040))
+	filledEllipse(dst, cx, cy, 20, 20, trophyToastCol(tt))
 	cup := rgb(0x6a4a10)
+	if tt.opt {
+		cup = rgb(0x06302e)
+	}
 	fillRect(dst, cx-9, cy-11, 18, 10, cup)
 	filledEllipse(dst, cx, cy-1, 9, 8, cup)
 	fillRect(dst, cx-2, cy+5, 4, 5, cup)
@@ -708,10 +742,30 @@ func (g *Game) drawToastSide(dst *ebiten.Image, tt trophyToast) {
 	if tt.secret {
 		head = "¡Trofeo secreto desbloqueado!"
 	}
+	if tt.opt {
+		head = "¡Trofeo opcional desbloqueado!"
+	}
 	lines := g.wrapLines(tr(head), w-72, 2)
 	for i, l := range lines {
-		g.drawText(dst, l, x+66, y+20+float64(i)*14, rgb(0x9aa0b4), 1)
+		g.drawText(dst, l, x+66, y+20+float64(i)*14, trophyToastHead(tt), 1)
+	}
+	if g.textW(tt.name, 1.6) > w-24 { // a long pop-up message (trophyPopupMsg) is never cut: it wraps to 2 lines
+		for i, l := range g.wrapLines(tr(tt.name), w-24, 2) {
+			g.drawText(dst, l, x+12, y+60+float64(i)*14, rgb(0xf4f6ff), 1)
+		}
+		g.drawText(dst, g.fitText("Premio: "+tt.reward, 1, w-24), x+12, y+88, trophyToastCol(tt), 1)
+		return
 	}
 	g.drawText(dst, g.fitText(tt.name, 1.6, w-24), x+12, y+66, rgb(0xf4f6ff), 1.6)
-	g.drawText(dst, g.fitText("Premio: "+tt.reward, 1, w-24), x+12, y+88, rgb(0xe8c040), 1)
+	g.drawText(dst, g.fitText("Premio: "+tt.reward, 1, w-24), x+12, y+88, trophyToastCol(tt), 1)
+}
+
+// trophyPopupMsg: a trophy whose pop-up says its own message instead of its name (v1.9.1: killing Keny 15 times).
+var trophyPopupMsg = map[string]string{"t_kenny": "Oh Dios mío, ¡ has matado a Keny !"}
+
+func trophyPopupName(t Trophy) string {
+	if m, ok := trophyPopupMsg[t.id]; ok {
+		return m
+	}
+	return t.name
 }

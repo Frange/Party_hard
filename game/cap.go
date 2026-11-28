@@ -37,7 +37,7 @@ const lateJoinMin = 10
 // on its way when the threshold is crossed is simply cancelled (addGuestAt finds no room).
 func (g *Game) arrivalsClosed() bool {
 	return g.mode == ModePlay && (g.time > 3 && g.aliveCount() <= lateJoinMin || g.cdClosed() || // or closed by the countdown (countdown.go)
-		g.bwActive()) // or the wild bull is loose in the PLAZA DE TOROS (bullwild.go)
+		g.bwActive() || g.bossArena || g.mazeOn() || g.royaleOn() || g.bonusOn()) // or the wild bull is loose in the PLAZA DE TOROS (bullwild.go) or the DJ boss is down (boss_arena.go)
 }
 
 // ---------------------------------------------------------------------------
@@ -202,6 +202,9 @@ func (g *Game) guestRoom() int {
 // enforceGuestCap removes the newest excess guests. Reaching it means some route did not check
 // the room (capBreaches goes up so the tests notice); players should never see it act.
 func (g *Game) enforceGuestCap() {
+	if g.royale != nil { // ROYALE: 300 people on purpose, the explicit exception of the user (royale_play.go)
+		return
+	}
 	for g.guestLive() > g.guestCap() {
 		cut := -1
 		for i := len(g.guests) - 1; i >= 0; i-- {

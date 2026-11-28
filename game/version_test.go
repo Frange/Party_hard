@@ -53,6 +53,13 @@ func semverLess(a, b [3]int) bool {
 	return false
 }
 
+// the patch may have three digits (1.9.2 < 1.9.201): the order is numeric, never lexicographic
+func TestVersionThreeDigitPatch(t *testing.T) {
+	if !semverRe.MatchString("1.9.201") || !semverLess(semverParts(t, "1.9.2"), semverParts(t, "1.9.201")) || semverLess(semverParts(t, "1.9.201"), semverParts(t, "1.9.99")) {
+		t.Fatal("three-digit patch order")
+	}
+}
+
 // CHANGELOG.md starts with the version of the code; every entry is well formed, newest first, and the kind of
 // change matches the number that went up (menor = x.y.Z, medio = x.Y.0, grande = X.0.0)
 func TestVersionMatchesChangelog(t *testing.T) {
@@ -101,10 +108,13 @@ func TestVersionMatchesChangelog(t *testing.T) {
 		default:
 			want = "menor"
 		}
+		if want == "menor" && cur.v[2] >= 100 && cur.kind == "medio" {
+			want = "medio" // since v1.9.201 the patch has three digits (1.9.2 -> 1.9.201 -> 1.9.202): the owner may mark a medium change
+		}
 		if cur.kind != want {
 			t.Errorf("v%s is marked %q but the number that went up says %q", cur.raw, cur.kind, want)
 		}
-		if (want == "medio" && cur.v[2] != 0) || (want == "grande" && (cur.v[1] != 0 || cur.v[2] != 0)) {
+		if (want == "medio" && cur.v[2] != 0 && cur.v[2] < 100) || (want == "grande" && (cur.v[1] != 0 || cur.v[2] != 0)) {
 			t.Errorf("v%s: the lower numbers must go back to 0", cur.raw)
 		}
 	}
@@ -175,7 +185,7 @@ func TestVersionShownOnScreen(t *testing.T) {
 				// the lines of the same block (the homage under the version, the game name over it in the credits)
 				// sit at their line pitch; any other text keeps >= 12 px away
 				min := 12.0
-				if o.s == tr(menuHomageLine) || o.s == tr("Party Rock! · Fiesta Nocturna") {
+				if o.s == tr("Party Rock! · Fiesta Nocturna") {
 					min = -3 // line boxes of one block may share the 2 px of padding under the glyphs
 				}
 				if g := rectGap(ver, o); g < min {

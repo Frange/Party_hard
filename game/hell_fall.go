@@ -140,6 +140,9 @@ func (g *Game) drawHellFall(dst *ebiten.Image) {
 	}
 	// the player
 	g.hfPlayer(dst, t)
+	if hellTwo() { // two players fall together (hell_2p.go): the second one beside the first
+		g.hfPlayerN(dst, t, 1)
+	}
 	hfFlames(dst, t, depth, true)
 	hfEmbers(dst, t, depth)
 	// the landing: blast, shock ring and the shake
@@ -354,12 +357,29 @@ func hfLine(dst *ebiten.Image, x0, y0, x1, y1 float64, w float64, col color.RGBA
 
 // hfPlayer: the player tumbling down the shaft (arms and legs flailing), then on the floor after the landing.
 func (g *Game) hfPlayer(dst *ebiten.Image, t float64) {
-	cs := g.sceneHero(0, false)
+	if hellTwo() {
+		g.hfPlayerN(dst, t, 0)
+		return
+	}
+	g.hfPlayerN(dst, t, -1)
+}
+
+// hfPlayersDrawn: tests count the players the fall painted (reset by the test).
+var hfPlayersDrawn int
+
+// hfPlayerN: player i falls (-1 = the only one, in the middle); with two they fall side by side with the same timings.
+func (g *Game) hfPlayerN(dst *ebiten.Image, t float64, i int) {
+	cs := g.sceneHero(maxI(i, 0), false)
 	if cs == nil {
 		return
 	}
+	dx, tt := 0.0, t
+	if i >= 0 {
+		dx = -40 + 80*float64(i)
+		tt = t + 0.35*float64(i) // a slightly different tumble
+	}
 	// path: drops in from above, sways from side to side, then goes down the last stretch onto the pentagram
-	x := 480 + 70*math.Sin(t*1.7)*(1-hfSmooth((t-4.4)/1.6))
+	x := 480 + dx + 70*math.Sin(tt*1.7)*(1-hfSmooth((t-4.4)/1.6))*(1-0.4*math.Abs(dx)/40)
 	y := -90 + 330*hfSmooth(t/1.5)
 	s := 3.0
 	if t > 4.4 {
@@ -367,8 +387,8 @@ func (g *Game) hfPlayer(dst *ebiten.Image, t float64) {
 		y = lerp(240, 424, u)
 		s = lerp(3, 2, u)
 	}
-	ang := 0.5 * math.Sin(t*2.4)
-	anim, ph := AnimPanic, t*9
+	ang := 0.5 * math.Sin(tt*2.4)
+	anim, ph := AnimPanic, tt*9
 	if t < 1.0 {
 		ang = (1 - t) * 3 * math.Sin(t*5)
 	}
@@ -400,4 +420,5 @@ func (g *Game) hfPlayer(dst *ebiten.Image, t float64) {
 	}
 	op.GeoM.Translate(math.Round(x), math.Round(pivotY))
 	dst.DrawImage(img, op)
+	hfPlayersDrawn++
 }

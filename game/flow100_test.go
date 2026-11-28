@@ -12,11 +12,11 @@ import (
 
 // The 100 % is the measure of the COMPLETADO block: it only shows when EVERY part is complete (rounded down before that).
 func TestDone100Measure(t *testing.T) {
-	parts := []complPart{{"1 fiesta", "%d fiestas", 50, 50}, {"1 VIP", "%d VIPs", 10, 10}, {"1 trofeo", "%d trofeos", 70, 71}}
+	parts := []complPart{{"1 fiesta", "%d fiestas", 50, 50}, {"1 VIP", "%d VIPs", 10, 10}, {"1 trofeo", "%d trofeos", 71, 72}}
 	if p := complPercent(parts); p != 99 {
 		t.Errorf("one trophy missing: %d %%", p)
 	}
-	parts[2].got = 71
+	parts[2].got = 72
 	if p := complPercent(parts); p != 100 {
 		t.Errorf("everything done: %d %%", p)
 	}
@@ -153,8 +153,8 @@ func TestHellRowOnlyWithHellDone(t *testing.T) {
 	pm := twoPlayerMode
 	twoPlayerMode = true
 	t.Cleanup(func() { twoPlayerMode = pm })
-	if g.hellRow(shown) != -1 {
-		t.Fatal("listed with 2 players")
+	if g.hellRow(shown) < 0 { // v1.9.1 (2 players): hell is for two as well (Satan and Satanasa)
+		t.Fatal("not listed with 2 players")
 	}
 }
 

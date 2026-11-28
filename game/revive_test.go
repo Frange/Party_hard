@@ -1,14 +1,20 @@
 package game
 
 import (
+	"image/color"
 	"testing"
 
 	"github.com/hajimehoshi/bitmapfont/v3"
+	"github.com/hajimehoshi/ebiten/v2"
 	"github.com/hajimehoshi/ebiten/v2/text/v2"
 )
 
 // reviveGame is a two-player party with the paramedics' look ready.
 func reviveGame() *Game {
+	if px == nil { // the white pixel exists once a game was built: under -shuffle this test can come first
+		px = ebiten.NewImage(1, 1)
+		px.Fill(color.White)
+	}
 	g := twoGame(true)
 	g.face = text.NewGoXFace(bitmapfont.Face) // the font of the game (newGame): the notice box measures its texts
 	sp := medicSpec()

@@ -8,6 +8,7 @@ func init() {
 		"Artículos: %d":          "Items: %d",
 		"Coste total: %d puntos": "Total cost: %d points",
 		"Te quedarán: %d puntos": "You will have left: %d points",
+		"CONSEGUIDOS: %d":        "OWNED: %d",
 		"SÍ":                     "YES",
 		"NO":                     "NO",
 		"¡Comprados %d artículos por %d puntos!":           "Bought %d items for %d points!",

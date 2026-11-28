@@ -11,7 +11,8 @@ import (
 
 // ---- the 110 % flow (v1.9.1 redesign) ------------------------------------------------------------------------------------------
 
-// The proposal: congratulation + "110 %" + "Big Whoop" as it is in both languages, short bubbles, and NO secret code anywhere.
+// The offer: the owner's dialogue (murrey_offer_test.go has it word for word): bubbles up to 72 letters, English for each, "100%", DEBUG and
+// the one-letter-changed "Big Whoap" in both languages, and NO secret code anywhere.
 func TestProposal110NoCodeAndBigWhoopVerbatim(t *testing.T) {
 	snapshotLang(t)
 	pages := murrayPagesFor(murProp)
@@ -26,27 +27,27 @@ func TestProposal110NoCodeAndBigWhoopVerbatim(t *testing.T) {
 	all := ""
 	for _, l := range murrayProposal {
 		all += l[0] + "|"
-		if n := len([]rune(l[0])); n > 48 {
+		if n := len([]rune(l[0])); n > 72 {
 			t.Errorf("%q has %d letters", l[0], n)
 		}
 		if langDataEN[l[0]] != l[1] {
 			t.Errorf("no English for %q", l[0])
 		}
 	}
-	if !strings.Contains(murrayProposal[0][0], "100 %") || !strings.Contains(all, "110 %") || !strings.Contains(all, "DEBUG") || !strings.Contains(all, "DIOS") {
-		t.Error("the proposal lacks the 100 %, 110 %, DIOS or DEBUG")
+	if !strings.Contains(all, "100%") || !strings.Contains(all, "Debug") || strings.Contains(all, "110") {
+		t.Error("the proposal lacks the 100% or Debug, or keeps the old 110 %")
 	}
 	got := 0
 	for _, l := range murrayProposal {
-		if strings.Contains(l[0], "\"Big Whoop\"") {
+		if strings.Contains(l[0], "Big Whoap") {
 			got++
-			if !strings.Contains(l[1], "\"Big Whoop\"") {
-				t.Error("\"Big Whoop\" changed in English")
+			if !strings.Contains(l[1], "Big Whoap") {
+				t.Error("\"Big Whoap\" changed in English")
 			}
 		}
 	}
 	if got != 1 {
-		t.Errorf("\"Big Whoop\" appears in %d bubbles", got)
+		t.Errorf("\"Big Whoap\" appears in %d bubbles", got)
 	}
 	g := textGame()
 	for _, lang := range []string{"es", "en"} {
@@ -114,20 +115,15 @@ func TestMurreyToldOnceAfterHell(t *testing.T) {
 	}
 }
 
-// The code opens DEBUG only after the hell: a save with the prize seen but no HellDone does nothing; flags, debug.flag keep working.
-func TestKonamiNeedsHellDone(t *testing.T) {
+// The code opens DEBUG on any save (HellDone or not); flags, debug.flag keep working.
+func TestKonamiNoLongerNeedsHellDone(t *testing.T) {
 	g := prizeGame(t)
 	debugFlagForce = -1
 	t.Cleanup(func() { debugFlagForce = 0 })
 	g.progress.DebugPrize, g.progress.HellDone = debugPrizeSeen, false
 	pressSeq(t, g, konamiSeq)
-	if g.konamiOn || hasDebugRow(g) || g.debugAvail() {
-		t.Fatal("the code opened DEBUG without having beaten Satan")
-	}
-	g.progress.HellDone, g.progress.HellTold = true, true
-	pressSeq(t, g, konamiSeq)
 	if !g.konamiOn || !hasDebugRow(g) {
-		t.Fatal("the code does not open DEBUG after the hell")
+		t.Fatal("the code must open DEBUG even without having beaten Satan")
 	}
 	g2 := prizeGame(t)
 	g2.debugMenu = true
@@ -315,8 +311,8 @@ func TestHellFinaleTextsAndBeats(t *testing.T) {
 	if hellFinaleLen < 25 || hellFinaleLen > 32 {
 		t.Errorf("the finale lasts %.0f s", hellFinaleLen)
 	}
-	if !strings.Contains(hellFinaleCaps[1].s[0], "\"Big Whoop\"") || !strings.Contains(hellFinaleCaps[1].s[1], "\"Big Whoop\"") {
-		t.Error("\"Big Whoop\" must stay as it is in both languages")
+	if !strings.Contains(hellFinaleCaps[1].s[0], "\"Big Whoap\"") || !strings.Contains(hellFinaleCaps[1].s[1], "\"Big Whoap\"") {
+		t.Error("\"Big Whoap\" (one letter changed) must stay as it is in both languages")
 	}
 	if hellFinaleNext(0) != hellFinaleCaps[0].a || hellFinaleNext(hellFinaleCaps[5].a) != hellFinaleLen {
 		t.Error("ENTER does not jump beat by beat and end after the last")

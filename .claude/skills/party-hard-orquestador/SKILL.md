@@ -31,7 +31,9 @@ GIT: NADIE LO TOCA. Solo el usuario hace commits, push y cambios del índice. Ni
 
 ## Agentes para todo y resumen periódico (regla del usuario, 2026-11-19)
 - Todo trabajo (implementación, QA, build, limpieza) lo hace un agente; el orquestador no ejecuta nada pesado.
-- Un agente NO puede avisar por su cuenta cada X minutos: solo habla al terminar o cuando se le pregunta. Por eso, en el brief de todo agente: (1) escribir cada ~5 min una línea de estado en `scratchpad/estado-<nombre>.txt` ("qué hago ahora / qué llevo hecho") y (2) quedarse activo con Monitor hasta terminar.
+- Un agente NO puede avisar por su cuenta cada X minutos: solo habla al terminar o cuando se le pregunta. Por eso, en el brief de todo agente: (1) escribir cada 10 min (y al terminar cada parte) una línea de estado en `scratchpad/estado-<nombre>.txt` ("qué hago ahora / qué llevo hecho") y (2) quedarse activo con Monitor hasta terminar.
+- **Formato de la línea de estado (regla del usuario, 2026-11-24)**: `HH:MM | TOTAL NN% | <qué hago ahora> | partes: A 100%, B 60%, C 0% ...`. El TOTAL es el % del trabajo completo pedido (no solo de lo hecho); si no puede medirlo lo estima y escribe "estimado". Desglosa por las partes que enumera el brief siempre que pueda. Si espera algo (suite larga, otro agente, Mac durmiendo) lo dice en la línea con el tiempo restante estimado.
+- Al informar al usuario de cómo van los agentes, el orquestador da el % total y el desglose por partes LEÍDOS de esos archivos (nunca inventados) e indica si son estimados.
 - Mientras haya agentes activos, el orquestador programa una comprobación cada ~10 minutos (CronCreate), lee esos archivos de estado y los procesos en marcha (ps) y da al usuario UNA frase por agente. Al no quedar agentes activos, borra la comprobación (CronDelete).
 - Un informe vacío o "placeholder" no es un resultado: se dice al usuario con honestidad y se comprueba con ListAgents/ps.
 
@@ -53,10 +55,12 @@ Si el usuario añade peticiones mientras trabajan los agentes, se las pasas al a
 OBJETIVO: una frase.
 CONTEXTO: lo que el usuario dijo (sus palabras), lo ya hecho, lo que no se debe romper.
 ARCHIVOS PROPIOS: lista (y los compartidos que se tocan con Edit quirúrgico).
-REGLAS: no commit, no tocar assets/progress.json, procesos con vigilante, otros agentes concurrentes y sus archivos.
+REGLAS: no commit, no tocar assets/progress.json, procesos con vigilante, otros agentes concurrentes y sus archivos. INFORME DE ESTADO: línea en `scratchpad/estado-<nombre>.txt` cada 10 min y al acabar cada parte, formato `HH:MM | TOTAL NN% | <qué hago> | partes: A 100%, B 60% ...` (% del trabajo completo; "estimado" si no se puede medir; si espera algo, di el tiempo restante).
 CRITERIO DE HECHO: cómo se sabe que está bien (tests concretos, capturas concretas, 1 jugador sin cambios).
 INFORME ESPERADO: QUÉ HICE / EVIDENCIAS / NO VERIFICADO / AVISOS.
 ```
+
+Regla permanente (2026-11-24): todo encargo a un agente que cree textos, globos, subtítulos o animaciones incluye en REGLAS: "texto nítido y centrado: escala entera, nearest, posiciones enteras, `g.bubbleFor` + `g.textInBox` (game/textfix.go), 16 px de margen; ver party-hard-dev 9c".
 
 ## Formato de informe que exiges
 - QUÉ HICE (corto, con archivos).

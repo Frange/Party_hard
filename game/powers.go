@@ -44,7 +44,7 @@ func init() {
 // othersDone: every trophy except the last one has been won.
 func (g *Game) othersDone() bool {
 	for _, t := range trophyList {
-		if t.id != legendTrophy && !secretTrophy[t.id] && !g.progress.Trophies[t.id] {
+		if t.id != legendTrophy && !secretTrophy[t.id] && !t.optional() && !g.progress.Trophies[t.id] {
 			return false
 		}
 	}

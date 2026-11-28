@@ -3,6 +3,8 @@ package game
 import (
 	"image"
 	"os"
+	"path/filepath"
+	"runtime"
 	"strings"
 	"testing"
 
@@ -61,7 +63,7 @@ func TestIntroUsesTheNewRoomWithTheBudgie(t *testing.T) {
 
 // The budgie is painted after the trophy case of the menu (never behind a frame) and the room leaves it to the menu.
 func TestBudgieIsDrawnOverTheCase(t *testing.T) {
-	b, err := os.ReadFile("draw.go")
+	b, err := os.ReadFile(filepath.Join(testSrcDir(), "draw.go"))
 	if err != nil {
 		t.Skip(err)
 	}
@@ -92,4 +94,10 @@ func TestBookcaseStandsOnTheFloor(t *testing.T) {
 	if b.y < decShelf.y+decShelf.h+12 {
 		t.Fatalf("the bookcase is too close to the shelf above it (%v)", b.y-(decShelf.y+decShelf.h))
 	}
+}
+
+// testSrcDir: the folder of the package sources, whatever the working directory of the test is.
+func testSrcDir() string {
+	_, f, _, _ := runtime.Caller(0)
+	return filepath.Dir(f)
 }

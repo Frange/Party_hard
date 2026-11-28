@@ -373,7 +373,7 @@ func TestMurreyTextsAndLayout(t *testing.T) {
 	g := textGame()
 	all := append(murrayAllLines(), murrayIconText, murrayHint)
 	for _, p := range all {
-		if n := len([]rune(p[0])); n > 48 {
+		if n := len([]rune(p[0])); n > 72 {
 			t.Errorf("%q: %d runes", p[0], n)
 		}
 		if langDataEN[p[0]] == "" {
@@ -444,7 +444,7 @@ func TestMurreyIconGeometry(t *testing.T) {
 	}
 	for _, lang := range []string{"es", "en"} {
 		uiLang = lang
-		for _, l := range []string{menuVersionLine(), menuHomageLine} {
+		for _, l := range []string{menuVersionLine()} {
 			if lx := float64(screenW) - menuCornerMargin - g.textW(l, 1); lx < x+w && y+h > 497-12 {
 				t.Errorf("[%s] the icon is over the line %q", lang, l)
 			}

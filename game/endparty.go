@@ -24,7 +24,7 @@ import (
 
 const (
 	partyLen        = 36.5 // its clock runs at rateParty (readtime.go)
-	partyCreditsLen = 34.0 // slower credits (36 px/s): the names can be read
+	partyCreditsLen = 37.0 // slower credits (36 px/s): the names can be read
 )
 
 // the acts

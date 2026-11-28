@@ -94,6 +94,7 @@ type coopState struct {
 	duo      bool
 	duoAcc   float64 // points earned in this duet
 	duoTotal int     // points of the whole party from duets
+	duoFrac  float64 // seconds of duet not yet written to the stat "duo_secs" (trophies2p.go)
 	duoJoin  float64 // next time the guests around may join
 	duoEnded float64
 	danceSt  [2]float64 // when each one started dancing (0 = not dancing)
@@ -220,6 +221,7 @@ func (g *Game) coopUpdate(dt float64) {
 		}
 		c.prevKnock[i] = p.knockT
 	}
+	g.duoTiredCheck() // the optional trophy "Sin aliento" (trophies2p.go)
 	g.coopCarryUpdate(dt)
 	g.coopDance(dt)
 	g.coopMeet(dt)
@@ -399,6 +401,7 @@ func (g *Game) coopHighFive(p, o *Player) {
 	c.score[1].points += fivePts - fivePts/2
 	c.score[g.playerIndex(p)].fives++
 	c.score[g.playerIndex(o)].fives++
+	g.stat("duo_fives", 1) // the optional trophy "Choca esos cinco" (trophies2p.go)
 	g.coopSayNow(p, pickOf(g, []string{"¡Chócala!", "¡Equipazo!", "¡Toma ya!"}))
 	g.coopSayNow(o, pickOf(g, []string{"¡Choca esos cinco!", "¡Así se hace!", "¡Los mejores!"}))
 }
@@ -428,6 +431,7 @@ func (g *Game) coopTryDistract(p, o *Player) bool {
 	g.coop.distractNext[i] = g.time + distractCD
 	g.coop.distract[best] = g.time + distractFor
 	g.coop.score[i].distracts++
+	g.stat("duo_distracts", 1) // the optional trophy "Agente despistado" (trophies2p.go)
 	g.coopSayNow(p, pickOf(g, []string{"¿Qué hora es, agente?", "Oiga, agente...", "¿Sabe usted dónde...?", "¡Mire, un pájaro!"}))
 	best.icon, best.iconT = pickOf(g, []string{"¿Eh? ¿Las cuatro?", "Mmm... ¿Qué?", "¿Un pájaro?", "Un momento..."}), distractFor
 	best.dir = faceTo(best.pos, p.pos)
@@ -506,6 +510,7 @@ func (g *Game) coopDance(dt float64) {
 			g.coopSayNow(a, pickOf(g, []string{"¡A bailar juntos!", "¡Un dúo!", "¡Vamos allá!"}))
 			g.coopSayNow(b, pickOf(g, []string{"¡Ese es mi ritmo!", "¡Dale!", "¡Tú sígueme!"}))
 		}
+		g.duoCountSecs(dt) // the optional trophy "Pareja de baile" (trophies2p.go)
 		// same steps and facing each other
 		b.style = a.style
 		a.dir, b.dir = faceTo(a.pos, b.pos), faceTo(b.pos, a.pos)

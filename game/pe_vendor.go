@@ -407,19 +407,12 @@ func (s *vendorState) drawGuest(g *Game, dst *ebiten.Image, gu *Guest, pos Vec) 
 // kept 16 px inside the screen like every use label (clampUseTextX); with two players the second one goes higher.
 func vendorOver(g *Game, dst *ebiten.Image, a *partyAct) {
 	s := a.D.(*vendorState)
-	gu := s.mem.gu
 	row := 0
 	for _, pl := range g.players() {
 		if !s.canSell(g, pl) {
 			continue
 		}
-		txt := "[" + actionHintFor(actInteract, pl.idx) + "] " + vendorPrompt
-		w := g.textW(txt, 1)
-		x := clampUseTextX(math.Round(g.wx(gu.pos.X)), w+map2P(g.is2P()))
-		y := math.Round(g.wy(gu.pos.Y)) - math.Round(58*g.lifeScale()) - float64(row*14)
-		if g.is2P() {
-			y = g.clearOfTags(x, y, w+10)
-		}
+		txt, x, y, w := g.vendorPromptAt(s, pl, row)
 		col := rgb(0xffd860)
 		g.drawTextC(dst, txt, x, y, col, 1)
 		if g.is2P() {
@@ -427,4 +420,42 @@ func vendorOver(g *Game, dst *ebiten.Image, a *partyAct) {
 		}
 		row++
 	}
+}
+
+// vendorPromptAt: the text of the prompt of player pl (the row-th one), where it is centred (x) and its top (y), and its width.
+func (g *Game) vendorPromptAt(s *vendorState, pl *Player, row int) (txt string, x, y, w float64) {
+	gu := s.mem.gu
+	txt = "[" + actionHintFor(actInteract, pl.idx) + "] " + vendorPrompt
+	w = g.textW(txt, 1)
+	x = clampUseTextX(math.Round(g.wx(gu.pos.X)), w+map2P(g.is2P()))
+	y = math.Round(g.wy(gu.pos.Y)) - math.Round(58*g.lifeScale()) - float64(row*14)
+	if g.is2P() {
+		y = g.clearOfTags(x, y, w+10)
+	}
+	return
+}
+
+// vendorPromptRects: the rectangles of the vendor's prompts, for the speech bubbles to keep off them (usePromptRects, items.go): v1.9.1
+// (area C, C10) a bubble of a street scene ("That car owes me a pear!") could sit on "[E] Buy (free)".
+func (g *Game) vendorPromptRects() []bubRect {
+	a := g.partyRunning("vendor")
+	if a == nil {
+		return nil
+	}
+	s, ok := a.D.(*vendorState)
+	if !ok || s.mem.gu == nil {
+		return nil
+	}
+	var out []bubRect
+	row := 0
+	for _, pl := range g.players() {
+		if pl == nil || !s.canSell(g, pl) {
+			continue
+		}
+		_, x, y, w := g.vendorPromptAt(s, pl, row)
+		w += map2P(g.is2P())
+		out = append(out, bubRect{x - w/2 - 3, y - 3, x + w/2 + 3, y + 13})
+		row++
+	}
+	return out
 }

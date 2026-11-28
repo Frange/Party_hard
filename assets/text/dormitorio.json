@@ -4,6 +4,59 @@
     "Los globos del durmiente giran en una lista: puedes poner más o menos frases. Los gags (OVNI, cacerola, pizza...) son un hueco por gag, con ventana fija.",
     "Las claves que empiezan por _ son comentarios y el juego las ignora. Más ayuda: assets/text/LEEME_TEXTOS.txt."
   ],
+  "periquito": {
+    "_ayuda": "Lo que dice el periquito en el menú, de vez en cuando (globo pequeño).",
+    "_frases": "Frases del periquito (máximo 26 caracteres). Globo pequeño: máximo 26 caracteres.",
+    "frases": [
+      {"es": "¡A dormir!", "en": "Time for bed!"},
+      {"es": "Tengo sueño", "en": "I'm sleepy"},
+      {"es": "Quiero dormir", "en": "I want to sleep"},
+      {"es": "Odio la música alta", "en": "I hate loud music"},
+      {"es": "¡Pío, pío!", "en": "Tweet, tweet!"},
+      {"es": "Dame una semilla", "en": "Give me a seed"},
+      {"es": "¿Quién apagó la luz?", "en": "Who turned off the light?"},
+      {"es": "Bonito sombrero, ¿eh?", "en": "Nice hat, huh?"},
+      {"es": "Los vecinos son ruidosos", "en": "The neighbours are noisy"},
+      {"es": "¡Cierra la ventana!", "en": "Close the window!"},
+      {"es": "Un poquito de silencio...", "en": "A little silence..."},
+      {"es": "¿Es de día ya?", "en": "Is it daytime yet?"}
+    ],
+    "_premios_descripciones": "Su descripción, en el mismo orden. Deja EXACTAMENTE 6 frases (una por hueco, en este orden). Una frase.",
+    "premios_descripciones": [
+      {"es": "El periquito del cuarto se pone un sombrero de fiesta. Se ve en el menú.", "en": "The room's budgie puts on a party hat. You see it in the menu."},
+      {"es": "El periquito presume de gafas de sol en el menú.", "en": "The budgie shows off sunglasses in the menu."},
+      {"es": "El periquito se pone un antifaz en el menú. Misterio.", "en": "The budgie wears an eye mask in the menu. Mystery."},
+      {"es": "El periquito se pone corbata en el menú. Muy formal.", "en": "The budgie wears a tie in the menu. Very formal."},
+      {"es": "El periquito se corona rey del cuarto en el menú.", "en": "The budgie crowns itself king of the room in the menu."},
+      {"es": "El periquito se pone un sombrero de copa en el menú.", "en": "The budgie puts on a top hat in the menu."}
+    ],
+    "_premios_nombres": "Los 6 premios cosméticos del periquito (trofeos opcionales de 2 jugadores), en orden. Deja EXACTAMENTE 6 frases (una por hueco, en este orden). Nombre del premio.",
+    "premios_nombres": [
+      {"es": "Sombrero de fiesta del periquito", "en": "Budgie's party hat"},
+      {"es": "Gafas de sol del periquito", "en": "Budgie's sunglasses"},
+      {"es": "Antifaz del periquito", "en": "Budgie's eye mask"},
+      {"es": "Corbata del periquito", "en": "Budgie's tie"},
+      {"es": "Corona del periquito", "en": "Budgie's crown"},
+      {"es": "Sombrero de copa del periquito", "en": "Budgie's top hat"}
+    ],
+    "_saludos": "Lo que dice el periquito cuando pones el ratón encima (máximo 26 caracteres). Globo pequeño: máximo 26 caracteres.",
+    "saludos": [
+      {"es": "¡Hola, soy Kike!", "en": "Hi, I'm Kike!"},
+      {"es": "Tengo hambre", "en": "I'm hungry"},
+      {"es": "Ven aquí", "en": "Come here"},
+      {"es": "Periquito bonito", "en": "Pretty birdie"},
+      {"es": "Pío pío", "en": "Tweet tweet"},
+      {"es": "¿Tienes pipas?", "en": "Got any seeds?"},
+      {"es": "Baja esa música", "en": "Turn that music down"},
+      {"es": "Shh, que me duermo", "en": "Shh, I'm falling asleep"},
+      {"es": "¡Más bajito, porfa!", "en": "Quieter, please!"},
+      {"es": "Cuéntame un chiste", "en": "Tell me a joke"},
+      {"es": "¿Me rascas la cabeza?", "en": "Scratch my head?"},
+      {"es": "¡Hola, humano!", "en": "Hello, human!"},
+      {"es": "¿Hoy no hay mijo?", "en": "No millet today?"},
+      {"es": "Soy un pájaro serio", "en": "I'm a serious bird"}
+    ]
+  },
   "habitacion": {
     "_ayuda": "El durmiente de la ventana (menú principal y menú de 2 jugadores), el periquito y los gags de la ventana de la habitación.",
     "_dos_camas_bronce_j1": "Menú de 2 jugadores con la fiesta apagada (premio bronce): lo que dice el azul, paciente. Sin ventana de tiempo calculada para este texto: recomendado 48 caracteres o menos (cabe en un globo).",

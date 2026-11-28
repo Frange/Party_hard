@@ -70,7 +70,7 @@ func init() {
 		"leeloo": "Leelou", "korben": "Korben Dalas", "conan": "Coman el Bárbaro", "he_man": "He-Mann", "marty_mcfly": "Marty McFry", "doc_brown": "Dr. Emmett Braun",
 		"la_mascara": "La Máskara", "taz": "El Diablo de Tazmania", "burro_shrek": "Burro", "michael_jackson": "Michael Jakson",
 		"tortuga_leonardo": "Leomardo", "tortuga_donatello": "Donatelo", "tortuga_raphael": "Rafaello", "tortuga_michelangelo": "Miguel Ángelo",
-		"gb_venkman": "Cazafantasmos Petter", "gb_stantz": "Cazafantasmos Rai", "gb_spengler": "Cazafantasmos Egonn", "gb_winston": "Cazafantasmos Winstone",
+		"gb_venkman": "Ghostbusterz Petter", "gb_stantz": "Ghostbusterz Rai", "gb_spengler": "Ghostbusterz Egonn", "gb_winston": "Ghostbusterz Winstone",
 		"alf": "ALFO", "johnny5": "Cortocirquito", "inspector_gadget": "Inspector Gadjet", "capitan_planeta": "Capitán Planetta", "picard": "Capitán Pickard",
 		"johnny_bravo": "Johnny Brabo", "pedro_picapiedra": "Pedro Picapiedras", "wilma": "Willma", "pablo_marmol": "Pablo Márbol", "betty": "Betti",
 		"pitufo": "Pitubo", "papa_pitufo": "Papá Pitubo", "pitufina": "Pitubina", "lagarto_juancho": "Lagarto Juanchi", "bob_esponja": "Bob Esponjo",

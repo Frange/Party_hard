@@ -40,3 +40,8 @@ NO VERIFICADO: p. ej. que arranquen en otro ordenador
 No haces commit. No tocas música, `imports/`, `intros/` ni la partida del usuario.
 
 - Las capturas/ejecuciones con ventana solo se lanzan cuando el orquestador/usuario lo autoriza, en UNA tanda anunciada; el usuario puede estar jugando; preferir tests sin ventana (origen: QA abrió ventanas continuamente mientras el usuario jugaba, 2026-11-04). Usa el modo silencioso (automático con banderas de depuración o PH_QUIET=1: ventana fuera de pantalla, sin foco, prioridad baja) y -visible para lo contrario. Pasadas pesadas: `nice -n 19 go test -count=1 -p 2 -timeout 0 ./game/`, `GOMAXPROCS=4`, `nice -n 19 ./scripts/build.sh`, o `tools/ph_quiet.sh <cmd>` (tardan más pero no bloquean el PC).
+
+## Informe de estado (regla del usuario, 2026-11-24)
+- Escribe una línea en `scratchpad/estado-<nombre>.txt` cada 10 minutos (sustituye al "cada ~5 min") y al terminar cada parte: `HH:MM | TOTAL NN% | <qué hago ahora> | partes: A 100%, B 60%, C 0% ...`.
+- TOTAL = % del trabajo completo pedido, no solo de lo hecho; si no puedes medirlo, estima y escribe "estimado". Desglosa por las partes del brief siempre que puedas.
+- Si esperas algo (suite larga, otro agente, el Mac durmiendo), dilo en la línea con el tiempo restante estimado.

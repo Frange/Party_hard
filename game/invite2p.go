@@ -108,7 +108,7 @@ func inviteTwoSpeaker(phase int, t float64) (int, string) {
 // captions, each other or the "continue" hint in the middle.
 const (
 	invBubY     = 488.0
-	invBubH     = 30.0
+	invBubH     = 34.0 // ink 22 + shadow 2 + 5 px of paper above and below (30 left 1 px under the shadow); 488+34+2 = 524 = 540-16
 	invBubLeft  = 98.0
 	invBubRight = 826.0
 )
@@ -136,7 +136,7 @@ func (g *Game) inviteBubble(dst *ebiten.Image, who int, s string) {
 		fillRect(dst, x+w, ty, 6, 6, rgb(0x14121c))
 		fillRect(dst, x+w-1, ty+1, 6, 4, rgb(0xfffaf0))
 	}
-	g.drawTextC(dst, s, x+w/2, y-1, rgb(0x14102a), 2)
+	g.textInBox(dst, s, x, y, w, h, rgb(0x14102a), 2, true)
 }
 
 func (g *Game) inviteTwo(dst *ebiten.Image, e *endState, iv *inviteState) {

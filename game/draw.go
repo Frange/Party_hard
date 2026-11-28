@@ -669,6 +669,7 @@ func (g *Game) drawActor(dst *ebiten.Image, cs *CharSet, anim int, phase float64
 	dst.DrawImage(img, op)
 	b := img.Bounds()
 	g.hudTouch(cx+(-charCX)*sc, cy+(-charBase+yoff)*sc, cx+(float64(b.Dx())-charCX)*sc, cy+(float64(b.Dy())-charBase+yoff)*sc)
+	g.festWear(dst, cs, anim, phase, pos, dir, yoff, swim) // the costume of the festival on the head (festival_wear.go)
 	if swim {
 		for i := 0; i < 2; i++ {
 			a := uint8(110 - 40*i)
@@ -708,10 +709,10 @@ func (g *Game) drawRing(dst *ebiten.Image, pos Vec) {
 
 // drawBubbleBox paints one bubble chosen by the manager (see bubbles.go).
 func (g *Game) drawBubbleBox(dst *ebiten.Image, r bubReq) {
-	w := r.w
-	cx := r.cx
-	x := clampF(cx-math.Round(w/2), 2, screenW-w-2)
-	y := r.y - r.shift
+	w := math.Round(r.w) // whole pixels: a box on a half pixel is soft and the text inside it looks blurry
+	cx := math.Round(r.cx)
+	x := math.Round(clampF(cx-math.Round(w/2), 2, screenW-w-2))
+	y := math.Round(r.y - r.shift)
 	col := rgb(0x8a3ae0)
 	if r.red {
 		col = rgb(0xc42a2a)
@@ -734,11 +735,11 @@ func (g *Game) drawBubbleBox(dst *ebiten.Image, r bubReq) {
 	for i, l := range r.lines {
 		if r.raw { // the language of the place (locallang.go): never translated
 			lw := math.Round(g.textWRaw(l, 1))
-			g.drawTextRaw(dst, l, x+math.Round((w-lw)/2), y+float64(i)*bubLineH, rgb(0xffffff), 1)
+			g.drawTextRaw(dst, l, x+math.Round((w-lw)/2), y+r.pad+float64(i)*bubLineH, rgb(0xffffff), 1)
 			continue
 		}
 		lw := math.Round(g.textW(l, 1))
-		g.drawText(dst, l, x+math.Round((w-lw)/2), y+float64(i)*bubLineH, rgb(0xffffff), 1)
+		g.drawText(dst, l, x+math.Round((w-lw)/2), y+r.pad+float64(i)*bubLineH, rgb(0xffffff), 1)
 	}
 }
 
@@ -1023,6 +1024,7 @@ func (g *Game) Draw(screen *ebiten.Image) {
 	g.drawFootprints(screen) // prints in sand, snow, mud, wet floor (footprints.go)
 	g.drawIceMarks(screen)   // skate marks on the ice (ice.go)
 	g.drawTwistBack(screen)  // the tide over the sand (twist.go)
+	g.festDrawBack(screen)   // the festival (festival.go)
 
 	for _, d := range g.decals {
 		x, y := g.wx(d.pos.X), g.wy(d.pos.Y)
@@ -1070,7 +1072,7 @@ func (g *Game) Draw(screen *ebiten.Image) {
 	}
 	for _, gu := range g.guests {
 		gu := gu
-		if gu.out() {
+		if gu.out() || g.bossHidesGuest(gu) { // (the DJ of a boss fight is drawn by the boss: boss_draw.go)
 			continue
 		}
 		items = append(items, drawItem{gu.pos.Y, func() {
@@ -1118,6 +1120,8 @@ func (g *Game) Draw(screen *ebiten.Image) {
 			g.drawVIPStars(screen, gu.pos, gu.vipStun > 0)
 		}})
 	}
+	items = append(items, g.stealthDrawItems(screen)...) // STEALTH mode: the five soldiers (sthsoldier.go)
+	items = append(items, g.festDrawItems(screen)...)    // the pieces and the NPC of the festival (festival.go)
 	for _, gd := range g.guards {
 		gd := gd
 		items = append(items, drawItem{gd.pos.Y, func() {
@@ -1152,8 +1156,11 @@ func (g *Game) Draw(screen *ebiten.Image) {
 			}
 			cs := g.copCSFor(c)
 			anim, phase := g.copPose(c)
+			anim, phase = g.skateCopPose(c, anim, phase)
 			cp := g.copDrawPos(c) // on the rope ladder of the pirate ship he hangs below the rail (ambulance.go)
+			g.skateCopDraw(screen, c, cp, false)
 			g.drawActor(screen, cs, anim, phase, cp, c.dir, 0, g.lvl.InPool(c.pos) && c.carry == nil)
+			g.skateCopDraw(screen, c, cp, true)
 			g.bazDraw(screen, c, cp) // bazooka + reticle (bazooka.go)
 			if c.carry != nil {
 				bi := g.bodyLyingImg(c.carry)
@@ -1263,9 +1270,12 @@ func (g *Game) Draw(screen *ebiten.Image) {
 	}
 	items = g.jurassicItems(screen, items)
 	items = g.hellItems(screen, items) // EL INFIERNO: Satan, flames, lava (hell_draw.go)
+	items = g.bossItems(screen, items) // JEFE DJ (test): the boss, his marks and the shield of the booth (boss_draw.go)
+	items = g.mazeItems(screen, items) // LABERINTONTO: gates, pickups, rings of the blows, life of the DJ (maze_fog.go)
 	items = g.fireItems(screen, items)
 	items = g.jailItems(screen, items) // prisoners and the bars of the prison break (twojail.go)
 	items = g.reviveItems(screen, items)
+	items = g.skateItems(screen, items) // boards on the floor (skate_draw.go)
 	items = g.lifeItems(screen, items)  // selfies, contest crown, pizza boy, mascot (partylife.go)
 	items = g.partyItems(screen, items) // party events (partyevents.go)
 	items = g.heroItems(screen, items)  // capes of fallen heroes (pe_hero.go)
@@ -1304,6 +1314,7 @@ func (g *Game) Draw(screen *ebiten.Image) {
 	}
 	g.drawSmoke(screen)      // smoke grenades: a see-through veil over the world, under the texts (smoke.go)
 	g.drawTwistFront(screen) // the zero gravity alarm (twist.go)
+	g.festDrawFront(screen)  // the festival: snow, hearts, lights, NPC bubble (festival.go)
 	g.drawEvents(screen)
 	g.coopDrawWorld(screen)
 	g.drawSuspectCuffs(screen) // the cuffs mark over each suspect (twojail.go)
@@ -1369,15 +1380,28 @@ func (g *Game) Draw(screen *ebiten.Image) {
 	g.drawTechMarker(screen)
 	g.drawBandSign(screen)
 	g.paperSnapWorld(screen) // the photo of the party for the newspaper, before the HUD (newspaper_shot.go)
+	g.mazeFog(screen)        // LABERINTONTO: the fog over the world, under the HUD and the hover names (maze_fog.go)
 	if !thumbMode {
 		g.drawHoverName(screen)
 	}
-	g.drawLastArrows(screen) // chevrons at the border towards the last guests who are off screen (lastguests.go)
-	g.drawSlowFx(screen)     // flash and vignette of the last kill (slowmo.go)
+	g.drawLastArrows(screen)   // chevrons at the border towards the last guests who are off screen (lastguests.go)
+	g.drawSlowFx(screen)       // flash and vignette of the last kill (slowmo.go)
+	g.drawBloodAmbient(screen) // ambient blood: frame of the edges and drops, under the HUD (blood_ambient.go; nothing when locked/off)
 	if !thumbMode && !g.hellHidesHUD() {
 		g.drawHUD(screen)
 	}
-	g.drawHellUI(screen) // EL INFIERNO: the bar of Satan, the banners, the final animation's fade (hell_draw.go)
+	g.bonusIntroDraw(screen) // WALLY / ALL AGAINST YOU: the objective card (bonus_play.go)
+	g.mazeIntroDraw(screen)  // LABERINTONTO: the objective card before the start (maze_intro.go)
+	g.royaleHearts(screen)   // ROYALE: hearts, counter, duel cards (royale_*.go)
+	g.royaleCounter(screen)
+	g.royaleDuelDraw(screen)
+	g.royaleIntroDraw(screen)
+	g.bonusHearts(screen)       // ALL AGAINST YOU: the hearts (bonus_play.go)
+	g.mazeHearts(screen)        // LABERINTONTO: the hearts of the players, top right (maze_fog.go)
+	g.drawGoreToast(screen)     // the message every 10 kills, over the HUD in its own free place (gorefx.go)
+	g.drawHellUI(screen)        // EL INFIERNO: the bar of Satan, the banners, the final animation's fade (hell_draw.go)
+	g.drawStealthBanner(screen) // the MODO SIGILO plate at the start of a stealth party (stealth.go)
+	g.drawBossUI(screen)        // JEFE DJ (test): the bar of the boss and the banners (boss_draw.go)
 	switch g.mode {
 	case ModeMenu:
 		g.drawMenuFx(screen) // the menu, Murrey's talk or the blood (menu_murray.go, menu_blood.go)
@@ -1405,6 +1429,7 @@ func (g *Game) Draw(screen *ebiten.Image) {
 		if g.stealth {
 			g.coopDrawScoreboard(screen)
 		}
+		g.murfxCameoDraw(screen) // the budgie crosses the top edge of the page now and then (murfx_cameo.go)
 	case ModeFinal:
 		g.drawPanel(screen, "¡HAS ACABADO CON TODAS LAS FIESTAS!", "La ciudad por fin está en silencio.", rgb(0xf0e060),
 			fmt.Sprintf("Puntos del último nivel: %d", g.points), "ENTER: volver al menú")
@@ -1426,6 +1451,8 @@ func (g *Game) Draw(screen *ebiten.Image) {
 			g.drawToast(screen)
 		}
 		g.drawAllTrophiesFx(screen)
+		g.drawBloodNotice(screen) // the one-time notice that the ambient blood is unlocked (blood_ambient.go)
+		g.drawTaunt(screen)       // Murrey's laugh: full screen every 3 deaths, a short bubble when a party is abandoned (taunt_murrey.go)
 	}
 	if g.shot != "" && g.tick == g.shotTick {
 		g.saveShot(screen)
@@ -1668,7 +1695,7 @@ func (g *Game) drawProp(dst *ebiten.Image, pr *Prop) {
 		v = g.murrayTalk(pr)
 	}
 	if pr.Name == "hen" && k.Native == nil {
-		v = (int(g.time*2.5) + int(pr.X)) % 2
+		v = ((int(g.time*2.5)+int(pr.X))%2 + 2) % 2
 	}
 	if k.Native == nil {
 		v = pirateAnimVar(pr.Name, v, g.time, pr.X) // the flags of the masts and the parrot (pirate_props.go)
@@ -1683,10 +1710,11 @@ func (g *Game) drawProp(dst *ebiten.Image, pr *Prop) {
 		v = g.bullVar(pr) // the mechanical bull bucks while somebody rides it (events_toro.go)
 	}
 	if k.FPS > 0 && k.Native != nil {
-		v = (int(g.time*k.FPS) + int(pr.X)) % len(k.Native)
+		v = ((int(g.time*k.FPS)+int(pr.X))%len(k.Native) + len(k.Native)) % len(k.Native)
 	}
 	imgs := g.as.props[pr.Name]
-	pi := imgs[v%len(imgs)]
+	// (v can be negative: a prop at a negative x, or time going back in a test)
+	pi := imgs[((v%len(imgs))+len(imgs))%len(imgs)]
 	if ai, ok := g.propAnimImg(pr, v); ok { // a frame of a moving prop: wheel, carousel, crowd... (propanim.go)
 		pi = ai
 	}
@@ -2154,6 +2182,7 @@ func (g *Game) drawHUD(dst *ebiten.Image) {
 	if g.mode == ModePlay && g.titleT > 0 {
 		g.drawLevelTitle(dst) // the big name of the party, clear of the HUD panel (leveltitle.go)
 	}
+	g.festDrawBanner(dst) // the message of the festival under it (festival.go)
 	if g.mode == ModePlay && twoPlayerMode {
 		g.drawControlsHelp(dst) // both players, in blue and red (players.go)
 	} else if g.mode == ModePlay && g.time < keyStripT {
@@ -2275,42 +2304,45 @@ func (g *Game) drawMenu(dst *ebiten.Image) {
 			col, hot = rgb(0xff9020), rgb(0xffd060)
 		}
 		if id == menuPlayers {
-			g.drawPlayersRow(dst, s, y, i == g.mainSel && !g.murray.iconSel, col, hot)
+			g.drawPlayersRow(dst, s, y, i == g.mainSel && !g.murray.iconSel && !g.kofi.sel, col, hot)
 			continue
 		}
-		if i == g.mainSel && !g.murray.iconSel { // (the focus may be on Murrey's icon, menu_murray.go)
+		if i == g.mainSel && !g.murray.iconSel && !g.kofi.sel { // (the focus may be on Murrey's icon, menu_murray.go)
 			g.drawText(dst, s+" ◄", 110, y, hot, 2.2)
 			continue
 		}
 		g.drawText(dst, s, 110, y, col, 2.2)
 	}
 	if g.menuMsgT > 0 {
-		g.drawTextC(dst, g.menuMsg, 660, 262, rgb(0xffa030), 1.6)
+		g.drawTextC(dst, g.menuMsg, menuModeAxis(twoPlayerMode), 262, rgb(0xffa030), 1.6)
 	}
 	if title, tc := menuTierTitle(tier); title != "" {
 		g.drawText(dst, title, 110, menuTitleY, tc, 1.3)
 	}
 	if tier == tierNormal { // the slogan is gone once the story is finished
-		g.drawTextC(dst, "Nadie te dejó dormir. Ahora nadie saldrá de la fiesta.", 640, menuSloganY, rgba(0xe0d8f0, 200), 1)
+		g.drawTextC(dst, "Nadie te dejó dormir. Ahora nadie saldrá de la fiesta.", menuModeAxis(twoPlayerMode), menuSloganY, rgba(0xe0d8f0, 200), 1)
 	}
 	_, modeHot := menuTierColors(tier)
-	g.drawTextC(dst, menuModeName(tier), menuModeNameX, menuModeNameY, modeHot, 1.5) // the name of the mode, in its colour
+	g.drawTextC(dst, menuModeName(tier), menuModeAxis(twoPlayerMode), menuModeNameY, modeHot, 1.5) // the name of the mode, in its colour
 	g.drawCompletion(dst)
 	g.drawMenuCorner(dst)
 	g.drawMurrayIcon(dst) // Murrey's icon, once he has spoken (menu_murray.go)
+	g.drawKofi(dst)       // the Ko-fi cup, bottom right (kofi.go)
+	g.drawTribute(dst)    // the tribute line, bottom centre (kofi.go)
+	g.drawKofiAsk(dst)    // its question, when open
 }
 
 // the level list: three columns of ten rows (24 parties played + ALEATORIO + ISLA = 26 slots of the 30; the 2 retired
 // parties of v1.4.0 are not listed, campaign_retired.go)
 var levelColX = [3]float64{345, 580, 815}
 
-const levelRowsPerCol = 10
+const levelRowsPerCol = 11 // v1.9.204: 29 parties + ALEATORIO + ISLA (+ the secret screen) of the 33 slots
 
 // the rows start under the RETO DE HOY button (daily.go): the button sits 12 px under the ink of the title and the
 // list 12 px under the button; ten rows 40 px apart end above the free strip (levelFreeY)
 const (
 	levelRowY0   = 262.0 // v1.5.0: the thumbnail and the card of the selected party are above the list (levelThumbY)
-	levelRowDY   = 22.0  // one line per party: 9 px of ink-free air between one row and the next
+	levelRowDY   = 20.0  // one line per party: 9 px of ink-free air between one row and the next
 	levelFreeY   = 504.0 // the last row ends above this: the strip under the list stays free (no help lines)
 	levelSubDY   = 0.0   // (the small line under the name is gone: the card of the selected party tells it)
 	levelThumbX  = 246.0 // the 320x180 picture of the selected party (thumbs.go), 16 px from the panel edge
@@ -2819,7 +2851,15 @@ func (g *Game) drawPlayerOne(screen *ebiten.Image, p *Player, l *Level) {
 		pos.Y += v.Y * 3
 	}
 	anim, phase, pdir := g.playerGait(p, anim, phase) // the gait of the character he wears (wardrobe_char.go)
-	g.drawActor(screen, p.cs, anim, phase, pos, pdir, 0, l.InPool(p.pos) && p.carrying == nil)
+	anim, phase, pdir = g.skatePose(p, anim, phase, pdir)
+	g.bossAfroDraw(screen, p, pos, false)      // JEFE DJ (test): the afro behind the head (boss_draw.go)
+	skT := g.skateFlipTarget(screen, p)        // a loop (backflip / frontflip) is drawn in a buffer and turned (skate_draw.go)
+	skY := g.skateDrawUnder(skT, p, pos, pdir) // a stolen board under his feet (skate_draw.go)
+	g.drawActor(skT, p.cs, anim, phase, pos, pdir, skY, l.InPool(p.pos) && p.carrying == nil)
+	g.skateDrawOver(skT, p, pos, pdir, skY)
+	g.skateFlipFlush(screen, skT, p, pos, pdir, skY)
+	g.skateDrawMsg(screen, p, pos, skY)  // the name of the trick over his head
+	g.bossAfroDraw(screen, p, pos, true) // ...and over the hair
 	g.drawBallChain(screen, p)
 	g.drawHalo(screen)
 	g.drawSuitFX(screen, p) // gold glow of the VIP suit (vip.go)

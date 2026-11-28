@@ -139,7 +139,7 @@ func TestMenuMarginsMainMenu(t *testing.T) {
 							titleB = &b
 						case r.kind == "drawText" && r.x >= 108 && r.x <= 112:
 							rows = append(rows, inkBlock("row "+r.s, r))
-						case r.s == menuVersionLine() || r.s == tr(menuHomageLine):
+						case r.s == menuVersionLine():
 							needEdge(t, ctx, inkBlock("corner "+r.s, r))
 						}
 					}

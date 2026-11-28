@@ -22,7 +22,7 @@ const (
 	trophyCloseY           = 66.0
 )
 
-// trophyHudShown: menu and levels, ALWAYS (v1.8.1: it used to vanish once every trophy was won; with 71/71 it stays,
+// trophyHudShown: menu and levels, ALWAYS (v1.8.1: it used to vanish once every trophy was won; with 72/72 it stays,
 // in gold: trophyHudDone).
 func (g *Game) trophyHudShown() bool {
 	if g.iconMode {
@@ -31,8 +31,8 @@ func (g *Game) trophyHudShown() bool {
 	return g.mode == ModeMenu || g.mode == ModePlay
 }
 
-// trophyHudDone: every trophy of the list is won (the counter reads 71/71 and turns gold).
-func (g *Game) trophyHudDone() bool { return g.trophyCount() >= len(trophyList) }
+// trophyHudDone: every trophy of the list is won (the counter reads 72/72 and turns gold).
+func (g *Game) trophyHudDone() bool { return g.trophyCount() >= trophyMainTotal() }
 
 // updateTrophyHud handles the click on the counter and the window. It returns true while the
 // window is open: the rest of the frame is skipped, which is what pauses the game.
@@ -112,8 +112,9 @@ func (g *Game) drawTrophyHud(dst *ebiten.Image) {
 		fillRect(dst, x+2, y+13, 9, 2, cup)
 		fillRect(dst, x-1, y+1, 2, 4, cup)
 		fillRect(dst, x+13, y+1, 2, 4, cup)
-		txt := fmt.Sprintf("%d/%d", g.trophyCount(), len(trophyList))
+		txt := fmt.Sprintf("%d/%d", g.trophyCount(), trophyMainTotal())
 		g.drawText(dst, txt, trophyHudX+30, trophyHudY+5, numCol, 1.3)
+		g.drawTrophyOptBar(dst, a) // the optional 2-player trophies: a thin teal bar (trophies_opt.go)
 	}
 	if g.trophyOv {
 		fillRect(dst, 0, 0, float64(screenW), float64(screenH), rgba(0x000000, 170))

@@ -269,7 +269,7 @@ var helpModes = []helpModeLine{
 	{actInteract, "Trampas: cerca de una, la armas (2,5 s) y salta al pasar alguien"},
 	{actInteract, "Traje dorado: recógelo y nadie te ve durante 8 s"},
 	{actInteract, "Etiqueta dorada en un invitado: lleva invitación VIP; mátalo y es tuya (1 uso)"},
-	{actDance, "Bailar: pulsa quieto; si te mueves, paras. Junto a un VIP: ♪"},
+	{actDance, "Bailar: pulsa quieto; si te mueves, paras. Junto a un VIP: ♪. En patinete robado: bajarte"},
 	{actInteract, helpUseNear}, // (pe_*.go, stash.go, partylife.go)
 }
 
@@ -324,7 +324,8 @@ func (g *Game) drawHelpWindow(dst *ebiten.Image) {
 	if twoPlayerMode {
 		g.drawText(dst, "Azul: jugador 1 · Rojo: jugador 2 · Verde: mando", helpPanX+330, my0+8, rgb(0xa89cd0), 1)
 	}
-	for i, m := range helpModes {
+	modes := g.helpModeList() // the STEALTH mode only lists what it has: the box (stealth_help.go)
+	for i, m := range modes {
 		ly := my0 + 28 + float64(i)*helpModeRowH
 		cx := helpPanX + 20.0
 		for _, c := range helpKeys(&binds[m.act], false) {
@@ -339,7 +340,7 @@ func (g *Game) drawHelpWindow(dst *ebiten.Image) {
 		g.drawText(dst, m.text, cx, ly+3, rgb(0xe8e4f4), 1)
 	}
 	{ // the minimap: TAB / □ (fixed keys)
-		ly := my0 + 28 + float64(len(helpModes))*helpModeRowH
+		ly := my0 + 28 + float64(len(modes))*helpModeRowH
 		cx := helpPanX + 20.0
 		cx += g.helpCap(dst, cx, ly, "Tab", playerColor(0)) + 3
 		if minimapPadFree() {
@@ -371,14 +372,14 @@ func init() {
 		"Ayuda":                          "Help",
 		"Menú / salir":                   "Menu / quit",
 		"MODOS Y OBJETOS":                "MODES AND ITEMS",
-		"Azul: jugador 1 · Rojo: jugador 2 · Verde: mando":                               "Blue: player 1 · Red: player 2 · Green: pad",
-		"Sigilo: ponerte o quitarte la caja de cartón":                                   "Stealth: put the cardboard box on or off",
-		"Sigilo, 2 jugadores: señuelo, haz ruido junto a un guardia":                     "Stealth, 2 players: decoy, make noise near a guard",
-		"Trampas: cerca de una, la armas (2,5 s) y salta al pasar alguien":               "Traps: near one, you arm it (2.5 s) and it goes off when someone passes",
-		"Traje dorado: recógelo y nadie te ve durante 8 s":                               "Gold suit: pick it up and nobody sees you for 8 s",
-		"Etiqueta dorada en un invitado: lleva invitación VIP; mátalo y es tuya (1 uso)": "Golden tag on a guest: he carries a VIP invitation; kill him and it's yours (1 use)",
-		"Zona VIP: baila junto a un VIP (♪); con E ayudas al que da propina":             "VIP zone: dance next to a VIP (♪); press E to help the one who tips",
-		"Bailar: pulsa quieto; si te mueves, paras. Junto a un VIP: ♪":                   "Dance: press standing still; move and you stop. Next to a VIP: ♪",
+		"Azul: jugador 1 · Rojo: jugador 2 · Verde: mando":                                          "Blue: player 1 · Red: player 2 · Green: pad",
+		"Sigilo: ponerte o quitarte la caja de cartón":                                              "Stealth: put the cardboard box on or off",
+		"Sigilo, 2 jugadores: señuelo, haz ruido junto a un guardia":                                "Stealth, 2 players: decoy, make noise near a guard",
+		"Trampas: cerca de una, la armas (2,5 s) y salta al pasar alguien":                          "Traps: near one, you arm it (2.5 s) and it goes off when someone passes",
+		"Traje dorado: recógelo y nadie te ve durante 8 s":                                          "Gold suit: pick it up and nobody sees you for 8 s",
+		"Etiqueta dorada en un invitado: lleva invitación VIP; mátalo y es tuya (1 uso)":            "Golden tag on a guest: he carries a VIP invitation; kill him and it's yours (1 use)",
+		"Zona VIP: baila junto a un VIP (♪); con E ayudas al que da propina":                        "VIP zone: dance next to a VIP (♪); press E to help the one who tips",
+		"Bailar: pulsa quieto; si te mueves, paras. Junto a un VIP: ♪. En patinete robado: bajarte": "Dance: press standing still; move and you stop. Next to a VIP: ♪. On a stolen board: get off",
 		helpMinimapText: "Minimap: show or hide the map of the party",
 		helpGeneral:     "Fixed: R restart party · M sound · F11 full screen",
 	} {
@@ -394,17 +395,16 @@ const menuCornerMargin = 16.0
 // menuVersionLine is the first line of the bottom right corner of the main menu.
 func menuVersionLine() string { return versionLabel() + " - Frange 2k26" } // 2k26: the year, as the author writes it (never translated)
 
-const menuHomageLine = "Homenaje a Party Hard (Pinokl Games · tinyBuild)"
+// The disclaimer of the original game (Pinokl Games / tinyBuild) lives only in the credits (settings.go, ending.go), not in the menu (v1.9.1).
 
-// drawMenuCorner: the two lines at the bottom right of the main menu, both right aligned to the same edge.
+// drawMenuCorner: the version line at the bottom right of the main menu, 16 px from the right and bottom edges.
 func (g *Game) drawMenuCorner(dst *ebiten.Image) {
-	for i, l := range []struct {
-		s string
-		c color.RGBA
-	}{{menuVersionLine(), mixc(rgb(0xb8b0d0), tierText(g.menuTier()), 0.55)}, {menuHomageLine, mixc(rgb(0x7a7690), tierText(g.menuTier()), 0.35)}} {
-		g.drawText(dst, l.s, float64(screenW)-menuCornerMargin-g.textW(l.s, 1), float64(screenH)-43+float64(i)*14, l.c, 1)
-	}
+	s := menuVersionLine()
+	g.drawText(dst, s, float64(screenW)-menuCornerMargin-g.textW(s, 1), menuVersionY, mixc(rgb(0xb8b0d0), tierText(g.menuTier()), 0.55), 1)
 }
+
+// menuVersionY: the top of the version line (the 16 px line box ends 16 px above the bottom edge; the ink ends level with the Ko-fi icon and the tribute: kofiRowBottom).
+const menuVersionY = float64(screenH) - 32
 
 // helpGlyphScale: the "?" of the button (a whole scale).
 const helpGlyphScale = 2.0

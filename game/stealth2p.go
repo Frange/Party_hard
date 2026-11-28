@@ -8,17 +8,17 @@ import (
 )
 
 // ---------------------------------------------------------------------------
-// STEALTH mode for TWO PLAYERS (DEBUG only for now): "player 1 is the decoy, player 2 sneaks past".
+// STEALTH mode for TWO PLAYERS (v1.9.204: the SAME rules as with one player, with more guests: stealth.go).
 //
-// ENTRY POINTS: the DEBUG menu row stealth2pMenuLabel and the flag -stealth2p [-level N] (main.go).
-// Not in the main menu. It is the stealth mode of stealth.go with these differences:
+// ENTRY POINTS: the level selector (with the 2 players switch on), the DEBUG menu row stealth2pMenuLabel and the flag
+// -stealth2p [-level N] (main.go). What is particular to two players:
 //   - detection is PER PLAYER: each one has his own meter and his own cardboard box (E for player 1,
 //     the interact key of player 2, input2.go); cameras and vision cones count for each one.
 //   - the phase panel (red ALERT / yellow CAUTION) is shared: if either is seen the alert is for both,
 //     and the panel says who caused it (sthState.culprit, sthState.by).
-//   - THE DECOY: the dance key (F / "/") makes a NOISE (a whistle) instead of dancing. It needs a guard or
-//     an officer within sthNoiseNear. The noise falls sthNoiseThrow px in front of the player, and every
-//     guard and officer within sthNoiseRange of that point (and not chasing) goes there and stays for
+//   - THE DECOY (it already existed): the dance key (F / "/") makes a NOISE (a whistle) instead of dancing. It needs a
+//     soldier within sthNoiseNear. The noise falls sthNoiseThrow px in front of the player, and every
+//     soldier within sthNoiseRange of that point (and not in an alert) goes there and stays for
 //     sthNoiseTime s. The noise itself is NOT a detection: it only moves the watchers, so the partner
 //     can pass behind them. Whoever stands in a cone is still seen as usual.
 //   - the party is won as in the normal mode (nobody left alive); the end panel says
@@ -41,7 +41,7 @@ func (g *Game) stealthWhistle(p *Player) bool {
 	case g.time < s.cd[i]:
 		g.say("Aún no puedes volver a hacer ruido")
 	case !g.authorityNear(p.pos, sthNoiseNear):
-		g.say("Acércate a un guardia o a un poli para hacer ruido")
+		g.say("Acércate a un soldado para hacer ruido")
 	default:
 		at := dirVec(p.dir)
 		to := g.lvl.NearestFree(Vec{p.pos.X + at.X*sthNoiseThrow, p.pos.Y + at.Y*sthNoiseThrow})
@@ -51,15 +51,10 @@ func (g *Game) stealthWhistle(p *Player) bool {
 	return true
 }
 
-// authorityNear: a guard or an officer (not a medic nor one who is leaving) within r of pos.
+// authorityNear: a soldier within r of pos.
 func (g *Game) authorityNear(pos Vec, r float64) bool {
-	for _, gd := range g.guards {
-		if !gd.dead && dist(gd.pos, pos) < r {
-			return true
-		}
-	}
-	for _, c := range g.cops {
-		if !c.medic && c.state != cLeave && dist(c.pos, pos) < r {
+	for _, sd := range g.sth.sold {
+		if dist(sd.pos, pos) < r {
 			return true
 		}
 	}
@@ -75,7 +70,8 @@ func (g *Game) stealthNoiseAt(to Vec, i int) {
 	g.snd.Play("boing")
 }
 
-// updateStealthNoise: while the noise lasts, the free guards and officers near it walk to it and stay.
+// updateStealthNoise: while the noise lasts, the free soldiers near it walk to it and stay (not in an alert: then they
+// hunt). When it is over they go back to their zones.
 func (g *Game) updateStealthNoise(dt float64) {
 	s := &g.sth
 	if s.noiseFx > 0 {
@@ -85,53 +81,32 @@ func (g *Game) updateStealthNoise(dt float64) {
 		return
 	}
 	s.noiseT -= dt
-	if s.noiseAt -= dt; s.noiseAt > 0 {
+	if s.noiseT <= 0 {
+		if s.phase == sthCalm {
+			g.sthGoHome()
+		}
+		return
+	}
+	if s.noiseAt -= dt; s.noiseAt > 0 || s.phase == sthRed {
 		return
 	}
 	s.noiseAt = 0.4
 	at := s.noisePos
-	for _, gd := range g.guards {
-		if gd.dead || dist(gd.pos, at) > sthNoiseRange {
+	for _, sd := range s.sold {
+		if dist(sd.pos, at) > sthNoiseRange || sd.center == at && (sd.state == sdWait || sd.state == sdRoam) {
 			continue
 		}
-		switch gd.state {
-		case gdPatrol, gdWait, gdReturn, gdInvestigate, gdSearch:
-		default:
-			continue
-		}
-		if dist(gd.pos, at) > 18 {
-			if gd.state != gdInvestigate || len(gd.path) == 0 {
-				gd.state = gdInvestigate
-				gd.path = g.lvl.Path(gd.pos, at)
+		if dist(sd.pos, at) > 18 {
+			if sd.state != sdRush || len(sd.path) == 0 {
+				sd.state, sd.rushTo, sd.center = sdRush, at, at
+				sd.path = g.lvl.Path(sd.pos, at)
 			}
 		} else {
-			gd.state, gd.timer, gd.path = gdWait, 1, nil
-			gd.dir = faceTo(gd.pos, at)
+			sd.state, sd.timer, sd.path = sdWait, 1, nil
+			sd.dir = faceTo(sd.pos, at)
 		}
-		if gd.icon == "" {
-			gd.icon, gd.iconT = "?", 1.2
-		}
-	}
-	for _, c := range g.cops {
-		if c.medic || dist(c.pos, at) > sthNoiseRange {
-			continue
-		}
-		switch c.state {
-		case cGoto, cSweep, cReturn, cSearch:
-		default:
-			continue
-		}
-		if dist(c.pos, at) > 18 {
-			if c.state != cGoto || len(c.path) == 0 {
-				c.state = cGoto
-				c.path = g.lvl.Path(c.pos, at)
-			}
-		} else {
-			c.state, c.wait, c.path = cSweep, 1, nil
-			c.dir = faceTo(c.pos, at)
-		}
-		if c.icon == "" {
-			c.icon, c.iconT = "?", 1.2
+		if sd.mark == "" {
+			sd.mark, sd.markT = "?", 1.2
 		}
 	}
 }
@@ -162,11 +137,10 @@ func (g *Game) stealthCulpritText() string {
 
 func init() {
 	for es, en := range map[string]string{
-		stealth2pMenuLabel: "Stealth 2 players (P1 decoy, P2 sneaks past)",
-		"SIGILO 2J: uno hace de señuelo (%s / %s), el otro pasa": "STEALTH 2P: one is the decoy (%s / %s), the other sneaks past",
-		"Quita la caja para hacer ruido (%s)":                    "Take the box off to make noise (%s)",
-		"Aún no puedes volver a hacer ruido":                     "You cannot make noise again yet",
-		"Acércate a un guardia o a un poli para hacer ruido":     "Get close to a guard or a cop to make noise",
+		stealth2pMenuLabel:                       "Stealth 2 players (P1 decoy, P2 sneaks past)",
+		"Quita la caja para hacer ruido (%s)":    "Take the box off to make noise (%s)",
+		"Aún no puedes volver a hacer ruido":     "You cannot make noise again yet",
+		"Acércate a un soldado para hacer ruido": "Get close to a soldier to make noise",
 		"¡Psst!":                                "Psst!",
 		"¡Eh, por aquí!":                        "Hey, over here!",
 		"*silbido*":                             "*whistle*",

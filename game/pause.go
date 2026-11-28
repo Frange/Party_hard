@@ -1,6 +1,9 @@
 package game
 
 import (
+	"os"
+	"strconv"
+
 	"github.com/hajimehoshi/ebiten/v2"
 	"github.com/hajimehoshi/ebiten/v2/inpututil"
 )
@@ -27,13 +30,38 @@ const (
 	pauseRowSettings
 	pauseRowQuit
 	pauseRows
+	pauseRowDebug = pauseRows // only listed while the DEBUG mode is on (g.pauseList): between AJUSTES and SALIR
 )
 
-var pauseLabels = [pauseRows]string{"CONTINUAR", "AJUSTES", "SALIR A ELEGIR FIESTA"}
+var pauseLabels = [pauseRows + 1]string{"CONTINUAR", "AJUSTES", "SALIR A ELEGIR FIESTA", "DEBUG"}
+
+// pauseList: the rows on show, by id. Without DEBUG: the three of always, exactly as before.
+func (g *Game) pauseList() []int {
+	if g.debugAvail() {
+		return []int{pauseRowContinue, pauseRowSettings, pauseRowDebug, pauseRowQuit}
+	}
+	return []int{pauseRowContinue, pauseRowSettings, pauseRowQuit}
+}
+
+// geometry with the DEBUG row: a taller window (rows every 50 px, 16+ px of margin to the borders and the counter)
+const (
+	pauseDbgPanY, pauseDbgPanH   = 113.0, 324.0
+	pauseDbgRowY0                = 188.0
+	pauseDbgSubY0, pauseDbgSubDY = 188.0, 44.0
+	pauseDbgSubH                 = 36.0
+)
+
+// geometry of the rows on show: (panel y, panel h, first row y)
+func (g *Game) pauseGeo() (py, ph, y0 float64) {
+	if g.debugAvail() {
+		return pauseDbgPanY, pauseDbgPanH, pauseDbgRowY0
+	}
+	return pausePanY, pausePanH, pauseRowY0
+}
 
 const (
 	pausePanX, pausePanY   = 280.0, 140.0
-	pausePanW, pausePanH   = 400.0, 244.0
+	pausePanW, pausePanH   = 400.0, 270.0
 	pauseRowX, pauseRowW   = 310.0, 340.0
 	pauseRowY0, pauseRowDY = 218.0, 50.0
 	pauseRowH              = 40.0
@@ -47,6 +75,8 @@ type pauseState struct {
 	heldT    float64 // g.time when the settings were opened (held while they are open)
 	mx, my   int     // last cursor position (hover only changes the row when the mouse moves)
 	mouseSet bool
+	dbgOpen  bool // the DEBUG list of this window is on show (pause_debug.go)
+	dsel     int  // its selected row
 	keepSong bool // SALIR A ELEGIR FIESTA: the song of the abandoned party goes on in the party list (syncMusic)
 }
 
@@ -59,6 +89,9 @@ type pauseInput struct {
 
 // pauseNow (-pausenow): opens the window by itself a moment after the party starts (captures).
 var pauseNow bool
+
+// pauseDbgListNow: with -pausenow, the DEBUG list opens too (PH_PAUSE_DBGLIST=1; captures).
+var pauseDbgListNow = os.Getenv("PH_PAUSE_DBGLIST") == "1"
 
 var pauseInFn = func() pauseInput {
 	mx, my := ebiten.CursorPosition()
@@ -84,13 +117,15 @@ func pauseStartPressed() bool {
 	return false
 }
 
-func pauseRowAt(mx, my int) int {
+func pauseRowAt(mx, my int) int { return pauseRowAtN(mx, my, pauseRows, pauseRowY0) }
+
+func pauseRowAtN(mx, my, n int, y0 float64) int {
 	fx, fy := float64(mx), float64(my)
 	if fx < pauseRowX || fx >= pauseRowX+pauseRowW {
 		return -1
 	}
-	for i := 0; i < pauseRows; i++ {
-		y := pauseRowY0 + float64(i)*pauseRowDY
+	for i := 0; i < n; i++ {
+		y := y0 + float64(i)*pauseRowDY
 		if fy >= y && fy < y+pauseRowH {
 			return i
 		}
@@ -114,6 +149,7 @@ func (g *Game) updatePause() bool {
 		if in.toggle || (pauseNow && g.time > 0.5) {
 			pauseNow = false
 			g.pause = pauseState{open: true, mx: in.mx, my: in.my, mouseSet: true}
+			g.pause.dbgOpen = pauseDbgListNow && g.debugAvail() // captures only (-pausenow with PH_PAUSE_DBGLIST=1)
 			return true
 		}
 		return false
@@ -123,20 +159,30 @@ func (g *Game) updatePause() bool {
 		return false
 	}
 	in := pauseInFn()
+	if g.pause.dbgOpen {
+		g.updatePauseDebug(in)
+		return true
+	}
 	if in.toggle || in.back {
 		g.pause.open = false
 		return true
 	}
+	list := g.pauseList()
+	n := len(list)
+	if g.pause.sel >= n {
+		g.pause.sel = 0
+	}
 	if in.up {
-		g.pause.sel = (g.pause.sel + pauseRows - 1) % pauseRows
+		g.pause.sel = (g.pause.sel + n - 1) % n
 	}
 	if in.down {
-		g.pause.sel = (g.pause.sel + 1) % pauseRows
+		g.pause.sel = (g.pause.sel + 1) % n
 	}
 	pick := in.ok
 	moved := !g.pause.mouseSet || in.mx != g.pause.mx || in.my != g.pause.my
 	g.pause.mx, g.pause.my, g.pause.mouseSet = in.mx, in.my, true
-	if r := pauseRowAt(in.mx, in.my); r >= 0 {
+	_, _, py0 := g.pauseGeo()
+	if r := pauseRowAtN(in.mx, in.my, n, py0); r >= 0 {
 		if moved {
 			g.pause.sel = r
 		}
@@ -145,7 +191,7 @@ func (g *Game) updatePause() bool {
 		}
 	}
 	if pick {
-		g.pauseChoose(g.pause.sel)
+		g.pauseChoose(list[g.pause.sel])
 	}
 	return true
 }
@@ -159,8 +205,11 @@ func (g *Game) pauseChoose(row int) {
 		g.setSel, g.setCol, g.capturing = 0, 0, false
 		settingsTab = 0
 		g.mode = ModeSettings
+	case pauseRowDebug:
+		g.pause.dbgOpen, g.pause.dsel = true, 0
 	case pauseRowQuit:
 		g.pause = pauseState{keepSong: true}
+		g.tauntQuit() // Murrey laughs (a short bubble, taunt_murrey.go)
 		lvl := g.levelIdx
 		g.banked = true // abandoned: its points are not banked (loadLevel would bank them)
 		g.loadLevel(0)
@@ -194,15 +243,20 @@ func (g *Game) drawPause(dst *ebiten.Image) {
 	if !g.pause.open || g.mode != ModePlay {
 		return
 	}
+	py, ph, y0 := g.pauseGeo()
 	fillRect(dst, 0, 0, screenW, screenH, rgba(0x000000, 150))
-	g.recPanel(pausePanX, pausePanY, pausePanW, pausePanH)
-	fillRect(dst, pausePanX, pausePanY, pausePanW, pausePanH, rgba(0x05070e, 235))
-	fillRect(dst, pausePanX, pausePanY, pausePanW, 2, rgb(0x6a4ab0))
-	fillRect(dst, pausePanX, pausePanY+pausePanH-2, pausePanW, 2, rgb(0x6a4ab0))
+	g.recPanel(pausePanX, py, pausePanW, ph)
+	fillRect(dst, pausePanX, py, pausePanW, ph, rgba(0x05070e, 235))
+	fillRect(dst, pausePanX, py, pausePanW, 2, rgb(0x6a4ab0))
+	fillRect(dst, pausePanX, py+ph-2, pausePanW, 2, rgb(0x6a4ab0))
 	cx := pausePanX + pausePanW/2
-	g.drawTextC(dst, "PAUSA", cx, pausePanY+18, rgb(0xff6a8a), 3)
-	for i := 0; i < pauseRows; i++ {
-		y := pauseRowY0 + float64(i)*pauseRowDY
+	if g.pause.dbgOpen {
+		g.drawPauseDebug(dst, py, cx)
+		return
+	}
+	g.drawTextC(dst, "PAUSA", cx, py+18, rgb(0xff6a8a), 3)
+	for i, id := range g.pauseList() {
+		y := y0 + float64(i)*pauseRowDY
 		col := rgb(0x3fb59a)
 		if i == g.pause.sel {
 			fillRect(dst, pauseRowX, y, pauseRowW, pauseRowH, rgb(0x2a1a4a))
@@ -210,6 +264,7 @@ func (g *Game) drawPause(dst *ebiten.Image) {
 			fillRect(dst, pauseRowX, y+pauseRowH-2, pauseRowW, 2, rgb(0xffffff))
 			col = rgb(0xff6a8a)
 		}
-		g.drawTextC(dst, pauseLabels[i], cx, y+4, col, 2)
+		g.drawTextC(dst, pauseLabels[id], cx, y+4, col, 2)
 	}
+	g.drawTextC(dst, tr(tauntPauseLabel[0])+" "+strconv.Itoa(g.tauntDeathsHere()), cx, py+ph-34, rgb(0xb8b0d0), 1) // deaths of this party (taunt_murrey.go)
 }

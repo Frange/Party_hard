@@ -49,13 +49,16 @@ const (
 	sbStrike
 	sbRecover
 	sbStun
+	sbTele // v2 (hell_v2.go): he dissolves into smoke and appears somewhere else
 )
 
-type hellState struct {
-	phase int
-	t     float64 // seconds in the phase
-	hp    int
-	// Satan
+// hellBoss: everything that belongs to ONE boss (Satan, and in 2 players also SATANASA, hell_2p.go). hellState embeds the first one, so
+// h.pos, h.sb... are Satan's; the second lives in h.b2 and g.hellAsBoss swaps it in while its code runs.
+type hellBoss struct {
+	kind   int // 0 Satan, 1 Satanasa
+	hp     int
+	dead   bool    // 2 players: he has fallen (he burns away for hellDieT seconds, deadT)
+	deadT  float64 // seconds since he fell
 	pos    Vec
 	face   float64 // +1 looks to the right, -1 to the left
 	sb     int     // state in the fight
@@ -71,10 +74,24 @@ type hellState struct {
 	gap     float64    // seconds before he may start another attack
 	aim     Vec        // unit vector of the charge / the fan, fixed when the wind-up begins
 	drops   []hellDrop // the balls of fire of the rain
+	flashT  float64
+	v2      hellV2State // the improved Satan (hell_v2.go); v2.on is false unless the debug switch was on when the party loaded
+}
+
+// hellPS: what the hits of hell do to ONE player (the first player's live in hellState.hits... and the second's in alt, hell_2p.go).
+type hellPS struct {
+	hits  int     // times hell has hit him (0, 1 = skeleton)
+	immT  float64 // immunity left
+	skelT float64 // the transformation effect
+}
+
+type hellState struct {
+	phase int
+	t     float64 // seconds in the phase
+	hellBoss
 	// the guests of hell hunt the player like guards (hell_guests.go)
 	atkers []*hellAtk
 	cool   map[*Guest]float64
-	flashT float64
 	// the player
 	hits     int     // times Satan has hit him (0, 1 = skeleton)
 	immT     float64 // immunity left
@@ -87,6 +104,14 @@ type hellState struct {
 	end       hellEnd
 	mur       hellMur // Murrey's cameo (hell_murray.go)
 	dbgLocked bool    // debug: Satan forced to rise
+	// two players (hell_2p.go)
+	b2       *hellBoss  // Satanasa (nil with one player)
+	alt      hellPS     // the hits of the second player, swapped in by hellPS
+	cur      *Player    // whose hits are in hits/immT/skelT now (nil = the first player)
+	atkTurn  int        // which boss may start an attack (they take turns)
+	atkTurnT float64    // seconds the turn has waited
+	revived  [2]bool    // each player is helped up once per party
+	rescue   [2]float64 // seconds the partner has stood by the fallen one
 }
 
 func (g *Game) hellRising() bool { return g.hell != nil && g.hell.phase >= hpRise }
@@ -98,9 +123,14 @@ func (g *Game) hellSetup() {
 		g.hell = nil
 		return
 	}
-	h := &hellState{hp: hellSatanHP, pos: hellSeat, face: 1, phase: hpSeated, lastAtk: -1, cool: map[*Guest]float64{}}
+	h := &hellState{phase: hpSeated, cool: map[*Guest]float64{}}
+	h.hellBoss = hellBoss{hp: hellSatanHP, pos: hellSeatRed(), face: 1, lastAtk: -1}
+	h.v2 = hellV2State{on: hellV2, soft: hellV2 && hellV2Fails >= 5, force: hellV2Force}
+	hellV2Force = 0
 	g.hell = h
-	g.p2 = nil // one player only: the second one is never in hell
+	if !g.wantTwoPlayers() { // one player: no second one (two players: Satanasa joins Satan, hell_2p.go)
+		g.p2 = nil
+	}
 	def := g.lvl.Def
 	hellRng = nil // the same crowd every time the screen restarts
 	r := hellDice()
@@ -124,6 +154,9 @@ func (g *Game) hellSetup() {
 	}
 	g.settleGuests()
 	g.total = len(g.guests)
+	if g.is2P() {
+		g.hell2Setup()
+	}
 	g.hellQuiet()
 	g.hud.reset(g)
 	g.lh.reset(g)
@@ -183,27 +216,47 @@ func (g *Game) updateHell(dt float64) {
 	if h.skelT > 0 {
 		h.skelT -= dt
 	}
+	if h.alt.immT > 0 { // the second player's
+		h.alt.immT -= dt
+	}
+	if h.alt.skelT > 0 {
+		h.alt.skelT -= dt
+	}
 	g.hellMurreyTick(dt) // Murrey's cameo (hell_murray.go): only a drawing
 	if g.p == nil {
 		return
 	}
 	switch h.phase {
 	case hpSeated:
-		if g.aliveCount() == 0 && !g.p.dead {
+		if g.aliveCount() == 0 && g.hellAnyoneAlive() {
 			g.hellRise()
 		}
 	case hpRise:
 		g.hellFaceTo(g.p.pos)
 		if h.t < dt*1.5 || int(h.t*8)%2 == 0 {
 			g.hellFire(Vec{h.pos.X + (g.rng.Float64()-0.5)*40, h.pos.Y - 8}, 1)
+			if h.b2 != nil { // Satanasa rises too
+				g.hellFire(Vec{h.b2.pos.X + (g.rng.Float64()-0.5)*40, h.b2.pos.Y - 8}, 1)
+			}
+		}
+		if h.b2 != nil {
+			h.b2.face = -1
 		}
 		if h.t >= hellRiseT {
 			h.phase, h.t = hpFight, 0
 			h.sb, h.sbT = sbChase, 0
 			h.pos = Vec{h.pos.X, h.pos.Y + 8}
+			if h.b2 != nil {
+				h.b2.sb, h.b2.sbT = sbChase, 0
+				h.b2.pos = Vec{h.b2.pos.X, h.b2.pos.Y + 8}
+			}
 		}
 	case hpFight:
-		g.hellFight(dt)
+		if h.b2 != nil {
+			g.hell2Fight(dt)
+		} else {
+			g.hellFight(dt)
+		}
 	case hpDying:
 		g.hellDying(dt)
 	case hpEnd:
@@ -219,9 +272,16 @@ func (g *Game) hellRise() {
 	g.snd.Play("boom")
 	g.shake = hellRiseT
 	g.flash = 0.4
-	g.hellBanner("¡SATÁN SE LEVANTA!", "Golpéale hasta que caiga", 3.2)
+	if h.b2 != nil {
+		g.hellBanner("¡SATÁN Y SATANASA SE LEVANTAN!", "Golpéalos hasta que caigan", 3.2)
+	} else {
+		g.hellBanner("¡SATÁN SE LEVANTA!", "Golpéale hasta que caiga", 3.2)
+	}
 	for i := 0; i < 5; i++ {
 		g.hellFire(Vec{h.pos.X + (g.rng.Float64()-0.5)*60, h.pos.Y - 10}, 6)
+		if h.b2 != nil {
+			g.hellFire(Vec{h.b2.pos.X + (g.rng.Float64()-0.5)*60, h.b2.pos.Y - 10}, 6)
+		}
 	}
 }
 
@@ -248,6 +308,9 @@ func (g *Game) hellFight(dt float64) {
 	h, p := g.hell, g.p
 	h.sbT += dt
 	g.hellDropsUpdate(dt)
+	if h.v2.on {
+		g.v2Tick(dt)
+	}
 	if p.dead {
 		return
 	}
@@ -257,7 +320,7 @@ func (g *Game) hellFight(dt float64) {
 		if h.gap > 0 {
 			h.gap -= dt
 		}
-		if h.immT <= 0 && h.gap <= 0 {
+		if h.immT <= 0 && h.gap <= 0 && g.hellMayAttack() {
 			if at, ok := g.hellPickAttack(); ok {
 				g.hellStartAttack(at)
 				return
@@ -268,7 +331,7 @@ func (g *Game) hellFight(dt float64) {
 			h.repath = 0.4
 			h.path = g.lvl.Path(h.pos, p.pos)
 		}
-		sp := hellSpeed
+		sp := hellSpeed * h.speedMul()
 		if h.immT > 0 { // he gives the player room after a hit
 			sp *= 0.6
 		}
@@ -277,10 +340,10 @@ func (g *Game) hellFight(dt float64) {
 			h.walk += dt * 5
 		}
 	case sbWind: // the telegraph: the arm up and the red mark on the floor. Nothing can interrupt it.
-		if h.atk == atkClaw || h.atk == atkRain {
+		if h.atk == atkClaw || h.atk == atkRain || h.atk >= atkKinds {
 			g.hellFaceTo(p.pos)
 		}
-		if h.sbT >= hellWindDur[h.atk] {
+		if h.sbT >= hellWindOf(h.atk)+h.v2.windExtra() {
 			g.hellBeginStrike()
 		}
 	case sbStrike:
@@ -289,7 +352,7 @@ func (g *Game) hellFight(dt float64) {
 			h.gap = hellGapMin + g.hellRand()*0.6
 		}
 	case sbRecover:
-		if h.sbT >= hellRecoverDur[h.atk] {
+		if h.sbT >= hellRecoverOf(h.atk) {
 			h.sb, h.sbT = sbChase, 0
 			h.path = nil
 		}
@@ -298,14 +361,42 @@ func (g *Game) hellFight(dt float64) {
 			h.sb, h.sbT = sbChase, 0
 			h.path = nil
 		}
+	case sbTele:
+		g.v2TeleUpdate(dt)
 	}
 }
 
 // hellStab: the player's blow reaches Satan? (called from stab(); true = it hit him)
 func (g *Game) hellStab(p *Player) bool {
 	h := g.hell
-	if h == nil || !g.isHell() || h.phase != hpFight || p.dead || h.hp <= 0 {
+	if h != nil && h.b2 != nil && g.isHell() { // two players: the nearer boss first
+		if h.phase != hpFight || p.dead {
+			return false
+		}
+		first := 0
+		if dist(p.pos, h.b2.pos) < dist(p.pos, h.pos) {
+			first = 1
+		}
+		for _, i := range []int{first, 1 - first} {
+			hit := false
+			g.hellAsBoss(i, func() { hit = g.hellStab1(p) })
+			if hit {
+				return true
+			}
+		}
 		return false
+	}
+	return g.hellStab1(p)
+}
+
+// hellStab1: the blow of p against the boss that is swapped in.
+func (g *Game) hellStab1(p *Player) bool {
+	h := g.hell
+	if h == nil || !g.isHell() || h.phase != hpFight || p.dead || h.hp <= 0 || h.dead {
+		return false
+	}
+	if h.v2.on && g.v2StabImp(p) {
+		return true
 	}
 	if dist(p.pos, h.pos) >= hellPlayerHit {
 		return false
@@ -317,6 +408,9 @@ func (g *Game) hellStab(p *Player) bool {
 // hellHitSatan: one blow of the player (the 20th kills him).
 func (g *Game) hellHitSatan() {
 	h := g.hell
+	if h.v2.on && g.v2Absorb() { // the lightning shield, the smoke or the reaction to a chain of blows: it bounces
+		return
+	}
 	h.hp--
 	h.hitsDone++
 	h.flashT = 0.16
@@ -330,17 +424,28 @@ func (g *Game) hellHitSatan() {
 		g.hellKill()
 		return
 	}
-	if h.sb == sbChase || h.sb == sbRecover { // he reels; while he winds up or strikes nothing stops him
+	stunned := h.v2.on && h.sb == sbRecover && (h.atk == atkScream || h.atk == atkShield) // v2: the stun window is not cut short
+	if (h.sb == sbChase || h.sb == sbRecover) && !stunned {                               // he reels; while he winds up or strikes nothing stops him
 		h.sb, h.sbT = sbStun, 0
 		h.path = nil
+	}
+	if h.v2.on {
+		g.v2AfterHit()
 	}
 }
 
 // hellKill: the 20th blow: Satan burns away.
 func (g *Game) hellKill() {
 	h := g.hell
+	if h.b2 != nil { // two players: this boss falls; the end begins when both have
+		g.hell2Down()
+		return
+	}
 	h.phase, h.t = hpDying, 0
 	h.drops = nil
+	if h.v2.on {
+		h.v2.bolts, h.v2.imps, hellV2Fails = nil, nil, 0
+	}
 	g.snd.Play("boom")
 	g.snd.Play("rex_roar")
 	g.shake = hellDieT
@@ -366,6 +471,7 @@ func (g *Game) hellHitsPlayer() { g.hellHitFrom(g.hell.pos, false) }
 // first turns him into a skeleton (whatever skin or outfit he wears), the second kills; 2 s of immunity after a hit.
 func (g *Game) hellHitFrom(src Vec, byGuest bool) {
 	h, p := g.hell, g.p
+	defer g.hellAs(p)() // two players: the hits of THIS player
 	if h.immT > 0 || p.dead {
 		return
 	}
@@ -375,8 +481,13 @@ func (g *Game) hellHitFrom(src Vec, byGuest bool) {
 	g.shake = math.Max(g.shake, 0.35)
 	g.flash = 0.25
 	if h.hits >= 2 {
+		if h.v2.on {
+			hellV2Fails++
+		}
 		if byGuest {
 			g.die("El infierno te ha enviado al más allá")
+		} else if h.kind == 1 {
+			g.die("Satanasa te ha enviado al más allá")
 		} else {
 			g.die("Satán te ha enviado al más allá")
 		}
@@ -400,13 +511,21 @@ func (g *Game) hellHitFrom(src Vec, byGuest bool) {
 	g.burst(Vec{p.pos.X, p.pos.Y - 16}, 12, 70, rgb(0xff6a18), 0.6, 2, -40)
 	if byGuest {
 		g.hellBanner("¡EL INFIERNO TE HA CONVERTIDO EN ESQUELETO!", "Otro golpe y se acabó", 3.2)
+	} else if h.kind == 1 {
+		g.hellBanner("¡SATANASA TE HA CONVERTIDO EN ESQUELETO!", "Otro golpe y se acabó", 3.2)
 	} else {
 		g.hellBanner("¡SATÁN TE HA CONVERTIDO EN ESQUELETO!", "Otro golpe y se acabó", 3.2)
 	}
 }
 
 // hellSkeleton: is the player a skeleton now?
-func (g *Game) hellSkeleton() bool { return g.hell != nil && g.hell.hits == 1 }
+func (g *Game) hellSkeleton() bool {
+	if g.hell == nil {
+		return false
+	}
+	defer g.hellAs(g.p)()
+	return g.hell.hits == 1
+}
 
 // ---- drawing --------------------------------------------------------------------------------------------
 
@@ -424,11 +543,15 @@ func (h *hellState) satPose() int {
 		return satPoseRoar
 	case hpFight:
 		switch h.sb {
-		case sbWind:
+		case sbWind, sbStrike:
+			if h.atk == atkScream {
+				return satPoseRoar
+			}
+			if h.sb == sbStrike {
+				return satPoseStrike
+			}
 			return satPoseWind
-		case sbStrike:
-			return satPoseStrike
-		case sbRecover, sbStun:
+		case sbRecover, sbStun, sbTele:
 			return satPoseIdle
 		}
 		if int(h.walk)%2 == 0 {
@@ -442,11 +565,15 @@ func (h *hellState) satPose() int {
 // drawSatan: the devil at his position (feet on pos), flipped towards where he looks; white for an instant when hit.
 func (g *Game) drawSatan(dst *ebiten.Image) {
 	h := g.hell
-	if h == nil || h.phase == hpEnd {
+	if h == nil || h.phase == hpEnd || (h.dead && h.deadT >= hellDieT) {
 		return
 	}
+	dying, dyingT := h.phase == hpDying, h.t // two players: each boss burns away on his own (hell_2p.go)
+	if h.dead {
+		dying, dyingT = true, h.deadT
+	}
 	pose := h.satPose()
-	img := satanImg(pose)
+	img := hellBossImg(h.kind, pose)
 	x, y := g.wx(h.pos.X), g.wy(h.pos.Y)
 	// a soft shadow
 	for i := 0; i < 3; i++ {
@@ -463,6 +590,9 @@ func (g *Game) drawSatan(dst *ebiten.Image) {
 	case hpDying:
 		jx = math.Round((g.rng.Float64() - 0.5) * 4)
 	case hpFight:
+		if h.dead {
+			jx = math.Round((g.rng.Float64() - 0.5) * 4)
+		}
 		if h.sb == sbWind { // he trembles with rage
 			jx = math.Round((g.rng.Float64() - 0.5) * 2)
 		}
@@ -481,9 +611,12 @@ func (g *Game) drawSatan(dst *ebiten.Image) {
 	if h.flashT > 0 {
 		op.ColorScale.Scale(2.2, 1.9, 1.8, 1)
 	}
-	if h.phase == hpDying {
-		k := float32(math.Max(0.15, 1-h.t/hellDieT))
+	if dying {
+		k := float32(math.Max(0.15, 1-dyingT/hellDieT))
 		op.ColorScale.Scale(1, k+0.2, k+0.2, k)
+	}
+	if a := h.v2Alpha(); a < 1 {
+		op.ColorScale.ScaleAlpha(a)
 	}
 	dst.DrawImage(img, op)
 	g.hudTouch(x-26, y-70, x+26, y)
@@ -498,9 +631,31 @@ func (g *Game) hellItems(screen *ebiten.Image, items []drawItem) []drawItem {
 	items = g.hellFires(screen, items)
 	if h.phase == hpEnd && h.end.hidePlayer() {
 		items = append(items, drawItem{hellSeat.Y + 0.3, func() { g.drawHellEndPlayer(screen) }})
+		if g.is2P() {
+			items = append(items, drawItem{hellSeat2.Y + 0.3, func() { g.drawHellEndPlayerAt(screen, 1) }})
+		}
 	}
+	if h.b2 != nil && g.is2P() { // the pink throne's pair of flames (the right one of the red throne would be inside it)
+		items = g.hellItems2(screen, items)
+	}
+	items = g.hellBossItems(screen, items)
+	if h.b2 != nil { // Satanasa: the same drawings of the boss swapped in, each one wrapped to swap her in again when it runs
+		n1 := len(items)
+		g.hellAsBoss(1, func() { items = g.hellBossItems(screen, items) })
+		for k := n1; k < len(items); k++ {
+			f := items[k].fn
+			items[k].fn = func() { g.hellAsBoss(1, f) }
+		}
+	}
+	return items
+}
+
+// hellBossItems: the drawings of the boss that is swapped in: him, his marks and (improved Satan) shield, imps and bolts.
+func (g *Game) hellBossItems(screen *ebiten.Image, items []drawItem) []drawItem {
+	h := g.hell
 	items = append(items, drawItem{h.pos.Y + 0.05, func() { g.drawSatan(screen) }})
-	if h.phase == hpFight && h.sb == sbWind { // the red mark of the attack, on the floor (under the people)
+	items = g.hellV2Items(screen, items)
+	if h.phase == hpFight && h.sb == sbWind && !h.dead { // the red mark of the attack, on the floor (under the people)
 		items = append(items, drawItem{h.lock.Y - 40, func() { g.drawHellTelegraph(screen) }})
 	}
 	if len(h.drops) > 0 || len(h.atkers) > 0 {

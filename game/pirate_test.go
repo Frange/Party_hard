@@ -21,11 +21,11 @@ import (
 func TestPirateRightBeforeStation(t *testing.T) {
 	defs := builtinLevels()
 	pi, st := campaignIdx("pirate"), campaignIdx("station")
-	if pi != pirateIdx || pirateIdx != 26 || st != pi+1 { // (v1.4.0: ALCALÁ DE HENARES is party 7, GUADALAJARA 16)
-		t.Fatalf("pirate ship at %d (pirateIdx %d), station at %d: the pirate ship is party 27, the station 28", pi, pirateIdx, st)
+	if pi != pirateIdx || pirateIdx != 26 || st != len(campaignLevels)-1 || campaignIdx(mazeIcon) != pi+1 { // (v1.9.3: the LABERINTONTO is index 27, between the pirate ship and the station) // (v1.4.0: ALCALÁ DE HENARES is party 7, GUADALAJARA 16)
+		t.Fatalf("pirate ship at %d (pirateIdx %d), station at %d: the pirate ship is party 27, the maze 28, the station 29", pi, pirateIdx, st)
 	}
-	if len(campaignLevels) != 28 || campaignN != 28 {
-		t.Fatalf("the campaign has %d parties (%d built), want 28", len(campaignLevels), campaignN)
+	if len(campaignLevels) != 32 || campaignN != 32 {
+		t.Fatalf("the campaign has %d parties (%d built), want 32", len(campaignLevels), campaignN)
 	}
 	if last := campaignLevels[len(campaignLevels)-1]; last.icon != "station" {
 		t.Fatalf("RULE: the space station is the last listed party (got %q)", last.icon)
@@ -483,7 +483,7 @@ func TestPirateTextsAndListRow(t *testing.T) {
 	for _, lang := range []string{"es", "en"} {
 		gameLang, editorLang, uiLang = lang, lang, lang
 		label := "> " + fmt.Sprintf("%d ", campaignNumber(pirateIdx)) + tr("BARCO PIRATA") // its row: 21 (v1.7.0 order)
-		if want := map[string]string{"es": "BARCO PIRATA", "en": "PIRATE SHIP"}[lang]; tr(label) != "> 21 "+want {
+		if want := map[string]string{"es": "BARCO PIRATA", "en": "PIRATE SHIP"}[lang]; tr(label) != fmt.Sprintf("> %d ", campaignNumber(pirateIdx))+want {
 			t.Errorf("[%s] the list row reads %q", lang, tr(label))
 		}
 		w := g.textW(label, 1.3) + 18 // the icon on the left
@@ -762,12 +762,12 @@ func TestPirateMigrationFrontier(t *testing.T) {
 	g := testGame()
 	g.progress = v100Save(24, upTo(23), nil)
 	migrateProgress(&g.progress)
-	if g.progress.Unlocked != 24 || !g.partyReached(pirateIdx) || !g.partyReached(campaignIdx("disco70")) || g.partyReached(campaignIdx("station")) {
+	if g.progress.Unlocked != 28 || !g.partyReached(pirateIdx) || !g.partyReached(campaignIdx("disco70")) || g.partyReached(campaignIdx("station")) {
 		t.Errorf("a frontier at the disco: %d rows open", g.progress.Unlocked)
 	}
 	g.levelIdx = campaignIdx("festival")
 	g.unlockNext()
-	if g.progress.Unlocked != 25 || !g.partyReached(campaignIdx("station")) {
+	if g.progress.Unlocked != 29 || !g.partyReached(campaignIdx("station")) {
 		t.Errorf("after the COMISARÍA the frontier is %d", g.progress.Unlocked)
 	}
 }
@@ -810,7 +810,7 @@ func TestPirateMigrationOnceAndOlderSaves(t *testing.T) {
 // the editor corrections saved with the 25-party (c25_station) or older numbers still reach the station
 func TestPirateOldOverrideKeys(t *testing.T) {
 	st := campaignIdx("station")
-	if campaignKey(st) != "c28_station" || campaignKeyRev5(st) != "c27_station" || campaignKeyRev3(st) != "c26_station" || campaignKeyRev2(st) != "c25_station" ||
+	if campaignKey(st) != "c32_station" || campaignKeyRev5(st) != "c27_station" || campaignKeyRev3(st) != "c26_station" || campaignKeyRev2(st) != "c25_station" ||
 		campaignKeyRev1(st) != "c24_station" || legacyStationKey != "c21_station" {
 		t.Fatalf("station keys %q / %q / %q / %q", campaignKey(st), campaignKeyRev2(st), campaignKeyRev1(st), legacyStationKey)
 	}
@@ -866,7 +866,7 @@ func TestPirateMigrationNeverTouchesTheRealSave(t *testing.T) {
 		t.Fatal(err)
 	}
 	q, _ := readProgressFile(path)
-	if q.CampaignRev != campaignRev || q.Unlocked != 25 || q.Stats["won_27"] != 1 || q.Stats["jp_unlocked"] != 1 {
+	if q.CampaignRev != campaignRev || q.Unlocked != 29 || q.Stats["won_31"] != 1 || q.Stats["jp_unlocked"] != 1 {
 		t.Errorf("the migrated copy reads back as %+v", q)
 	}
 	if after := sum(); after != before {

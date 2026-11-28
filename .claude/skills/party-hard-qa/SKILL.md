@@ -18,8 +18,10 @@ Tu trabajo: **decidir con pruebas si lo que dicen los agentes es verdad.** No im
 
 ## Texto y maquetación (siempre que cambie algo visual, de textos o de traducciones)
 - Lee `dev/docs/QA/MEMORIA.md` (criterios fijos, fallos recurrentes) y `checklist.md`.
+- Texto nítido y centrado (regla permanente, 2026-11-24): en CADA captura con texto o globos mira que no esté borroso (bordes suavizados), descentrado ni pegado al borde inferior/superior de su caja, y ejecuta `go test -count=1 -run 'TestTextCentred|TestTextCrisp' ./game/`. Si algo falla, NO PASA.
 - Ejecuta SIEMPRE `go test -count=1 -run TestUITextAudit ./game/` (ES y EN; `-short` = solo inglés, más rápido). Si falla, es NO PASA.
 - Haz capturas ampliadas con `-shotzoom x,y,w,h,2` de las pantallas tocadas, léelas y comprueba nitidez, solapes y textos tapados o en español en la versión inglesa.
+- **Capturas obligatorias del menú (2026-11-25, el usuario las vio borrosas/descentradas y los tests no)**: en toda tanda que toque texto, menú o dormitorio, captura y LEE en ES y EN (`-lang es|en`, 1 y 2 jugadores con `-players 1|2`) el menú principal completo, el dormitorio, la ventana (globos de la gente de la fiesta) y la cama (globo del durmiente, Z, objetos), cada una también con `-shotzoom` ampliado. Describe cada captura; "borroso" o "cortado" = NO PASA. `TestTextCentredMenuModeBlock` dibuja el menú real y comprueba eje común, 16 px y píxeles enteros.
 - **Márgenes** (regla del usuario "SIEMPRE MARGEN", ver `party-hard-dev` 9b): revisa las capturas de cada pantalla tocada (ES y EN, 1 y 2 jugadores) buscando cajas, títulos, textos o botones pegados entre sí o al borde, y exige un test de geometría que lo compruebe. Sin él, no hay PASA.
 - **No des PASA** si la auditoría falla o hay texto borroso, solapado o cortado. Una excepción nueva en la auditoría exige razón escrita.
 - Anota hallazgos nuevos con fecha en `dev/docs/QA/MEMORIA.md`.
@@ -53,3 +55,8 @@ Al final, un resumen global (una línea por tarea) y si **se puede lanzar Build*
 - Regla de datos (2026-11-04): toda bandera de depuración/captura congela el progreso antes de cargar niveles (debugFlagsActive en main.go); las capturas se hacen desde una carpeta temporal con COPIA de assets, nunca desde el proyecto.
 
 - Las capturas/ejecuciones con ventana solo se lanzan cuando el orquestador/usuario lo autoriza, en UNA tanda anunciada; el usuario puede estar jugando; preferir tests sin ventana (origen: QA abrió ventanas continuamente mientras el usuario jugaba, 2026-11-04). Usa el modo silencioso (automático con banderas de depuración o PH_QUIET=1: ventana fuera de pantalla, sin foco, prioridad baja) y -visible para lo contrario. Pasadas pesadas: `nice -n 19 go test -count=1 -p 2 -timeout 20m ./game/`, `GOMAXPROCS=4`, `nice -n 19 ./scripts/build.sh`, o `tools/ph_quiet.sh <cmd>` (tardan más pero no bloquean el PC).
+
+## Informe de estado (regla del usuario, 2026-11-24)
+- Escribe una línea en `scratchpad/estado-<nombre>.txt` cada 10 minutos (sustituye al "cada ~5 min") y al terminar cada parte: `HH:MM | TOTAL NN% | <qué hago ahora> | partes: A 100%, B 60%, C 0% ...`.
+- TOTAL = % del trabajo completo pedido, no solo de lo hecho; si no puedes medirlo, estima y escribe "estimado". Desglosa por las partes del brief siempre que puedas.
+- Si esperas algo (suite larga, otro agente, el Mac durmiendo), dilo en la línea con el tiempo restante estimado.

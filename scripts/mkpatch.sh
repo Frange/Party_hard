@@ -11,7 +11,7 @@
 # version) with PartyRock-Mac.zip / PartyRock-Windows.zip and writes the patches in this folder. Each patch
 # carries the new and changed files (same folders as the game), REMOVIDOS.txt (to delete), LEEME_ACTUALIZAR.txt
 # (ES/EN: how to apply it and the CHANGELOG between both versions) and VERIFICAR_BASE.txt (hashes of the base).
-# It never carries progress.json, settings.json, editor_prefs.json, imports/ or intros/*.mp3.
+# It never carries progress.json, settings.json, last_title.json, editor_prefs.json, imports/ or intros/*.mp3.
 # The tool is tools/mkpatch (its own Go module; tests: go -C tools/mkpatch test .).
 set -e
 cd "$(dirname "$0")/.."

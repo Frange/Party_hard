@@ -205,7 +205,7 @@ func migrateMedalsV2(p *Progress) {
 func (g *Game) v100MenuTier() int {
 	won, all := 0, 0
 	for i := 0; i < campaignN; i++ {
-		if i == pirateIdx || i == alcalaIdx || i == guadalajaraIdx { // ALCALÁ DE HENARES and GUADALAJARA are new in v1.4.0 too
+		if i == pirateIdx || i == alcalaIdx || i == guadalajaraIdx || isBonusIdx(i) { // ALCALÁ DE HENARES and GUADALAJARA are new in v1.4.0 too
 			continue
 		}
 		all++
@@ -239,7 +239,7 @@ func (g *Game) v100MenuTier() int {
 // othersDoneExcept: othersDone (powers.go) without one trophy.
 func (g *Game) othersDoneExcept(skip string) bool {
 	for _, t := range trophyList {
-		if t.id != legendTrophy && t.id != skip && !secretTrophy[t.id] && !g.progress.Trophies[t.id] {
+		if t.id != legendTrophy && t.id != skip && !secretTrophy[t.id] && !t.optional() && !g.progress.Trophies[t.id] {
 			return false
 		}
 	}

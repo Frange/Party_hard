@@ -377,6 +377,9 @@ func (g *Game) syncMusic() {
 		return
 	}
 	g.snd.ClearFade()
+	if g.bossMusic() { // JEFE DJ (test): one song per phase of the fight (boss_music.go)
+		return
+	}
 	if !g.djDead {
 		afterDJIdle() // the next dead DJ chooses a song again (songs_afterdj.go)
 	}

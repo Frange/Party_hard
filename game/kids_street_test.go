@@ -22,10 +22,10 @@ func TestKidStreetFitMatchesTheLevels(t *testing.T) {
 	}
 }
 
-// kidStreetWant: the ROWS of the party list (1-based, v1.7.0 order) where the three ride outside today (15, the skate
-// park, has its bowls instead; 18 the train station has no open ground; 21 the pirate ship and 25 the station never).
-var kidStreetWant = map[int]bool{1: true, 3: true, 5: true, 7: true, 9: true, 11: true, 13: true, 16: true, 19: true,
-	22: true, 24: true}
+// kidStreetWant: the ROWS of the party list (1-based, v1.9.3 order: the LABERINTONTO is row 21, no kids there) where the three ride outside today (16, the skate
+// park, has its bowls instead; 5 the hunt and 19 the train station have no open ground; the maze, the pirate ship and the station never).
+var kidStreetWant = map[int]bool{1: true, 3: true, 6: true, 8: true, 10: true, 12: true, 14: true, 17: true, 20: true,
+	22: true, 26: true, 28: true} // (v1.9.205: ALL AGAINST YOU is row 5 and every party up to the graveyard moved one down)
 
 var kidStreetDebug func(string, ...any)
 
@@ -118,6 +118,9 @@ func TestKidStreetExactlyEveryOtherParty(t *testing.T) {
 		if g.kidStreetActive() {
 			got[n] = true
 		}
+		if icon == huntedIcon && len(g.lvl.bowls) > 0 { // ALL AGAINST YOU is built on the skate park: its bowls keep the three (like the skate park, outside the rhythm)
+			continue
+		}
 		if icon == "skate" {
 			if g.kidStreetActive() || len(g.lvl.bowls) == 0 {
 				t.Errorf("skate park: street %v bowls %d", g.kidStreetActive(), len(g.lvl.bowls))
@@ -155,7 +158,7 @@ func TestKidStreetExactlyEveryOtherParty(t *testing.T) {
 		if outside > 0 {
 			t.Errorf("party %d: %d frames of a kid inside a building", n, outside)
 		}
-		if g.total > g.goalMax() || g.aliveCount() > g.goalMax() {
+		if icon != royaleIcon && (g.total > g.goalMax() || g.aliveCount() > g.goalMax()) { // (the royale has its own: 600 people, royale_level.go)
 			t.Errorf("party %d: caps broken: total %d alive %d goal %d", n, g.total, g.aliveCount(), g.goalMax())
 		}
 	}
@@ -171,6 +174,9 @@ func TestKidStreetExactlyEveryOtherParty(t *testing.T) {
 	// every other party: never two parties of the rule in a row, never three without (the skate park apart)
 	gap := 0
 	for n := 1; n <= campaignShown(); n++ {
+		if campaignLevels[campaignAtSlot(n-1)].icon == mazeIcon {
+			continue // the maze has no street, like the pirate ship: it does not count for the gap (v1.9.3)
+		}
 		if got[n] {
 			gap = 0
 			if got[n+1] {
@@ -187,7 +193,7 @@ func TestKidStreetExactlyEveryOtherParty(t *testing.T) {
 // Two players: the kids come all the same, the 2P caps hold; a dead kid never comes back.
 func TestKidStreetTwoPlayersCapsAndNoRespawn(t *testing.T) {
 	kidStreetAllThree(t)
-	for _, idx := range []int{campaignAtSlot(0), campaignAtSlot(2), campaignAtSlot(10)} { // rows 1, 3 and 11
+	for _, idx := range []int{campaignAtSlot(0), campaignAtSlot(2), campaignAtSlot(11)} { // rows 1, 3 and 12
 		g := peLoad(t, idx, true)
 		kidStreetRun(g, 20)
 		kids := kidStreetAlive(g)

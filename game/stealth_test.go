@@ -2,6 +2,7 @@ package game
 
 import (
 	"flag"
+	"math/rand"
 	"strings"
 	"testing"
 )
@@ -14,14 +15,20 @@ func stealthGame(t *testing.T) *Game {
 	g.policeCalled = false
 	g.mode = ModePlay
 	g.stealth = true
+	g.sth = stealthState{rng: rand.New(rand.NewSource(3))}
 	g.p.pos = Vec{200, 300}
 	return g
 }
 
-func guardAt(g *Game, at Vec, face Dir) *Guard {
-	gd := &Guard{pos: at, dir: face, state: gdWait}
-	g.guards = append(g.guards, gd)
-	return gd
+// soldierAt: a soldier standing still (he does not turn or move by himself: his timers are huge) for a test.
+func soldierAt(g *Game, at Vec, face Dir) *sthSoldier {
+	spec := genericSpec(g.rng)
+	sd := &sthSoldier{id: len(g.sth.sold), pos: at, post: at, center: at, dir: face, cs: newCharSet(&spec), state: sdWait, timer: 1e6, turnT: 1e6, scanT: 1e6}
+	g.sth.sold = append(g.sth.sold, sd)
+	if g.sth.rng == nil {
+		g.sth.rng = rand.New(rand.NewSource(3))
+	}
+	return sd
 }
 
 func runStealth(g *Game, secs float64) {
@@ -34,7 +41,7 @@ func runStealth(g *Game, secs float64) {
 func TestStealthOffEverythingIsInert(t *testing.T) {
 	g := stealthGame(t)
 	g.stealth = false
-	guardAt(g, Vec{260, 300}, DirLeft)
+	soldierAt(g, Vec{260, 300}, DirLeft)
 	runStealth(g, 3)
 	if g.sth.phase != sthCalm || g.sth.detections != 0 || g.wanted != 0 {
 		t.Error("outside the stealth mode nothing of it may act")
@@ -46,7 +53,7 @@ func TestStealthOffEverythingIsInert(t *testing.T) {
 
 func TestStealthSeenByAGuardIsDetectedAfterAMoment(t *testing.T) {
 	g := stealthGame(t)
-	guardAt(g, Vec{260, 300}, DirLeft) // looks at the player, 60 px away
+	soldierAt(g, Vec{260, 300}, DirLeft) // looks at the player, 60 px away
 	runStealth(g, 0.2)
 	if g.sth.phase != sthCalm {
 		t.Error("detected too fast: a glance is not enough")
@@ -55,8 +62,8 @@ func TestStealthSeenByAGuardIsDetectedAfterAMoment(t *testing.T) {
 	if g.sth.phase != sthRed || g.sth.detections != 1 {
 		t.Fatalf("phase %d detections %d: seen for over %.2fs and still calm", g.sth.phase, g.sth.detections, sthSeeTime)
 	}
-	if !g.policeCalled || g.wanted < 45 {
-		t.Error("the alert must call the police and hold the search up")
+	if g.policeCalled || len(g.cops) != 0 || g.wanted != 0 {
+		t.Error("there is no police in the stealth mode: the soldiers hunt him")
 	}
 	if g.sth.exT <= 0 {
 		t.Error("the big exclamation is not shown")
@@ -65,7 +72,7 @@ func TestStealthSeenByAGuardIsDetectedAfterAMoment(t *testing.T) {
 
 func TestStealthBehindTheWatcherIsSafe(t *testing.T) {
 	g := stealthGame(t)
-	guardAt(g, Vec{260, 300}, DirRight) // looks the other way
+	soldierAt(g, Vec{260, 300}, DirRight) // looks the other way
 	suspectGuest(g, Vec{140, 300}, DirLeft)
 	runStealth(g, 3)
 	if g.sth.detections != 0 {
@@ -80,15 +87,12 @@ func TestStealthPhasesRedYellowCalm(t *testing.T) {
 		t.Fatal("red first")
 	}
 	runStealth(g, sthRedTime-1)
-	if g.sth.phase != sthRed || g.wanted < 45 {
-		t.Errorf("still red with the search held (phase %d wanted %.0f)", g.sth.phase, g.wanted)
+	if g.sth.phase != sthRed {
+		t.Errorf("still red (phase %d)", g.sth.phase)
 	}
 	runStealth(g, 1.3)
 	if g.sth.phase != sthYellow {
 		t.Fatalf("after %.0f s it must be yellow, phase %d", sthRedTime, g.sth.phase)
-	}
-	if g.wanted != 0 {
-		t.Error("yellow: the chase is over, the cuffs are not held")
 	}
 	runStealth(g, sthYellowTime+0.3)
 	if g.sth.phase != sthCalm {
@@ -125,13 +129,13 @@ func TestStealthKillSeenIsDetection(t *testing.T) {
 
 func TestStealthBoxHidesFromEveryone(t *testing.T) {
 	g := stealthGame(t)
-	guardAt(g, Vec{260, 300}, DirLeft)
+	soldierAt(g, Vec{320, 300}, DirLeft) // looks at the player from 120 px (beyond the "too near" distance)
 	suspectGuest(g, Vec{140, 300}, DirRight)
-	suspectCop(g, Vec{200, 380}, DirUp)
+	soldierAt(g, Vec{200, 420}, DirUp)
 	if !g.stealthInteract(g.p) || !g.sth.box {
 		t.Fatal("E must put the box on")
 	}
-	g.p.moving = true
+	g.p.moving = false
 	runStealth(g, 4)
 	if g.sth.detections != 0 {
 		t.Error("under the box nobody detects him")
@@ -148,7 +152,7 @@ func TestStealthBoxHidesFromEveryone(t *testing.T) {
 	}
 }
 
-func TestStealthBoxFailsOnBumpAndWhenStillInFrontOfAnOfficer(t *testing.T) {
+func TestStealthBoxFailsOnBumpAndWhenStillInFrontOfASoldier(t *testing.T) {
 	g := stealthGame(t)
 	g.stealthInteract(g.p)
 	suspectGuest(g, Vec{g.p.pos.X + sthBoxBump - 2, g.p.pos.Y}, DirLeft)
@@ -156,15 +160,10 @@ func TestStealthBoxFailsOnBumpAndWhenStillInFrontOfAnOfficer(t *testing.T) {
 	if g.sth.phase != sthRed || g.sth.box {
 		t.Error("bumping into the box blows it")
 	}
-	// standing still in front of an officer
+	// standing still in front of a soldier
 	g2 := stealthGame(t)
 	g2.stealthInteract(g2.p)
-	suspectCop(g2, Vec{g2.p.pos.X + 40, g2.p.pos.Y}, DirLeft)
-	g2.p.moving = true
-	runStealth(g2, sthBoxStill+1)
-	if g2.sth.detections != 0 {
-		t.Error("walking in front of an officer under the box is fine")
-	}
+	soldierAt(g2, Vec{g2.p.pos.X + 40, g2.p.pos.Y}, DirLeft)
 	g2.p.moving = false
 	runStealth(g2, sthBoxStill-0.5)
 	if g2.sth.detections != 0 {
@@ -172,32 +171,92 @@ func TestStealthBoxFailsOnBumpAndWhenStillInFrontOfAnOfficer(t *testing.T) {
 	}
 	runStealth(g2, 1)
 	if g2.sth.phase != sthRed {
-		t.Errorf("%.0f s still in front of an officer must blow the box", sthBoxStill)
+		t.Errorf("%.0f s still in front of a soldier must blow the box", sthBoxStill)
 	}
-	// far from the officers standing still is fine
+	// far from the soldiers standing still is fine
 	g3 := stealthGame(t)
 	g3.stealthInteract(g3.p)
-	suspectCop(g3, Vec{g3.p.pos.X + 200, g3.p.pos.Y}, DirLeft)
+	soldierAt(g3, Vec{g3.p.pos.X + 200, g3.p.pos.Y}, DirLeft)
 	runStealth(g3, 6)
 	if g3.sth.detections != 0 {
-		t.Error("standing still far from the officers must be safe")
+		t.Error("standing still far from the soldiers must be safe")
 	}
 }
 
-func TestStealthBoxCannotBePutOnDuringTheAlert(t *testing.T) {
+func TestStealthBoxCannotBePutOnDuringAnyAlert(t *testing.T) {
 	g := stealthGame(t)
 	g.stealthDetect()
 	g.stealthInteract(g.p)
 	if g.sth.box {
 		t.Error("no box during the red phase")
 	}
-	g.sth.phase, g.sth.t = sthYellow, 5
+	g.sthSetPhase(sthYellow, 5)
 	g.stealthInteract(g.p)
-	if !g.sth.box {
-		t.Error("the box is allowed during the caution")
+	if g.sth.box {
+		t.Error("no box during the caution either")
+	}
+	g.sthSetPhase(sthCalm, 0)
+	g.stealthInteract(g.p)
+	if !g.sth.box || !g.stealthBoxed(g.p) {
+		t.Error("the box works again once it is calm")
+	}
+	// the alert starting TAKES the box away: it falls off and does not work, even if the flag were left on
+	g.sthSetPhase(sthYellow, 5)
+	if g.sth.box || g.stealthBoxed(g.p) || g.sth.boxBlown <= 0 {
+		t.Error("an alert must drop the box")
+	}
+	g.sth.box = true
+	if g.stealthBoxed(g.p) {
+		t.Error("a box flag during the alert must not hide anybody")
 	}
 }
 
+// Somebody who sees the box MOVE gets suspicious: the "?" fills up, the box is torn off and cannot be put on at once.
+func TestStealthBoxSuspicionByMoving(t *testing.T) {
+	g := stealthGame(t)
+	suspectGuest(g, Vec{g.p.pos.X + 60, g.p.pos.Y}, DirLeft) // looks at him, 60 px
+	g.stealthInteract(g.p)
+	g.p.moving = false
+	runStealth(g, 3)
+	if g.sth.sus != 0 || !g.sth.box {
+		t.Fatalf("standing still in the box is quiet (sus %.2f box %v)", g.sth.sus, g.sth.box)
+	}
+	g.p.moving = true
+	runStealth(g, sthSusTime/2)
+	if g.sth.sus < 0.3 || g.sth.sus >= 1 || !g.sth.box {
+		t.Fatalf("moving in sight: the suspicion rises (sus %.2f box %v)", g.sth.sus, g.sth.box)
+	}
+	for i := 0; i < 600 && g.sth.boxTorn == 0; i++ {
+		runStealth(g, 1.0/60)
+	}
+	if g.sth.box || g.sth.boxTorn != 1 || g.sth.repair <= 0 {
+		t.Fatalf("the box must be torn off (box %v torn %d repair %.1f)", g.sth.box, g.sth.boxTorn, g.sth.repair)
+	}
+	if g.sth.detections != 0 || g.sth.phase != sthCalm {
+		t.Error("tearing the box off is not a detection by itself")
+	}
+	g.stealthInteract(g.p)
+	if g.sth.box {
+		t.Error("a torn box cannot be put on at once")
+	}
+	g.p.moving = false
+	g.sth.meter = 0
+	g.guests = nil // (nobody looks now)
+	runStealth(g, sthBoxRepair+0.5)
+	g.stealthInteract(g.p)
+	if !g.sth.box {
+		t.Error("after the repair time the box can be put on again")
+	}
+	// the suspicion fades when nobody looks
+	g.sth.sus = 0.8
+	g.p.moving = true
+	runStealth(g, 3)
+	if g.sth.sus != 0 {
+		t.Errorf("nobody sees him: the suspicion must fade (%.2f)", g.sth.sus)
+	}
+}
+
+// (a detected player in the box)
 func TestStealthDetectedInTheBoxRunsTheSameCycle(t *testing.T) {
 	g := stealthGame(t)
 	g.stealthInteract(g.p)
@@ -258,7 +317,11 @@ func TestStealthLayerHedgesDoNotBreakTheLevels(t *testing.T) {
 		if len(def.Props) != n0 {
 			t.Fatalf("level %d: the original definition was changed", i)
 		}
-		total += len(sd.Props) - n0
+		for _, in := range sd.Props {
+			if in.Kind == "hedge" && !containsInst(def.Props, in) {
+				total++
+			}
+		}
 		base, st := buildLevel(def), buildLevel(sd)
 		count := func(l *Level) int {
 			n := 0
@@ -292,6 +355,15 @@ func TestStealthLayerHedgesDoNotBreakTheLevels(t *testing.T) {
 	if total == 0 {
 		t.Error("no hedge was added to any level")
 	}
+}
+
+func containsInst(l []PropInst, in PropInst) bool {
+	for _, o := range l {
+		if o.Kind == in.Kind && o.X == in.X && o.Y == in.Y {
+			return true
+		}
+	}
+	return false
 }
 
 func originalProp(def *LevelDef, p *Prop) bool {
@@ -336,9 +408,15 @@ func TestStealthStartsAndLeavesTheMode(t *testing.T) {
 	if g.slasherT < 1e8 || g.arrivalT < 1e8 {
 		t.Error("random killers and arrivals must be off in the stealth mode")
 	}
-	g.startLevel(g.levelIdx) // retrying stays in the mode
+	if g.sth.intro <= 0 {
+		t.Error("entering the mode shows the MODO SIGILO plate")
+	}
+	g.startLevel(g.levelIdx) // retrying stays in the mode, without the plate
 	if !g.stealth {
 		t.Error("retry left the stealth mode")
+	}
+	if g.sth.intro != 0 {
+		t.Error("a retry must not show the plate again")
 	}
 	g.stealthExit()
 	if g.stealth || !g.is2P() {

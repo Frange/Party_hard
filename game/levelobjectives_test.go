@@ -108,6 +108,7 @@ var objCases = []objCase{
 	{key: "disco70", met: func(g *Game) { g.objBump(objDanceK, 5) }, fail: func(g *Game) { g.objBump(objDanceK, 4) }},
 	{key: "pirate", met: func(g *Game) { g.objBump(objCannonK, 3) }, fail: func(g *Game) { g.objBump(objCannonK, 2) }},
 	{key: "station", met: func(g *Game) { g.objBump(objZeroGK, 3) }, fail: func(g *Game) { g.objBump(objZeroGK, 2) }},
+	{key: mazeIcon, met: func(g *Game) { g.maze = &mazeState{gates: []*mazeGate{{open: true}, {open: true}, {}}} }, fail: func(g *Game) { g.maze = &mazeState{gates: []*mazeGate{{open: true}, {}, {}}} }}, // the LABERINTONTO
 	// ---- end of TANDA 2 ----
 	// ---- ESPECIAL TORO (the real bull and gates in bullwild_test.go) ----
 	{key: "bull", met: func(g *Game) { g.objBump(objBullK, 20); g.objBump(objBullFled, 25) },

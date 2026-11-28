@@ -150,7 +150,8 @@ func TestAlbumViewOrder(t *testing.T) {
 	// the trophies: the won ones at the bottom
 	g.progress.Trophies = map[string]bool{trophyList[0].id: true}
 	tv := g.trophyView()
-	if len(tv) != len(trophyList) || tv[len(tv)-1].id != trophyList[0].id || tv[0].id != trophyList[1].id {
+	// (the optional 2-player section goes after the normal ones, pending first: trophies_opt.go)
+	if len(tv) != len(trophyList) || tv[trophyMainTotal()-1].id != trophyList[0].id || tv[0].id != trophyList[1].id || !tv[len(tv)-1].optional() {
 		t.Error("trophy order")
 	}
 }

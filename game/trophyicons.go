@@ -1183,6 +1183,7 @@ var trophyIcons = map[string]tIcon{
 	"t_medic":    {[]tLayer{tl("ambulance", 4, 8), tl("heart", 15, 2)}, "2", 1},
 	"t_jailhelp": {[]tLayer{tl("cuffs", 3, 12), tl("chain", 5, 3)}, "2", 1},
 	"t_pyro":     {[]tLayer{tl("extinguisher", 4, 8), tl("flame", 13, 13), tl("cdrop", 13, 6)}, "", 0},
+	"t_kenny":    {[]tLayer{tl("tomb", 4, 6), tl("skullxs", 13, 4), tl("starxs", 3, 3)}, "15", 2},
 	"t_tech3":    {[]tLayer{tl("phone", 4, 10), tl("bandage", 9, 11), tl("wrench", 15, 4)}, "3", 1},
 	// secrets
 	"s_vipdance":  {[]tLayer{tl("crown", 4, 5), tl("note", 14, 3), tl("sneaker", 6, 13)}, "", 0},
@@ -1217,6 +1218,9 @@ func trophyIconOf(t Trophy) (tIcon, bool) {
 
 // trophyTile: the tile colour by category (what the trophy counts)
 func trophyTile(t Trophy) uint32 {
+	if t.optional() { // the optional 2-player section: teal tile (trophies_opt.go)
+		return 0x0c3434
+	}
 	switch {
 	case t.id == legendTrophy || t.id == medalTrophy:
 		return 0x4a3a10
@@ -1295,6 +1299,9 @@ func trophyIconBuf(t Trophy, locked, secret bool) *pixBuf {
 	edge := shade(tile, 1.9)
 	if ic.tier > 0 {
 		edge = rgb(trophyTierCol[ic.tier])
+	}
+	if t.optional() {
+		edge = colTrophyOpt
 	}
 	if locked {
 		tile, edge = rgb(0x23262e), rgb(0x3a3e48)

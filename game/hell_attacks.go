@@ -56,6 +56,9 @@ func (g *Game) hellRand() float64 { return hellDice().Float64() }
 // hellPickAttack: which attack to start now (none when he is too far or sees nothing).
 func (g *Game) hellPickAttack() (int, bool) {
 	h, p := g.hell, g.p
+	if h.v2.on {
+		return g.v2Pick()
+	}
 	d := dist(h.pos, p.pos)
 	var cand []int
 	switch {
@@ -67,6 +70,9 @@ func (g *Game) hellPickAttack() (int, bool) {
 		cand = []int{atkCharge, atkRain}
 	default:
 		return 0, false
+	}
+	if h.kind == 1 {
+		cand = satanessCands(cand)
 	}
 	if len(cand) > 1 {
 		k := 0
@@ -85,6 +91,9 @@ func (g *Game) hellPickAttack() (int, bool) {
 func (g *Game) hellStartAttack(at int) {
 	h, p := g.hell, g.p
 	h.atk, h.lastAtk = at, at
+	if g.hell.b2 != nil { // two players: now it is the other one's turn
+		g.hell.atkTurn, g.hell.atkTurnT = 1-h.kind, 0
+	}
 	h.sb, h.sbT = sbWind, 0
 	d := math.Max(1, dist(p.pos, h.pos))
 	u := Vec{(p.pos.X - h.pos.X) / d, (p.pos.Y - h.pos.Y) / d}
@@ -106,22 +115,29 @@ func (g *Game) hellStartAttack(at int) {
 		h.lock = Vec{h.pos.X + u.X*hellFanR*0.5, h.pos.Y + u.Y*hellFanR*0.5}
 	case atkRain:
 		h.lock = p.pos
+	default: // the attacks of the improved Satan (hell_v2.go)
+		g.v2StartSpecial(at)
 	}
 	g.snd.Play("alert")
 }
 
 // hellBeginStrike: the wind-up is over.
 func (g *Game) hellBeginStrike() {
-	h, p := g.hell, g.p
+	h := g.hell
 	h.sb, h.sbT = sbStrike, 0
 	h.lunge0 = h.pos
+	if h.v2.on && h.atk < atkKinds {
+		h.v2.streak = 0 // he got his turn: the chain of blows is over
+	}
 	switch h.atk {
 	case atkClaw:
 		g.snd.Play("thud")
 		// the blow lands now, where the ring was
-		if h.immT <= 0 && !p.dead && dist(p.pos, h.lock) < hellHitR+4 {
-			g.hellHitsPlayer()
-		}
+		g.hellEach(func(p *Player) {
+			if h.immT <= 0 && !p.dead && dist(p.pos, h.lock) < hellHitR+4 {
+				g.hellHitsPlayer()
+			}
+		})
 	case atkCharge:
 		g.snd.Play("rex_roar")
 	case atkFan:
@@ -129,12 +145,14 @@ func (g *Game) hellBeginStrike() {
 	case atkRain:
 		g.snd.Play("rex_roar")
 		g.hellRainSpawn()
+	default:
+		g.v2BeginStrike()
 	}
 }
 
 // hellStrikeUpdate runs the strike of the attack in course; true when it is over.
 func (g *Game) hellStrikeUpdate(dt float64) bool {
-	h, p := g.hell, g.p
+	h := g.hell
 	switch h.atk {
 	case atkClaw:
 		t := math.Min(1, h.sbT/hellStrikeT)
@@ -150,7 +168,7 @@ func (g *Game) hellStrikeUpdate(dt float64) bool {
 		}
 	case atkCharge:
 		d := dist(h.pos, h.lock)
-		step := hellChargeSpeed * dt
+		step := hellChargeSpeed * h.v2.speedK() * dt
 		if d <= step || h.sbT > 1.3 {
 			h.pos = h.lock
 			g.shake = math.Max(g.shake, 0.25)
@@ -166,9 +184,11 @@ func (g *Game) hellStrikeUpdate(dt float64) bool {
 		}
 		h.walk += dt * 14
 		g.hellFire(Vec{h.pos.X, h.pos.Y - 6}, 1)
-		if !p.dead && dist(p.pos, h.pos) < hellChargeHitR {
-			g.hellHitFrom(h.pos, false)
-		}
+		g.hellEach(func(p *Player) {
+			if !p.dead && dist(p.pos, h.pos) < hellChargeHitR {
+				g.hellHitFrom(h.pos, false)
+			}
+		})
 	case atkFan:
 		// flames along the fan, and the damage of anything inside it
 		for i := 0; i < 2; i++ {
@@ -176,9 +196,11 @@ func (g *Game) hellStrikeUpdate(dt float64) bool {
 			r := 14 + g.hellRand()*(hellFanR-14)
 			g.hellFire(Vec{h.pos.X + math.Cos(a)*r, h.pos.Y - 14 + math.Sin(a)*r*0.8}, 2)
 		}
-		if !p.dead && g.hellInFan(p.pos) {
-			g.hellHitFrom(h.pos, false)
-		}
+		g.hellEach(func(p *Player) {
+			if !p.dead && g.hellInFan(p.pos) {
+				g.hellHitFrom(h.pos, false)
+			}
+		})
 		if h.sbT >= hellFanT {
 			return true
 		}
@@ -187,6 +209,8 @@ func (g *Game) hellStrikeUpdate(dt float64) bool {
 		if h.sbT >= hellRainT {
 			return true
 		}
+	default:
+		return g.v2StrikeUpdate(dt)
 	}
 	return false
 }
@@ -226,7 +250,7 @@ func (g *Game) hellRainSpawn() {
 
 // hellDropsUpdate: the countdowns of the balls; one that reaches 0 explodes (and hurts whoever is under it).
 func (g *Game) hellDropsUpdate(dt float64) {
-	h, p := g.hell, g.p
+	h := g.hell
 	keep := h.drops[:0]
 	for _, d := range h.drops {
 		d.t -= dt
@@ -237,9 +261,11 @@ func (g *Game) hellDropsUpdate(dt float64) {
 		g.snd.Play("thud")
 		g.shake = math.Max(g.shake, 0.12)
 		g.hellFire(Vec{d.pos.X, d.pos.Y - 4}, 8)
-		if !p.dead && dist(p.pos, d.pos) < hellDropR {
-			g.hellHitFrom(d.pos, false)
-		}
+		g.hellEach(func(p *Player) {
+			if !p.dead && dist(p.pos, d.pos) < hellDropR {
+				g.hellHitFrom(d.pos, false)
+			}
+		})
 	}
 	h.drops = keep
 }
@@ -249,7 +275,7 @@ func (g *Game) hellDropsUpdate(dt float64) {
 // drawHellTelegraph: the mark of the attack that is winding up.
 func (g *Game) drawHellTelegraph(dst *ebiten.Image) {
 	h := g.hell
-	k := math.Min(1, h.sbT/hellWindDur[h.atk])
+	k := math.Min(1, h.sbT/(hellWindOf(h.atk)+h.v2.windExtra()))
 	switch h.atk {
 	case atkClaw:
 		g.drawHellRing(dst, h.lock, hellHitR, h.sbT, k)
@@ -261,6 +287,8 @@ func (g *Game) drawHellTelegraph(dst *ebiten.Image) {
 		for i := 0; i < 3; i++ {
 			g.hellFire(Vec{h.pos.X + (g.rng.Float64()-0.5)*50, h.pos.Y - 56 - g.rng.Float64()*10}, 1)
 		}
+	default:
+		g.v2Telegraph(dst, k)
 	}
 }
 
@@ -311,7 +339,7 @@ func (g *Game) drawHellMarks(dst *ebiten.Image) {
 		g.drawHellRing(dst, d.pos, hellDropR, d.t, 1-d.t/d.t0)
 	}
 	for _, a := range h.atkers {
-		if a.st == haWind {
+		if h.kind == 0 && a.st == haWind {
 			g.drawHellRing(dst, a.lock, hellGuestHitR, a.t, math.Min(1, a.t/hellGuestWindT))
 		}
 	}

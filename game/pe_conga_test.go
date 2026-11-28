@@ -14,12 +14,13 @@ func TestPevCongaFitsAndComesOften(t *testing.T) {
 	g := partyGame(t)
 	in := peEligible(g, "conga")
 	t.Logf("conga fits %d of %d campaign parties: %v", len(in), len(campaignLevels), in)
-	if len(in) != len(campaignLevels)-1 {
-		t.Errorf("the conga should fit every party but the station: %d of %d", len(in), len(campaignLevels))
+	// every party but the station and the maze (32 px corridors in the fog: no room for a line of dancers, v1.9.3)
+	if len(in) != len(campaignLevels)-5 {
+		t.Errorf("the conga should fit every party but the station and the maze: %d of %d", len(in), len(campaignLevels))
 	}
 	for _, i := range in {
-		if levelDefs[i].Icon == "station" {
-			t.Error("conga in the space station")
+		if levelDefs[i].Icon == "station" || isBonusIcon(levelDefs[i].Icon) {
+			t.Error("conga in the space station or the maze")
 		}
 	}
 	e := partyByID("conga")

@@ -117,7 +117,7 @@ func TestDebugAnimPagesFitTabs(t *testing.T) {
 			}
 		}
 	}
-	if len(debugPageNames) != dbgPages || dbgPages != 6 {
+	if len(debugPageNames) != dbgPages || dbgPages != 8 { // (v1.9.1: + JEFES; v1.9.2: + TÍTULOS)
 		t.Errorf("%d pages", dbgPages)
 	}
 }
@@ -328,6 +328,7 @@ func TestHellEndNewSatanFlowAndUnlock(t *testing.T) {
 	h := g.hell
 	for i := 0; i < 60*70 && g.mode == ModePlay; i++ {
 		g.time += 1.0 / 60
+		hellCodeEnter(g)
 		g.updateHell(1.0 / 60)
 		e := &h.end
 		if _, _, s := e.look(); s {
@@ -374,8 +375,10 @@ func TestHellEndReplayGoesBackAndFreezesNothingAfter(t *testing.T) {
 	for i := 0; i < 60*70 && g.mode == ModePlay; i++ {
 		g.hellDebugTick()
 		g.time += 1.0 / 60
+		hellCodeEnter(g)
 		g.updateHell(1.0 / 60)
 	}
+	navFake = nil
 	if g.mode != ModeScenes {
 		t.Errorf("the replay ended in mode %d (want the scenes list %d)", g.mode, ModeScenes)
 	}

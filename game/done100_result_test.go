@@ -51,8 +51,17 @@ func TestDone100NotificationOnResultScreen(t *testing.T) {
 	if !found {
 		t.Error("the notification was not drawn on the result screen")
 	}
-	// it goes away after toastLife and never comes back
-	for i := 0; i < int((toastLife+1)*60); i++ {
+	// it goes away after done100Life (toastLife + 4 s, v1.9.1) and never comes back
+	if done100Life < toastLife+4 {
+		t.Fatalf("the 100 %% pop-up lasts %.1f s: it must stay 4 s more than the others (%.1f)", done100Life, toastLife)
+	}
+	for i := 0; i < int((toastLife+1)*60); i++ { // after the old life it is still there
+		g.updateDone100Result(1.0 / 60)
+	}
+	if g.done100Res <= 0 {
+		t.Fatalf("the pop-up left after the old life (%.2f)", g.done100Res)
+	}
+	for i := 0; i < int((done100Life+1)*60); i++ {
 		g.updateDone100Result(1.0 / 60)
 	}
 	if g.done100Res >= 0 {

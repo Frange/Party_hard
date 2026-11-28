@@ -45,6 +45,9 @@ func (g *Game) settleIdleGuest(gu *Guest) {
 	if gu.perf != "" || gu.timer > 1000 || gu.state != gIdle {
 		return
 	}
+	if g.maze != nil && g.maze.crowd.busy(gu) { // a hunter of the maze walks his own way (chase_crowd.go slide)
+		return
+	}
 	if g.guestStuckInSolid(gu) {
 		g.settleGuest(gu)
 	}

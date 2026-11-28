@@ -85,6 +85,7 @@ var bedBud budgie
 type budEnv struct {
 	noise bool // the party is alive and the sound is on
 	two   bool
+	scene bool // a cinematic: it does not wait long to go to bed (bedroom_scene.go)
 }
 
 func (b *budgie) reset(now float64, env budEnv) {
@@ -130,6 +131,22 @@ func (b *budgie) flyTo(now float64, spot int, env budEnv, fast bool) {
 	b.flights++
 }
 
+// nextSpot: where it lands next. In the room of the cinematics there is no decor to perch on: only the two corners of the
+// window frame (the first two places) and the cage.
+func (b *budgie) nextSpot(cage int, env budEnv) int {
+	if env.scene {
+		if b.spot == 0 {
+			return 1
+		}
+		return 0
+	}
+	next := b.rng.Intn(cage)
+	if next == b.spot {
+		next = (next + 1) % cage
+	}
+	return next
+}
+
 // startle: it wakes with a start (the bass is back, an alarm clock rings)
 func (b *budgie) startle(now float64) {
 	if b.st == bSleep {
@@ -150,6 +167,9 @@ func (b *budgie) step(now float64, env budEnv) {
 		b.quietSince = -1
 	} else if b.quietSince < 0 {
 		b.quietSince, b.napAfter = now, 5+b.rng.Float64()*9
+		if env.scene {
+			b.napAfter = 2.5 + b.rng.Float64()*3 // the scenes are short: it flies to its cage and sleeps soon
+		}
 	}
 	cage := len(budgieSpots(env.two)) - 1
 	for n := 0; n < 12; n++ {
@@ -165,10 +185,7 @@ func (b *budgie) step(now float64, env budEnv) {
 				b.goSleep = true
 				b.flyTo(now, cage, env, false)
 			default:
-				next := b.rng.Intn(cage)
-				if next == b.spot {
-					next = (next + 1) % cage
-				}
+				next := b.nextSpot(cage, env)
 				b.goSleep = false
 				b.flyTo(now, next, env, false)
 			}
@@ -194,7 +211,7 @@ func (b *budgie) step(now float64, env budEnv) {
 			if now < b.t1 {
 				return
 			}
-			next := b.rng.Intn(cage)
+			next := b.nextSpot(cage, env)
 			b.goSleep = false
 			b.flyTo(now, next, env, true)
 		}
@@ -226,9 +243,9 @@ func (b *budgie) pos(now float64) (x, y float64, frame int) {
 }
 
 func (g *Game) budgieEnv() budEnv {
-	dead := windowPartyDead(false, g.bedTier(), g.bedQuiet)
+	dead := g.windowDead()
 	muted := g.snd != nil && g.snd.muted
-	return budEnv{noise: !dead && !muted, two: bedTwo}
+	return budEnv{noise: !dead && !muted, two: bedTwo, scene: bedSceneBird}
 }
 
 // drawBudgie steps the bird and draws it (over the room, under the vignette).
@@ -248,6 +265,7 @@ func (g *Game) drawBudgie(dst *ebiten.Image, t float64) {
 		}
 		op.GeoM.Translate(math.Round(x)-5, math.Round(y)-4)
 		dst.DrawImage(im, op)
+		g.murfxBudgieHat(dst, g.murfxCosmeticNow(b.seed), x-5, y-4, 11, b.face, true) // the cosmetic of an optional trophy (murfx_budgie.go)
 	default:
 		sleeping := b.st == bSleep
 		im := budgiePerchImg(sleeping)
@@ -272,6 +290,7 @@ func (g *Game) drawBudgie(dst *ebiten.Image, t float64) {
 		}
 		op.GeoM.Translate(math.Round(x)-3, math.Round(yy)-12)
 		dst.DrawImage(im, op)
+		g.murfxBudgieHat(dst, g.murfxCosmeticNow(b.seed), x-3, yy-12, 6, b.face, false)
 		if sleeping { // a discreet z
 			k := math.Mod(t*0.4, 1)
 			zx, zy := math.Round(x)+5, math.Round(yy)-14-math.Round(k*8)
@@ -283,4 +302,5 @@ func (g *Game) drawBudgie(dst *ebiten.Image, t float64) {
 			fillRect(dst, zx, zy+3, 4, 1, c)
 		}
 	}
+	g.murfxBudgieSay(dst, t, x, y) // C5: the bird talks now and then (murfx_budgie.go)
 }

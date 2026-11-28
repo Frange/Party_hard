@@ -154,7 +154,7 @@ func TestSeatKitsEveryLevelSafeAndReachable(t *testing.T) {
 		d := l.Def
 		th, _ := seatThemeOf(d)
 		kits := seatKitProps(l)
-		if len(kits) == 0 {
+		if len(kits) == 0 && d.Icon != mazeIcon { // (a hedge maze has nowhere to sit)
 			t.Errorf("level %d (%s): no seats placed", i+1, d.Icon)
 		}
 		for _, pa := range kits {

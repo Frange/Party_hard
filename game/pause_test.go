@@ -35,7 +35,8 @@ func pauseGame(t *testing.T, two bool) (*Game, *pauseFake) {
 	g := helpGame(t, two)
 	g.fromEditor = false
 	g.pause = pauseState{}
-	t.Cleanup(func() { g.pause = pauseState{} })
+	oldTaunt, oldDbg, oldGod := g.taunt, g.dbg, g.pauseDbgGodSet // abandoning makes Murrey laugh (quitT); the DEBUG row can turn INVENCIBLE on: do not leave either on the shared game
+	t.Cleanup(func() { g.pause = pauseState{}; g.taunt, g.dbg, g.pauseDbgGodSet = oldTaunt, oldDbg, oldGod })
 	return g, pauseHW(t)
 }
 
@@ -224,4 +225,99 @@ func TestPauseOnlyInAParty(t *testing.T) {
 	if !g.updatePause() || !g.pause.open || pauseNow {
 		t.Fatal("-pausenow did not open the window")
 	}
+}
+
+// Without DEBUG the window keeps its three rows; with it a fourth (DEBUG) sits between AJUSTES and SALIR.
+func TestPauseDebugRowOnlyWithDebug(t *testing.T) {
+	g, f := pauseGame(t, false)
+	oldM, oldK := g.debugMenu, g.konamiOn
+	t.Cleanup(func() { g.debugMenu, g.konamiOn = oldM, oldK })
+	g.debugMenu, g.konamiOn = false, false
+	if debugFlagFile() {
+		t.Skip("developer file present")
+	}
+	if l := g.pauseList(); len(l) != 3 {
+		t.Fatalf("no debug: %d rows", len(l))
+	}
+	f.press(g, pauseInput{toggle: true})
+	f.press(g, pauseInput{up: true})
+	if g.pause.sel != pauseRowQuit {
+		t.Fatalf("no debug: up wraps to row %d", g.pause.sel)
+	}
+	f.press(g, pauseInput{toggle: true}) // close
+	f.press(g, pauseInput{toggle: true})
+	g.debugMenu = true
+	if l := g.pauseList(); len(l) != 4 || l[2] != pauseRowDebug || l[3] != pauseRowQuit {
+		t.Fatalf("debug: rows %v", l)
+	}
+	f.press(g, pauseInput{toggle: true}) // close, reopen with debug rows
+	f.press(g, pauseInput{toggle: true})
+	g.pause.sel = 0
+	f.press(g, pauseInput{up: true})
+	if g.pauseList()[g.pause.sel] != pauseRowQuit {
+		t.Fatal("debug: up from the first row is not SALIR")
+	}
+}
+
+// The DEBUG row opens the list over the same loaded, paused party; INVENCIBLE toggles; Esc goes back to the
+// window and the party, its clock and the progress are untouched. MATAR A TODOS freezes the progress and the
+// real one comes back when the party list shows.
+func TestPauseDebugListKeepsPartyAndProgress(t *testing.T) {
+	g, f := pauseGame(t, false)
+	oldM := g.debugMenu
+	oldSave := progressFrozen
+	progressFrozen = false // so that the freeze of the action is real
+	t.Cleanup(func() {
+		g.debugMenu, g.dbg.immune, g.pauseDbgGodSet, progressFrozen = oldM, false, false, oldSave
+		pauseDbgOwn, pauseDbgSnap = false, nil
+	})
+	g.debugMenu = true
+	idle(g, 3)
+	lvl := g.lvl
+	f.press(g, pauseInput{toggle: true})
+	f.press(g, pauseInput{down: true})
+	f.press(g, pauseInput{down: true}) // DEBUG
+	f.press(g, pauseInput{ok: true})
+	if !g.pause.dbgOpen || g.mode != ModePlay {
+		t.Fatal("DEBUG row did not open the list")
+	}
+	before := helpSnap(g)
+	idle(g, 60)
+	if helpSnap(g) != before {
+		t.Fatal("the party moved while the DEBUG list was open")
+	}
+	f.press(g, pauseInput{ok: true}) // INVENCIBLE
+	if !g.dbg.immune {
+		t.Fatal("INVENCIBLE did not switch on")
+	}
+	f.press(g, pauseInput{toggle: true}) // Esc: back to the pause window
+	if g.pause.dbgOpen || !g.pause.open || g.lvl != lvl {
+		t.Fatal("Esc did not come back to the pause window")
+	}
+	// kill everyone, then leave the party
+	key := func() string {
+		b, _ := json.Marshal([]any{g.progress.Unlocked, g.progress.Stats, g.progress.Album, g.progress.Wallet})
+		return string(b)
+	}
+	snap := key()
+	f.press(g, pauseInput{ok: true})   // sel stayed on DEBUG: the list again (INVENCIBLE selected)
+	f.press(g, pauseInput{down: true}) // MATAR A TODOS
+	f.press(g, pauseInput{ok: true})
+	if !progressFrozen {
+		t.Fatal("the progress was not frozen by a debug action")
+	}
+	for _, gu := range g.guests {
+		if !gu.out() {
+			t.Fatal("a guest is alive after MATAR A TODOS")
+		}
+	}
+	f.press(g, pauseInput{toggle: true}) // back to the window
+	f.press(g, pauseInput{down: true})   // SALIR
+	f.press(g, pauseInput{ok: true})
+	idle(g, 2)
+	after := key()
+	if after != snap || progressFrozen || g.dbg.immune {
+		t.Fatalf("the real state did not come back (frozen=%v immune=%v)\n%s\n%s", progressFrozen, g.dbg.immune, snap, after)
+	}
+	g.mode = ModePlay
 }

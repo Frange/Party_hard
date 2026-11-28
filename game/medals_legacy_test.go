@@ -147,10 +147,10 @@ func TestMedalV100SaveMatrix(t *testing.T) {
 		if (lines[0] == "100 %") != (c.want == tierGold) {
 			t.Errorf("%s: COMPLETADO %q with tier %d", c.name, lines, c.want)
 		}
-		if c.want == tierGold { // the 100 % stays; what came after (the ship, ALCALÁ, GUADALAJARA and the trophy) is "new"
+		if c.want == tierGold { // the 100 % stays; what came after (the ship, ALCALÁ, GUADALAJARA, the maze and the trophy) is "new"
 			txt := strings.Join(lines[1:], " ")
 			if !strings.HasPrefix(lines[1], tr("Nuevo:")) || !strings.Contains(txt, tr("1 trofeo")) ||
-				!strings.Contains(txt, fmt.Sprintf(tr("%d fiestas"), 3)) {
+				!strings.Contains(txt, fmt.Sprintf(tr("%d fiestas"), 7)) {
 				t.Errorf("%s: COMPLETADO with the kept gold: %q", c.name, lines)
 			}
 		}
@@ -172,8 +172,8 @@ func TestMedalV100SaveMatrix(t *testing.T) {
 		if g.progress.MenuTier != c.want || g.menuTier() != c.want {
 			t.Errorf("%s: after save and reload tier %d (kept %d)", c.name, g.menuTier(), g.progress.MenuTier)
 		}
-		// (v1.4.0: the station is index 27, the pirate ship 26, ALCALÁ 6 and GUADALAJARA 15)
-		if g.progress.Stats["won_27"] != pre.Stats["won_24"] || g.progress.Stats["won_26"] != 0 || g.progress.Stats["won_6"] != 0 ||
+		// (v1.9.3: the station is index 28, the maze 27, the pirate ship 26, ALCALÁ 6 and GUADALAJARA 15)
+		if g.progress.Stats["won_31"] != pre.Stats["won_24"] || g.progress.Stats["won_28"] != 0 || g.progress.Stats["won_27"] != 0 || g.progress.Stats["won_26"] != 0 || g.progress.Stats["won_6"] != 0 ||
 			g.progress.Stats["won_15"] != 0 {
 			t.Errorf("%s: station win moved wrong: %v", c.name, g.progress.Stats)
 		}
@@ -237,10 +237,10 @@ func TestMedalNewSaveNewRules(t *testing.T) {
 		medal, everything bool
 		want              int
 	}{
-		{"27 parties (no station)", 27, true, true, tierNormal},
-		{"28 parties, 70 trophies, whole shop", 28, false, true, tierSilver},
-		{"28 parties, 71 trophies", 28, true, false, tierSilver},
-		{"28 parties, everything", 28, true, true, tierGold},
+		{"31 parties (no station)", 31, true, true, tierNormal},
+		{"32 parties, 70 trophies, whole shop", 32, false, true, tierSilver},
+		{"32 parties, 71 trophies", 32, true, false, tierSilver},
+		{"32 parties, everything", 32, true, true, tierGold},
 	} {
 		g.progress = mk(c.won, c.medal, c.everything)
 		g.syncShop()

@@ -23,6 +23,11 @@ func peLoad(t *testing.T, idx int, two bool) *Game {
 	// rink...) from it: the behaviour tests failed one run in fifteen. Pinned per level and per party (peLoadSeed).
 	prevRng := g.rng
 	t.Cleanup(func() { g.rng = prevRng })
+	// the behaviour tests watch the plain party (street traffic, works, kids, events): the campaign boss of the party (clean
+	// arena, protected DJ, no traffic) is not part of it. Boss tests do not load through peLoad. Put back at the end.
+	prevBoss := bossCampaignOn
+	bossCampaignOn = false
+	t.Cleanup(func() { bossCampaignOn = prevBoss })
 	g.rng = rand.New(rand.NewSource(peLoadSeed*104729 + int64(idx)*977 + 5))
 	prevPace, prevSc, prevTables := paceK, g.charSc, tablesOff
 	t.Cleanup(func() { paceK, g.charSc, jgGiven, tablesOff = prevPace, prevSc, nil, prevTables })

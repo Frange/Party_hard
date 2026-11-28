@@ -179,6 +179,15 @@
       {"es": "¡No piséis el sofá con zapatos!", "en": "Do not step on the sofa with shoes!"},
       {"es": "La nevera se vació en veinte minutos", "en": "The fridge was empty in twenty minutes"}
     ],
+    "_hunted": "Frases sobre la fiesta de tipo «hunted» (a veces sustituyen a la charla normal).",
+    "hunted": [
+      {"es": "¡Ahí está! ¡A por él!", "en": "There he is! Get him!"},
+      {"es": "Nos ha tocado el invitado malo", "en": "We got the bad guest"},
+      {"es": "¡Que no escape! ¡Rodeadlo!", "en": "Do not let him escape! Surround him!"},
+      {"es": "Yo le hago la zancadilla y vosotros el resto", "en": "I trip him, you do the rest"},
+      {"es": "Esto sí que es unión de invitados", "en": "Now this is guest solidarity"},
+      {"es": "¡Detrás del muro! ¡Se esconde!", "en": "Behind the wall! He is hiding!"}
+    ],
     "_italy": "Frases sobre la fiesta de tipo «italy» (a veces sustituyen a la charla normal).",
     "italy": [
       {"es": "¡Mama mia, qué fiestón!", "en": "Mama mia, what a party!"},
@@ -187,6 +196,17 @@
       {"es": "Pizza con piña aquí es delito", "en": "Pineapple pizza is a crime here"},
       {"es": "Mi helado se derrite antes que yo", "en": "My gelato melts before I do"},
       {"es": "El anfiteatro está igual que mi piso", "en": "The amphitheatre looks just like my flat"}
+    ],
+    "_maze": "Frases sobre la fiesta de tipo «maze» (a veces sustituyen a la charla normal).",
+    "maze": [
+      {"es": "¿Alguien tiene un mapa? Yo tengo hambre", "en": "Anyone got a map? I have a snack, no map"},
+      {"es": "Juraría que por aquí ya pasé tres veces", "en": "I swear I have passed here three times"},
+      {"es": "Los setos susurran. Y no son educados", "en": "The hedges whisper. And they are not polite"},
+      {"es": "¡Tú, el del cuchillo! ¡Ven aquí!", "en": "You, the one with the knife! Come here!"},
+      {"es": "Mi GPS dice: gire a la izquierda. Siempre", "en": "My GPS says: turn left. Always"},
+      {"es": "Aquí el DJ no se oye, solo se teme", "en": "Here the DJ is not heard, just feared"},
+      {"es": "Este atajo parece un seto con ambiciones", "en": "This shortcut looks like a hedge with ambitions"},
+      {"es": "Llevo desde ayer buscando los aseos", "en": "Looking for the toilets since yesterday"}
     ],
     "_neon": "Frases sobre la fiesta de tipo «neon» (a veces sustituyen a la charla normal).",
     "neon": [
@@ -225,6 +245,15 @@
       {"es": "Las antenas me dan mala espina", "en": "The antennas give me the creeps"},
       {"es": "Cuidado con el borde, se escurre", "en": "Careful with the edge, it is slippery"},
       {"es": "Qué cerca están las estrellas desde aquí", "en": "The stars are so close from here"}
+    ],
+    "_royale": "Frases sobre la fiesta de tipo «royale» (a veces sustituyen a la charla normal).",
+    "royale": [
+      {"es": "¡Aquí solo puede quedar uno!", "en": "Only one can be left standing here!"},
+      {"es": "Yo me quedo en una esquina, que es más seguro", "en": "I will stay in a corner, it is safer"},
+      {"es": "¿Eso era mi pie o el tuyo?", "en": "Was that my foot or yours?"},
+      {"es": "Somos seiscientos y ninguno es amigo", "en": "Six hundred of us, no friends"},
+      {"es": "Perdón por el codazo. Bueno, no", "en": "Sorry for the elbow. Well, not really"},
+      {"es": "¡Que alguien llame a... nadie, no viene nadie!", "en": "Somebody call... nobody, nobody is coming!"}
     ],
     "_skate": "Frases sobre la fiesta de tipo «skate» (a veces sustituyen a la charla normal).",
     "skate": [
@@ -270,6 +299,33 @@
       {"es": "Pasajeros, cuiden sus bolsillos y su copa", "en": "Passengers, mind your pockets and your drink"},
       {"es": "Esta maleta pesa más que mi conciencia", "en": "This suitcase weighs more than my conscience"},
       {"es": "¡Chu, chu! Perdón, no he podido evitarlo", "en": "Choo choo! Sorry, I could not help it"}
+    ],
+    "_wally": "Frases sobre la fiesta de tipo «wally» (a veces sustituyen a la charla normal).",
+    "wally": [
+      {"es": "¿No nos hemos visto antes? A todos?", "en": "Haven't we met before? All of us?"},
+      {"es": "Qué casualidad que vayamos iguales", "en": "What a coincidence we all dress alike"},
+      {"es": "Yo juraría que antes éramos más distintos", "en": "I swear we used to be more different"},
+      {"es": "Cuidado, que aquí hay uno que no es igual", "en": "Careful, one of us is not the same"},
+      {"es": "Tengo el mismo sombrero que todos. ¡Genial!", "en": "I have the same hat as everybody. Great!"},
+      {"es": "Me han pegado y no me ha dolido. Raro", "en": "Somebody hit me and it did not hurt. Weird"}
+    ]
+  },
+  "gallina_battle_royal": {
+    "_ayuda": "Lo que gritan los invitados del BATTLE ROYAL al jugador que se esconde en una esquina (salen 3 de los 10 que van a por él).",
+    "_gritos": "Gritos contra el que se esconde («gallina»).",
+    "gritos": [
+      {"es": "¡Ehhh, ese se esconde!", "en": "Heyyy, that one is hiding!"},
+      {"es": "Gallina, no te escapes", "en": "Chicken, don't run away"},
+      {"es": "Debilucho, a por ti por ir a esconderte", "en": "Weakling, we are coming for you for hiding"},
+      {"es": "No te salvarás en la esquinita", "en": "That little corner won't save you"},
+      {"es": "¡Sal de ahí, cobarde!", "en": "Get out of there, coward!"},
+      {"es": "¡Se ha metido en la esquina! ¡A por él!", "en": "He is in the corner! Get him!"},
+      {"es": "Escondido no se gana, gallina", "en": "You don't win by hiding, chicken"},
+      {"es": "¡Que no se esconda, que no se esconda!", "en": "Don't let him hide, don't let him hide!"},
+      {"es": "¡Ahí está el miedica!", "en": "There is the scaredy-cat!"},
+      {"es": "Nadie se libra en una esquina", "en": "Nobody is safe in a corner"},
+      {"es": "¡Aquí se viene a pelear, no a esconderse!", "en": "This is a fight, not hide and seek!"},
+      {"es": "Pollito, ven aquí, que te vemos", "en": "Little chick, come here, we can see you"}
     ]
   },
   "charla_por_idioma": {

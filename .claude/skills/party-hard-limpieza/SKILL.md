@@ -34,3 +34,8 @@ BORRADO: lista exacta (qué y cuánto)
 DESPUÉS: libre X' GB; procesos colgados 0
 NO TOCADO / PARA QUE DECIDA EL USUARIO: p. ej. dist/ (242 MB), carpetas de otros proyectos en /private/tmp/claude-501
 ```
+
+## Informe de estado (regla del usuario, 2026-11-24)
+- Escribe una línea en `scratchpad/estado-<nombre>.txt` cada 10 minutos (sustituye al "cada ~5 min") y al terminar cada parte: `HH:MM | TOTAL NN% | <qué hago ahora> | partes: A 100%, B 60%, C 0% ...`.
+- TOTAL = % del trabajo completo pedido, no solo de lo hecho; si no puedes medirlo, estima y escribe "estimado". Desglosa por las partes del brief siempre que puedas.
+- Si esperas algo (suite larga, otro agente, el Mac durmiendo), dilo en la línea con el tiempo restante estimado.

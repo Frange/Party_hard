@@ -14,14 +14,18 @@ import (
 // killTargetLevels: the 26 campaign parties, whatever the previous tests left in levelDefs.
 func killTargetLevels(t *testing.T) int {
 	t.Helper()
+	// these are plain-party tests: the campaign boss (protected DJ, clean arena) is not what they measure; put back after
+	prevBoss := bossCampaignOn
+	bossCampaignOn = false
+	t.Cleanup(func() { bossCampaignOn = prevBoss })
 	if len(levelDefs) < len(campaignLevels) {
 		// the full campaign is what newGame builds too (arrival_test.go does the same): it is NOT put back. Putting
 		// back the 5 classic levels undid the shared audit game built meanwhile (playGame) and left campaignN = 26
 		// with 5 levels: the medal tests saw "no campaign" and TestPirateBoatArrivals indexed out of range (-shuffle)
 		levelDefs = builtinLevels()
 	}
-	if len(campaignLevels) != 28 {
-		t.Fatalf("the campaign has %d parties, want 28", len(campaignLevels))
+	if len(campaignLevels) != 32 {
+		t.Fatalf("the campaign has %d parties, want 32", len(campaignLevels))
 	}
 	return len(campaignLevels)
 }
@@ -68,10 +72,16 @@ func killTargetStress(t *testing.T, g *Game, secs float64) (maxTotal int) {
 
 // killAll ends the party: every guest (performers too) and every guard; the killer, if he came, is caught.
 func killAll(g *Game) {
-	for g.mode == ModePlay && g.aliveCount() > 0 {
+	for iter := 0; g.mode == ModePlay && g.aliveCount() > 0; iter++ {
+		if iter > 2000 { // never an endless loop in a test (a protected boss DJ never dies)
+			panic(fmt.Sprintf("killAll: %d still alive after %d rounds (boss=%v mode=%d)", g.aliveCount(), iter, g.boss != nil, g.mode))
+		}
 		hit := false
+		if g.mazeOn() { // the DJ of the maze takes several blows, each one armours him for a moment: lift it every round
+			g.maze.djArm = 0
+		}
 		for _, gu := range g.guests {
-			if !gu.out() && gu.py == nil {
+			if !gu.out() && gu.py == nil && (!g.wallyOn() || gu == g.bonus.odd) { // (WALLY: only the odd one can die)
 				g.killGuest(gu, true)
 				hit = true
 				break
@@ -109,6 +119,9 @@ func TestKillTargetCappedAllLevels(t *testing.T) {
 	for i := 0; i < n; i++ {
 		g := playGame(t, i, int64(7+i))
 		name := fmt.Sprintf("L%02d %s", i+1, g.lvl.Def.Title)
+		if g.lvl.Def.Title == royaleTitle { // the ROYALE has 300 people on purpose (the user's explicit exception, royale_play.go)
+			continue
+		}
 		capN := minI(goalCap+bigCrowd[g.lvl.Def.Icon], totalCapOne) // 65, or 70 in the big-crowd parties (cap.go totalCap)
 		if g.goalMax() != capN {
 			t.Fatalf("%s: one player cap %d, want %d", name, g.goalMax(), capN)
@@ -131,7 +144,7 @@ func TestKillTargetCappedAllLevels(t *testing.T) {
 		}
 		total := g.total
 		killAll(g)
-		if g.aliveCount() != 0 {
+		if g.aliveCount() != 0 && !g.mazeOn() && !g.wallyOn() { // (the maze ends with the DJ and WALLY with the odd one: the rest may still stand)
 			t.Errorf("%s: %d left alive after killing everybody", name, g.aliveCount())
 		}
 		if g.total != total || g.total > capN {

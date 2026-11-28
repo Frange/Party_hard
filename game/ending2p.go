@@ -312,7 +312,9 @@ func (g *Game) drawBedEnd2(dst *ebiten.Image, e *endState) {
 	g.time = e.total
 	e.bed.Fill(rgb(0x08060c))
 	bedTwo, bedPoses = true, endBedPoses(e)
+	g.bedSceneOn(e)
 	g.drawBedroom(e.bed)
+	g.bedSceneOff()
 	bedTwo, bedPoses = false, [2]bedPose{}
 	g.endBedGagsRoom(e.bed, e)
 	// a slow zoom on the two beds

@@ -66,7 +66,7 @@ func (g *Game) lastTargets() []Vec {
 	}
 	out := g.lastBuf[:0]
 	for _, gu := range g.guests {
-		if !gu.out() && gu.py == nil {
+		if !gu.out() && gu.py == nil && !g.bossProtects(gu) { // (the protected DJ of a boss fight is not one of the last guests)
 			out = append(out, gu.pos)
 		}
 	}

@@ -7,6 +7,8 @@ import (
 	"regexp"
 	"sort"
 	"strings"
+	"unicode"
+	"unicode/utf8"
 )
 
 // ---------------------------------------------------------------------------
@@ -37,9 +39,13 @@ func langPath() string {
 	return filepath.Join(root, "language.json")
 }
 
+// langFileOff: the test binary never reads or writes the user's assets/language.json (TestMain sets it): a
+// "game":"en" there would leave every test in English.
+var langFileOff bool
+
 func loadLanguages() {
 	p := langPath()
-	if p == "" || noAssets {
+	if p == "" || noAssets || langFileOff {
 		return
 	}
 	data, err := os.ReadFile(p)
@@ -60,7 +66,7 @@ func loadLanguages() {
 
 func saveLanguages() {
 	p := langPath()
-	if p == "" || noAssets || progressFrozen {
+	if p == "" || noAssets || progressFrozen || langFileOff {
 		return
 	}
 	data, _ := json.MarshalIndent(langFile{gameLang, editorLang}, "", "  ")
@@ -87,11 +93,27 @@ type trTable struct {
 	tpls     []trTemplate
 	replacer *strings.Replacer
 	cache    map[string]string
+	// short: the keys of fewer than 7 letters ("LIMPIO", "cable", "Con "). They are not in the replacer (they would
+	// hit the inside of other words), so inside a longer text ("+50 LIMPIO") they translate here, as whole words only.
+	short    map[string]string
+	shortLen []int // distinct byte lengths of short, longest first
+	// noInverted: English never uses the inverted ! and ? of Spanish; they are dropped after translating.
+	noInverted bool
 }
+
+const (
+	trMarkOpen  = "\uE000" // wraps what the replacer already translated, so the short pass leaves it alone
+	trMarkClose = "\uE001"
+)
+
+var trInvertedOut = strings.NewReplacer("¡", "", "¿", "")
+
+// trShortDeny: short keys that are also plain English words: left to the exact match only.
+var trShortDeny = map[string]bool{"tin": true, "Final": true, "AAAH": true}
 
 var phRe = regexp.MustCompile(`%[-+#0-9.]*[sdvqfgxXtc%]|\{[a-z_]+\}`)
 
-func buildTable(src map[string]string) *trTable {
+func buildTable(src map[string]string, shortWords bool) *trTable {
 	t := &trTable{exact: src, cache: map[string]string{}}
 	var keys []string
 	for k := range src {
@@ -120,7 +142,22 @@ func buildTable(src map[string]string) *trTable {
 		}
 		if len([]rune(k)) >= 7 {
 			pairs = append(pairs, k, v)
+		} else if shortWords && v != k && containsLetter(k) && !trShortDeny[k] {
+			if t.short == nil {
+				t.short = map[string]string{}
+			}
+			t.short[k] = v
 		}
+	}
+	if t.short != nil {
+		seen := map[int]bool{}
+		for k := range t.short {
+			if !seen[len(k)] {
+				seen[len(k)] = true
+				t.shortLen = append(t.shortLen, len(k))
+			}
+		}
+		sort.Sort(sort.Reverse(sort.IntSlice(t.shortLen)))
 	}
 	var fk []string
 	for k := range frag {
@@ -136,7 +173,11 @@ func buildTable(src map[string]string) *trTable {
 	type kv struct{ k, v string }
 	var all []kv
 	for i := 0; i+1 < len(pairs); i += 2 {
-		all = append(all, kv{pairs[i], pairs[i+1]})
+		v := pairs[i+1]
+		if t.short != nil {
+			v = trMarkOpen + v + trMarkClose
+		}
+		all = append(all, kv{pairs[i], v})
 	}
 	sort.SliceStable(all, func(i, j int) bool { return len(all[i].k) > len(all[j].k) })
 	pairs = pairs[:0]
@@ -183,8 +224,9 @@ var trEN, trES *trTable
 func initTables() {
 	if trEN == nil {
 		keepProperNames() // proper names are never translated (ipnames.go)
-		trEN = buildTable(langDataEN)
-		trES = buildTable(langDataES)
+		trEN = buildTable(langDataEN, true)
+		trEN.noInverted = true
+		trES = buildTable(langDataES, false)
 	}
 }
 
@@ -202,6 +244,9 @@ func tr(s string) string {
 		return r
 	}
 	r := t.translate(s, 0)
+	if t.noInverted {
+		r = trInvertedOut.Replace(r)
+	}
 	if len(t.cache) > 20000 {
 		t.cache = map[string]string{}
 	}
@@ -239,9 +284,74 @@ func (t *trTable) translate(s string, depth int) string {
 		}
 	}
 	if t.replacer != nil {
-		return t.replacer.Replace(s)
+		s = t.replacer.Replace(s)
+	}
+	if t.short != nil {
+		s = t.translateShort(s)
 	}
 	return s
+}
+
+func isWordRune(r rune) bool { return unicode.IsLetter(r) || unicode.IsDigit(r) || r == '_' }
+
+// translateShort translates the short keys that stand as whole words in s, outside what the replacer already did.
+func (t *trTable) translateShort(s string) string {
+	var sb strings.Builder
+	inDone := false
+	prev := rune(0)
+	for i := 0; i < len(s); {
+		r, n := utf8.DecodeRuneInString(s[i:])
+		switch {
+		case r == '\uE000':
+			inDone = true
+			i += n
+			continue
+		case r == '\uE001':
+			inDone = false
+			i += n
+			prev = r
+			continue
+		case inDone:
+			sb.WriteString(s[i : i+n])
+			prev = r
+			i += n
+			continue
+		}
+		hit := false
+		if !isWordRune(r) || !isWordRune(prev) {
+			for _, L := range t.shortLen {
+				if i+L > len(s) {
+					continue
+				}
+				w := s[i : i+L]
+				v, ok := t.lookupShort(w)
+				if !ok {
+					continue
+				}
+				first, _ := utf8.DecodeRuneInString(w)
+				last, _ := utf8.DecodeLastRuneInString(w)
+				if isWordRune(first) && isWordRune(prev) {
+					continue
+				}
+				if isWordRune(last) && i+L < len(s) {
+					if nr, _ := utf8.DecodeRuneInString(s[i+L:]); isWordRune(nr) && nr != '\uE000' {
+						continue
+					}
+				}
+				sb.WriteString(v)
+				prev = last
+				i += L
+				hit = true
+				break
+			}
+		}
+		if !hit {
+			sb.WriteString(s[i : i+n])
+			prev = r
+			i += n
+		}
+	}
+	return sb.String()
 }
 
 // pickLanguage sets the language used while the game (or the editor) updates and draws.
@@ -261,3 +371,38 @@ func containsLetter(s string) bool {
 	}
 	return false
 }
+
+// lookupShort finds the short key for w. A word that only differs in the case of its first letter ("rojo" for "Rojo",
+// "Oro" for "oro") or that is all in capitals ("ROJO") also matches, and the translation takes the same case.
+func (t *trTable) lookupShort(w string) (string, bool) {
+	if v, ok := t.short[w]; ok {
+		return v, true
+	}
+	first, n := utf8.DecodeRuneInString(w)
+	if !unicode.IsLetter(first) {
+		return "", false
+	}
+	flip := func(s string, up bool) string {
+		r, n := utf8.DecodeRuneInString(s)
+		if up {
+			return string(unicode.ToUpper(r)) + s[n:]
+		}
+		return string(unicode.ToLower(r)) + s[n:]
+	}
+	if unicode.IsLower(first) {
+		if v, ok := t.short[flip(w, true)]; ok && !isAllUpper(v) {
+			return flip(v, false), true
+		}
+	} else if rest := w[n:]; rest != strings.ToUpper(rest) || len([]rune(w)) < 2 { // "Oro" for "oro", not for "ORO"
+		if v, ok := t.short[flip(w, false)]; ok {
+			return flip(v, true), true
+		}
+	} else if v, ok := t.short[flip(strings.ToLower(w), true)]; ok && !isAllUpper(v) { // ROJO for Rojo
+		return strings.ToUpper(v), true
+	} else if v, ok := t.short[strings.ToLower(w)]; ok && !isAllUpper(v) { // ORO for oro
+		return strings.ToUpper(v), true
+	}
+	return "", false
+}
+
+func isAllUpper(s string) bool { return s == strings.ToUpper(s) && s != strings.ToLower(s) }

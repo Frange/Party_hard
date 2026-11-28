@@ -19,28 +19,16 @@ CONSÉRVALOS: no borres ni sustituyas la carpeta assets entera. Si instalas el j
 copia antes esos dos ficheros a la carpeta assets nueva. Una partida de una versión anterior se actualiza sola al
 cargarla, sin perder nada.
 
-Versión v.1.9.1 - Frange 2k26 (abajo a la derecha del menú principal, con el homenaje a Party Hard; también en Créditos,
+Versión v.1.9.205 - Frange 2k26 (abajo a la derecha del menú principal; también en Créditos,
 en el título de la ventana y en VERSION.txt). Todo lo que trae cada versión está en CHANGELOG.md: cambio menor = x.y.Z,
 medio = x.Y.0, grande = X.0.0. Las teclas fijas (R, M, F11, Enter/Esc) ya no se rotulan en el menú: están en la ventana
 de ayuda, el botón "?" (o F1).
 
-ACTUALIZAR CON UN PARCHE
-------------------------
-En vez del juego completo puede llegarte un parche, PartyRock-Parche-<Mac|Windows>-1.0.0-a-<a>.zip (por ejemplo
-PartyRock-Parche-Mac-1.0.0-a-1.9.1.zip), con SÓLO lo que cambia. Sólo hay UN parche por versión y siempre parte de la
-1.0.0 (no hay parches entre versiones intermedias): sirve únicamente sobre la 1.0.0 (mírala en VERSION.txt o abajo a la
-derecha del menú); si tienes otra versión, descarga el juego completo. Sigue su LEEME_ACTUALIZAR.txt.
-- Qué incluye: los ficheros nuevos y cambiados (ejecutables, .app, assets, música, LEEME, CHANGELOG, VERSION.txt) en
-  las mismas carpetas que el juego, REMOVIDOS.txt (lo que hay que borrar), LEEME_ACTUALIZAR.txt y VERIFICAR_BASE.txt.
-- Qué NO incluye ni toca: tu partida (assets/progress.json), tus ajustes (assets/settings.json), las preferencias del
-  editor, la carpeta imports y tus mp3 de intros. Tu progreso se conserva.
-- Cómo: cierra el juego, haz una copia de assets/progress.json por si acaso y descomprime el parche ENCIMA de la carpeta
-  del juego, sobrescribiendo. Después borra lo que diga REMOVIDOS.txt.
-- Mac: NO arrastres las carpetas del parche con Finder eligiendo "Reemplazar": Finder sustituye la carpeta assets
-  entera y te quedarías sin partida ni ajustes. Usa el Terminal: unzip -o PartyRock-Parche-Mac-....zip -d <carpeta del
-  juego> (la que tiene VERSION.txt; las rutas del parche ya empiezan ahí), o, si copias con Finder, mantén pulsada la tecla
-  Opción y elige "Combinar". Si macOS se queja de la .app, clic derecho > Abrir como la primera vez.
-- Windows: "Extraer todo" sobre la carpeta del juego y "Reemplazar los archivos en el destino".
+ACTUALIZAR
+----------
+Ya no se publican parches: cada versión llega como juego completo (PartyRock-Mac.zip o PartyRock-Windows.zip).
+Para conservar tu partida y tus ajustes, haz una copia de assets/progress.json y assets/settings.json antes de
+sustituir la carpeta del juego y devuélvelos a assets/ después.
 
 NOVEDADES v6
 - Personajes sin contorno, mas de 300 disenos nuevos.
@@ -129,13 +117,16 @@ NIÑOS SOBRE RUEDAS
 KaiserJabali y PixelKing (patinete) y MuppetNotFound (monopatín): pequeños y más rápidos que nadie. Si te ven
 de frente, huyen; hay que pillarlos por la espalda. También están en la tienda.
 
-25 FIESTAS
+29 FIESTAS
 ----------
-La campaña tiene 25 escenarios, siempre en este orden: 1 Fiesta en casa, 2 Crucero Nocturno, 3 BARCELONA,
-4 Estadio, 5 CIRCUITO DE NASHCAR, 6 Miami Beach, 7 GUADALAJARA, 8 Plaza de Toros, 9 BANCO, 10 LAS VEGAS,
-11 ESTACIÓN DE ESQUÍ, 12 ALCALÁ DE HENARES, 13 Autopista, 14 ITALIA, 15 Skate Park, 16 Pista de Hockey, 17 PARÍS,
-18 Estación de Tren, 19 OKTOBERFEZT, 20 Fiesta en la azotea, 21 BARCO PIRATA, 22 CEMENTERIO (noche de brujas),
-23 Disco Setentera, 24 COMISARÍA y, de colofón, 25 la Estación Espacial (y después, la isla secreta). Pub, Plaza
+La campaña tiene 29 fiestas (26 de siempre + 3 bonus nuevas), siempre en este orden: 1 Fiesta en casa, 2 Crucero Nocturno,
+3 BARCELONA, 4 Estadio, 5 TODOS CONTRA TI (bonus), 6 CIRCUITO DE NASHCAR, 7 Miami Beach, 8 GUADALAJARA, 9 Plaza de Toros,
+10 BANCO, 11 LAS VEGAS, 12 ESTACIÓN DE ESQUÍ, 13 ALCALÁ DE HENARES, 14 Autopista, 15 ITALIA, 16 Skate Park,
+17 Pista de Hockey, 18 PARÍS, 19 Estación de Tren, 20 OKTOBERFEZT, 21 ENCUENTRA AL DISTINTO (bonus), 22 Fiesta en la azotea,
+23 LABERINTONTO (laberinto con niebla, bonus), 24 BARCO PIRATA, 25 BATTLE ROYAL (bonus: 600 personas, todos contra todos),
+26 CEMENTERIO (noche de brujas), 27 Disco Setentera, 28 COMISARÍA y, de colofón, 29 la Estación Espacial (y después, la isla
+secreta). Las bonus (laberinto, distinto, battle royal y todos contra ti) no cuentan para "Veterano"/"Imbatible" ni para abrir el
+MODO SIGILO. Pub, Plaza
 Europea, Centro Comercial y Supermercado salen en el modo aleatorio. La Discoteca y el Cine (desde la v1.4.0) y el
 Parque de Atracciones (desde la v1.7.0) ya no se juegan: tu partida conserva lo que ganaste en ellos. Al pasar a la
 v1.7.0 tu partida mantiene abiertas todas las fiestas que ya tenías abiertas (y alguna más, porque el orden ha
@@ -171,10 +162,10 @@ MODO DEBUG
 ----------
 Es un SECRETO: en el menú principal pulsa ARRIBA, ARRIBA, ABAJO, ABAJO, IZQUIERDA, DERECHA, IZQUIERDA, DERECHA (teclado o
 cruceta del mando) y aparece la fila DEBUG encima de las demás, con cualquier partida, hayas ganado o no. Dura hasta que
-cierres el juego y no se guarda. Al conseguir el MODO ORO del menú (campaña terminada + todos los trofeos + toda la tienda)
-sale, una sola vez, un aviso de enhorabuena que enseña la secuencia con flechas (si sale justo al terminar el final, va
-después de la animación; si coincide con la celebración del último trofeo, espera a que acabe). Atajo del desarrollador:
-un archivo vacío debug.flag junto a progress.json (no va en los parches). Banderas: -menudebug y -debugscreen.
+cierres el juego y no se guarda. Al conseguir el MODO ORO del menú (campaña terminada + todos los trofeos que cuentan + toda la tienda) y ganar la Isla
+Nublada, Murrey sale en el menú con su oferta (una fiesta más, EL INFIERNO); al vencer a Satán te enseña el código, y su icono
+fijo del menú lo recuerda cuando quieras. Los trofeos de 2 jugadores son opcionales y no cuentan para el 100 %. Atajo del desarrollador:
+un archivo vacío debug.flag junto a progress.json. Banderas: -menudebug y -debugscreen.
 La pantalla tiene 6 páginas con pestañas (cámbialas con Tab / RePág / AvPág, con un clic, o con ARRIBA / ABAJO al llegar
 al final de la lista): REGLAS (inmunidad, matar policías, poderes de los botones, velocidad x2, sin policía, sucesos
 rápidos, policía con memoria, grupos de policía), PROGRESO (todas las fiestas, toda la tienda, todos o ningún trofeo,
@@ -247,15 +238,22 @@ Dos opciones más, solo aquí (apagadas por defecto):
 
 NOVEDADES DE LA ÚLTIMA VERSIÓN
 ------------------------------
-- v1.9.1: bazoka de la policía; asesinos especiales garantizados (a veces 2 o 3) y TOC TOC en el WC portátil; furgoneta y coche
+- v1.9.205: patinete: golpeas sin bajarte (bajas con la tecla de bailar), catálogo de trucos con tope de puntos y el policía en patinete va más rápido; BATTLE ROYAL (antes ROYALE): 600 invitados, 3 corazones, anti-escondite y recinto cerrado sin muros; LABERINTONTO y TODOS CONTRA TI con 3 corazones y enemigos más agresivos; TODOS CONTRA TI pasa a la fila 5 (tu partida se migra sola); SANGRE AMBIENTAL (se desbloquea ganando TODOS CONTRA TI; interruptor en AJUSTES).
+- v1.9.204: 3 fiestas bonus nuevas (ENCUENTRA AL DISTINTO, ROYALE de 300 personas con duelo de 2 jugadores y TODOS CONTRA TI; tu partida se migra sola); doble DJ en el jefe de la Estación de Esquí; el patinete golpea y mata; LABERINTONTO con 5 corazones, atascos arreglados, cartel de objetivo y miniatura difuminada; MODO SIGILO rehecho con 5 soldados (se abre al ganar todas las fiestas, en Fiesta en casa e Italia); fila DEBUG en la pausa; tienda en orden alfabético con sección CONSEGUIDOS y barra de desplazamiento.
+- v1.9.203: LABERINTONTO (nueva fiesta con niebla y oleadas); modos por festividad (Navidad, Halloween, San Valentín, Carnaval, Año Nuevo); patinete/skate con trucos; la Estación Espacial pasa a la fiesta 26 y tu partida se migra sola.
+- v1.9.202: 30 títulos de arranque aleatorios (16 gags nuevos, del 16 al 30, sin repetir el anterior); "Party Hard" escrito exacto en la línea de tributo y en los créditos.
+- v1.9.201: 30 títulos de arranque aleatorios (sin repetir el anterior), traducidos y con línea de tributo; jefes sin carteles "PROTEGIDO"/"Quedan"; textos del menú, del dormitorio y de 2 jugadores mejor centrados; almohada redibujada; nombre coherente en créditos y ajustes.
+- v1.9.2: jefes sin los carteles grandes PROTEGIDO / Quedan N; texto del modo del menú centrado con 1 y 2 jugadores; almohada de la cama redibujada; globos del dormitorio nítidos.
+- v1.9.1: trofeo nuevo "Pobre Keny" (matar a Keny 15 veces, acumulado entre partidas; ya son 72 trofeos, 70 cuentan: los de 2 jugadores son opcionales y van en su propia sección, con 6 nuevos); bazoka de la policía; asesinos especiales garantizados (a veces 2 o 3) y TOC TOC en el WC portátil; furgoneta y coche
   negros con personajes famosos nuevos (y el Doctor Eggmon); Infierno con guardias, Satán con 25 de vida, caída con música metal,
-  final gracioso y trajes de Satán; al llegar al 100 % Murrey propone el "110 %" (icono persistente en el menú) y el código de
-  DEBUG solo se cuenta tras vencer a Satán; habitación y cama con 8 posturas de dormir, ambientes y más gags; el durmiente de la cama es el propio sprite del skin (con cuernos, alas, capa...) y la sábana sigue su silueta, y márgenes de la habitación corregidos; intro sin spoilers;
-  animaciones sin "cri cri", con tiempos de lectura, ESC sale y ENTER avanza; invitación en la estación espacial rehecha; la estación tiene cámaras y alijos propios, y los pies de texto de intro/llegadas/invitación respetan el margen;
+  final gracioso y trajes de Satán; con el 100 % y la Isla Nublada ganada Murrey te hace su oferta (icono fijo en el menú que charla solo; ya no tapa el menú) y Murrey enseña el código de
+  DEBUG, con las flechas, al vencer a Satán la primera vez (y DEBUG queda activo) (el código abre DEBUG en cualquier partida, también nueva); habitación y cama con 8 posturas de dormir, ambientes y más gags; el durmiente de la cama es el propio sprite del skin (con cuernos, alas, capa...) y la sábana sigue su silueta, y márgenes de la habitación corregidos; intro sin spoilers;
+  animaciones sin "cri cri", con tiempos de lectura, ESC sale y ENTER avanza; invitación en la estación espacial rehecha (el sobre queda quieto); en las escenas de meterse en la cama de los finales los de la ventana salen muertos y el periquito se duerme en su jaula; la estación tiene cámaras y alijos propios, y los pies de texto de intro/llegadas/invitación respetan el margen;
   selector con miniaturas; ESCENAS y DEBUG con lista única; conseguir un famoso exige 3 muertes (antes 5); nombres de los niños
   cambiados; Beabis y Butt-Hed redibujados; textos editables en assets/text (ver LEEME_TEXTOS.txt); y varios arreglos (cola del WC,
   Las Vegas, Skate Park, Rey Calavera); estación espacial con props, suelo, mesas y cabina propios (sin muebles domésticos); rótulo del primer
   escenario visible; nubes de la habitación dentro de la ventana, intro con la habitación nueva y periquito, y estantería en el suelo.
+  Récords (aviso con jingle al batir racha o mejor marcador de fiesta, mejor puntuación y racha en el detalle del selector, tarjeta de totales tras el Infierno); burlas de Murrey a pantalla completa cada 3 muertes (más de 50 frases ES/EN), contador de muertes en la pausa y risa al abandonar con Esc; Murrey del menú comenta tu progreso, da pistas, te saluda tras días sin jugar y se despide al salir, con consejos en las pantallas de viaje; el periquito habla y luce 6 cosméticos de los trofeos de 2 jugadores y cruza la pantalla de victoria; los invitados reaccionan cuando matas a Keny; arreglados el globo de la calle que tapaba "[E] Comprar (gratis)", los globos de la invitación de 2 jugadores y una errata.
 - v1.9.0: EL INFIERNO, pantalla secreta final (1 jugador): Murrey te hace una oferta en el menú ORO (el menú se tiñe de sangre) y,
   si aceptas, mata a todos los demonios y esqueletos, Satán se levanta del trono y hay que golpearle 10 veces; su primer
   golpe te vuelve esqueleto y el segundo te mata. Si ganas, te sientas en el trono. También: aviso con el código secreto
@@ -653,3 +651,14 @@ HUELLAS EN SUELOS ESPECIALES (footprints.go):
 - Variable footprintsOn (true por defecto); PH_FOOTPRINTS=0 en el entorno la apaga.
 - ASESINO ESPECIAL MAS ESCASO (killerreg.go): antes venia uno en TODAS las pantallas (a los 28-68 s) y, al atraparlo, hasta dos mas. Ahora cada nivel tiene un asesino con probabilidad 0,85 (killerChance; v1.8.0, antes 0,42 y 1/3: unas 1,5 veces mas que antes; un asesino se desbloquea tambien si lo esposa la policia o lo aplasta un vehiculo), en un momento al azar entre 0:30 y 2:30; si tardas mas de 3:30 (killerLateAfter) viene uno para acelerarte aunque no tocara; maximo 1 por nivel, salvo que pases de 5:00 (killerSecondAfter): entonces uno mas (2 como mucho). Nunca en sigilo. Con 2 jugadores el tiempo es el del nivel y el cupo se comparte. No entran en la regla el T-Rex/monstruos de la isla ni el invitado que se vuelve loco un rato. Interruptor killerRegulation=false para volver a lo de antes. Bandera de depuracion: -killer (fuerza uno a los ~6 s, progreso congelado); la tecla K sigue enviando uno a mano.
 - TIEMPO EN EL HUD: el panel de arriba a la izquierda muestra un reloj y el tiempo del nivel (M:SS, el mismo tiempo de juego del bonus de rapidez; no cuenta pausas ni la ventana de ayuda). Verde antes de 3:00, ambar hasta 5:00 (aun da bonus) y gris despues; parpadea 1,5 s en blanco al cruzar cada umbral.
+
+LICENCIA Y AVISOS LEGALES:
+- Party Rock! es (c) 2026 Frange, todos los derechos reservados. Puedes jugarlo y repartir el paquete COMPLETO e INTACTO sin ánimo de lucro; no puedes venderlo, modificarlo ni quitar los avisos. Texto completo (ES/EN) en el archivo LICENSE.
+- Avisos de terceros: el juego incluye software libre (Ebitengine, Oto, purego, go-mp3, bitmapfont con sus fuentes incrustadas, bibliotecas de Go y otras). Sus licencias y avisos de copyright están en el archivo NOTICE.
+- Música: la que viene en el paquete es original, generada por el sintetizador del propio juego. Si añades tus propios mp3, eres responsable de tener sus derechos.
+- Tributo y parodia: Party Rock! es una obra de homenaje y parodia sin ánimo de lucro. Los nombres y personajes parecidos a obras, marcas o personas reales son un guiño humorístico, no afiliado a sus dueños ni respaldado por ellos; todos los derechos de esas obras y marcas son de sus titulares.
+- Juego gratuito: Party Rock! es totalmente gratis y no se pide nada. Página del proyecto: https://ko-fi.com/frange_tips (enlace externo, independiente del juego y de las marcas parodiadas).
+- Sin garantía: el juego se ofrece "tal cual".
+- Página del proyecto: en el menú principal hay un iconito de taza (abajo a la derecha) que abre, si confirmas, esa página en tu navegador. Es solo un enlace externo; el juego no lo necesita.
+
+Este no es el mejor juego del mundo, es solo un tributo

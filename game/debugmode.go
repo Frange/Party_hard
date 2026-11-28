@@ -31,6 +31,8 @@ type debugState struct {
 	page                     int  // the page of the DEBUG screen on show (dbgPg...)
 	miss                     int  // the row "Faltan por conseguir": index in debugMissNames
 	event                    int  // the row "Suceso forzado": index in debugEventList() (0 = none)
+	skateAlways              bool // every player starts the party riding a skateboard (skate_core.go)
+	goreAmb, goreMsg         bool // EXPERIMENTAL: ambient blood and the message every 10 kills (gorefx.go); off by default
 }
 
 var debugSnap *Progress
@@ -271,12 +273,14 @@ const (
 	dbgPgParty
 	dbgPgMenu
 	dbgPgHell
-	dbgPgAnim // ESCENAS: every animation of the game ONCE, numbered like the ESCENAS list of the main menu (debug_anims.go)
+	dbgPgAnim  // ESCENAS: every animation of the game ONCE, numbered like the ESCENAS list of the main menu (debug_anims.go)
+	dbgPgBoss  // JEFES: the fight of every boss at once, from a list (boss_debug.go)
+	dbgPgTitle // TÍTULOS: the 15 opening titles, to see each one (title_debug.go)
 	dbgPages
 	dbgPgFoot = -1
 )
 
-var debugPageNames = []string{"REGLAS", "PROGRESO", "FIESTAS", "MENÚ", "INFIERNO", "ESCENAS"}
+var debugPageNames = []string{"REGLAS", "PROGRESO", "FIESTAS", "MENÚ", "INFIERNO", "ESCENAS", "JEFES", "TÍTULOS"}
 
 // debugMissNames: the kinds of the row "Faltan por conseguir" (the goal albums, goalstats.go careerGot).
 var debugMissNames = []string{"personajes", "VIPs", "asesinos", "policías"}
@@ -309,6 +313,9 @@ func (g *Game) debugRows() []debugRow {
 		R(dbgPgRules, "Nadie llama a la policía", func() string { return onOff(d.noPolice) }, flip(&d.noPolice)),
 		R(dbgPgRules, "Sucesos y llegadas muy rápidos", func() string { return onOff(d.fastEv) }, flip(&d.fastEv)),
 		R(dbgPgRules, "Policía con memoria (el testigo asustado delata)", func() string { return onOff(d.copMemory) }, flip(&d.copMemory)),
+		R(dbgPgRules, "Ir siempre en patinete", func() string { return onOff(d.skateAlways) }, flip(&d.skateAlways)),
+		R(dbgPgRules, "Sangre ambiental (experimento)", func() string { return onOff(d.goreAmb) }, flip(&d.goreAmb)),
+		R(dbgPgRules, "Mensaje cada 10 bajas (experimento)", func() string { return onOff(d.goreMsg) }, flip(&d.goreMsg)),
 		S(dbgPgRules, "Grupos de policía desbloqueados", func() string {
 			if dbgPoliceGroups == 0 {
 				return "◄ " + tr("como están") + " ►"
@@ -317,6 +324,10 @@ func (g *Game) debugRows() []debugRow {
 		}, func() {}, func(dir int) { // the same variable as the flag -unlocked N (police_groups.go); never the real save
 			g.debugBegin()
 			dbgPoliceGroups = clampI(dbgPoliceGroups+dir, 0, len(groupStat))
+		}),
+		S(dbgPgParty, "Festividad (próxima partida)", func() string { return "◄ " + tr(festDbgName()) + " ►" }, func() {}, func(dir int) {
+			g.debugBegin() // festival.go: 0 = random (normal), 1 = never, 2.. = that festival on every party that can have one
+			dbgFest = clampI(dbgFest+dir, 0, len(festDefs)+1)
 		}),
 
 		// ---- PROGRESO: what is unlocked (a copy of the save, never written) ----
@@ -371,12 +382,16 @@ func (g *Game) debugRows() []debugRow {
 
 		// ---- INFIERNO: the secret party (hell_debug.go) ----
 		R(dbgPgHell, "Infierno completado: sale en el selector", func() string { return onOff(g.progress.HellDone) }, func() { g.debugHellSwitch() }),
+		R(dbgPgHell, "Ir al INFIERNO con 2 jugadores (Satán y Satanasa)", noVal, func() { g.hellDebugTwo() }),
+		R(dbgPgHell, "Satán mejorado (prueba)", func() string { return onOff(hellV2) }, func() { hellV2 = !hellV2 }), // hell_v2.go
 	}
 	for i, name := range hellDebugNames[:hellDebugRows] { // the end of the throne is the scene 11 of ESCENAS, not a row here too
 		i := i
 		rows = append(rows, R(dbgPgHell, name, noVal, func() { g.hellDebugAct(i) }))
 	}
-	rows = append(rows, g.debugAnimRows()...) // ESCENAS: every animation once, numbered (debug_anims.go)
+	rows = append(rows, g.debugAnimRows()...)  // ESCENAS: every animation once, numbered (debug_anims.go)
+	rows = append(rows, g.titleDebugRows()...) // TÍTULOS: the 15 opening titles (title_debug.go)
+	rows = append(rows, g.bossDebugRows()...)  // JEFES: Barcelona's DJ, Satan, the improved Satan (boss_debug.go)
 	return append(rows,
 		R(dbgPgFoot, "Salir del DEBUG (recupera tu partida real)", noVal, func() { g.debugEnd(); g.mode = ModeMenu }),
 		R(dbgPgFoot, "Volver al menú", noVal, func() { g.mode = ModeMenu }),

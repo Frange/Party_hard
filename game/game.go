@@ -82,6 +82,9 @@ func (g *Game) sees(from Vec, dir Dir, to Vec, rng, minDot float64) bool {
 	if g.suitHides(to) { // the gold VIP suit: nobody sees the wearer (vip.go)
 		return false
 	}
+	if g.festHides(to) { // a gift of impunity of the festival NPC (festival.go)
+		return false
+	}
 	if len(g.smk.clouds) > 0 && g.smokeBlocks(from, to) { // a smoke grenade: nobody sees into, out of or through it (smoke.go)
 		return false
 	}
@@ -143,6 +146,7 @@ const (
 )
 
 type Guest struct {
+	roy               *royMem       // ROYALE: his fighting state (royale_ai.go); nil elsewhere
 	vel               Vec           // sliding speed on ice (ice.go); zero on normal ground
 	zsp               *zombieSpread // personal course of a zombie (zombie_spread.go)
 	vipWarns          int           // warnings the VIP guards gave him on this level (vipwarn.go)
@@ -506,9 +510,11 @@ type Assets struct {
 // ---------------------------------------------------------------------------
 
 type Game struct {
-	lastBandSign           Rect     // screen box of the band banner drawn in the last frame (bands.go; tests)
-	seats                  seatBook // chairs, tables and benches and who sits on them (seats.go)
-	mach                   machBook // slot machines and roulettes and who plays them (propplay.go)
+	pauseDbgGodSet         bool          // INVENCIBLE of the pause DEBUG list was touched (pause_debug.go)
+	skate                  skStolenState // robbed skateboards and scooters (skate_core.go)
+	lastBandSign           Rect          // screen box of the band banner drawn in the last frame (bands.go; tests)
+	seats                  seatBook      // chairs, tables and benches and who sits on them (seats.go)
+	mach                   machBook      // slot machines and roulettes and who plays them (propplay.go)
 	streakT                float64
 	blk                    blackoutState // the blackout event (blackout.go)
 	smk                    smokeState    // smoke grenades and their clouds (smoke.go)
@@ -557,15 +563,22 @@ type Game struct {
 	pwEvAt                 float64
 	pwFamAt                float64
 	dbg                    debugState
+	gore                   goreState  // the experimental message every 10 kills (gorefx.go)
+	ambBlood               bloodState // the ambient blood: drops per death and the frame of the edges (blood_ambient.go)
 	debugMenu              bool
 	konami                 int           // progress in the secret code of the main menu (debugprize.go)
 	konamiOn               bool          // the code was entered: the DEBUG row is offered until the game is closed
 	allFx                  allTrophiesFx // the "every trophy" celebration (alltrophiesfx.go)
 	hellFromTwo            bool          // hell was started from the 2-player menu: the switch comes back in the menu (hell.go)
+	murreyJustTold         bool          // the code card of the end of hell was shown: the menu says "MODO DEBUG DESBLOQUEADO" (hell_end.go)
+	murChat                murreyChatSt  // what the fixed Murrey of the menu says (menu_murray.go)
 	murray                 murrayOffer   // Murray's offer in the gold menu (menu_murray.go)
+	kofi                   kofiState     // the Ko-fi icon of the main menu and its question (kofi.go)
+	kofiMX, kofiMY         int           // the pointer as the Ko-fi icon saw it last
 	blood                  bloodFx       // the blood transition to the hell (menu_blood.go)
 	done100T               int           // frames counter of the 100 % check inside a party (debugprize.go)
 	done100Res             float64       // seconds the 100 % notification has been on the result screen / newspaper (0 = not shown, <0 = already shown)
+	rec                    recState      // records: the pop-ups waiting and the memory of the party (records_core.go)
 	dbgSel                 int
 	menuMsg                string
 	menuMsgT               float64
@@ -590,6 +603,7 @@ type Game struct {
 	stealth, stealthNext   bool // STEALTH mode (stealth.go): on for this level / the next loadLevel starts it
 	stealth2, stealth2Next bool // ...with two players (stealth2p.go)
 	sth                    stealthState
+	sthFrozen              *sthFreeze        // the progress to give back when a stealth party started from the selector ends (stealth_select.go)
 	cams                   []*secCam         // security cameras of this level (camera.go)
 	camStabs               map[*Body]*Player // bodies left by a player's knife (camera.go: filmed walking past them)
 	dbgTrap                bool              // -trapdemo: two traps next to the start, one loading and one armed
@@ -706,7 +720,14 @@ type Game struct {
 	rexShots                                    []rexShot // tracers of the shots at the T-Rex (rexfight.go)
 	jpDinos                                     []*jpDino
 	jpEggs                                      []*jpEgg
-	hell                                        *hellState // EL INFIERNO: Satan, the phase of the fight and the final animation (hell.go); nil elsewhere
+	hell                                        *hellState   // EL INFIERNO: Satan, the phase of the fight and the final animation (hell.go); nil elsewhere
+	royale                                      *royaleState // ROYALE: the 300 people and the duel (royale_play.go); nil elsewhere
+	bonus                                       *bonusState  // WALLY / ALL AGAINST YOU (bonus_play.go); nil elsewhere
+	maze                                        *mazeState   // LABERINTONTO: the waves, the hearts, the DJ, the gates (maze_play.go); nil elsewhere
+	boss                                        *bossState   // JEFE DJ (test): the fight of this try (boss_core.go); nil elsewhere
+	bossRun                                     bossRun      // JEFE DJ: what lives across the retries of one fight (afro, defeats)
+	bossBack                                    bool         // a boss launched from DEBUG > JEFES: the main menu goes back to DEBUG (boss_debug.go)
+	bossArena                                   bool         // the DJ is down in the arena: clean floor, nobody new may come (boss_arena.go)
 	gibs                                        []Gib
 	charSc, visK                                float64      // size of the people on this level (1 = normal) and what it does to how far they see
 	vehSc                                       float64      // size of the road vehicles on this level (0 or 1 = normal; oval.go)
@@ -771,6 +792,7 @@ type Game struct {
 	trophyTab, albumSel, albumScroll            int // page of the TROFEOS screen (0 list, 1 album) and the album cursor (album.go)
 	sec                                         secretState
 	pause                                       pauseState
+	taunt                                       tauntState
 	trophyOv                                    bool    // the in-game trophies window is open (the game is paused)
 	helpOv                                      bool    // the controls window (help.go) is open (the game is paused)
 	trophyHudA                                  float64 // 1 = solid, lower while the player walks under the counter
@@ -932,7 +954,12 @@ func (g *Game) loadLevel(i int) {
 		def = hellLevel() // EL INFIERNO: the secret screen after the island (hell.go)
 	} else {
 		def = levelDefs[i]
-		def = g.layoutPick(i, def) // DISTRIBUCIÓN VARIABLE: own dice, half of the parties keep the original (layout.go)
+		if bd := g.bossLevelDef(i, def); bd != nil { // JEFE DJ (test): the same party with the protected booth (boss_barcelona.go)
+			def = bd
+		} else {
+			def = g.layoutPick(i, def) // DISTRIBUCIÓN VARIABLE: own dice, half of the parties keep the original (layout.go)
+		}
+		def = g.mazeFresh(def) // LABERINTONTO: a new maze every time (maze_play.go)
 	}
 	if g.stealth {
 		def = stealthDef(def) // short hedges that make corridors (stealth.go)
@@ -950,7 +977,7 @@ func (g *Game) loadLevel(i int) {
 	g.pickStartTarget()
 	g.total = 0 // no kill target yet: the previous party's must not limit this one's start (cap.go goalLeft)
 	vipDecision = ""
-	if i != specialJurassic && i != hellLevelIndex {
+	if i != specialJurassic && i != hellLevelIndex && !g.bossWants(i) {
 		vipDecision = g.vipRoll(def)   // vipchance.go: own dice, g.rng untouched
 		toroDecision = g.toroRoll(def) // the mechanical bull (events_toro.go): own dice
 		rwDecision = g.rwRoll(def)     // roadworks and their crane (roadworks.go): own dice
@@ -1011,6 +1038,7 @@ func (g *Game) loadLevel(i int) {
 	g.smokeLevelReset()   // smoke grenades on the floor some parties, own dice (smoke.go)
 	g.partyStyleReset()   // the music style of today, own dice (partystyle.go)
 	g.twistReset()        // the level twist: tide, swell, zero gravity, ice; own dice (twist.go)
+	g.festReset()         // the festival of the party (Navidad, Halloween...), own dice (festival.go)
 	_ = g.rng.Float64()   // the old first-train draw: keeps the g.rng sequence of every party (trains use trainDice)
 	g.trainReset(fastEv)
 	g.gas, g.fw, g.pianos, g.floats, g.gasP, g.gasP2 = nil, nil, nil, nil, 0, 0
@@ -1126,6 +1154,10 @@ func (g *Game) loadLevel(i int) {
 	g.cam = g.camTarget()
 	g.cdLevelReset() // some parties have a closing time, own dice (countdown.go)
 	g.hellSetup()    // EL INFIERNO: the creatures, Satan on his throne, no extras (hell_boss.go); nil in every other party
+	g.bossSetup()    // JEFE DJ (test): the protected booth and the boss of this party; clears the mode in any other (boss_core.go)
+	g.royaleSetup()  // ROYALE: the crowd of 300 (royale_play.go); clears the mode in any other party
+	g.bonusSetup()   // WALLY / ALL AGAINST YOU: the odd one, the hunters (bonus_play.go); clears the mode in any other party
+	g.mazeSetup()    // LABERINTONTO: the hunters, the waves, the gates and the pickups of this maze; clears the mode in any other (maze_play.go)
 }
 
 // beginNewGame goes straight to the first party.
@@ -1141,11 +1173,18 @@ func (g *Game) startLevel(i int) {
 		testStartLevel(g, i)
 		return
 	}
+	// -level opens the party before the first Update: the painted signs (BANCO / BANK) need the language now
+	g.pickLanguage()
 	if g.stealth { // retry in the STEALTH mode stays in it (and with its two players)
-		g.startStealthN(i, g.stealth2)
+		g.startStealthRetry(i)
 		return
 	}
+	// a retry (same party, from the party itself or from the death / result screen) skips the objective card of the maze
+	retry := i == g.levelIdx && (g.mode == ModePlay || g.mode == ModeLose || g.mode == ModeLevelDone)
 	g.loadLevel(i)
+	g.royaleIntroBegin(retry) // ROYALE: the objective card (royale_intro.go)
+	g.bonusIntroBegin(retry)  // WALLY / ALL AGAINST YOU: the objective card (bonus_play.go)
+	g.mazeIntroBegin(retry)   // LABERINTONTO: the objective in big letters before it starts (maze_intro.go)
 	g.stat("played", 1)
 	saveProgress(g.progress) // from now on there is a game to continue
 	g.mode = ModePlay
@@ -1207,10 +1246,16 @@ func (g *Game) Update() error {
 	g.pickLanguage()
 	g.pickLanguage()
 	g.tick++
+	// a boss fight launched from DEBUG > JEFES: leaving it comes back to that list (boss_debug.go)
+	g.bossDebugReturn()
+	g.stealthFreezeWatch()                               // a stealth party from the selector gives the progress back when it ends (stealth_select.go)
 	g.hellReplayWatch()                                  // a replay of the end of hell whose party was left gives the progress back (hell_replay.go)
 	inputP, twoInput = 0, g.is2P() && g.mode == ModePlay // two players: the keys and pads are split only while playing
 	refreshPlayerDevices()                               // two players: a pad plugged in or pulled out takes effect at once
 	g.updateToasts(1.0 / 60)
+	g.recordsTick(1.0 / 60) // the record pop-up on screen ages (records_toast.go)
+	g.goreTick(1.0 / 60)    // experimental message every 10 kills, only when DEBUG switched it on (gorefx.go)
+	g.bloodTick(1.0 / 60)   // ambient blood: a drop per death (blood_ambient.go; nothing while locked or off)
 	g.allFx.update(1.0 / 60)
 	if g.allFx.on && actBack.just() { // ESC closes the celebration of the last trophy (the progress was saved when it was won)
 		g.allFx.on = false
@@ -1251,7 +1296,11 @@ func (g *Game) Update() error {
 	if g.mode == ModePlay && !g.pause.open && actBack.justKeys() && g.escapeHellEnd() {
 		return nil
 	}
+	if g.updateTaunt() { // Murrey's full-screen laugh every 3 deaths holds the game while it shows (taunt_murrey.go)
+		return nil
+	}
 	// Esc / START in a party: the PAUSE window, the party frozen (pause.go)
+	g.pauseDbgWatch() // the DEBUG list of the pause: the real progress comes back when the party is left (pause_debug.go)
 	if g.updatePause() {
 		return nil
 	}
@@ -1270,7 +1319,12 @@ func (g *Game) Update() error {
 		}
 		g.bankPoints()
 		g.checkTrophies()
-		g.grantDebugPrize()   // the first time the menu is GOLD (100 %): Murrey comes to tell the secret (debugprize.go)
+		g.grantDebugPrize()                                  // the first time the menu is GOLD (100 %): Murrey comes to tell the secret (debugprize.go)
+		if freeze, quit := g.murfxQuitTick(1.0 / 60); quit { // SALIR with Murrey in the room: his goodbye, then the program closes (murfx_chat.go)
+			return ebiten.Termination
+		} else if freeze {
+			return nil
+		}
 		if g.updateMurray() { // Murrey's talk and the blood transition freeze the menu (menu_murray.go)
 			return nil
 		}
@@ -1285,7 +1339,10 @@ func (g *Game) Update() error {
 			return -1
 		}, &g.mainSel)
 		g.mainSel = clampI(g.mainSel, 0, rows-1)
-		kon := g.konamiStep()                                              // the secret code: the DEBUG row (debugprize.go); the frame goes on (the players row needs its 4 toggles)
+		kon := g.konamiStep()   // the secret code: the DEBUG row (debugprize.go); the frame goes on (the players row needs its 4 toggles)
+		if g.updateKofi(rows) { // the Ko-fi icon and its question take the keys while they have the focus (kofi.go)
+			break
+		}
 		if g.updateMurrayIcon(rows, kon, list[g.mainSel] == menuPlayers) { // the icon of Murrey takes the keys while it has the focus (menu_murray.go)
 			break
 		}
@@ -1333,6 +1390,9 @@ func (g *Game) Update() error {
 				g.showCredits = true
 				g.mode = ModeSettings
 			case menuQuit:
+				if g.murfxQuitStart() { // Murrey says goodbye first (murfx_chat.go)
+					return nil
+				}
 				return ebiten.Termination
 			}
 		}
@@ -1401,6 +1461,9 @@ func (g *Game) Update() error {
 				g.startLevel(idx)
 			}
 		}
+		if g.sthSelectorInput(shown) { // the SIGILO button of the card: F or a click (stealth_select.go)
+			return nil
+		}
 		if actConfirm.just() || click {
 			if g.menuSel == shown {
 				g.startRandomLevel()
@@ -1461,7 +1524,16 @@ func (g *Game) Update() error {
 		}
 		if g.time-g.endAt > 1.0 {
 			if inpututil.IsKeyJustPressed(ebiten.KeyR) || actConfirm.just() || inpututil.IsMouseButtonJustPressed(ebiten.MouseButtonLeft) {
-				g.startLevel(g.levelIdx)
+				retry := func() {
+					if g.bossFightRetry() { // the boss killed you: only the fight starts again (boss_arena.go)
+						g.bossRestartFight()
+						return
+					}
+					g.startLevel(g.levelIdx)
+				}
+				if !g.bossTauntRetry(retry) && !g.tauntRetry(retry) { // every 3rd death (every 5th against a DJ boss) Murrey laughs first
+					retry()
+				}
 			}
 			if actBack.just() || inpututil.IsMouseButtonJustPressed(ebiten.MouseButtonRight) {
 				if g.fromEditor {
@@ -1567,10 +1639,23 @@ func (g *Game) runSelftest() {
 }
 
 func (g *Game) updatePlay(dt float64) {
+	if g.royaleIntroTick(dt) { // ROYALE: the card holds the game (royale_intro.go)
+		return
+	}
+	if g.bonusIntroTick(dt) { // WALLY / ALL AGAINST YOU: the card holds the game (bonus_play.go)
+		return
+	}
+	if g.mazeIntroTick(dt) { // LABERINTONTO: the game is held while the objective card shows (maze_intro.go)
+		return
+	}
+	if g.stealthIntroTick(dt) { // the MODO SIGILO plate stops the game for a moment (stealth.go)
+		return
+	}
 	g.time += dt
 	// a guest killed (a car, a trap, the killer...) or gone after updateSeats of this frame gives his seat back at the
 	// end of the frame, not one frame later (seats.go)
 	defer g.seatDropOut()
+	defer g.royaleClamp() // BATTLE ROYAL: nobody leaves the enclosure, whatever pushed him (royale_level.go)
 	// one message at a time, at the bottom: the news line and its queue (msgbar.go)
 	g.tickMsgBar(dt)
 	if g.dailyTick() { // RETO DE HOY: "Contrarreloj"
@@ -1598,6 +1683,10 @@ func (g *Game) updatePlay(dt float64) {
 		return
 	}
 	if inpututil.IsKeyJustPressed(ebiten.KeyR) {
+		if g.bossFightRetry() { // R in the fight of a DJ boss: only the fight starts again (boss_arena.go)
+			g.bossRestartFight()
+			return
+		}
 		g.startLevel(g.levelIdx)
 		return
 	}
@@ -1623,6 +1712,7 @@ func (g *Game) updatePlay(dt float64) {
 	g.updateLife(dt)
 	g.updateParty(dt) // sometimes-events (partyevents.go)
 	g.twistTick(dt)   // the level twist (twist.go)
+	g.festTick(dt)    // the festival: banner, gifts, NPC (festival.go)
 	g.updateWorks(dt) // roadworks and their crane (roadworks.go, crane.go)
 	// tow truck, ducks, ice cream van... on the road, own dice (streetscenes*.go)
 	g.updateStreetScenes(dt)
@@ -1634,6 +1724,9 @@ func (g *Game) updatePlay(dt float64) {
 	g.careerTick(dt) // seconds played, for the CARRERA page (goalstats.go)
 	g.updateStreaker()
 	g.bankTick()
+	g.royaleTick(dt)     // ROYALE: grid, win, duel (royale_play.go)
+	g.bonusTick(dt)      // WALLY / ALL AGAINST YOU: the hint, the waves (bonus_play.go)
+	g.mazeTick(dt)       // LABERINTONTO: waves, gates, pickups (maze_play.go)
 	g.updateMetalDet(dt) // the metal detector arches of some doors (metaldet.go)
 	g.updateBlackout(dt)
 	g.updateSmoke(dt)      // smoke grenades in the air and their clouds (smoke.go)
@@ -1792,6 +1885,7 @@ func (g *Game) updatePlay(dt float64) {
 	g.updatePyroWorld(dt)
 	g.updateTech(dt)
 	g.updateKidArrivals()
+	g.skateUpdate(dt) // robbed boards: crashes, rams, tricks, kids letting go (skate_core.go)
 	if g.dbgCops && g.time > 4 {
 		g.dbgCops = false
 		g.raisePolice(g.p.pos, true)
@@ -1815,6 +1909,7 @@ func (g *Game) updatePlay(dt float64) {
 	g.updateAnimals(dt)
 	g.updateJurassic(dt)
 	g.updateHell(dt) // EL INFIERNO: Satan's fight and the final animation (hell_boss.go)
+	g.updateBoss(dt) // JEFE DJ (test): the fight of the DJ (boss_core.go)
 	g.watchAllStuck(dt)
 	g.updateParticles(dt)
 	if !g.camFixed {
@@ -1880,7 +1975,9 @@ func (g *Game) updatePlayer(dt float64) {
 		return
 	}
 	if actInteract.just() || (inputP == 0 && g.botPressE(dt)) {
-		g.interact()
+		if !g.skateInteract(p) { // a board to pick up, or a trick on it (skate_core.go)
+			g.interact()
+		}
 	}
 	if p.hidden && (p.hideProp == nil || p.hideProp.gone) {
 		g.hideLeave(p) // his hiding place is not there any more: out where he went in (hideexit.go)
@@ -1923,8 +2020,8 @@ func (g *Game) updatePlayer(dt float64) {
 		}
 		g.updatePowers()
 	}
-	whistled := actDance.just() && g.stealthWhistle(p) // STEALTH 2P: the dance key makes the decoy noise (stealth2p.go)
-	if actDance.just() && !whistled && p.carrying == nil && p.danceT <= 0 {
+	whistled := actDance.just() && g.stealthWhistle(p)                                                // STEALTH 2P: the dance key makes the decoy noise (stealth2p.go)
+	if actDance.just() && !whistled && !g.skateDismountKey(p) && p.carrying == nil && p.danceT <= 0 { // on a board the dance key gets you off it
 		p.danceT = 4.5
 		g.say("¡A bailar!")
 		g.stat("dance", 1)
@@ -1945,7 +2042,7 @@ func (g *Game) updatePlayer(dt float64) {
 	}
 	speed := 46.0
 	p.running = false
-	running := actRun.held() && !g.hkDazed(p) // dizzy after being pulled out of the toilet: no sprint (hidekick.go)
+	running := actRun.held() && !g.hkDazed(p) && !g.skateOn(p) // dizzy after being pulled out of the toilet: no sprint (hidekick.go)
 	if p.moving && running && p.stamina > 0 {
 		speed = 74
 		p.running = true
@@ -1982,6 +2079,7 @@ func (g *Game) updatePlayer(dt float64) {
 		}
 	}
 	speed *= g.twistSpeedMul(p)                // wading through the high tide (twist_tide.go)
+	speed *= g.skateMul(p, dt)                 // riding a stolen board (skate_core.go)
 	if g.iceMovePlayer(p, dx, dy, speed, dt) { // slippery ground: inertia (ice.go)
 		// moved by the ice
 	} else if p.moving {
@@ -2010,7 +2108,7 @@ func (g *Game) updatePlayer(dt float64) {
 		p.anim += dt * stridePhase(speed)
 		g.watchStuck(before, dx, dy, dt)
 	}
-	if actAttack.just() && !g.stealthNoAttack() {
+	if actAttack.just() && !g.stealthNoAttack() && !g.stealthAttackSoldier(p) && !g.skateAttack(p) { // on a board the attack key swings it, without getting off
 		g.stab()
 	}
 }
@@ -2076,6 +2174,9 @@ func (g *Game) stab() {
 	}
 	p.cooldown = 0.45 * g.perkCool
 	p.stabT = 0.18
+	if g.royaleStab(p) { // ROYALE: the duel of the last two (royale_duel.go)
+		return
+	}
 	var bestG *Guest
 	var bestD *Guard
 	bd := 26.0
@@ -2096,6 +2197,9 @@ func (g *Game) stab() {
 		}
 	}
 	if g.hellStab(p) { // EL INFIERNO: a blow to Satan (hell_boss.go)
+		return
+	}
+	if g.bossStab(p) { // JEFE DJ (test): a blow to a dancer or to the boss (boss_attacks.go)
 		return
 	}
 	// the other player is NEVER a target of a stab (v1.8.0: a friendly blow left him lying twice, as a body and as a player)
@@ -2148,7 +2252,11 @@ func (g *Game) spawnBody(pos Vec, cs *CharSet, dir Dir) {
 }
 
 func (g *Game) killGuest(gu *Guest, byPlayer bool) {
-	if gu.out() {
+	if g.royale != nil && gu.roy != nil { // ROYALE: a light death (royale_play.go)
+		g.royaleKill(gu, byPlayer)
+		return
+	}
+	if gu.out() || g.bossDJHurt(gu) || g.mazeDJHurt(gu) || g.bonusBlock(gu, byPlayer) { // JEFE DJ (test): the protected DJ cannot be hurt (boss_core.go); LABERINTONTO: the DJ takes several blows (maze_play.go)
 		return
 	}
 	g.bankKill(gu, byPlayer || g.credit) // BANCO: the bonus of a VIP of the vault (bank_vip.go)
@@ -2187,6 +2295,10 @@ func (g *Game) killGuest(gu *Guest, byPlayer bool) {
 		g.stat("kills", 1)
 		if gu.cs != nil && gu.cs.Spec != nil && isKidSlug(gu.cs.Spec.Name) {
 			g.stat("kill_"+gu.cs.Spec.Name, 1)
+		}
+		if gu.cs != nil && gu.cs.Spec != nil && gu.cs.Spec.Name == "kenny" {
+			g.stat("kill_kenny", 1) // "Pobre Keny": 15 kills over all the parties (trophies.go)
+			g.murfxKenyKilled(gu)   // the guests around him cry out (murfx_keny.go)
 		}
 		if gu.cs != nil && gu.cs.Spec != nil {
 			g.charKill(gu.cs.Spec.Name) // counts the kill; the 5th wins the character (goalchars.go)
@@ -2251,6 +2363,13 @@ func (g *Game) checkDone() {
 	if g.isHell() { // EL INFIERNO ends with Satan, not with the last guest (hell_boss.go)
 		return
 	}
+	if g.bonusCheckDone() { // WALLY ends with the odd one (bonus_play.go)
+		return
+	}
+	if g.mazeOn() { // LABERINTONTO ends with the DJ, not with the last guest (maze_play.go)
+		g.mazeCheckDone()
+		return
+	}
 	if g.aliveCount() == 0 && g.mode == ModePlay && g.stealth {
 		g.stealthWin() // STEALTH mode: its own ending, nothing is banked or unlocked
 		return
@@ -2271,6 +2390,7 @@ func (g *Game) completeLevel() {
 		g.lifeFinish()  // the mascot alive is a bonus in the base (partylife.go)
 		g.finishScore() // completion bonuses and the x5 of the RETO (levelscore.go), before banking
 		g.awardMedal()  // the medal: the party won + its objective met (medals.go), saved by bankPoints
+		g.recWin()      // the best score of the party (records_core.go)
 		g.bankPoints()
 		g.unlockNext()
 		g.retoWin() // the RETO is over (reto.go); its points are in the total already (finishScore)
@@ -2278,6 +2398,7 @@ func (g *Game) completeLevel() {
 			g.dailyWin() // RETO DE HOY done: not again until tomorrow (daily.go)
 		}
 		g.stat("wins", 1)
+		g.duoWinStats() // the optional 2-player trophies of a won party (trophies2p.go)
 		if !g.run.knifed {
 			g.stat("noknife", 1) // no knife kill in the whole party (trophies3.go)
 		}
@@ -2326,6 +2447,8 @@ func (g *Game) lose(reason string) {
 		return
 	}
 	g.mode = ModeLose
+	// JEFE DJ (test): the defeat counts (boss_core.go)
+	g.bossLost()
 	jailHold = false // v1.8.0: nobody is held on the defeat screen (no officer stays blocked by the custody)
 	if g.dc != nil {
 		g.dailyFail() // RETO DE HOY lost: locked until tomorrow (daily.go); in 2P lose() only runs when both lost
@@ -2343,11 +2466,15 @@ func (g *Game) die(reason string) {
 	if g.safeFrom(g.p) {
 		return
 	}
+	g.tauntDied(reason) // counts the death and keeps its cause (taunt_murrey.go)
+	// JEFE DJ (test): his afro grows (boss_core.go)
+	g.bossPlayerDied(g.p)
 	if g.mode == ModePlay && !g.stealth && g.aliveCount() == 1 {
 		g.stat("lastone", 1) // died with ONE left to finish the party (trophies3.go)
 	}
 	g.p.dead = true
 	g.p.deathWhy = reason
+	g.run.duoDown = true
 	if g.p.hidden {
 		g.hideLeave(g.p) // he falls where he went in, not inside the bush (revive.go wakes him there)
 	}
@@ -2611,7 +2738,7 @@ func (g *Game) interact() {
 		}
 		k := pr.K
 		switch {
-		case k.Hide:
+		case k.Hide && !g.stealth: // (the stealth mode has no hiding places, traps, poison or clothes: stealth.go)
 			if p.carrying != nil {
 				cs = append(cs, candidate{d, func() { g.dispose(false) }})
 			} else if g.hkLocked(pr) { // the guest who pulled him out is in there (hidekick.go)
@@ -2633,7 +2760,7 @@ func (g *Game) interact() {
 				g.say("Has cortado el cable del teléfono")
 				g.award(Vec{pr.X, pr.Y}, 25, "cable")
 			}})
-		case k.Poison && p.carrying == nil:
+		case k.Poison && p.carrying == nil && !g.stealth:
 			cs = append(cs, candidate{d, func() {
 				if pr.armT > 0 {
 					g.say("La bebida ya está envenenada")
@@ -2651,7 +2778,7 @@ func (g *Game) interact() {
 				g.say("Has envenenado el ponche")
 				g.say(dosesText(p.doses))
 			}})
-		case pr.Name == "closet" || pr.Name == "wardrobe": // also with a body on the shoulder (it used to do nothing, silently)
+		case (pr.Name == "closet" || pr.Name == "wardrobe") && !g.stealth: // also with a body on the shoulder (it used to do nothing, silently)
 			cs = append(cs, candidate{d, func() {
 				if g.wanted > 0 {
 					g.shakeOffPolice(p)
@@ -2662,7 +2789,7 @@ func (g *Game) interact() {
 					g.say("Un armario: puedes cambiarte aquí si te buscan")
 				}
 			}})
-		case k.Trap != "" && !pr.used && pr.armT == 0 && !pr.armed && !pr.armWait && p.carrying == nil:
+		case k.Trap != "" && !pr.used && pr.armT == 0 && !pr.armed && !pr.armWait && p.carrying == nil && !g.stealth:
 			cs = append(cs, candidate{d, func() {
 				g.armTrap(pr, p)
 				g.say("Trampa activada. ¡Aléjate!")
@@ -3053,6 +3180,9 @@ func (g *Game) guestPick(gu *Guest) {
 const guestSpeed = 21.0
 
 func (g *Game) updateGuest(gu *Guest, dt float64) {
+	if gu.roy != nil && g.royaleGuestUpdate(gu, dt) { // ROYALE: his own fighting machine (royale_ai.go)
+		return
+	}
 	if !gu.quirkInit {
 		gu.quirkInit = true
 		if gu.cs != nil && gu.cs.Spec != nil {
@@ -3069,6 +3199,12 @@ func (g *Game) updateGuest(gu *Guest, dt float64) {
 		return
 	}
 	if g.hell != nil && g.hellGuestUpdate(gu, dt) { // EL INFIERNO: the guests hunt the player like guards (hell_guests.go)
+		return
+	}
+	if g.bonus != nil && g.bonusGuestUpdate(gu, dt) { // ALL AGAINST YOU (bonus_play.go)
+		return
+	}
+	if g.maze != nil && g.mazeGuestUpdate(gu, dt) { // LABERINTONTO: everybody against you (chase_crowd.go)
 		return
 	}
 	if g.lvl != nil && len(g.lvl.bowls) > 0 && g.bowlGuest(gu, dt) {
@@ -3921,6 +4057,10 @@ func (g *Game) playerHeat() bool {
 }
 
 func (g *Game) raisePolice(at Vec, informed bool) {
+	if g.stealth { // no police in the stealth mode: the soldiers get the warning (sthsoldier.go)
+		g.sthPoliceCall(at, informed)
+		return
+	}
 	if g.dbg.noPolice || g.isHell() { // nobody calls the police in hell
 		return
 	}
@@ -4199,6 +4339,9 @@ func (g *Game) freePad() int {
 }
 
 func (g *Game) dispatch(medic bool) {
+	if g.mazeOn() || g.royaleOn() || g.bonusOn() { // LABERINTONTO / ROYALE / WALLY / ALL AGAINST YOU: nobody comes (no police, no ambulance) (no police, no ambulance)
+		return
+	}
 	def := g.lvl.Def
 	if medic && g.ambSpecialDispatch() { // island helicopter, pirate rescue launch (ambulance.go)
 		return
@@ -4763,7 +4906,7 @@ func (g *Game) updateCop(c *Cop, dt float64) {
 				c.path = g.lvl.Path(c.pos, p.pos)
 			}
 		}
-		g.copWalk(c, copChaseSpeed, dt)
+		g.copWalk(c, g.skateCopSpeed(c, copChaseSpeed), dt) // on electric scooters when a player rides a board (skate_police.go)
 		if sees && dist(c.pos, p.pos) < 13 {
 			g.copCatch(c, p)
 		}
@@ -5518,7 +5661,13 @@ func (g *Game) fireTrail(a *Ambient, dt float64) {
 
 // mouseMenu lets the mouse pick menu rows: moving over a row selects it, a left click confirms.
 // pick maps a pointer position to a row (or -1). It returns true on a click over a row.
+// mouseMenuOff: debug captures (-trophyscreen with -edtab N): the mouse picks nothing.
+var mouseMenuOff bool
+
 func (g *Game) mouseMenu(pick func(mx, my float64) int, sel *int) bool {
+	if mouseMenuOff { // captures: the cursor of the hidden window must not move the selection
+		return false
+	}
 	x, y := ebiten.CursorPosition()
 	moved := x != g.lastMX || y != g.lastMY
 	g.lastMX, g.lastMY = x, y

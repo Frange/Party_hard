@@ -283,3 +283,15 @@ func TestBankObjective(t *testing.T) {
 		t.Error("goal too long")
 	}
 }
+
+// -level opens the party before the first Update: the facade (BANCO / BANK) must already use the language of the game.
+func TestStartLevelPicksLanguageBeforeUpdate(t *testing.T) {
+	snapshotLang(t)
+	g := auditGame(t)
+	auditReset(g)
+	gameLang, uiLang = "en", "es"
+	g.startLevel(campaignIdx("neon"))
+	if uiLang != "en" || comSignLang() != "en" {
+		t.Errorf("uiLang %q after startLevel with the game in English", uiLang)
+	}
+}

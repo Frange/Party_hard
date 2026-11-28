@@ -270,7 +270,7 @@ func TestMissingBaseManifestAndVersions(t *testing.T) {
 	if got := changelogBetween(changelog, "1.0.0", "1.0.2"); !strings.Contains(got, "- dos") || !strings.Contains(got, "- tres") || strings.Contains(got, "- uno") {
 		t.Fatalf("changelogBetween %q", got)
 	}
-	if !semverLess("1.0.9", "1.0.10") || semverLess("2.0.0", "1.9.9") {
+	if !semverLess("1.0.9", "1.0.10") || semverLess("2.0.0", "1.9.9") || !semverLess("1.9.2", "1.9.201") || semverLess("1.9.201", "1.9.99") {
 		t.Fatal("semver order")
 	}
 }

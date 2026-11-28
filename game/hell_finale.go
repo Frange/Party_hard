@@ -9,7 +9,7 @@ import (
 
 // ---------------------------------------------------------------------------
 // THE COMIC FINALE OF EL INFIERNO (v1.9.1, 30 s): after the new Satan on the throne has faded to black (hell_end.go) the light comes
-// back on the throne room and Murrey floats in pushing a golden chest with a sign "Big Whoop", the prize that "is not the Big
+// back on the throne room and Murrey floats in pushing a golden chest with a sign "Big Whoap", the prize that "is not the Big
 // Whoop" (menu_murray.go). With a solemn air he opens it and out pops a beach ball and a card "NO ES ESTO": "Oops. Wrong one."
 // He pulls a tiny glowing game pad out of himself ("DEBUG mode, with all my love"), floats it to the new Satan's hand and a
 // conga of imps begins, with the two Satan outfits (red and purple) dancing on the dais and a wave of arms. At the end he winks
@@ -46,7 +46,7 @@ var hellFinaleCaps = []struct {
 	s    [2]string
 }{
 	{2.0, 6.6, [2]string{"Disculpe, Majestad. Traigo el premio gordo.", "Pardon me, Majesty. I bring the grand prize."}},
-	{7.0, 11.0, [2]string{"Ante usted... ¡el legendario \"Big Whoop\"!", "Before you... the legendary \"Big Whoop\"!"}},
+	{7.0, 11.0, [2]string{"Ante usted... ¡el legendario \"Big Whoap\"!", "Before you... the legendary \"Big Whoap\"!"}},
 	{12.2, 15.8, [2]string{"...Ups. Ese no era. Perdone.", "...Oops. Wrong one. Sorry."}},
 	{16.2, 20.4, [2]string{"Toma: el modo DEBUG. Con todo mi cariño.", "Here: DEBUG mode. With all my love."}},
 	{21.0, 25.6, [2]string{"¡Y ahora, conga infernal!", "And now, an infernal conga!"}},
@@ -407,12 +407,12 @@ func (g *Game) drawHellFinale(dst *ebiten.Image, t float64) {
 		cx -= (t - 17.4) * 260
 	}
 	if cx > -80 {
-		if t >= 5.6 && !chestGone { // the sign next to the chest: "Big Whoop"
+		if t >= 5.6 && !chestGone { // the sign next to the chest: "Big Whoap"
 			sx := cx - 112
 			fillRect(dst, sx-2, hfFloorY-62, 4, 62, rgb(0x5a3410))
 			fillRect(dst, sx-67, hfFloorY-96, 134, 36, rgb(0xf0c840))
 			fillRect(dst, sx-64, hfFloorY-93, 128, 30, rgb(0x2a1608))
-			g.drawTextC(dst, "Big Whoop", sx, hfFloorY-87, rgb(0xffe070), 2)
+			g.drawTextC(dst, "Big Whoap", sx, hfFloorY-87, rgb(0xffe070), 2)
 		}
 		hfChest(dst, cx, hfFloorY, ok)
 	}

@@ -174,6 +174,9 @@ func TestItalyMigrationKeepsEveryWin(t *testing.T) {
 		if ni < 0 {
 			t.Fatalf("%s is gone from the campaign", icon)
 		}
+		if icon == "station" {
+			ni = rev6CampaignN - 1 // (this test stops at rev 6, where the station is the last index; rev 8 moved it)
+		}
 		if p.Stats[fmt.Sprintf("won_%d", ni)] != 1 {
 			t.Errorf("%s (old won_%d) lost its win: won_%d = %d", icon, oldIdx, ni, p.Stats[fmt.Sprintf("won_%d", ni)])
 		}
@@ -314,8 +317,8 @@ func TestItalyTextsAndListRow(t *testing.T) {
 	g := auditGame(t)
 	for _, lang := range []string{"es", "en"} {
 		gameLang, editorLang, uiLang = lang, lang, lang
-		label := "> " + fmt.Sprintf("%d ", campaignNumber(italyIdx)) + tr("ITALIA") // its row: 14 (v1.7.0 order)
-		if want := map[string]string{"es": "ITALIA", "en": "ITALY"}[lang]; tr(label) != "> 14 "+want {
+		label := "> " + fmt.Sprintf("%d ", campaignNumber(italyIdx)) + tr("ITALIA") // its row: 15 (v1.9.205 order)
+		if want := map[string]string{"es": "ITALIA", "en": "ITALY"}[lang]; tr(label) != "> 15 "+want {
 			t.Errorf("[%s] the list row reads %q", lang, tr(label))
 		}
 		w := g.textW(label, 1.3) + 18 // the icon on the left

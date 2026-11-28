@@ -29,7 +29,7 @@ func debugAnimList() []debugAnim {
 		sceneInter2:   "Interlude: boat",
 		sceneInter15:  "Interlude: balloon",
 		sceneInter3:   "Interlude: rocket",
-		sceneEnd1:     "Ending: ¿ FINAL ?",
+		sceneEnd1:     "Ending: ENDING?",
 		sceneInvite:   "Invitation to the island",
 		sceneArrival:  "Arrival at the island",
 		sceneEnd2:     "Secret ending",

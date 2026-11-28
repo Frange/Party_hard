@@ -283,6 +283,7 @@ func TestOvalGuestsCrossTheCircuit(t *testing.T) {
 
 // with no traffic and a calm party, the whole round trip works: kerb, zebra, street, back, and he is let go.
 func TestOvalCrossingRoundTrip(t *testing.T) {
+	pinDice(t, 7) // the own dice were left to the clock: the round trip failed 1 run in ~5
 	g := playGame(t, campaignIdx("circuit"), 7)
 	ovalResetAfter(t, g)
 	g.ovalCars, g.ovalX = []*ovalCar{{lane: 3, col: 0, sp: 0, s: 100}}, ovalCrossing{}

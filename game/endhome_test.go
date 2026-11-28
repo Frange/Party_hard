@@ -154,8 +154,7 @@ func TestEndingHomeScene(t *testing.T) {
 	}
 }
 
-// v1.9.1: nobody asks for the cricket in an animation (it was annoying), and the window of the scene at home shows the
-// neighbours' party alive but on mute (it was a dark house that did not fit: the party was there before).
+// v1.9.1: nobody asks for the cricket in an animation (it was annoying), (the window of the scene at home lies dead now: see bedroom_scene_test.go).
 func TestNoCricketInAnimations(t *testing.T) {
 	files, _ := globSrc("*.go")
 	for _, base := range files {
@@ -182,29 +181,5 @@ func TestNoCricketInAnimations(t *testing.T) {
 				t.Error("an animation asked for the sound of the cricket")
 			}
 		}
-	}
-}
-
-func TestHomeWindowPartyAliveOnMute(t *testing.T) {
-	snapshotGlobals(t)
-	for _, two := range []bool{false, true} {
-		g := layerGame(t, two)
-		g.startEndingPre(true)
-		g.progress.MenuTier = tierGold // even with a finished save: nobody lies dead in this window
-		g.end.stage = endHome
-		g.end.t = 9
-		before := bodyDeadDrawn
-		dst := ebiten.NewImage(screenW, screenH)
-		g.drawHome(dst, g.end)
-		dst.Deallocate()
-		if bodyDeadDrawn != before {
-			t.Errorf("2P=%v: dead guests drawn in the window of the home scene", two)
-		}
-		if g.bedWindowParty {
-			t.Error("the party flag of the window leaks out of the scene")
-		}
-	}
-	if !strings.Contains(homeCaption(6), "fiesta") {
-		t.Errorf("the caption must say the party is on: %q", homeCaption(6))
 	}
 }

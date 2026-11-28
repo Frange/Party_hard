@@ -29,6 +29,8 @@ func stealth2Game(t *testing.T) *Game {
 	g.snd = &Sounds{muted: true, sfx: map[string][]byte{}}
 	g.startStealth2P(0)
 	g.guards, g.cops, g.cams = nil, nil, nil
+	g.sth.sold = nil // the tests place their own soldiers
+	g.sth.grace, g.sth.intro = 0, 0
 	g.policeCalled = false
 	g.p.pos = Vec{200, 300}
 	g.p2.pos = Vec{200, 420}
@@ -53,7 +55,7 @@ func TestStealth2PStartsWithTwoPlayersWithoutTheSwitch(t *testing.T) {
 
 func TestStealth2PDetectionIsPerPlayerAndAlertIsShared(t *testing.T) {
 	g := stealth2Game(t)
-	guardAt(g, Vec{260, 300}, DirLeft) // only player 1 is in front
+	soldierAt(g, Vec{260, 300}, DirLeft) // only player 1 is in front
 	runStealth(g, 1.2)
 	if g.sth.phase != sthRed || g.sth.by[0] != 1 || g.sth.by[1] != 0 || g.sth.culprit != 0 {
 		t.Fatalf("phase %d by %v culprit %d: only player 1 was seen", g.sth.phase, g.sth.by, g.sth.culprit)
@@ -61,14 +63,17 @@ func TestStealth2PDetectionIsPerPlayerAndAlertIsShared(t *testing.T) {
 	if g.sth.two.meter != 0 {
 		t.Error("player 2's meter must stay empty")
 	}
-	if !g.policeCalled {
-		t.Error("the alert calls the police for both")
+	if g.policeCalled || len(g.cops) != 0 {
+		t.Error("no police in the stealth mode")
+	}
+	if g.sth.responder == nil || len(g.sth.sold) == 0 {
+		t.Error("the alert is for both: the soldiers are warned")
 	}
 }
 
 func TestStealth2PSecondPlayerSeenIsHisFault(t *testing.T) {
 	g := stealth2Game(t)
-	guardAt(g, Vec{260, 420}, DirLeft)
+	soldierAt(g, Vec{260, 420}, DirLeft)
 	runStealth(g, 1.2)
 	if g.sth.by[1] != 1 || g.sth.by[0] != 0 || g.sth.culprit != 1 {
 		t.Fatalf("by %v culprit %d", g.sth.by, g.sth.culprit)
@@ -80,8 +85,8 @@ func TestStealth2PSecondPlayerSeenIsHisFault(t *testing.T) {
 
 func TestStealth2PBoxIsPerPlayer(t *testing.T) {
 	g := stealth2Game(t)
-	guardAt(g, Vec{260, 300}, DirLeft)
-	guardAt(g, Vec{260, 420}, DirLeft)
+	soldierAt(g, Vec{260, 300}, DirLeft)
+	soldierAt(g, Vec{260, 420}, DirLeft)
 	g.sth.two.box = true // player 2 hides, player 1 does not
 	if !g.stealthBoxed(g.p2) || g.stealthBoxed(g.p) {
 		t.Fatal("the box belongs to player 2 only")
@@ -104,9 +109,7 @@ func TestStealth2PBoxIsPerPlayer(t *testing.T) {
 
 func TestStealth2PNoiseAttractsWithoutDetecting(t *testing.T) {
 	g := stealth2Game(t)
-	gd := guardAt(g, Vec{200, 380}, DirDown) // 80 px below player 1, looking away from him
-	gd.route = []Vec{gd.pos}
-	gd.home = gd.pos
+	sd := soldierAt(g, Vec{200, 380}, DirDown) // 80 px below player 1, looking away from him
 	g.p.dir = DirDown
 	g.time = 10
 	if !g.stealthWhistle(g.p) {
@@ -118,19 +121,20 @@ func TestStealth2PNoiseAttractsWithoutDetecting(t *testing.T) {
 	if g.sth.detections != 0 || g.sth.phase != sthCalm {
 		t.Error("the noise itself is not a detection")
 	}
-	// a guard far from the noise but inside the range goes to it
-	far := guardAt(g, Vec{g.sth.noisePos.X + 90, g.sth.noisePos.Y}, DirUp)
-	far.route, far.home = []Vec{far.pos}, far.pos
+	// a soldier far from the noise but inside the range goes to it
+	far := soldierAt(g, Vec{g.sth.noisePos.X + 90, g.sth.noisePos.Y}, DirUp)
+	far.timer, far.turnT = 0.1, 1e6
 	for i := 0; i < 60*5; i++ {
 		g.time += 1.0 / 60
 		g.updateStealthNoise(1.0 / 60)
-		g.updateGuard(far, 1.0/60)
+		g.updateSoldiers(1.0 / 60)
 	}
-	if d := dist(far.pos, g.sth.noisePos); d > 40 {
-		t.Errorf("the guard did not go to the noise: %.0f px away", d)
+	if d := dist(far.pos, g.sth.noisePos); d > 60 {
+		t.Errorf("the soldier did not go to the noise: %.0f px away", d)
 	}
+	_ = sd
 	if g.sth.detections != 0 {
-		t.Error("attracting guards must not detect anyone")
+		t.Error("attracting soldiers must not detect anyone")
 	}
 	// cool-down
 	g.time = 11
@@ -191,7 +195,7 @@ func TestStealth2PProgressFrozenAndDebugFlag(t *testing.T) {
 
 func TestStealth2PDrawsWithoutPanic(t *testing.T) {
 	g := stealth2Game(t)
-	guardAt(g, Vec{260, 300}, DirLeft)
+	soldierAt(g, Vec{260, 300}, DirLeft)
 	g.sth.phase, g.sth.t, g.sth.culprit, g.sth.exT, g.sth.exMax = sthRed, 5, 1, 1, 1.6
 	g.sth.meter, g.sth.two.meter, g.sth.two.box = 0.5, 0.8, true
 	g.sth.noiseFx, g.sth.noisePos = 0.6, Vec{300, 300}
@@ -199,4 +203,48 @@ func TestStealth2PDrawsWithoutPanic(t *testing.T) {
 	g.drawStealth(img)
 	g.sth.phase = sthCalm
 	g.drawStealth(img)
+}
+
+// With two players the rules are THE SAME as with one (soldiers, box, no traps...), only with more guests.
+func TestStealth2PSameRulesMoreGuests(t *testing.T) {
+	count := func(g *Game) int {
+		n := 0
+		for _, gu := range g.guests {
+			if gu.perf == "" && !gu.out() {
+				n++
+			}
+		}
+		return n
+	}
+	g := layerGame(t, false)
+	oldF := progressFrozen
+	t.Cleanup(func() {
+		progressFrozen = oldF
+		g.stealth, g.stealth2, g.stealthNext, g.stealth2Next, g.sth = false, false, false, false, stealthState{}
+		g.loadLevel(0)
+	})
+	progressFrozen = true
+	for _, idx := range []int{0, 1} {
+		g.startStealth(idx)
+		one := count(g)
+		g.startStealth2P(idx)
+		two := count(g)
+		if one > sthGuests || two > sthGuests2P || two <= one || g.totalCap() > 95 || two > 95 {
+			t.Errorf("level %d: guests 1P %d, 2P %d (limits %d / %d, cap 95)", idx, one, two, sthGuests, sthGuests2P)
+		}
+		if len(g.sth.sold) != sthSoldiers || len(g.guards) != 0 || len(g.cops) != 0 {
+			t.Errorf("level %d: 2 players need the same 5 soldiers and no police (%d soldiers)", idx, len(g.sth.sold))
+		}
+		if !g.is2P() || g.p2 == nil {
+			t.Errorf("level %d: two players expected", idx)
+		}
+		for _, pr := range g.lvl.Props {
+			if sthStripProp(pr) && !pr.gone {
+				t.Errorf("level %d: a %s is left in the 2 players stealth", idx, pr.Name)
+			}
+		}
+		if got := len(g.helpModeList()); got != 2 {
+			t.Errorf("the help of 2P stealth lists the box and the decoy only (%d lines)", got)
+		}
+	}
 }

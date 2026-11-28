@@ -249,7 +249,7 @@ func (g *Game) bedDecorBack(dst *ebiten.Image, tier int, t float64, two bool, sh
 	pb := (pa + 1 + int(bedHash(bedSeed(), 2, tier)%(picCount-1))) % picCount
 	g.drawPicture(dst, pa, decPosterL, 27, 35, t, 0)
 	g.drawPicture(dst, pb, decPosterR, 27, 35, t, 1)
-	if !two { // the radiator under the left wall
+	if !two && !g.debugAvail() { // the radiator under the left wall; not with the DEBUG row: the ten rows put JUGADORES right over it
 		g.drawRadiator(dst, tier, t)
 	}
 	g.drawShelfUnit(dst, tier, t)

@@ -17,8 +17,8 @@ func plvKeys(t *testing.T) []string {
 			keys = append(keys, k)
 		}
 	}
-	if len(keys) != 25 { // (v1.7.0: the PARQUE DE ATRACCIONES left)
-		t.Fatalf("%d visible parties, want 25", len(keys))
+	if len(keys) != 29 { // (v1.7.0: the PARQUE DE ATRACCIONES left)
+		t.Fatalf("%d visible parties, want 29", len(keys))
 	}
 	return keys
 }

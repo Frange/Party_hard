@@ -12,19 +12,19 @@ import (
 // the space station the last one, the secret island after it. No party changes its index (its save key).
 var wantCampaignOrder = []struct{ icon, title string }{
 	{"house", ""}, {"boat", "CRUCERO NOCTURNO"}, {"ranch", barcelonaTitle}, {"stadium", "ESTADIO"},
-	{"circuit", "CIRCUITO DE NASHCAR"}, {"beach", "MIAMI BEACH"}, {"guadalajara", guadalajaraTitle},
+	{"hunted", huntedTitle}, {"circuit", "CIRCUITO DE NASHCAR"}, {"beach", "MIAMI BEACH"}, {"guadalajara", guadalajaraTitle},
 	{"bull", "PLAZA DE TOROS"}, {"neon", bankTitle}, {"casino", vegasTitle}, {"snow", "ESTACIÓN DE ESQUÍ"},
 	{"alcala", alcalaTitle}, {"highway", "AUTOPISTA"}, {"italy", "ITALIA"}, {"skate", "SKATE PARK"},
 	{"hockey", "PISTA DE HOCKEY"}, {"eiffel", parisTitle}, {"train", "ESTACIÓN DE TREN"}, {"cake", oktoberTitle},
-	{"roof", ""}, {"pirate", "BARCO PIRATA"}, {"grave", "CEMENTERIO"}, {"disco70", "DISCO SETENTERA"},
+	{"wally", wallyTitle}, {"roof", ""}, {"maze", mazeTitle}, {"pirate", "BARCO PIRATA"}, {"royale", royaleTitle}, {"grave", "CEMENTERIO"}, {"disco70", "DISCO SETENTERA"},
 	{"festival", comisariaTitle}, {"station", "ESTACIÓN ESPACIAL"},
 }
 
 func TestCampaignOrderExact(t *testing.T) {
 	_ = layerGame(t, false)
 	slots := campaignSlots()
-	if len(slots) != 25 || campaignShown() != 25 || len(wantCampaignOrder) != 25 {
-		t.Fatalf("%d rows (shown %d), want 25", len(slots), campaignShown())
+	if len(slots) != 29 || campaignShown() != 29 || len(wantCampaignOrder) != 29 {
+		t.Fatalf("%d rows (shown %d), want 29", len(slots), campaignShown())
 	}
 	for s, w := range wantCampaignOrder {
 		i := campaignAtSlot(s)
@@ -50,6 +50,9 @@ func TestCampaignOrderExact(t *testing.T) {
 	}
 	// the indices (save keys: won_N, cNN_icon, the numbered mp3, -level N) of rev 6 did not move
 	for i, ic := range rev6Icons {
+		if i >= mazeIdx { // (rev 8: the LABERINTONTO took index 27, the station is 28 now: its won_N moved with migrateRev8)
+			continue
+		}
 		if campaignLevels[i].icon != ic {
 			t.Errorf("index %d is %s, it was %s (a save key moved)", i, campaignLevels[i].icon, ic)
 		}
@@ -57,12 +60,19 @@ func TestCampaignOrderExact(t *testing.T) {
 			t.Errorf("editor key of %d: %q", i, campaignKey(i))
 		}
 	}
-	if len(campaignOrder) != len(rev7Order) {
+	// the list of rev 7 is the current one without the LABERINTONTO (rev 8 inserted it: migrateRev8)
+	var without []string
+	for _, ic := range campaignOrder {
+		if !isBonusIcon(ic) {
+			without = append(without, ic)
+		}
+	}
+	if len(without) != len(rev7Order) {
 		t.Fatal("campaignOrder and rev7Order differ")
 	}
-	for k := range campaignOrder {
-		if campaignOrder[k] != rev7Order[k] {
-			t.Fatalf("campaignOrder[%d] %s, rev7Order %s: a new order needs its own migration step", k, campaignOrder[k], rev7Order[k])
+	for k := range without {
+		if without[k] != rev7Order[k] {
+			t.Fatalf("campaignOrder[%d] %s, rev7Order %s: a new order needs its own migration step", k, without[k], rev7Order[k])
 		}
 	}
 }
@@ -145,13 +155,18 @@ func TestMigrateRev7NewOrder(t *testing.T) {
 			t.Fatalf("%s: does not load", c.name)
 		}
 		before := cloneProgress(p)
-		migrateProgress(&p)
+		migrateProgressTo(&p, 7) // this test is the rev-7 step (rev 8 has its own: maze_test.go)
 		if p.CampaignRev != 7 || p.Unlocked != c.unlocked {
 			t.Errorf("%s: rev %d unlocked %d, want 7 and %d", c.name, p.CampaignRev, p.Unlocked, c.unlocked)
 		}
-		g := &Game{progress: p}
-		for _, ic := range c.open {
-			if !g.partyReached(campaignIdx(ic)) {
+		for _, ic := range c.open { // (the list of this step is rev7Order, without the LABERINTONTO)
+			row := -1
+			for s, x := range rev7Order {
+				if x == ic {
+					row = s
+				}
+			}
+			if row < 0 || row >= p.Unlocked {
 				t.Errorf("%s: %s is closed", c.name, ic)
 			}
 		}
@@ -166,7 +181,7 @@ func TestMigrateRev7NewOrder(t *testing.T) {
 			}
 		}
 		again := cloneProgress(p)
-		migrateProgress(&again)
+		migrateProgressTo(&again, 7)
 		if again.Unlocked != p.Unlocked {
 			t.Errorf("%s: not idempotent", c.name)
 		}

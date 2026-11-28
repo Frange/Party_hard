@@ -3,22 +3,23 @@ package game
 import (
 	"math"
 	"strings"
+	"time"
 
 	"github.com/hajimehoshi/ebiten/v2"
 )
 
 // ---------------------------------------------------------------------------
-// Murrey's talk (v1.9.1, redesigned: the 110 % proposal). When the save reaches 100 % COMPLETED (Progress.DebugPrize = 1,
-// debugprize.go; the player is told in the party and goes back to the menu) the main menu shows Murrey, the talking skull of
-// the endings (fin_murray.go), with speech bubbles (ENTER / click for the next one): he congratulates, proposes the 110 % (one
-// more party, not of this world, whose prize is the secret mode DEBUG; he does NOT say the code yet) and asks with ACEPTAR /
-// CANCELAR. ACEPTAR saves Progress.HellUnlocked and starts the blood transition (menu_blood.go) that ends in the fall and
-// EL INFIERNO; CANCELAR (or ESC at any moment) closes it. DebugPrize = 2 from the moment he starts; from then on a small ICON
-// of Murrey stays in the main menu (1 or 2 players): before the hell is won it repeats the proposal (no code); after it
-// (Progress.HellDone) it says the secret code and asks whether to repeat the hell.
-// The FIRST time the player is back in the menu after winning the hell (Progress.HellTold false) he comes out by himself, comments
-// the new throne, says the secret code (the DEBUG row, konamiStep, only works from then on) and offers the hell again.
-// EL INFIERNO is listed in the party selector only after it was won (Progress.HellDone, hell_draw.go).
+// Murrey's talk (v1.9.1). The OFFER only comes with EVERYTHING at 100 % (the gold menu: every party, every trophy that counts -the
+// optional 2-player ones do not-, characters, VIPs, killers, cops, the whole shop) AND the secret island won (murreyReady,
+// debugprize.go; Progress.DebugPrize = 1, the player is told in the party and goes back to the menu). The main menu then shows
+// Murrey, the talking skull of the endings (fin_murray.go), in the bottom right corner of the room (nothing of the menu is covered)
+// with speech bubbles (ENTER / click for the next one): the owner's dialogue of 9 bubbles, then the question with ACEPTAR / CANCELAR.
+// ACEPTAR saves Progress.HellUnlocked and starts the blood transition (menu_blood.go) that ends in the fall and EL INFIERNO; CANCELAR
+// (or ESC at any moment) closes it. DebugPrize = 2 from the moment he starts; from then on his ICON stays fixed in the main menu
+// (1 or 2 players), chatting by himself with varied quips (murreyChat); clicking it shows the code card (title MODO DEBUG, the arrows,
+// a short phrase) and asks "¿Volver al Infierno?". The card of the code is also shown, in full, at the end of EL INFIERNO (hell_end.go,
+// hesCode) the first time: that turns DEBUG on for the session and sets Progress.HellTold; the fallback talk of the menu (murTold)
+// only comes when that card was skipped with ESC. EL INFIERNO is listed in the party selector only after it was won (Progress.HellDone).
 // ---------------------------------------------------------------------------
 
 const (
@@ -69,44 +70,65 @@ type murrayOffer struct {
 
 // What he says (ES -> EN), <= 48 runes each.
 var (
-	// the proposal of the 110 % (every bubble is one short sentence; "Big Whoop" stays as it is in both languages)
+	// the offer (v1.9.1, the owner's exact dialogue; the last bubble is the question). "One Pice" / "Big Whoap": names of other
+	// works, one letter changed (the naming policy)
 	murrayProposal = [][2]string{
-		{"¡Enhorabuena! Has completado el 100 % del juego.", "Congrats! You completed 100 % of the game."},
-		{"Acabaste con todas las fiestas del planeta...", "You ended every party on this planet..."},
-		{"Pero ¿qué te parece el 110 %?", "But how about 110 %?"},
-		{"Hay una fiesta más, pero no es de este mundo.", "There is one more party, not of this world."},
-		{"Complétala y te daré el secreto mejor guardado.", "Beat it and I'll give you the best-kept secret."},
-		{"Y no, no es el \"Big Whoop\".", "And no, not the \"Big Whoop\"."},
-		{"Es el modo DIOS... o bueno, aquí le dicen DEBUG.", "It's GOD mode... or well, here it's called DEBUG."},
-		{"Cosas de programadores, ya sabes.", "Programmer stuff, you know."},
+		{"Tengo algo que decirte", "I have something to tell you"},
+		{"Primero, enhorabuena trozo de carne con patas", "First of all, congratulations, you chunk of meat with legs"},
+		{"Has completado el 100% del juego", "You have completed 100% of the game"},
+		{"Acabaste con todas las fiestas de este mísero planeta", "You ended all the parties of this miserable planet"},
+		{"Pero... ¿ qué te parecería ir a una fiesta que no es de este mundo ?", "But... how would you like to go to a party that is not of this world ?"},
+		{"Complétala y te daré el secreto mejor guardado", "Complete it and I will give you the best kept secret"},
+		{"Unos lo llaman el One Pice, otros el Big Whoap...", "Some call it the One Pice, others the Big Whoap..."},
+		{"Por aquí lo llaman el modo Dios o Debug", "Around here it is called God mode or Debug"},
+		{"Cosas de programadores, ya sabes...", "Programmer stuff, you know..."},
 	}
-	// the first time back in the menu after the hell
+	// the first time back in the menu after the hell, when the code screen of the end was skipped with ESC
 	murrayTold = [][2]string{
 		{"¡Menudo trono! El Infierno tiene nuevo jefe.", "What a throne! Hell has a new boss."},
 		{"Prometido es prometido: toma el secreto.", "A promise is a promise: take the secret."},
 	}
-	murrayCodeLead = [2]string{"Psst... el truco del menú principal:", "Psst... the main menu trick:"}
-	murrayCodeTail = [2]string{"DEBUG activo hasta cerrar el juego.", "DEBUG on until the game closes."}
-	murrayAskLine  = [2]string{"Una última fiesta, solo para valientes. ¿Vienes?", "One last party, for the brave only. Coming?"}
+	// the code card (the end of hell and the icon of the menu): title, the phrase of the end of hell, the shorter one of the menu
+	murreyDebugTitle = [2]string{"MODO DEBUG", "DEBUG MODE"}
+	murreyCodeFull   = [2]string{"Pulsa el código sólo en el menú principal para activarlo cuando quieras", "Enter the code only in the main menu to turn it on whenever you like"}
+	murreyCodeShort  = [2]string{"Pulsa el código en el menú principal", "Enter the code in the main menu"}
+	murrayAskLine    = [2]string{"Una fiesta sólo para valientes ¿ Vienes ?", "A party only for the brave. Coming ?"}
 	// 2 players (v1.9.1): the last party fits ONE brave soul (player 1): the question says so, and the answer too.
 	murrayAskLine2 = [2]string{"Última fiesta: un solo valiente (J1). ¿Vienes?", "Last party: one brave soul only (P1). Coming?"}
 	// the question once the hell was won: to do it again
-	murrayAgain  = [2]string{"¿Otra vuelta por el Infierno? ¿Te apuntas?", "Another round in Hell? Coming?"}
+	murrayAgain  = [2]string{"¿Volver al Infierno?", "Back to Hell?"}
 	murrayAgain2 = [2]string{"Infierno otra vez: solo J1 baja. ¿Vienes?", "Hell again: only P1 goes down. Coming?"}
 	murrayCheer2 = [2]string{"¡Solo uno! J1 baja solo, J2 te espera...", "Just one! P1 goes down alone, P2 waits..."}
 	// murrayCheer: his answer to ACEPTAR.
 	murrayCheer = [2]string{"¡Esa es la actitud! Agárrate fuerte...", "That's the spirit! Hold on tight..."}
-	// the icon of the menu: the text next to him (2 lines)
+	// the icon of the menu: the first text next to him (2 lines); then he chats (murreyChat)
 	murrayIconText = [2]string{"Tengo algo que decirte", "I have something to tell you"}
 	// the closing hint under the dialogue (a line of the screen, not of the bubble)
 	murrayHint = [2]string{"ENTER: seguir · ESC: cerrar", "ENTER: next · ESC: close"}
+	// what the fixed Murrey of the menu says by himself, one at a time (<= 36 runes: 2 lines of his bubble)
+	murreyChat = [][2]string{
+		{"Tengo algo que decirte", "I have something to tell you"},
+		{"¿Aburrido? Yo tengo un Infierno.", "Bored? I have a Hell."},
+		{"Hoy la fiesta la monto yo.", "Tonight I throw the party."},
+		{"El DEBUG: cosas de programadores.", "DEBUG: programmer stuff."},
+		{"Un cráneo que habla. Lo normal.", "A talking skull. Perfectly normal."},
+		{"Púlsame. Si te atreves.", "Click me. If you dare."},
+		{"Demonios con conga. Te lo dije.", "Demons doing a conga. Told you."},
+		{"Aquí abajo se cena a las 666.", "Down here dinner is at 666."},
+		{"Tranquilo, no muerdo. Mucho.", "Relax, I don't bite. Much."},
+		{"¿Recuerdas el código de flechas?", "Remember the arrow code?"},
+		{"Soy el único que no pierde la cabeza.", "I'm the only one who keeps his head."},
+		{"He visto cosas. Sobre todo fiestas.", "I've seen things. Mostly parties."},
+		{"¿Otra vuelta por mi casa?", "Another round at my place?"},
+		{"Ese trono te sentaba bien.", "That throne suited you."},
+	}
 )
 
 // murrayAllLines: every bubble text (for the tests of length and translation).
 func murrayAllLines() [][2]string {
 	out := append([][2]string{}, murrayProposal...)
 	out = append(out, murrayTold...)
-	return append(out, murrayCodeLead, murrayCodeTail, murrayAskLine, murrayAskLine2, murrayAgain, murrayAgain2, murrayCheer, murrayCheer2)
+	return append(out, murreyDebugTitle, murreyCodeFull, murreyCodeShort, murrayAskLine, murrayAskLine2, murrayAgain, murrayAgain2, murrayCheer, murrayCheer2)
 }
 
 var murrayButtons = [][2]string{{"ACEPTAR", "ACCEPT"}, {"CANCELAR", "CANCEL"}}
@@ -117,7 +139,7 @@ func init() {
 			langDataEN[p[0]] = p[1]
 		}
 	}
-	for _, p := range append(murrayAllLines(), [][2]string{murrayIconText, murrayHint,
+	for _, p := range append(append(murrayAllLines(), murreyChat...), [][2]string{murrayIconText, murrayHint, {"ENTER: continuar", "ENTER: continue"},
 		{"¡100 % COMPLETADO!", "100 % COMPLETED!"}, {"Vuelve al menú: alguien te espera...", "Back to the menu: someone is waiting..."},
 		{"Vuelve al menú", "Back to the menu"}}...) {
 		add(p)
@@ -156,7 +178,7 @@ func murrayPagesFor(kind int) []murrayPage {
 				p = append(p, murrayPage{pgSay, l[0]})
 			}
 		}
-		p = append(p, murrayPage{pgCode, murrayCodeLead[0]})
+		p = append(p, murrayPage{pgCode, murreyCodeShort[0]})
 		ask = murrayAgain[0]
 		if twoPlayerMode {
 			ask = murrayAgain2[0]
@@ -175,7 +197,7 @@ func (g *Game) murrayAutoOK() bool {
 	if g.progress.HellDone {
 		return !g.progress.HellTold
 	}
-	return g.progress.DebugPrize == debugPrizePending && g.menuTier() == tierGold
+	return g.progress.DebugPrize == debugPrizePending && g.murreyReady()
 }
 
 // murrayIconShown: is the icon of Murrey in the main menu (1 or 2 players)? Once he has spoken (DebugPrize seen), and in the real
@@ -216,6 +238,7 @@ func (g *Game) startMurray(forced, first bool) {
 	}
 	if kind == murTold && !g.progress.HellTold {
 		g.progress.HellTold, changed = true, true
+		g.konamiOn = true // the code was shown here (the end of hell was skipped): DEBUG is on, as after the card of the end
 	}
 	if changed {
 		saveProgress(g.progress)
@@ -237,6 +260,7 @@ func (g *Game) murrayClose() {
 
 // updateMurray runs the talk and the blood transition; true when they own this frame (the menu is frozen).
 func (g *Game) updateMurray() bool {
+	g.murfxMenuTick(1.0 / 60) // the clock of the last time played (murfx_chat.go)
 	if g.updateBlood() {
 		return true
 	}
@@ -305,6 +329,7 @@ func (g *Game) updateMurray() bool {
 		}
 		return true
 	}
+	g.murreyChatTick(1.0 / 60)
 	if !g.murrayAutoOK() {
 		m.wait = 0
 		return false
@@ -344,7 +369,7 @@ const (
 // 2 players (v1.9.1): the beds fill the right side down to y~455, so the icon goes on the floor under them: a smaller skull
 // (scale 1) facing a bubble on its right, in the strip between the list (x<250) and the version lines (x>650), y 470-524.
 const (
-	murrayIcon2BubX, murrayIcon2BubY, murrayIcon2BubW, murrayIcon2BubH = 332.0, 470.0, 216.0, 52.0
+	murrayIcon2BubX, murrayIcon2BubY, murrayIcon2BubW, murrayIcon2BubH = 332.0, 468.0, 240.0, 54.0
 	murrayIcon2FootX, murrayIcon2FootY                                 = 300.0, 522.0
 	murrayIcon2Scale                                                   = 1.0
 )
@@ -402,8 +427,8 @@ func (g *Game) updateMurrayIcon(rows int, kon bool, onPlayers bool) bool {
 			if actLeft.just() {
 				g.mainSel = clampI(g.mainSel, 0, rows-1)
 			}
-		case actDown.just():
-			m.iconSel, g.mainSel = false, 0
+		case actDown.just(): // the cycle goes on to the Ko-fi icon (kofi.go)
+			m.iconSel, g.mainSel, g.kofi.sel = false, 0, true
 		}
 		return true
 	}
@@ -447,6 +472,9 @@ func (g *Game) drawMurrayIcon(dst *ebiten.Image) {
 		op.GeoM.Translate(math.Round(l.footX-fr.ox*sc), math.Round(l.footY-fr.oy*sc+bob))
 	}
 	dst.DrawImage(fr.img, op)
+	if murfxBudSpeaking(g.time) { // one bubble at a time: the budgie is talking now (murfx_budgie.go)
+		return
+	}
 	ink, paper := rgb(0x0a0a0c), rgb(0xf6f2e6)
 	frame := ink
 	if sel && !talk {
@@ -473,36 +501,60 @@ func (g *Game) drawMurrayIcon(dst *ebiten.Image) {
 			fillRect(dst, x0, by+bh+r, wd, 1, paper)
 		}
 	}
-	for i, t := range g.wrapLines(tr(murrayIconText[0]), bw-20, 2) {
-		g.drawInkText(dst, t, bx+10, by+8+float64(i)*18, ink, 1.3)
+	// the lines are centred in the box by their ink (one line of a box made for two sat on its top edge): same paper above and below
+	lines := g.wrapLines(g.murreyChatText(), bw-20, 2)
+	inkH := float64(len(lines)-1)*18 + fontInkRows
+	y0 := math.Round(by+(bh-inkH)/2) - fontInkTop
+	for i, t := range lines {
+		g.drawInkText(dst, t, bx+10, y0+float64(i)*18, ink, 1.3)
 	}
 }
 
-// Geometry (960x540): Murrey bottom left, his bubble to the right (the typing of the endings), the buttons under both.
+// Geometry (960x540). v1.9.1: nothing of the talk covers the menu: the list of rows (x < 430), the title and the logo stay free. Murrey
+// stands in the bottom right corner of the room (16 px from the edges, over the rug and the wall), his bubble hangs over him with its
+// bottom at murrayBubBottom, and the buttons and the hint sit to his right, all in the free right part (x >= 470).
 const (
-	murrayFootX, murrayFootY = 150.0, 330.0
-	murrayBubX, murrayBubY   = 235.0, 108.0
-	murrayBtnW, murrayBtnH   = 220.0, 44.0
-	murrayBtnY               = 384.0
+	murrayFootX, murrayFootY = 520.0, 524.0
+	murrayScale              = 3.0
+	murrayBubX               = 470.0
+	murrayBubBottom          = 372.0 // the bottom of the paper of every bubble
+	murrayBtnW, murrayBtnH   = 152.0, 44.0
+	murrayBtnY               = 404.0
 	murrayBtnGap             = 24.0
-	murrayCodeW              = 470.0 // the code bubble's text area
-	murrayCodeH              = 120.0
-	murrayHintY              = 496.0
+	murrayBtnX0              = 596.0
+	murrayCodeW              = 440.0 // the code bubble's text area
+	murrayCodeH              = 156.0
+	murrayHintY              = 468.0
+	murrayHintRight          = 928.0 // the hint is right aligned here
 )
 
 func murrayBtnRect(i int) (x, y, w, h float64) {
-	x0 := 480 - murrayBtnW - murrayBtnGap/2
-	return x0 + float64(i)*(murrayBtnW+murrayBtnGap), murrayBtnY, murrayBtnW, murrayBtnH
+	return murrayBtnX0 + float64(i)*(murrayBtnW+murrayBtnGap), murrayBtnY, murrayBtnW, murrayBtnH
 }
 
 // murrayBubble: the bubble's rectangle (without its 2 px ink border) for text of width w and n lines. Pure.
 func murrayBubble(w float64, n int) (bx, by, bw, bh float64) {
-	return murrayBubX, murrayBubY, math.Ceil(w) + 2*finBubPad, float64(n-1)*finBubLH + 2*finBubPad + 24
+	bh = float64(n-1)*finBubLH + 2*finBubPad + 24
+	return murrayBubX, murrayBubBottom - bh, math.Ceil(w) + 2*finBubPad, bh
 }
 
-// murrayCodeBubble: the bubble of the secret code (a lead line, the arrows, a closing line). Pure.
+// murrayCodeBubble: the bubble of the secret code (the title, the arrows, the phrase). Pure.
 func murrayCodeBubble() (bx, by, bw, bh float64) {
-	return murrayBubX, murrayBubY, murrayCodeW + 2*finBubPad, murrayCodeH
+	return murrayBubX, murrayBubBottom - murrayCodeH, murrayCodeW + 2*finBubPad, murrayCodeH
+}
+
+// the end of hell has a black screen of its own: Murrey on the left, the card in the middle (nothing under it to cover)
+const (
+	murreyStageFootX, murreyStageFootY = 150.0, 330.0
+	murreyStageBubX, murreyStageBubY   = 235.0, 108.0
+	murreyStageScale                   = 4.0
+	murreyStageCodeW                   = 560.0 // the text area of the card of the end of hell (the long phrase fits 2 lines)
+)
+
+// murrayHintDraw: the closing hint of the dialogue, right aligned in the free part of the room.
+func (g *Game) murrayHintDraw(dst *ebiten.Image, s string) {
+	t := tr(s)
+	g.drawText(dst, t, murrayHintRight-g.textW(t, 1), murrayHintY, rgb(0xb8b0d0), 1)
 }
 
 // drawMurrayBubble: the paper, the ink border and the tail towards his head (as the secret card of the endings).
@@ -540,31 +592,33 @@ func (g *Game) drawMurray(dst *ebiten.Image) {
 	if m.phase == murrayTalk {
 		pg = m.pages[m.page]
 	}
-	lines := g.finBubbleLines(pg.line)
-	if pg.kind == pgCode {
-		lines = []string{tr(pg.line)}
+	if pg.kind == pgCode { // the code card: Murrey, the title, the arrows and the phrase (the same as the end of hell)
+		g.drawMurreyCodeCard(dst, m.t, pg.line, false)
+		if m.phase == murrayTalk && m.t >= murrayGuard && g.murrayPageDone() && int(g.time*2)%2 == 0 {
+			bx, by, bw, bh := murrayCodeBubble()
+			_ = bx
+			g.drawText(dst, "▶", bx+bw-finBubPad-8, by+bh-14, rgb(0xd07010), 1.3)
+		}
+		g.murrayHintDraw(dst, murrayHint[0])
+		return
 	}
+	lines := g.finBubbleLines(pg.line)
 	vis, open := finTypeAt(m.t, strings.Join(lines, " "))
 	fr := finMurrayFrame(imgs[0], 0)
 	if open && len(imgs) >= 3 {
 		fr = finMurrayFrame(imgs[2], 2)
 	}
-	const sc = 4.0
+	const sc = murrayScale
 	op := &ebiten.DrawImageOptions{}
-	op.GeoM.Scale(-sc, sc) // the sprite faces left: mirrored he faces the bubble's side and the buttons
-	op.GeoM.Translate(math.Round(murrayFootX+fr.ox*sc), math.Round(murrayFootY-fr.oy*sc))
+	op.GeoM.Scale(sc, sc) // the sprite faces left: towards the menu
+	op.GeoM.Translate(math.Round(murrayFootX-fr.ox*sc), math.Round(murrayFootY-fr.oy*sc))
 	dst.DrawImage(fr.img, op)
 	ink := rgb(0x0a0a0c)
-	var bx, by, bw, bh float64
-	if pg.kind == pgCode {
-		bx, by, bw, bh = murrayCodeBubble()
-	} else {
-		w := 0.0
-		for _, l := range lines { // the bubble has its final size from the first letter
-			w = math.Max(w, g.textW(l, finBubScale))
-		}
-		bx, by, bw, bh = murrayBubble(w, len(lines))
+	w := 0.0
+	for _, l := range lines { // the bubble has its final size from the first letter
+		w = math.Max(w, g.textW(l, finBubScale))
 	}
+	bx, by, bw, bh := murrayBubble(w, len(lines))
 	drawMurrayBubble(dst, bx, by, bw, bh)
 	rest := vis
 	for i, l := range lines {
@@ -576,21 +630,11 @@ func (g *Game) drawMurray(dst *ebiten.Image) {
 		}
 		g.drawInkText(dst, string(rs[:n]), bx+finBubPad, by+finBubPad-4+float64(i)*finBubLH, ink, finBubScale)
 	}
-	if pg.kind == pgCode && g.murrayPageDone() { // the arrows and the closing line come when the lead has been said
-		n := len(konamiSeq)
-		step := float64(2*prizeArrowSize) + prizeArrowGap
-		for i, a := range konamiSeq {
-			dir := map[Action]int{actUp: 0, actDown: 1, actLeft: 2, actRight: 3}[a]
-			cx := bx + bw/2 + (float64(i)-float64(n-1)/2)*step
-			drawArrowDir(dst, cx, by+murrayCodeArrowY, prizeArrowSize, dir, rgb(0xd07010))
-		}
-		g.drawInkText(dst, tr(murrayCodeTail[0]), bx+finBubPad, by+murrayCodeTailY, ink, finBubScale)
-	}
 	if m.phase == murrayTalk && m.t >= murrayGuard && g.murrayPageDone() && pg.kind != pgAsk && int(g.time*2)%2 == 0 {
 		g.drawText(dst, "▶", bx+bw-finBubPad-8, by+bh-14, rgb(0xd07010), 1.3) // there is more: ENTER
 	}
 	if m.phase == murrayTalk {
-		g.drawTextC(dst, murrayHint[0], 480, murrayHintY, rgb(0xb8b0d0), 1)
+		g.murrayHintDraw(dst, murrayHint[0])
 	}
 	if !g.murrayAsking() {
 		return
@@ -616,8 +660,141 @@ func (g *Game) drawMurray(dst *ebiten.Image) {
 	}
 }
 
-// the y of the arrows' middle and of the closing line inside the code bubble (from its top)
+// inside the code card (from the top of its bubble): the title, the middle of the arrows and the first line of the phrase
 const (
-	murrayCodeArrowY = 56.0
-	murrayCodeTailY  = 76.0
+	murrayCodeTitleY = 10.0
+	murrayCodeArrowY = 62.0
+	murrayCodeTextY  = 92.0
 )
+
+// drawMurreyCodeCard: Murrey (as in his talk: left, mirrored) and his bubble with the secret code: "MODO DEBUG" on top, the arrows of
+// the code (konamiSeq, the same sequence konamiStep accepts) and the phrase typed under them. t: seconds since it opened.
+func (g *Game) drawMurreyCodeCard(dst *ebiten.Image, t float64, phrase string, stage bool) {
+	if g.as == nil {
+		return
+	}
+	imgs := g.as.props["murray"]
+	if len(imgs) == 0 {
+		return
+	}
+	cw := murrayCodeW
+	if stage {
+		cw = murreyStageCodeW
+	}
+	lines := g.murreyCodeLines(phrase, cw)
+	vis, open := finTypeAt(t, strings.Join(lines, " "))
+	fr := finMurrayFrame(imgs[0], 0)
+	if open && len(imgs) >= 3 {
+		fr = finMurrayFrame(imgs[2], 2)
+	}
+	sc := murrayScale
+	op := &ebiten.DrawImageOptions{}
+	bx, by, bw, bh := murrayCodeBubble()
+	if stage { // the black screen of the end of hell: Murrey bottom left, mirrored (he faces the card)
+		sc = murreyStageScale
+		bx, by, bw = murreyStageBubX, murreyStageBubY, cw+2*finBubPad
+		op.GeoM.Scale(-sc, sc)
+		op.GeoM.Translate(math.Round(murreyStageFootX+fr.ox*sc), math.Round(murreyStageFootY-fr.oy*sc))
+	} else {
+		op.GeoM.Scale(sc, sc)
+		op.GeoM.Translate(math.Round(murrayFootX-fr.ox*sc), math.Round(murrayFootY-fr.oy*sc))
+	}
+	dst.DrawImage(fr.img, op)
+	ink := rgb(0x0a0a0c)
+	drawMurrayBubble(dst, bx, by, bw, bh)
+	g.drawInkText(dst, tr(murreyDebugTitle[0]), bx+math.Round((bw-g.textW(tr(murreyDebugTitle[0]), 2.6))/2), by+murrayCodeTitleY, rgb(0xb04800), 2.6)
+	n := len(konamiSeq)
+	step := float64(2*prizeArrowSize) + prizeArrowGap
+	for i, a := range konamiSeq {
+		dir := map[Action]int{actUp: 0, actDown: 1, actLeft: 2, actRight: 3}[a]
+		cx := bx + bw/2 + (float64(i)-float64(n-1)/2)*step
+		drawArrowDir(dst, cx, by+murrayCodeArrowY, prizeArrowSize, dir, rgb(0xd07010))
+	}
+	rest := vis
+	for i, l := range lines {
+		rs := []rune(l)
+		k := minI(rest, len(rs))
+		rest -= k + 1
+		if k <= 0 {
+			break
+		}
+		g.drawInkText(dst, string(rs[:k]), bx+finBubPad, by+murrayCodeTextY+float64(i)*finBubLH, ink, finBubScale)
+	}
+}
+
+// murrayCodeTyped: the seconds a code card needs to type its phrase (and a little more).
+func (g *Game) murrayCodeTyped(phrase string, stage bool) float64 {
+	cw := murrayCodeW
+	if stage {
+		cw = murreyStageCodeW
+	}
+	lines := g.murreyCodeLines(phrase, cw)
+	return finTypeLen(strings.Join(lines, " ")) + 0.2
+}
+
+// ---- what the fixed Murrey of the menu says -------------------------------------------------------------------
+
+const murreyChatEvery = 7.0 // seconds each quip stays in his bubble
+
+// murreyChatSt: the quip in his bubble and its clock (only in memory).
+type murreyChatSt struct {
+	i    int
+	t    float64
+	seed uint32
+	// area C (murfx_chat.go): a line of the progress instead of the quip i, the clock of the last time played, the goodbye
+	cur      [2]string
+	has      bool
+	lastKind string
+	prev     int64
+	stamped  bool
+	stampT   float64
+	greeted  bool
+	forced   bool // debug: PH_MURFX_CHAT already applied
+	bye      bool
+	byeT     float64
+}
+
+// murreyChatNow: the pair (ES, EN) he says now.
+func (g *Game) murreyChatNow() [2]string {
+	if g.murChat.has {
+		return g.murChat.cur
+	}
+	if len(murreyChat) == 0 {
+		return murrayIconText
+	}
+	return murreyChat[clampI(g.murChat.i, 0, len(murreyChat)-1)]
+}
+
+// murreyChatTick: every murreyChatEvery seconds (while the icon is on) he says another one, never the same twice in a row.
+func (g *Game) murreyChatTick(dt float64) {
+	c := &g.murChat
+	if !g.murrayIconShown() || g.murray.phase != murrayIdle || len(murreyChat) < 2 || c.bye {
+		return
+	}
+	if !c.greeted { // coming back after a day or more: he greets you first (murfx_chat.go)
+		c.greeted = true
+		if g.murfxGreet() {
+			c.t = 0
+			return
+		}
+	}
+	if c.t += dt; c.t < murreyChatEvery {
+		return
+	}
+	c.t = 0
+	if c.seed == 0 {
+		c.seed = uint32(time.Now().UnixNano()) | 1
+	}
+	c.seed = c.seed*1664525 + 1013904223
+	n := int(c.seed>>16) % (len(murreyChat) - 1)
+	if n >= c.i {
+		n++ // skip the one he just said
+	}
+	c.i = n
+	g.murfxPickChat() // now and then a line that depends on your progress or a hint (murfx_chat.go)
+}
+
+// murreyCodeLines: the phrase of the code card in the lines of its bubble (the letters of finBubScale, at most 3 lines).
+func (g *Game) murreyCodeLines(phrase string, w float64) []string {
+	return wrapBubble(tr(phrase), w, func(s string) float64 { return g.textW(s, finBubScale) }, 3)
+}

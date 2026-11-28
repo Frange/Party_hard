@@ -5,7 +5,7 @@ package game
 // (musicians, footballers, historical figures...) or of a character/brand of an existing work carries
 // ONE letter changed, added or removed, so it is still recognisable but never the exact name
 // ("Clara Croft", "Buttman", "Zonic", "Lionel Mesi"...). Proper names are NEVER translated: the same
-// in Spanish and English (common words around them, "Cazafantasmos" or "· cantante", still are).
+// in Spanish and English (common words around them, "Ghostbusterz" or "· cantante", still are).
 // The slugs (folders, progress keys, album keys) do NOT change: players have saved games.
 // Tests: ipnames_test.go (TestProperNamesNotTranslated, TestNoOriginalIPNamesVisible).
 // ---------------------------------------------------------------------------
@@ -210,5 +210,10 @@ const (
 func keepProperNames() {
 	for _, n := range properNames() {
 		langDataEN[n] = n
+	}
+	for _, f := range funnyNames { // "Elsa Pato" is a name, not a duck
+		if _, ok := langDataEN[f.name]; !ok {
+			langDataEN[f.name] = f.name
+		}
 	}
 }

@@ -22,8 +22,8 @@ func TestGuadalajaraFourteenthOfTheList(t *testing.T) {
 	if campaignLevels[campaignAtSlot(5)].icon != "beach" || campaignLevels[campaignAtSlot(7)].icon != "bull" {
 		t.Error("rows 6 and 8 must be MIAMI BEACH and the PLAZA DE TOROS")
 	}
-	if len(campaignLevels) != 28 || campaignN != 28 || campaignShown() != 25 {
-		t.Fatalf("%d parties, %d built, %d shown: want 28 / 28 / 25", len(campaignLevels), campaignN, campaignShown())
+	if len(campaignLevels) != 32 || campaignN != 32 || campaignShown() != 29 {
+		t.Fatalf("%d parties, %d built, %d shown: want 32 / 32 / 29", len(campaignLevels), campaignN, campaignShown())
 	}
 	slots := campaignSlots()
 	if campaignLevels[slots[len(slots)-1]].icon != "station" || campaignLevels[slots[len(slots)-2]].icon != "festival" {
@@ -35,7 +35,7 @@ func TestGuadalajaraFourteenthOfTheList(t *testing.T) {
 		}
 	}
 	if italyIdx != campaignIdx("italy") || pirateIdx != campaignIdx("pirate") || alcalaIdx != campaignIdx("alcala") ||
-		campaignIdx("disco") != 10 || campaignIdx("cinema") != 14 || campaignIdx("station") != 27 {
+		campaignIdx("disco") != 10 || campaignIdx("cinema") != 14 || campaignIdx("station") != 31 {
 		t.Errorf("italyIdx %d / pirateIdx %d do not follow the layout", italyIdx, pirateIdx)
 	}
 	d := levelDefs[gi]
@@ -432,7 +432,7 @@ func TestGuadalajaraOldOverrideKeys(t *testing.T) {
 		t.Errorf("the parties before GUADALAJARA keep their key: %q %q", campaignKey(cine), campaignKeyRev3(cine))
 	}
 	st := campaignIdx("station")
-	if campaignKey(st) != "c28_station" || campaignKeyRev5(st) != "c27_station" || campaignKeyRev3(st) != "c26_station" ||
+	if campaignKey(st) != "c32_station" || campaignKeyRev5(st) != "c27_station" || campaignKeyRev3(st) != "c26_station" ||
 		campaignKeyRev2(st) != "c25_station" || campaignKeyRev1(st) != "c24_station" {
 		t.Errorf("the station keys: %q %q %q %q %q", campaignKey(st), campaignKeyRev5(st), campaignKeyRev3(st),
 			campaignKeyRev2(st), campaignKeyRev1(st))

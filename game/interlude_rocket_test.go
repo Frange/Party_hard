@@ -49,7 +49,7 @@ func TestRocketInterludeIsListed(t *testing.T) {
 	}
 	// the memories are the last five parties of the campaign, all of them beaten before the interlude
 	pl := interludePlaces(interRocket)
-	if len(pl) != 5 || pl[0] != campaignIdx("roof") || pl[4] != campaignIdx("festival") { // (v1.7.0: rows 20-24)
+	if len(pl) != 5 || pl[0] != campaignIdx(mazeIcon) || pl[4] != campaignIdx("festival") { // (v1.9.3: rows 21-25)
 		t.Errorf("memories: %v", pl)
 	}
 }

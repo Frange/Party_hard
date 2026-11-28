@@ -19,25 +19,21 @@ func (g *Game) isHell() bool { return g.levelIdx == hellLevelIndex }
 
 // noRandomExtras: the two secret parties (the island and hell) take none of the random extras of a party.
 func (g *Game) noRandomExtras() bool {
-	return g.levelIdx == specialJurassic || g.levelIdx == hellLevelIndex
+	return g.levelIdx == specialJurassic || g.levelIdx == hellLevelIndex || g.mazeOn() || g.royaleLevelNow() || g.bonusOn() // (the maze is its own trouble: maze_play.go)
 }
 
 // startHell starts the party of hell by the normal way (called by the blood transition of the menu, by the party list
 // and by the DEBUG screen).
 //
-// v1.9.1: hell is for ONE brave soul. Started from the 2-player menu it is played by player 1 alone: the switch goes to 1
-// player in memory only (never saved) and comes back when the main menu shows again (restoreHellPlayers).
+// v1.9.1: hell is played by one player or by two (hell_2p.go: Satan and Satanasa) as the switch of the main menu says.
 func (g *Game) startHell() {
-	if twoPlayerMode {
-		g.hellFromTwo, twoPlayerMode = true, false
-	}
 	g.startLevel(hellLevelIndex)
 }
 
-// restoreHellPlayers: back in the main menu after a hell played from the 2-player menu: the switch is 2 again (nothing was saved).
+// restoreHellPlayers: back in the main menu after the hell the DEBUG row started with 2 players: the switch is 1 again (nothing was saved).
 func (g *Game) restoreHellPlayers() {
-	if g.hellFromTwo {
-		g.hellFromTwo, twoPlayerMode = false, true
+	if g.hellFromTwo { // the DEBUG row "Ir al INFIERNO con 2 jugadores" switched them on for this party only
+		g.hellFromTwo, twoPlayerMode = false, false
 		refreshPlayerDevices()
 	}
 }
@@ -52,6 +48,11 @@ func (g *Game) finishHellToMenu() {
 		return
 	}
 	g.mode = ModeMenu
+	if g.murreyJustTold { // the code was shown at the end of hell: DEBUG is on (hell_end.go hellCodeGiven)
+		g.murreyJustTold = false
+		g.mainSel = 0 // the DEBUG row is the first
+		g.menuMsg, g.menuMsgT = "MODO DEBUG DESBLOQUEADO", 3
+	}
 }
 
 // isHellDef: is this the definition of hell? Its scenery brings its own objects, so buildLevel adds none of the usual

@@ -114,6 +114,9 @@ func (g *Game) updateElevators(dt float64) {
 }
 
 func (g *Game) addGuestAt(pos Vec) {
+	if g.bossArena { // the fight of a DJ boss: nobody new comes (boss_arena.go)
+		return
+	}
 	if g.guestRoom() < 1 {
 		return // the party is full
 	}

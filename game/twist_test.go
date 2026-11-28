@@ -225,6 +225,14 @@ func TestTwistSway(t *testing.T) {
 		victim := g.guests[0]
 		victim.dead = true
 		g.bodies = append(g.bodies, &Body{pos: l.NearestFree(s.area.Center()), cs: victim.cs})
+		// deterministic: the random crowd of some loads has nobody idle on the deck (all walking/performing), so nothing
+		// would slide (flaky ~4%). Put a few free guests on the deck, idle, as the test means to.
+		for k, gu := range g.guests {
+			if k >= 1 && k < 4 {
+				gu.dead, gu.perf, gu.keep, gu.py, gu.path, gu.state = false, "", false, nil, nil, gIdle
+				gu.pos = l.NearestFree(Vec{s.area.Center().X + float64(k-2)*50, s.area.Center().Y})
+			}
+		}
 		maxCam := 0.0
 		was := map[*Guest]Vec{}
 		for _, gu := range g.guests {

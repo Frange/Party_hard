@@ -19,11 +19,29 @@ func prizeGame(t *testing.T) *Game {
 	g.dbg, g.mainSel = debugState{}, 0
 	g.allFx = allTrophiesFx{}
 	g.murray, g.blood, g.toasts, g.done100T = murrayOffer{}, bloodFx{}, nil, 0 // the shared game keeps what the last test left
+	// points of a party an earlier test left on the shared game: the menu banks them (bankPoints) into the progress, adding the stats
+	// "earned" and "best" (TestBossDebugPageListsTheTable: "the progress changed", seed 777)
+	g.points = 0
+	// v1.9.202: g.bossBack (a boss fight launched from DEBUG > JEFES) left true on the shared game by an earlier test made the first
+	// Update of the next one jump to ModeDebug (bossDebugReturn), freezing Murrey: TestBloodDemoEndsAndReturnsToDebug failed with
+	// -shuffle 1795686704690910000. Clean at start and at the end.
+	g.bossBack = false
+	t.Cleanup(func() { g.bossBack = false })
+	// v1.9.1 (area C, C10): a window left open by an earlier test (the trophy list, the help, the pause, the goal detail) makes
+	// Update return before the menu runs: Murrey "did not come" with -shuffle. The menu starts clean in every test.
+	oPause, oPauseNow, oGoal := g.pause, pauseNow, goalDet.open
+	g.trophyOv, g.helpOv, g.pause, pauseNow, goalDet.open, g.iconMode = false, false, pauseState{}, false, false, false
+	t.Cleanup(func() { g.trophyOv, g.helpOv, g.pause, pauseNow, goalDet.open = false, false, oPause, oPauseNow, oGoal })
 	t.Cleanup(func() {
 		g.konamiOn, g.konami, g.progress.MenuTier = false, 0, 0
 		g.murray, g.blood, g.toasts, g.done100T = murrayOffer{}, bloodFx{}, nil, 0 // Murrey's focus and talk must not leak into the next test (shared game)
 		g.progress.DebugPrize, g.progress.HellDone, g.progress.HellUnlocked, g.progress.HellTold = 0, false, false, false
 	})
+	if g.progress.Stats == nil {
+		g.progress.Stats = map[string]int{}
+	}
+	g.progress.Stats["won_island"] = 1 // the offer needs the secret island won too (debugprize.go murreyReady)
+	t.Cleanup(func() { delete(g.progress.Stats, "won_island") })
 	g.mode = ModeMenu
 	return g
 }
@@ -52,7 +70,7 @@ func pressSeq(t *testing.T, g *Game, seq []Action) {
 	}
 }
 
-// The secret code opens the DEBUG row only on a save that WON EL INFIERNO (v1.9.1 redesign; before it opened it on any save); a wrong key
+// The secret code opens the DEBUG row on any save (v1.9.1 final: the HellDone rule was revoked); a wrong key
 // resets it; nothing is saved.
 func TestKonamiOpensDebugOnEmptySave(t *testing.T) {
 	g := prizeGame(t)
@@ -87,26 +105,31 @@ func TestKonamiOpensDebugOnEmptySave(t *testing.T) {
 	}
 }
 
-// Without HellDone and without debug.flag the code does nothing: no row, no flag, no message (the negative case of the
-// rule in konamiStep).
-func TestKonamiDoesNotOpenDebugWithoutHellDone(t *testing.T) {
+// On a brand new save (empty progress, no debug.flag, no flag) the code opens DEBUG; another sequence does not; nothing is saved.
+func TestKonamiOpensDebugWithEmptyProgress(t *testing.T) {
 	g := prizeGame(t)
 	debugFlagForce = -1 // no debug.flag
 	t.Cleanup(func() { debugFlagForce = 0 })
-	g.progress = Progress{Stats: map[string]int{"played": 1}, Trophies: map[string]bool{}}
+	g.progress = Progress{}
 	g.mode = ModeMenu
 	g.debugMenu = false
-	pressSeq(t, g, konamiSeq)
+	pressSeq(t, g, []Action{actUp, actUp, actDown, actDown, actLeft, actLeft, actRight, actRight, actDown, actDown}) // not the code
 	if hasDebugRow(g) || g.konamiOn {
-		t.Fatal("the Konami code opened DEBUG on a save that has not beaten EL INFIERNO")
+		t.Fatal("another sequence opened DEBUG")
 	}
-	if g.menuMsgT > 0 && g.menuMsg == "MODO DEBUG DESBLOQUEADO" {
-		t.Error("the unlock message showed up")
-	}
-	g.progress.HellDone = true // the same sequence now works: the test would not be vacuous
 	pressSeq(t, g, konamiSeq)
-	if !hasDebugRow(g) {
-		t.Fatal("the code must open DEBUG once EL INFIERNO is beaten")
+	if !hasDebugRow(g) || !g.konamiOn {
+		t.Fatalf("the Konami code must open DEBUG on an empty save (row=%v on=%v)", hasDebugRow(g), g.konamiOn)
+	}
+	if g.progress.HellDone || g.progress.DebugPrize != 0 {
+		t.Error("the code must not touch the progress")
+	}
+	for tier := tierBronze; tier <= tierGold; tier++ { // every menu theme/mode
+		g.konamiOn, g.konami, g.progress.MenuTier = false, 0, tier
+		pressSeq(t, g, konamiSeq)
+		if !g.konamiOn || !hasDebugRow(g) {
+			t.Errorf("the code does not work in the menu tier %d", tier)
+		}
 	}
 }
 
@@ -222,9 +245,29 @@ func TestDebugPrizeTextFits(t *testing.T) {
 	_, _, bw, _ := murrayCodeBubble()
 	for _, lang := range []string{"es", "en"} {
 		uiLang = lang
-		for _, s := range []string{murrayCodeLead[0], murrayCodeTail[0]} {
-			if w := g.textW(tr(s), finBubScale); w > bw-2*finBubPad {
-				t.Errorf("[%s] %q is %.0f px wide for a bubble of %.0f", lang, s, w, bw)
+		for _, s := range []string{murreyDebugTitle[0], murreyCodeFull[0], murreyCodeShort[0]} {
+			sc := finBubScale
+			if s == murreyDebugTitle[0] {
+				sc = 2.6
+			}
+			lines := g.murreyCodeLines(s, murreyStageCodeW)
+			if s != murreyCodeFull[0] {
+				lines = g.murreyCodeLines(s, murrayCodeW)
+			}
+			if s == murreyDebugTitle[0] {
+				lines = []string{tr(s)}
+			}
+			if len(lines) > 2 {
+				t.Errorf("[%s] %q needs %d lines", lang, s, len(lines))
+			}
+			for _, l := range lines {
+				lim := bw - 2*finBubPad
+				if s == murreyCodeFull[0] {
+					lim = murreyStageCodeW
+				}
+				if w := g.textW(l, sc); w > lim {
+					t.Errorf("[%s] %q is %.0f px wide for a bubble of %.0f", lang, l, w, bw)
+				}
 			}
 			if strings.Contains(strings.ToLower(tr(s)), "konami") {
 				t.Errorf("[%s] %q names the code", lang, s)
@@ -287,18 +330,18 @@ func TestDebugPrizeArrowsFit(t *testing.T) {
 	if bx+bw/2-half < bx+12 || bx+bw/2+half > bx+bw-12 {
 		t.Errorf("arrows span %.0f px in a bubble of %.0f", 2*half, bw)
 	}
-	leadBottom := finBubPad - 4 + 28 // the cell of the lead line: its ink ends ~28 px under the cell top
-	if murrayCodeArrowY-prizeArrowSize-2 < leadBottom+4 {
-		t.Error("arrows too close to the lead line")
+	titleBottom := murrayCodeTitleY + 20 // the title (scale 2.6): its ink ends ~20 px under its top
+	if murrayCodeArrowY-prizeArrowSize-2 < titleBottom+12 {
+		t.Error("arrows too close to the title")
 	}
-	if murrayCodeTailY+8 < murrayCodeArrowY+prizeArrowSize+4 {
-		t.Error("arrows too close to the closing line")
+	if murrayCodeTextY < murrayCodeArrowY+prizeArrowSize+12 {
+		t.Error("arrows too close to the phrase")
 	}
-	if murrayCodeTailY+32 > bh-4 { // the cell of the closing line (32 px) ends inside the paper
-		t.Errorf("the closing line leaves the bubble: %v of %v", murrayCodeTailY+32, bh)
+	if murrayCodeTextY+28+32 > bh-4 { // two lines of the phrase (the cell of the last one is 32 px) end inside the paper
+		t.Errorf("the phrase leaves the bubble: %v of %v", murrayCodeTextY+60, bh)
 	}
-	if by+bh+finBubTail > murrayHintY-12 {
-		t.Error("the bubble is too close to the hint line")
+	if by+bh+finBubTail > murrayBtnY-12 || by < 16 {
+		t.Error("the bubble is too close to the buttons or the top")
 	}
 }
 

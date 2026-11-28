@@ -93,6 +93,7 @@ type bubReq struct {
 	up       float64
 	shift    float64 // moved up to avoid overlaps (output)
 	loud     bool    // shouted through a megaphone: yellow box, bold text (pe_megaphone.go)
+	pad      float64 // blank rows over the first line of text (the box is taller by menuBubbleExtraH): the bubbles of the bedroom (menu2p.go)
 	raw      bool    // a line in the language of the place (locallang.go): drawn without tr
 }
 

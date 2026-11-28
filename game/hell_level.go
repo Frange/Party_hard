@@ -20,6 +20,8 @@ var (
 	hellDais    = Rect{336, 70, 288, 82}  // the platform of the throne
 	hellThrone  = Rect{444, 82, 72, 36}   // the throne itself (solid); Satan sits in front of it
 	hellSeat    = Vec{480, 124}           // the feet of Satan on his throne
+	hellSeat2   = Vec{532, 124}           // the feet of Satanasa on the pink throne (only with two players)
+	hellThrone2 = Rect{496, 82, 72, 36}   // the pink throne (solid, only with two players)
 	hellRiverA  = Rect{16, 252, 296, 40}  // lava, left
 	hellRiverB  = Rect{664, 308, 280, 40} // lava, right
 	hellPool    = Rect{40, 436, 118, 60}  // the lava pool, bottom left
@@ -53,9 +55,37 @@ func hellShape(x, y, g float64) bool {
 	return x >= hellFloor.X-g && x <= hellFloor.X+hellFloor.W+g && y >= hellFloor.Y-g && y <= hellFloor.Y+hellFloor.H+g
 }
 
-var hellBGCache *ebiten.Image
+var hellBGCache, hellBG2Cache *ebiten.Image
+
+// hellSeatRed: the feet of Satan: the centre of the room alone, 52 px left of it with two players (the pair of thrones is then
+// centred on x=480: red at 428, pink at 532). hellThroneRed is his throne solid.
+func hellSeatRed() Vec {
+	if hellTwo() {
+		return Vec{hellSeat.X - hellTwinShift, hellSeat.Y}
+	}
+	return hellSeat
+}
+
+func hellThroneRed() Rect {
+	r := hellThrone
+	if hellTwo() {
+		r.X -= hellTwinShift
+	}
+	return r
+}
+
+const hellTwinShift = 52.0 // each throne of the pair stands this far from the middle of the room
+
+// hellTwo: is this hell for two players? Then it has two thrones: the red one (Satan) and a pink one (Satanasa), hell_2p.go.
+func hellTwo() bool { return dbgTwoPlayers || twoPlayerMode }
 
 func hellBG() *ebiten.Image {
+	if hellTwo() {
+		if hellBG2Cache == nil {
+			hellBG2Cache = paintHellN(true).img()
+		}
+		return hellBG2Cache
+	}
 	if hellBGCache == nil {
 		hellBGCache = paintHell().img()
 	}
@@ -76,7 +106,10 @@ func hellLevel() *LevelDef {
 	for _, r := range hellLava() {
 		d.Walls = append(d.Walls, Wall{r, WallVoid})
 	}
-	d.Walls = append(d.Walls, Wall{hellThrone, WallVoid})
+	d.Walls = append(d.Walls, Wall{hellThroneRed(), WallVoid})
+	if hellTwo() {
+		d.Walls = append(d.Walls, Wall{hellThrone2, WallVoid})
+	}
 	for _, c := range hellCages {
 		d.Walls = append(d.Walls, Wall{c, WallVoid})
 	}
@@ -102,7 +135,15 @@ func hellLevel() *LevelDef {
 
 func hmix(a, b color.RGBA, t float64) color.RGBA { return mixc(a, b, math.Max(0, math.Min(1, t))) }
 
-func paintHell() *pixBuf {
+func paintHell() *pixBuf { return paintHellN(false) }
+
+// hellPaintTwo: paintHellN is painting the hell of two players (hellBusy keeps the decor off the second throne too).
+var hellPaintTwo bool
+
+// paintHellN: the painted hell; two = with the pink throne beside the red one.
+func paintHellN(two bool) *pixBuf {
+	hellPaintTwo = two
+	defer func() { hellPaintTwo = false }()
 	b := newPix(screenW, screenH)
 	// ---- the ground and the walls
 	for y := 0; y < screenH; y++ {
@@ -137,7 +178,14 @@ func paintHell() *pixBuf {
 	for _, t := range hellTorches {
 		hellTorch(b, int(t.X), int(t.Y))
 	}
-	hellThronePaint(b)
+	if two {
+		hellThronePaint(b, int(hellSeat.X-hellTwinShift))
+	} else {
+		hellThronePaint(b, int(hellSeat.X))
+	}
+	if two {
+		hellThronePaintPink(b, int(hellSeat2.X))
+	}
 	// bones and skulls scattered on the open ground
 	for i := 0; i < 46; i++ {
 		x, y := 30+rng.Float64()*900, 160+rng.Float64()*350
@@ -208,7 +256,7 @@ func hellBusy(x, y, m float64) bool {
 			return true
 		}
 	}
-	if hellDais.Grow(m).Has(x, y) || hellThrone.Grow(m).Has(x, y) {
+	if hellDais.Grow(m).Has(x, y) || (hellThrone.Grow(m).Has(x, y) && !hellPaintTwo) || (hellPaintTwo && (hellThrone2.Grow(m).Has(x, y) || (Rect{hellThrone.X - hellTwinShift, hellThrone.Y, hellThrone.W, hellThrone.H}).Grow(m).Has(x, y))) {
 		return true
 	}
 	if math.Hypot(x-hellPentC.X, y-hellPentC.Y) < hellPentR+m {
@@ -505,8 +553,7 @@ func hellTorch(b *pixBuf, x, y int) {
 }
 
 // hellThronePaint: the big black-and-gold chair on the dais.
-func hellThronePaint(b *pixBuf) {
-	cx := 480
+func hellThronePaint(b *pixBuf, cx int) {
 	dark, darkL, gold, goldD := rgb(0x1a0e14), rgb(0x34202a), rgb(0xd0a02c), rgb(0x8a6218)
 	// the back: a tall slab with a pointed top
 	b.tri(float64(cx-34), 60, float64(cx+34), 60, float64(cx), 34, dark)
