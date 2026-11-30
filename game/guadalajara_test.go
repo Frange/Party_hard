@@ -16,11 +16,17 @@ func TestGuadalajaraFourteenthOfTheList(t *testing.T) {
 	if gi != guadalajaraIdx || guadalajaraIdx != 15 || campaignLevels[gi-1].icon != "cinema" || campaignLevels[gi+1].icon != "circuit" {
 		t.Fatalf("GUADALAJARA at %d (guadalajaraIdx %d): it must come right after the CINE, before the CIRCUITO", gi, guadalajaraIdx)
 	}
-	if campaignSlotOf(gi) != 6 || campaignNumber(gi) != 7 || campaignAtSlot(6) != gi { // (v1.7.0 order: row 7)
-		t.Fatalf("GUADALAJARA is row %d of the list, want 7", campaignSlotOf(gi)+1)
+	row := -1 // its row comes from campaignOrder (v1.9.205: TODOS CONTRA TI moved in before it)
+	for i, ic := range campaignOrder {
+		if ic == "guadalajara" {
+			row = i
+		}
 	}
-	if campaignLevels[campaignAtSlot(5)].icon != "beach" || campaignLevels[campaignAtSlot(7)].icon != "bull" {
-		t.Error("rows 6 and 8 must be MIAMI BEACH and the PLAZA DE TOROS")
+	if row < 1 || campaignSlotOf(gi) != row || campaignNumber(gi) != row+1 || campaignAtSlot(row) != gi {
+		t.Fatalf("GUADALAJARA is row %d of the list, want %d", campaignSlotOf(gi)+1, row+1)
+	}
+	if campaignLevels[campaignAtSlot(row-1)].icon != "beach" || campaignLevels[campaignAtSlot(row+1)].icon != "bull" {
+		t.Error("the rows around GUADALAJARA must be MIAMI BEACH and the PLAZA DE TOROS")
 	}
 	if len(campaignLevels) != 32 || campaignN != 32 || campaignShown() != 29 {
 		t.Fatalf("%d parties, %d built, %d shown: want 32 / 32 / 29", len(campaignLevels), campaignN, campaignShown())

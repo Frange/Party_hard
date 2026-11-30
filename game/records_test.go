@@ -151,6 +151,8 @@ func TestRecordOldSaveAndModes(t *testing.T) {
 func TestRecordSelectorCard(t *testing.T) {
 	g := recGame(t)
 	snapshotLang(t)
+	snapshotGlobals(t)
+	debugSnap = nil // a DEBUG session an earlier test left open lists the island row (jpListed), which has no record line
 	prev, prevSel, prevMode := twoPlayerMode, g.menuSel, g.mode
 	t.Cleanup(func() { twoPlayerMode, g.menuSel, g.mode = prev, prevSel, prevMode })
 	g.mode = ModeLevelSelect

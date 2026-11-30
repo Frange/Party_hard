@@ -66,7 +66,7 @@ func clLevels(g *Game) []int {
 	in := peEligible(g, "cleaners")
 	var out []int
 	for k, i := range in {
-		if k%4 == 0 {
+		if k%4 == 0 && !isBonusIcon(campaignLevels[i].icon) { // (the bonus screens - maze, odd-one-out, Battle Royal, hunted - have no mess for a crew)
 			out = append(out, i)
 		}
 	}

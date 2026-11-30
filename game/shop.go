@@ -349,6 +349,24 @@ func (g *Game) shopPos() int {
 	return 0
 }
 
+// shopFollow: puts the cursor on the item with this id in the current list (after a purchase it moves to the owned
+// section) and scrolls so that it stays on view.
+func (g *Game) shopFollow(id string) {
+	items := g.shopItems()
+	for i, it := range items {
+		if it.id == id {
+			g.shopSel = i
+			if g.shopSel < g.shopScroll {
+				g.shopScroll = g.shopSel
+			}
+			if g.shopSel >= g.shopScroll+shopRows {
+				g.shopScroll = g.shopSel - shopRows + 1
+			}
+			return
+		}
+	}
+}
+
 func (g *Game) shopOwns(it shopItem) bool {
 	if it.price == 0 {
 		return true
@@ -382,6 +400,7 @@ func (g *Game) shopActivate() {
 		g.snd.Play("win")
 		saveProgress(g.progress)
 		g.applyShop()
+		g.shopFollow(it.id) // the cursor goes down with the bought item (OWNED section)
 		return
 	}
 	if it.slot == "" && g.shopTab == shopChars {

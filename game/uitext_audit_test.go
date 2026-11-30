@@ -97,6 +97,15 @@ func auditGame(t *testing.T) *Game {
 		loadLanguages()
 		auditG = newGame(true)
 	})
+	// immunity switches (god mode, power-up immunity, the DEBUG one): many tests turn them on to keep the players alive
+	// and never turn them off, and in a shuffled run the next test found die() / lose() doing nothing (the clock
+	// never stopped, the taunt never came, the boss fight never restarted). Whoever asks for the shared game starts
+	// with them off and leaves them off.
+	complCache.parts = nil
+	if g := auditG; g != nil {
+		g.god, g.powerImmune, g.dbg.immune = false, false, false
+		t.Cleanup(func() { g.god, g.powerImmune, g.dbg.immune = false, false, false })
+	}
 	// a test that runs g.Update in a party (TestPadPauseStartOpensOClosesXPicks) moves the frame counter g.tick (and
 	// loads the mp3 library of the machine, syncRealMusic): the parties of later tests (updatePlay does not move the
 	// counter) then ran their per-N-frames work on other frames and TestPevPogoStartsMidParty failed only in the full
@@ -286,6 +295,7 @@ func firstFrames(b []byte) string {
 // ---- the screens ------------------------------------------------------------------------------
 
 func auditReset(g *Game) {
+	complCache.parts = nil // the completion block redraws from a cache of 30 frames: what an earlier test left in it is not this menu
 	// killers a test planted by hand (Slasher{state: slHunt} without charset, suspect_test.go...) stay in the shared game and
 	// the world draw of a menu screen would crash on them (drawSlasher, cs nil) depending on the -shuffle order
 	g.slasher, g.slot2.s = nil, nil

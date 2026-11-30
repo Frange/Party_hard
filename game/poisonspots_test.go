@@ -66,6 +66,9 @@ func TestTwoPoisonSpotsPerParty(t *testing.T) {
 	}
 	for _, n := range names {
 		l := lv[n]
+		if l.Def.Icon == royaleIcon { // (the Battle Royal is a fight arena: nobody drinks, no poison spots)
+			continue
+		}
 		ps := l.poisonProps()
 		if len(ps) != poisonSpotsN {
 			t.Errorf("%s: %d places to poison, want %d", n, len(ps), poisonSpotsN)
@@ -190,6 +193,9 @@ func TestTwoPoisonSpotsWithVIP(t *testing.T) {
 	for i, d := range builtinLevels() {
 		l := vipBuildWith(d, "king")
 		if l.vip == nil {
+			continue
+		}
+		if d.Icon == royaleIcon { // (see TestTwoPoisonSpotsPerParty)
 			continue
 		}
 		withZone++

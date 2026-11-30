@@ -1,6 +1,18 @@
 # Registro de cambios de Party Rock!
 ---
 
+## [v1.9.206] - 2026-11-29 - medio
+
+### EL INFIERNO: avisos de ataque en AMARILLO (agente H)
+- Los avisos de los ataques de Satán y Satanasa (garra, embestida, abanico de fuego, lluvia de bolas, látigo, imps y golpes de los invitados) iban en rojo sobre un suelo rojizo y apenas se veían. Ahora son **amarillo** de alto contraste: relleno amarillo que sube con el aviso, borde amarillo con sombra oscura debajo y destello amarillo-blanco que parpadea más rápido al acercarse el golpe. El impacto sigue siendo fuego rojo/naranja, distinto del aviso. Se dibujan por debajo de los personajes.
+- Mismos tiempos de aviso, recuperación y daño: la dificultad no cambia. Constantes de color y alfas en `hell_warn.go`; tests `hell_warn_test.go` (amarillo, contraste por luminancia contra el suelo del Infierno, alfas crecientes, tiempos intactos, sin rojo de aviso en el código).
+
+### Arreglos (agente F)
+- **TODOS CONTRA TI, atasco real con 2 jugadores**: el "colocador" de invitados (`guestsettle.go`) solo conocía a los cazadores del laberinto; en esta fiesta devolvía al centro de su celda a un cazador que rozaba la esquina de un muro, borrándole el camino, y volvía a chocar con la misma esquina para siempre. Ahora ningún cazador de ninguna persecución (laberinto o TODOS CONTRA TI) es recolocado mientras persigue (`chaseBusy`). Antes fallaba 4-5 de cada 15 pasadas del test, ahora 0 de 30.
+- **BATTLE ROYAL**: el contador "QUEDAN n" y el marcador de rondas del duelo ya no tapan el título mientras este se ve: van debajo del título con 16 px de margen (1 y 2 jugadores); pasado el título vuelven a su sitio.
+- **Globos de diálogo**: ahora guardan 16 px de margen con los bordes izquierdo y derecho de la pantalla (antes 2 px: el bocadillo de la gallina nacía pegado al borde).
+- **Tienda**: al comprar un objeto, el cursor lo sigue hasta su nueva posición en CONSEGUIDOS (antes se quedaba en la misma fila).
+
 ## [v1.9.205] - 2026-11-27 - medio
 
 ### Sangre ambiental (agente B2, rehecha)

@@ -105,7 +105,16 @@ func (g *Game) royaleCounter(dst *ebiten.Image) {
 	t := fmt.Sprintf(tr("QUEDAN %d"), s.alive)
 	sc := pxScale(2)
 	w, h := g.bubbleFor(t, sc, 8, 4, true)
-	x, y := math.Round(screenW/2-w/2), 16.0
+	x, y := math.Round(screenW/2-w/2), g.royaleTopY(16)
 	fillRect(dst, x, y, w, h, rgba(0x08060f, 190))
 	g.textInBox(dst, t, x, y, w, h, rgb(0xf0d85a), sc, true)
+}
+
+// royaleTopY: the top of a box that sits at the top centre. While the big name of the party is up (titleT) the box goes
+// UNDER the title and its small line with 16 px of margin (v1.9.206: "QUEDAN 600" covered the title); otherwise at minY.
+func (g *Game) royaleTopY(minY float64) float64 {
+	if g.titleT > 0 {
+		return math.Max(minY, math.Round(g.levelTitleBottom()+16))
+	}
+	return minY
 }

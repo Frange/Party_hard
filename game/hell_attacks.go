@@ -7,7 +7,7 @@ import (
 )
 
 // ---------------------------------------------------------------------------
-// The four attacks of Satan (v1.9.1). Every one has its wind-up with a red mark on the floor (so the player can see where
+// The four attacks of Satan (v1.9.1). Every one has its wind-up with a yellow mark on the floor (so the player can see where
 // it will land and walk out of it) and a recovery in which he is helpless (the player's window to hit him):
 //   claw   (atkClaw)   : the blow of always, close by: a red ring where the claw will fall.
 //   charge (atkCharge) : he bows his head and dashes in a straight line (a red lane shows the way, fixed at the start).
@@ -270,7 +270,7 @@ func (g *Game) hellDropsUpdate(dt float64) {
 	h.drops = keep
 }
 
-// ---- drawing: the red marks on the floor ---------------------------------------------------------------
+// ---- drawing: the yellow marks on the floor ---------------------------------------------------------------
 
 // drawHellTelegraph: the mark of the attack that is winding up.
 func (g *Game) drawHellTelegraph(dst *ebiten.Image) {
@@ -294,22 +294,29 @@ func (g *Game) drawHellTelegraph(dst *ebiten.Image) {
 
 func (g *Game) drawHellLane(dst *ebiten.Image, k float64) {
 	h := g.hell
-	a := uint8(70 + 130*k)
-	col := alphaCol(rgb(0xff2810), a)
-	fill := alphaCol(rgb(0xff4a18), uint8(30+50*k))
 	n := dist(h.pos, h.lock)
-	px, py := -h.aim.Y, h.aim.X // perpendicular
-	for s := 6.0; s <= n; s += 3 {
-		cx, cy := h.pos.X+h.aim.X*s, h.pos.Y+h.aim.Y*s
+	g.hellWarnLane(dst, h.pos, h.aim, n, hellChargeLane, 0.7, 6, k, h.sbT)
+}
+
+// hellWarnLane: a yellow lane from at along u (unit), n long and 2*half wide: base fill, the part that has filled so far,
+// and the two edges (dashed, with the dark shade under them); the end line closes it.
+func (g *Game) hellWarnLane(dst *ebiten.Image, at, u Vec, n, half, yk, s0, k, t float64) {
+	px, py := -u.Y, u.X // perpendicular
+	edge := hellWarnEdgeCol(t, k)
+	for s := s0; s <= n; s += 3 {
+		cx, cy := at.X+u.X*s, at.Y+u.Y*s
+		fa := hellWarnFillA(0) * 4 / 5
 		if s <= n*k+6 {
-			for w := -hellChargeLane; w <= hellChargeLane; w += 4 {
-				fillRect(dst, math.Round(g.wx(cx+px*w)), math.Round(g.wy(cy+py*w*0.7)), 2, 1, fill)
-			}
+			fa = hellWarnFillA(k)
+		}
+		x0, y0 := math.Round(g.wx(cx-px*half)), math.Round(g.wy(cy-py*half*yk))
+		x1, y1 := math.Round(g.wx(cx+px*half)), math.Round(g.wy(cy+py*half*yk))
+		for w := 0.0; w <= 1.001; w += 0.125 {
+			fillRect(dst, math.Round(x0+(x1-x0)*w), math.Round(y0+(y1-y0)*w), 3, 3, alphaCol(hellWarnFill, fa))
 		}
 		if int(s/6)%2 == 0 {
-			for _, sg := range []float64{-1, 1} {
-				fillRect(dst, math.Round(g.wx(cx+px*hellChargeLane*sg)), math.Round(g.wy(cy+py*hellChargeLane*sg*0.7)), 2, 2, col)
-			}
+			hellWarnDot(dst, x0, y0, edge)
+			hellWarnDot(dst, x1, y1, edge)
 		}
 	}
 }
@@ -317,18 +324,26 @@ func (g *Game) drawHellLane(dst *ebiten.Image, k float64) {
 func (g *Game) drawHellCone(dst *ebiten.Image, k float64) {
 	h := g.hell
 	a0 := math.Atan2(h.aim.Y, h.aim.X)
-	col := alphaCol(rgb(0xff2810), uint8(80+130*k))
-	fill := alphaCol(rgb(0xff4a18), uint8(30+50*k))
+	edge := hellWarnEdgeCol(h.sbT, k)
 	for r := 6.0; r <= hellFanR; r += 3 {
-		for da := -hellFanHalf; da <= hellFanHalf; da += 0.09 {
-			x, y := h.pos.X+math.Cos(a0+da)*r, h.pos.Y+math.Sin(a0+da)*r*0.8
-			if r <= hellFanR*k+6 {
-				fillRect(dst, math.Round(g.wx(x)), math.Round(g.wy(y)), 2, 1, fill)
-			}
-			if (da <= -hellFanHalf+0.09 || da >= hellFanHalf-0.09) || r >= hellFanR-3 {
-				fillRect(dst, math.Round(g.wx(x)), math.Round(g.wy(y)), 2, 2, col)
-			}
+		fa := hellWarnFillA(0) * 4 / 5
+		if r <= hellFanR*k+6 {
+			fa = hellWarnFillA(k)
 		}
+		for da := -hellFanHalf; da <= hellFanHalf; da += 0.06 {
+			x, y := h.pos.X+math.Cos(a0+da)*r, h.pos.Y+math.Sin(a0+da)*r*0.8
+			fillRect(dst, math.Round(g.wx(x)), math.Round(g.wy(y)), 3, 3, alphaCol(hellWarnFill, fa))
+		}
+	}
+	for r := 6.0; r <= hellFanR; r += 3 { // the two sides
+		for _, da := range []float64{-hellFanHalf, hellFanHalf} {
+			x, y := h.pos.X+math.Cos(a0+da)*r, h.pos.Y+math.Sin(a0+da)*r*0.8
+			hellWarnDot(dst, math.Round(g.wx(x)), math.Round(g.wy(y)), edge)
+		}
+	}
+	for da := -hellFanHalf; da <= hellFanHalf; da += 0.05 { // the arc at the end
+		x, y := h.pos.X+math.Cos(a0+da)*hellFanR, h.pos.Y+math.Sin(a0+da)*hellFanR*0.8
+		hellWarnDot(dst, math.Round(g.wx(x)), math.Round(g.wy(y)), edge)
 	}
 }
 

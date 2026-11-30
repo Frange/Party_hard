@@ -1430,7 +1430,7 @@ func (g *Game) Update() error {
 		// the campaign slots (the retired parties are not listed, campaign_retired.go: menuSel is a row of the list,
 		// campaignAtSlot gives its party) + the fixed "ALEATORIO" row
 		shown := campaignShown()
-		rows := g.listRows(shown) // ...the island once it has been unlocked, and EL INFIERNO after it (hell_draw.go)
+		rows := minI(g.listRows(shown), levelMaxRows) // ...the island once it has been unlocked, and EL INFIERNO after it (hell_draw.go)
 		click := g.mouseMenu(func(mx, my float64) int {
 			for i := 0; i < rows; i++ {
 				cx, y := levelColX[i/levelRowsPerCol], levelRowY0+float64(i%levelRowsPerCol)*levelRowDY

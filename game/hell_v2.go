@@ -630,23 +630,30 @@ func v2Hash(a, b int) float64 {
 	return n - math.Floor(n)
 }
 
-// v2Ring: a ring of any colour on the floor like drawHellRing's (k from 0 to 1 fills it).
+// v2Ring: a ring of any colour on the floor (k from 0 to 1 fills it). The yellow warnings of hell go through here (hell_warn.go);
+// the lightning rings pass their own line colour but keep the same look: dark shade under the line, flashing line, solid filling.
 func (g *Game) v2Ring(dst *ebiten.Image, at Vec, rad, t, k float64, line, fill color.RGBA) {
 	x, y := g.wx(at.X), g.wy(at.Y)
 	rx, ry := rad, rad*0.7
-	a := uint8(90 + 120*k)
-	if int(t*14)%2 == 0 {
-		a = uint8(math.Min(255, float64(a)+40))
+	col := alphaCol(line, hellWarnEdgeA(k))
+	if line == hellWarnEdge {
+		col = hellWarnEdgeCol(t, k)
+	} else if int(t*(6+10*k))%2 == 0 {
+		col = alphaCol(line, 255)
 	}
-	col := alphaCol(line, a)
-	for ang := 0.0; ang < 2*math.Pi; ang += 0.12 {
-		fillRect(dst, math.Round(x+math.Cos(ang)*rx), math.Round(y+math.Sin(ang)*ry), 2, 2, col)
-	}
-	fr := rx * k
-	for ang := 0.0; ang < 2*math.Pi; ang += 0.3 {
-		for r := 0.0; r < fr; r += 3 {
-			fillRect(dst, math.Round(x+math.Cos(ang)*r), math.Round(y+math.Sin(ang)*r*0.7), 2, 1, alphaCol(fill, uint8(70+60*k)))
+	// the base disc (seen from the first frame) and, over it, the filling that grows from the centre with k
+	for _, d := range [2]struct{ r, a float64 }{{rx, float64(hellWarnFillA(0)) * 0.8}, {rx * k, float64(hellWarnFillA(k)) * 0.8}} {
+		if d.r < 1 {
+			continue
 		}
+		dr := d.r * 0.7
+		for yy := -dr; yy <= dr; yy += 2 {
+			hw := d.r * math.Sqrt(math.Max(0, 1-(yy/dr)*(yy/dr)))
+			fillRect(dst, math.Round(x-hw), math.Round(y+yy), math.Round(2*hw), 2, alphaCol(fill, uint8(d.a)))
+		}
+	}
+	for ang := 0.0; ang < 2*math.Pi; ang += 0.12 {
+		hellWarnDot(dst, math.Round(x+math.Cos(ang)*rx), math.Round(y+math.Sin(ang)*ry), col)
 	}
 }
 

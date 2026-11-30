@@ -66,8 +66,8 @@ func TestProgressLegacyPlainJSONLoadsAndIsRewritten(t *testing.T) {
 	mt := time.Unix(1794158654, 0)
 	os.Chtimes(path, mt, mt)
 	p := loadProgress()
-	// (v1.7.0, CampaignRev 7: the parties 1-5 of then, up to the PLAZA DE TOROS, are open: 9 rows of the new list)
-	if p.Unlocked != 9 || p.Wallet != 77 || p.Stats["played"] != 3 {
+	// (v1.7.0, CampaignRev 7: the parties 1-5 of then, up to the PLAZA DE TOROS, are open: 9 rows; v1.9.205, rev 10: 10)
+	if p.Unlocked != 10 || p.Wallet != 77 || p.Stats["played"] != 3 {
 		t.Fatalf("old plain save not loaded: %+v", p)
 	}
 	if p.Started <= 0 || p.Started > 1794158654 {

@@ -51,6 +51,8 @@ func TestThumpLoop(t *testing.T) {
 
 // the picture and the sound share one clock: the pulse peaks exactly (latency apart) on every kick
 func TestThumpClockMatchesSound(t *testing.T) {
+	snapshotGlobals(t)                   // puts thumpClockRate / thumpRealOf back, then start from the real-time clock: an intro that an
+	thumpClockRate, thumpRealOf = 1, nil // earlier test left half played (shuffled order) leaves its slower clock on
 	for b := 0; b < 40; b++ {
 		audioT := float64(b*thumpBeatSamples) / sampleRate // the sample where the kick starts
 		visT := audioT + thumpLatency                      // when the picture hits

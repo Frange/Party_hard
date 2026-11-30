@@ -298,26 +298,11 @@ func (g *Game) hellWhipStrike() bool {
 	return h.sbT >= hellWhipFireT
 }
 
-// drawV2Whip: the three red lanes of the wind-up (they fill up as the lash comes).
+// drawV2Whip: the three yellow lanes of the wind-up (they fill up as the lash comes).
 func (g *Game) drawV2Whip(dst *ebiten.Image, k float64) {
 	h := g.hell
-	col := alphaCol(rgb(0xff2810), uint8(80+130*k))
-	fill := alphaCol(rgb(0xff4a18), uint8(30+50*k))
 	for _, a := range h.whipAngles() {
-		ux, uy := math.Cos(a), math.Sin(a)
-		for s := 8.0; s <= hellWhipLen; s += 3 {
-			cx, cy := h.pos.X+ux*s, h.pos.Y+uy*s
-			if s <= hellWhipLen*k+6 {
-				for w := -hellWhipHalf; w <= hellWhipHalf; w += 4 {
-					fillRect(dst, math.Round(g.wx(cx-uy*w)), math.Round(g.wy(cy+ux*w)), 2, 1, fill)
-				}
-			}
-			if int(s/6)%2 == 0 {
-				for _, sg := range []float64{-1, 1} {
-					fillRect(dst, math.Round(g.wx(cx-uy*hellWhipHalf*sg)), math.Round(g.wy(cy+ux*hellWhipHalf*sg)), 2, 2, col)
-				}
-			}
-		}
+		g.hellWarnLane(dst, h.pos, Vec{math.Cos(a), math.Sin(a)}, hellWhipLen, hellWhipHalf, 1, 8, k, h.sbT)
 	}
 }
 

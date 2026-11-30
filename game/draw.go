@@ -711,7 +711,7 @@ func (g *Game) drawRing(dst *ebiten.Image, pos Vec) {
 func (g *Game) drawBubbleBox(dst *ebiten.Image, r bubReq) {
 	w := math.Round(r.w) // whole pixels: a box on a half pixel is soft and the text inside it looks blurry
 	cx := math.Round(r.cx)
-	x := math.Round(clampF(cx-math.Round(w/2), 2, screenW-w-2))
+	x := math.Round(bubbleLeft(cx, w))
 	y := math.Round(r.y - r.shift)
 	col := rgb(0x8a3ae0)
 	if r.red {
@@ -2336,6 +2336,10 @@ func (g *Game) drawMenu(dst *ebiten.Image) {
 // parties of v1.4.0 are not listed, campaign_retired.go)
 var levelColX = [3]float64{345, 580, 815}
 
+// levelMaxRows: what the three columns can hold. A custom set of editor scenarios replaces the campaign wholesale
+// (campaignCustom) and can have more rows than that: the list shows the first ones instead of indexing past the columns.
+const levelMaxRows = 3 * levelRowsPerCol
+
 const levelRowsPerCol = 11 // v1.9.204: 29 parties + ALEATORIO + ISLA (+ the secret screen) of the 33 slots
 
 // the rows start under the RETO DE HOY button (daily.go): the button sits 12 px under the ink of the title and the
@@ -2372,7 +2376,7 @@ func (g *Game) drawLevelSelect(dst *ebiten.Image) {
 	// three 9-row columns side by side.
 	// (the retired parties are not listed: row i shows campaign party campaignAtSlot(i), campaign_retired.go)
 	shown := campaignShown()
-	rows := g.listRows(shown) // the campaign, ALEATORIO, the island and (once unlocked) EL INFIERNO (hell_draw.go)
+	rows := minI(g.listRows(shown), levelMaxRows) // the campaign, ALEATORIO, the island and (once unlocked) EL INFIERNO (hell_draw.go)
 	// v1.4.1: the RETO DE HOY button is gone (daily.go stays inert); its place tells when the next RETO comes (reto.go)
 	if l := g.retoMenuLine(); l != "" {
 		lw := g.textW(l, 1)

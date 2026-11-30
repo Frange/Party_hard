@@ -19,7 +19,7 @@ CONSÉRVALOS: no borres ni sustituyas la carpeta assets entera. Si instalas el j
 copia antes esos dos ficheros a la carpeta assets nueva. Una partida de una versión anterior se actualiza sola al
 cargarla, sin perder nada.
 
-Versión v.1.9.205 - Frange 2k26 (abajo a la derecha del menú principal; también en Créditos,
+Versión v.1.9.206 - Frange 2k26 (abajo a la derecha del menú principal; también en Créditos,
 en el título de la ventana y en VERSION.txt). Todo lo que trae cada versión está en CHANGELOG.md: cambio menor = x.y.Z,
 medio = x.Y.0, grande = X.0.0. Las teclas fijas (R, M, F11, Enter/Esc) ya no se rotulan en el menú: están en la ventana
 de ayuda, el botón "?" (o F1).
@@ -238,6 +238,7 @@ Dos opciones más, solo aquí (apagadas por defecto):
 
 NOVEDADES DE LA ÚLTIMA VERSIÓN
 ------------------------------
+- v1.9.206: EL INFIERNO: los avisos de los ataques de Satán y Satanasa van ahora en AMARILLO (se ven sobre el suelo rojizo; misma dificultad); TODOS CONTRA TI sin atascos con 2 jugadores; BATTLE ROYAL: el contador y el marcador ya no tapan el título; los globos de diálogo guardan margen con los bordes; en la Tienda el cursor sigue al objeto comprado.
 - v1.9.205: patinete: golpeas sin bajarte (bajas con la tecla de bailar), catálogo de trucos con tope de puntos y el policía en patinete va más rápido; BATTLE ROYAL (antes ROYALE): 600 invitados, 3 corazones, anti-escondite y recinto cerrado sin muros; LABERINTONTO y TODOS CONTRA TI con 3 corazones y enemigos más agresivos; TODOS CONTRA TI pasa a la fila 5 (tu partida se migra sola); SANGRE AMBIENTAL (se desbloquea ganando TODOS CONTRA TI; interruptor en AJUSTES).
 - v1.9.204: 3 fiestas bonus nuevas (ENCUENTRA AL DISTINTO, ROYALE de 300 personas con duelo de 2 jugadores y TODOS CONTRA TI; tu partida se migra sola); doble DJ en el jefe de la Estación de Esquí; el patinete golpea y mata; LABERINTONTO con 5 corazones, atascos arreglados, cartel de objetivo y miniatura difuminada; MODO SIGILO rehecho con 5 soldados (se abre al ganar todas las fiestas, en Fiesta en casa e Italia); fila DEBUG en la pausa; tienda en orden alfabético con sección CONSEGUIDOS y barra de desplazamiento.
 - v1.9.203: LABERINTONTO (nueva fiesta con niebla y oleadas); modos por festividad (Navidad, Halloween, San Valentín, Carnaval, Año Nuevo); patinete/skate con trucos; la Estación Espacial pasa a la fiesta 26 y tu partida se migra sola.

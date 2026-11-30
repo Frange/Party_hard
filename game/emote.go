@@ -346,7 +346,7 @@ func (g *Game) drawEmotes(dst *ebiten.Image, bubbles []bubReq) {
 func (g *Game) emoteBlocked(x, y, w, h float64, bubbles []bubReq) bool {
 	for _, b := range bubbles {
 		bw := b.w
-		bx := clampF(b.cx-math.Round(bw/2), 2, screenW-bw-2)
+		bx := clampF(b.cx-math.Round(bw/2), bubEdge, screenW-bw-bubEdge)
 		bh := b.h
 		if bh == 0 {
 			bh = 13

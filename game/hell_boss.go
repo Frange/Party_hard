@@ -664,23 +664,7 @@ func (g *Game) hellBossItems(screen *ebiten.Image, items []drawItem) []drawItem 
 	return items
 }
 
-// drawHellRing: where a blow will land: a red ring that pulses faster and fills up as the blow comes (k from 0 to 1).
+// drawHellRing: where a blow will land: a yellow ring that pulses faster and fills up as the blow comes (k from 0 to 1).
 func (g *Game) drawHellRing(dst *ebiten.Image, at Vec, rad, t, k float64) {
-	x, y := g.wx(at.X), g.wy(at.Y)
-	rx, ry := rad, rad*0.7
-	a := uint8(90 + 120*k)
-	if int(t*14)%2 == 0 {
-		a = uint8(math.Min(255, float64(a)+40))
-	}
-	col := alphaCol(rgb(0xff2810), a)
-	for ang := 0.0; ang < 2*math.Pi; ang += 0.12 {
-		fillRect(dst, math.Round(x+math.Cos(ang)*rx), math.Round(y+math.Sin(ang)*ry), 2, 2, col)
-	}
-	// the filling disc
-	fr := rx * k
-	for ang := 0.0; ang < 2*math.Pi; ang += 0.3 {
-		for r := 0.0; r < fr; r += 3 {
-			fillRect(dst, math.Round(x+math.Cos(ang)*r), math.Round(y+math.Sin(ang)*r*0.7), 2, 1, alphaCol(rgb(0xff4a18), uint8(70+60*k)))
-		}
-	}
+	g.v2Ring(dst, at, rad, t, k, hellWarnEdge, hellWarnFill)
 }

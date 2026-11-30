@@ -129,7 +129,10 @@ func TestShopOwnedBelowSortedAndBuyMoves(t *testing.T) {
 	if indexOfItem(items, target.id) < g.shopFirstOwned(items) {
 		t.Fatal("the bought item must move to the owned section")
 	}
-	if g.shopSel < 0 || g.shopSel >= len(items) || g.shopOwns(items[g.shopSel]) && g.shopFirstOwned(items) < len(items) {
-		t.Fatalf("selection lost after buying (sel %d)", g.shopSel)
+	if g.shopSel < 0 || g.shopSel >= len(items) || items[g.shopSel].id != target.id {
+		t.Fatalf("the cursor must follow the bought item %s (sel %d)", target.id, g.shopSel)
+	}
+	if g.shopSel < g.shopScroll || g.shopSel >= g.shopScroll+shopRows {
+		t.Fatalf("the followed item is off view (sel %d scroll %d)", g.shopSel, g.shopScroll)
 	}
 }

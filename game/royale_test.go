@@ -300,3 +300,22 @@ func TestRoyaleLength(t *testing.T) {
 	}
 	t.Logf("royale length: <=200 at %.0fs, <=100 at %.0fs, <=50 at %.0fs, <=20 at %.0fs, <=10 at %.0fs, alive %d at %.0fs", marks[200], marks[100], marks[50], marks[20], marks[10], g.royale.alive, g.time)
 }
+
+// v1.9.206: the "QUEDAN n" counter and the rounds box of the duel sit UNDER the big title and its small line (>= 16 px)
+// while the title is up, and never go above their usual place after it; 1 and 2 players.
+func TestRoyaleTopBoxesClearOfTitle(t *testing.T) {
+	for _, two := range []bool{false, true} {
+		g := royLoad(t, two, 20, 3)
+		g.titleT = 3
+		bottom := g.levelTitleBottom()
+		for _, min := range []float64{16, 112} {
+			if y := g.royaleTopY(min); y < bottom+16 {
+				t.Errorf("two=%v min %.0f: the box at y=%.0f is closer than 16 px to the title (bottom %.0f)", two, min, y, bottom)
+			}
+		}
+		g.titleT = 0
+		if y := g.royaleTopY(16); y != 16 {
+			t.Errorf("two=%v: after the title the counter is at %.0f, want 16", two, y)
+		}
+	}
+}

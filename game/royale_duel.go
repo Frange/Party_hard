@@ -185,7 +185,7 @@ func (g *Game) royaleDuelDraw(dst *ebiten.Image) {
 	// the rounds won, one box under the title: "J1 0/2   J2 1/2"
 	t := fmt.Sprintf("J1  %d/%d     J2  %d/%d", d.wins[0], royRoundsToWin, d.wins[1], royRoundsToWin)
 	w, h := g.bubbleFor(t, pxScale(2), 8, 4, true)
-	x, y := math.Round(screenW/2-w/2), 112.0
+	x, y := math.Round(screenW/2-w/2), g.royaleTopY(112)
 	fillRect(dst, x, y, w, h, rgba(0x08060f, 190))
 	g.textInBox(dst, t, x, y, w, h, rgb(0xe8e0f8), pxScale(2), true)
 }

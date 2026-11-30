@@ -45,12 +45,22 @@ func (g *Game) settleIdleGuest(gu *Guest) {
 	if gu.perf != "" || gu.timer > 1000 || gu.state != gIdle {
 		return
 	}
-	if g.maze != nil && g.maze.crowd.busy(gu) { // a hunter of the maze walks his own way (chase_crowd.go slide)
+	if g.chaseBusy(gu) { // a hunter of the maze or of ALL AGAINST YOU walks his own way (chase_crowd.go slide)
 		return
 	}
 	if g.guestStuckInSolid(gu) {
 		g.settleGuest(gu)
 	}
+}
+
+// chaseBusy: the guest is a hunter on the chase of ANY chase crowd (the maze, ALL AGAINST YOU). v1.9.206: the settler only
+// knew the maze, so in ALL AGAINST YOU it snapped a hunter that grazed a wall corner back to the middle of his cell every
+// few frames (wiping his path), and he walked into the same corner again for ever.
+func (g *Game) chaseBusy(gu *Guest) bool {
+	if g.maze != nil && g.maze.crowd != nil && g.maze.crowd.busy(gu) {
+		return true
+	}
+	return g.bonus != nil && g.bonus.crowd != nil && g.bonus.crowd.busy(gu)
 }
 
 // stuckWalk: the progress of a walker, for the watchdog.

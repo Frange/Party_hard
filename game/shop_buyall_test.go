@@ -174,8 +174,8 @@ func TestShopUnboughtFirst(t *testing.T) {
 	if idx := indexOfItem(items, first.id); idx < g.shopFirstOwned(items) {
 		t.Fatal("what was just bought must go to the owned section")
 	}
-	if g.shopItems()[g.shopSel].id == first.id {
-		t.Fatal("the cursor must stay on the row, now showing the next one not bought")
+	if g.shopItems()[g.shopSel].id != first.id { // v1.9.206: the cursor follows the bought item down to OWNED
+		t.Fatal("the cursor must follow the bought item to its new row")
 	}
 	g.shopBuyAllAsk()
 	g.shopBuyAllDo()

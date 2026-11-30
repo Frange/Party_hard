@@ -236,7 +236,7 @@ func (m *bubMgr) pick(reqs []bubReq, now float64, avoid *bubRect, screenW float6
 	var placed []bubRect
 	out := sel[:0]
 	for _, r := range sel {
-		x := math.Min(math.Max(r.cx-math.Round(r.w/2), 2), screenW-r.w-2)
+		x := bubbleLeft(r.cx, r.w)
 		ok := false
 		var box bubRect
 		bh := r.h
@@ -289,6 +289,15 @@ func (m *bubMgr) mayShow(r bubReq, now float64) bool {
 		return false
 	}
 	return true
+}
+
+// bubEdge: the least distance in px between a speech bubble and the left/right edge of the screen (v1.9.206: a
+// chicken's bubble was born glued to the edge; the margin rule of the owner is 16 px).
+const bubEdge = 16.0
+
+// bubbleLeft: the left edge of a bubble of width w centred on cx, kept bubEdge px from both sides of the screen.
+func bubbleLeft(cx, w float64) float64 {
+	return clampF(cx-math.Round(w/2), bubEdge, screenW-w-bubEdge)
 }
 
 var (

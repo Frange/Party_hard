@@ -131,7 +131,14 @@ func TestBowlsAreClosedToGuests(t *testing.T) {
 
 // 20 guests wandering for four minutes never set foot in a bowl
 func TestGuestsNeverEnterBowls(t *testing.T) {
+	snapshotGlobals(t) // the guests' dice (quirks, greetings, stars...) are package globals: pin them like the other behaviour tests
+	pinDice(t, 7)
+	// the walkers' globals of another party (ice of a level an earlier test left in iceLevel, its twist, zero gravity)
+	// moved these guests (shuffled order): this bare game has none of them
+	zg := zgLive
+	t.Cleanup(func() { zgLive = zg })
 	g := skateGame(7)
+	iceLevel, twistCur, zgLive = g.lvl, twistRun{}, nil
 	for i := 0; i < 20; i++ {
 		sp := genericSpec(g.rng)
 		pos := g.lvl.RandomRoam(g.rng)
