@@ -98,33 +98,3 @@ func TestOnlyPlayerKillsGiveStars(t *testing.T) {
 		t.Fatal("a located kill of the player gives stars")
 	}
 }
-
-// the police groups count every death of the party
-func TestPoliceGroupsCountEveryDeath(t *testing.T) {
-	withGroups(t, 2)
-	g := playGame(t, 0, 7)
-	g.kills = 0
-	// policeGroupFor: the k-th death is in the FBI's stretch when (k-1)*2 >= total, so the first one is
-	// ceil(total/2)+1 (total/2+1 fell one short whenever the party had an odd number of guests)
-	need := (g.total+1)/2 + 1
-	t.Logf("party of %d: the FBI from death %d", g.total, need)
-	n := 0
-	for _, gu := range g.guests {
-		if !gu.out() && gu.perf == "" && n < need-1 {
-			peleaKill(g, gu)
-			n++
-		}
-	}
-	if n != need-1 || g.groupUnitNow() != unitPolice {
-		t.Fatalf("%d of %d guests dead: still the local police's stretch", g.partyDeaths(), g.total)
-	}
-	for _, gu := range g.guests {
-		if !gu.out() && gu.perf == "" {
-			peleaKill(g, gu)
-			break
-		}
-	}
-	if g.groupUnitNow() != unitFBI {
-		t.Fatalf("%d of %d guests dead (none by the player): the FBI's stretch", g.partyDeaths(), g.total)
-	}
-}

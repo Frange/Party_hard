@@ -209,6 +209,13 @@ func (g *Game) countKill(c killCause, guest bool) {
 	}
 	r.kills[pi][c]++
 	r.lastPl = pi
+	if g.smgFiring { // the machine gun: no chain and no RACHA, or ten shots would be a x-many prize (machinegun.go)
+		r.chainN[pi] = 0
+		if !guest {
+			r.nonGuest++
+		}
+		return
+	}
 	if g.time-r.chainLast[pi] <= chainWindow && r.chainN[pi] > 0 {
 		r.chainN[pi]++
 	} else {

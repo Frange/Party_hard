@@ -332,12 +332,16 @@ func TestSuitMakesYouInvisibleToEveryone(t *testing.T) {
 	if gd.state == gdReact || gd.state == gdChase {
 		t.Error("the guard must not notice the suit wearer")
 	}
+	if g.p.guardWarned {
+		t.Error("the guard must not touch the suit wearer")
+	}
 	g.p.suitT = 0
 	for i := 0; i < 180; i++ {
 		gd.dir = DirLeft
 		g.updateGuard(gd, 1.0/60)
 	}
-	if gd.state != gdReact && gd.state != gdChase && gd.state != gdBeat {
+	// since v1.9.212 the first touch only pushes and warns, and the guard goes back to waiting
+	if gd.state != gdReact && gd.state != gdChase && gd.state != gdBeat && !g.p.guardWarned {
 		t.Errorf("without the suit the same guard notices him (state %d sight %.2f sees %v)", gd.state, gd.sight, g.sees(gd.pos, gd.dir, g.p.pos, guardRange, guardDot))
 	}
 }

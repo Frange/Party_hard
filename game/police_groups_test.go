@@ -6,30 +6,6 @@ import (
 	"testing"
 )
 
-// the user's examples: 60 guests split in equal stretches between the unlocked groups
-func TestPoliceGroupForStretches(t *testing.T) {
-	cases := []struct{ n, last int }{{1, 60}, {2, 30}, {3, 20}, {4, 15}, {5, 12}}
-	for _, c := range cases {
-		for k := 1; k <= 60; k++ {
-			want := (k - 1) / c.last
-			if c.n == 1 {
-				want = 0
-			}
-			if got := policeGroupFor(k, 60, c.n); got != want {
-				t.Fatalf("N=%d kill %d: group %d, want %d", c.n, k, got, want)
-			}
-		}
-	}
-	// police+FBI: police up to the 30th kill, FBI from the 31st to the 60th
-	if policeGroupFor(30, 60, 2) != 0 || policeGroupFor(31, 60, 2) != 1 || policeGroupFor(60, 60, 2) != 1 {
-		t.Fatal("60 guests, 2 groups: 1-30 police, 31-60 FBI")
-	}
-	// no kill yet, more kills than guests (guards count too) and nonsense input stay in range
-	if policeGroupFor(0, 60, 5) != 0 || policeGroupFor(99, 60, 5) != 4 || policeGroupFor(5, 0, 3) != 0 {
-		t.Fatal("out of range input")
-	}
-}
-
 func withGroups(t *testing.T, n int) {
 	t.Helper()
 	old := dbgPoliceGroups
@@ -171,63 +147,6 @@ func runPlay(g *Game, secs float64, stop func() bool) bool {
 	return false
 }
 
-// A call: the local police come first (1 officer for one body), then the group of the
-// stretch (police+FBI, 60 guests, 40 kills -> FBI), and when the FBI gets out the police go.
-func TestPoliceFirstResponseThenGroup(t *testing.T) {
-	withGroups(t, 2)
-	g := playGame(t, 0, 3)
-	v := victimInView(g)
-	if v == nil {
-		t.Fatal("no victim")
-	}
-	g.killGuest(v, true)
-	g.p.pos = g.lvl.Def.Start
-	g.kills, g.total = 40, 60
-	g.raisePolice(v.pos, false)
-	if g.respKind != unitPolice {
-		t.Fatal("the first response is the local police")
-	}
-	var first []*Cop
-	if !runPlay(g, 40, func() bool {
-		for _, c := range g.cops {
-			if !c.medic {
-				first = append(first, c)
-			}
-		}
-		return len(first) > 0
-	}) {
-		t.Fatal("the police never got there")
-	}
-	for _, c := range first {
-		if c.kind != unitPolice {
-			t.Fatalf("first on scene: unit %d, want the local police", c.kind)
-		}
-	}
-	if len(first) < 1 || len(first) > 2 {
-		t.Fatalf("first response: %d officers, want 1-2", len(first))
-	}
-	if !runPlay(g, 40, func() bool {
-		for _, c := range g.cops {
-			if c.kind == unitFBI {
-				return true
-			}
-		}
-		return false
-	}) {
-		t.Fatalf("the FBI was never sent (pending %d resp %d)", g.pendingUnit, g.respKind)
-	}
-	// v1.7.0 (owner): the moment the FBI gets out, the police stop searching and go back to their car at once,
-	// whatever their time on scene (TestEscalationOldTierLeavesAtOnce)
-	for _, c := range first {
-		if c.state != cLeave && containsCop(g.cops, c) {
-			t.Fatalf("the police stay on scene (state %d) after the FBI got out", c.state)
-		}
-	}
-	if g.respKind != unitFBI {
-		t.Fatalf("the case is the FBI's now, got %d", g.respKind)
-	}
-}
-
 func containsCop(cs []*Cop, c *Cop) bool {
 	for _, o := range cs {
 		if o == c {
@@ -237,23 +156,41 @@ func containsCop(cs []*Cop, c *Cop) bool {
 	return false
 }
 
-// below the FBI's stretch only the police come, even with the FBI unlocked
-func TestPoliceGroupBelowStretchOnlyPolice(t *testing.T) {
-	withGroups(t, 2)
-	g := playGame(t, 0, 5)
-	v := victimInView(g)
-	g.killGuest(v, true)
-	g.p.pos = g.lvl.Def.Start
-	g.kills, g.total = 10, 60
-	g.raisePolice(v.pos, false)
-	runPlay(g, 60, func() bool { return false })
-	for _, c := range g.cops {
-		if !c.medic && c.kind != unitPolice {
-			t.Fatalf("unit %d came at 10 kills of 60 with 2 groups", c.kind)
+// v1.9.212: one type per party: the first car already brings it and nothing else ever comes, whatever the kills
+func TestPoliceOneTypeFromTheFirstCall(t *testing.T) {
+	for _, n := range []int{1, 2, 5} {
+		withGroups(t, n)
+		g := playGame(t, 0, 3)
+		v := victimInView(g)
+		if v == nil {
+			t.Fatal("no victim")
 		}
-	}
-	if g.pendingUnit > unitPolice {
-		t.Fatalf("pending %d", g.pendingUnit)
+		g.killGuest(v, true)
+		g.p.pos = g.lvl.Def.Start
+		g.raisePolice(v.pos, true)
+		if g.respKind != n-1 || g.stars != n {
+			t.Fatalf("type %d: first call resp %d, stars %d", n-1, g.respKind, g.stars)
+		}
+		seen := 0
+		for k := 0; k < 60*40; k++ {
+			g.kills = k / 40
+			g.updatePlay(1.0 / 60)
+			for _, c := range g.cops {
+				if c.medic {
+					continue
+				}
+				seen++
+				if c.kind != n-1 {
+					t.Fatalf("type %d: a unit %d came", n-1, c.kind)
+				}
+			}
+			if g.policeCalled && g.stars > n {
+				t.Fatalf("type %d: %d stars", n-1, g.stars)
+			}
+		}
+		if seen == 0 {
+			t.Fatalf("type %d: nobody came", n-1)
+		}
 	}
 }
 

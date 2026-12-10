@@ -56,7 +56,7 @@ var retoBank = []retoDef{
 	{"sirenas", "Sin sirenas", "Que nadie llame a la policía", 500, rkNever, 0},
 	{"pasito", "Paso a paso", "No corras en toda la fiesta", 300, rkNever, 0},
 	{"esposas", "Sin esposas", "Que nunca te señalen como sospechoso", 350, rkNever, 0},
-	{"estrellas", "Perfil bajo", "No pases de 2 estrellas de policía", 350, rkNever, 0},
+	{"estrellas", "Perfil bajo", "Que no hallen 30 de tus cuerpos", 350, rkNever, 0},
 	{"cadena", "En cadena", "Encadena 5 bajas seguidas", 350, rkCount, 5},
 	{"limpieza", "Limpieza", "Esconde 3 cuerpos", 300, rkCount, 3},
 	{"trampero", "Trampero", "Mata a 3 con trampas", 400, rkCount, 3},
@@ -72,7 +72,7 @@ func init() {
 		"Sin sirenas": "No sirens", "Que nadie llame a la policía": "Let nobody call the police",
 		"Paso a paso": "Step by step", "No corras en toda la fiesta": "No running in the whole party",
 		"Sin esposas": "No cuffs", "Que nunca te señalen como sospechoso": "Never be marked as a suspect",
-		"Perfil bajo": "Low profile", "No pases de 2 estrellas de policía": "Never go over 2 police stars",
+		"Perfil bajo": "Low profile", "Que no hallen 30 de tus cuerpos": "Keep your bodies found under 30",
 		"En cadena": "Chain gang", "Encadena 5 bajas seguidas": "Chain 5 kills in a row",
 		"Limpieza": "Clean-up", "Esconde 3 cuerpos": "Hide 3 bodies",
 		"Trampero": "Trapper", "Mata a 3 con trampas": "Kill 3 with traps",
@@ -237,7 +237,7 @@ func (g *Game) retoBroken() bool {
 	case "esposas":
 		return g.run.cuffed[0]+g.run.cuffed[1] > 0
 	case "estrellas":
-		return r.stars > 2
+		return g.objStarsOver()
 	}
 	return false
 }

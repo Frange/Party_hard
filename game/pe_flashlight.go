@@ -31,8 +31,8 @@ import (
 // ---------------------------------------------------------------------------
 
 const (
-	flashRange    = 150.0 // reach of the beam
-	flashHalf     = 0.42  // half the opening of the beam (radians, about 24 degrees)
+	flashRange    = 180.0 // reach of the beam
+	flashHalf     = 0.50  // half the opening of the beam (radians, about 29 degrees)
 	flashRays     = 17    // rays of the fan (the cone is cut by the walls ray by ray)
 	flashSeeRate  = 1.4   // sight gained per second of light on a player
 	flashAlarm    = 1.0   // ... the alarm comes at this much
@@ -402,14 +402,14 @@ func (g *Game) flashFan(dst *ebiten.Image, eye Vec, ang float64, rays []float64,
 	r, gg, b := float32(flashC.R)/255, float32(flashC.G)/255, float32(flashC.B)/255
 	vs := flashVs[:0]
 	is := flashIs[:0]
-	vs = append(vs, ebiten.Vertex{DstX: ex, DstY: ey, SrcX: 0.5, SrcY: 0.5, ColorR: r * float32(0.34*k), ColorG: gg * float32(0.34*k), ColorB: b * float32(0.34*k), ColorA: 1})
+	vs = append(vs, ebiten.Vertex{DstX: ex, DstY: ey, SrcX: 0.5, SrcY: 0.5, ColorR: r * float32(0.42*k), ColorG: gg * float32(0.42*k), ColorB: b * float32(0.42*k), ColorA: 1})
 	for i := 0; i < n; i++ {
 		a := ang - flashHalf + 2*flashHalf*float64(i)/float64(n-1)
 		edge := 1.0
 		if i == 0 || i == n-1 {
 			edge = 0.4 // soft sides
 		}
-		kk := float32(0.07 * k * edge)
+		kk := float32(0.095 * k * edge)
 		vs = append(vs, ebiten.Vertex{DstX: float32(g.wx(eye.X + math.Cos(a)*rays[i])), DstY: float32(g.wy(eye.Y + math.Sin(a)*rays[i])),
 			SrcX: 0.5, SrcY: 0.5, ColorR: r * kk, ColorG: gg * kk, ColorB: b * kk, ColorA: 1})
 	}

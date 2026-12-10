@@ -41,7 +41,7 @@ func TestBoss210PairLifeIsLower(t *testing.T) {
 			t.Errorf("one player: %d blows in all, want 24", total)
 		}
 	}
-	for d, hp := range map[*bossDef]int{bossBarcelona: 10, bossTrain: 12, bossSpace: 15} {
+	for d, hp := range map[*bossDef]int{bossBarcelona: 10, bossTrain: 12, bossSpace: 20} {
 		if d.hp != hp {
 			t.Errorf("%s: life %d changed (was %d)", d.id, d.hp, hp)
 		}

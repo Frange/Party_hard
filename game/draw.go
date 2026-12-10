@@ -1133,7 +1133,7 @@ func (g *Game) Draw(screen *ebiten.Image) {
 			}
 			// A faint halo drawn just before the body, so the opaque sprite
 			// covers its center and only a subtle rim of color shows through.
-			g.glowChar(screen, gd.pos, color.RGBA{230, 140, 30, 42})
+			g.glowWatcher(screen, gd.pos, color.RGBA{230, 140, 30, 42})
 			if g.sleepGuardDraw(screen, gd) { // asleep on his chair (pe_sleepguard.go)
 				return
 			}
@@ -1155,7 +1155,7 @@ func (g *Game) Draw(screen *ebiten.Image) {
 		c := c
 		items = append(items, drawItem{c.pos.Y, func() {
 			if c.state != cLeave {
-				g.glowChar(screen, c.pos, g.copHaloCol(c))
+				g.glowWatcher(screen, c.pos, g.copHaloCol(c))
 			}
 			cs := g.copCSFor(c)
 			anim, phase := g.copPose(c)
@@ -1297,6 +1297,7 @@ func (g *Game) Draw(screen *ebiten.Image) {
 		}
 	}
 	sort.SliceStable(items, func(i, j int) bool { return items[i].y < items[j].y })
+	g.drawFloorMarks(screen) // the J1/J2 sign on the floor, under everybody (floormark.go)
 	for _, it := range items {
 		it.fn()
 	}
@@ -1380,6 +1381,8 @@ func (g *Game) Draw(screen *ebiten.Image) {
 	g.drawPlayerHalos(screen)
 	g.drawDiscoGlints(screen)
 	g.drawFlashlights(screen) // the torch guard's beam (pe_flashlight.go)
+	g.drawGuardWarns(screen)  // the red "!" of the warned players (guard_warn.go)
+	g.drawMachineguns(screen) // the secret machine gun (machinegun.go)
 	g.drawCrossingLights(screen)
 	g.drawEventsTop(screen)
 	g.drawPhoneMarkers(screen)
@@ -2094,9 +2097,13 @@ func (g *Game) drawStars(dst *ebiten.Image) {
 	n := g.starCap()
 	totalW := float64(n)*size + float64(n-1)*gap // 16 px from the top edge
 	x0 := math.Round(screenW/2 - totalW/2)
+	y0 := 16.0
+	if g.bandOn() { // right of the news (topband.go)
+		x0, y0 = bandMidX+bandMidW+16, 21
+	}
 	starsDrawn = n
 	for i := 0; i < n; i++ {
-		g.drawStarIcon(dst, x0+float64(i)*(size+gap), 16, size, i < shown)
+		g.drawStarIcon(dst, x0+float64(i)*(size+gap), y0, size, i < shown)
 	}
 }
 
@@ -2163,8 +2170,13 @@ func (g *Game) drawHUD(dst *ebiten.Image) {
 	if g.mode == ModeMenu || g.mode == ModeLevelSelect || g.mode == ModeSettings || g.mode == ModeShop || g.mode == ModeConfirm || g.mode == ModeTrophies || g.mode == ModeScenes || g.mode == ModeDebug {
 		return
 	}
-	g.drawStreaks(dst)  // RACHA N under the feet of each player (streak.go), never over the shown panel
-	g.drawHUDPanel(dst) // one panel: people left, points, progress bar, kills, forces, RETO / CADENA (hud.go)
+	g.drawStreaks(dst) // RACHA N under the feet of each player (streak.go), never over the shown panel
+	if g.bandOn() {    // prototype: a band across the top instead of the panel (topband.go)
+		g.drawTopBand(dst)
+		g.hud.bottom = bandH + 8
+	} else {
+		g.drawHUDPanel(dst) // one panel: people left, points, progress bar, kills, forces, RETO / CADENA (hud.go)
+	}
 	for _, pl := range g.players() {
 		if it := pl.item; it != "" && g.mode == ModePlay {
 			name, col := "VENENO", rgb(0x60ff80)
@@ -2206,7 +2218,9 @@ func (g *Game) drawHUD(dst *ebiten.Image) {
 		g.drawTextC(dst, s, screenW/2, screenH-25, rgb(0xb8b0d0), 1)
 	}
 	if g.mode == ModePlay {
-		g.drawMsgBar(dst)  // ONE message at the bottom: the hint of the start, a card or a news line (msgbar.go)
+		if !g.bandOn() || g.bandBoss() { // with the band the news are in it, unless a boss has its middle
+			g.drawMsgBar(dst) // ONE message at the bottom: the hint of the start, a card or a news line (msgbar.go)
+		}
 		g.drawHUDInfo(dst) // the detail box of the RETO / OBJ chip, on top (hudinfo.go)
 	}
 }

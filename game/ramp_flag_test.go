@@ -20,9 +20,9 @@ func rampInTests(t *testing.T) {
 // party in progress cleared).
 func copRowCapInTests(t *testing.T) {
 	t.Helper()
-	prev, prevCap := copRowCapTestsOff, copRowCap
+	prev, prevCap := copRowCapTestsOff, copFixed
 	copRowCapTestsOff = false
-	t.Cleanup(func() { copRowCapTestsOff, copRowCap = prev, prevCap })
+	t.Cleanup(func() { copRowCapTestsOff, copFixed = prev, prevCap })
 }
 
 // tipsInTests: this test plays with the one-time tips on (put back when it ends).

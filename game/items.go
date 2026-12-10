@@ -502,6 +502,9 @@ func (g *Game) changeLook(p *Player) {
 		spec.Stature = p.cs.Spec.Stature
 	}
 	p.cs = newCharSet(&spec)
+	if p.jail.lastLife {
+		p.cs = g.prisonerCS(p)
+	}
 	if p.suit.cs != nil { // under the gold suit: the change is what comes back when the suit ends
 		p.suit.prev, p.suit.cs = p.cs, nil
 	}
@@ -522,6 +525,9 @@ func (g *Game) useDisguise() {
 		g.p.promoteSpare()
 	} else if g.p.spare == "disguise" {
 		g.p.spare, g.p.spareDoses = "", 0
+	}
+	if g.p.jail.lastLife {
+		g.p.cs = g.prisonerCS(g.p) // an escaped convict keeps his stripes (and his ball) until the party ends
 	}
 	g.p.disguised = true
 	g.p.jail.sus = false // the cuffs mark leaves him (two players, twojail.go)

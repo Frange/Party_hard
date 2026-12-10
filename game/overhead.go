@@ -38,7 +38,11 @@ type ovLabel struct {
 	txt  string
 	x, y float64
 	box  Rect
+	bob  float64 // the float of a sign: added after it has found its place, so that it never changes it
 }
+
+// ovBobAmp: how far the sign of a board floats up and down.
+const ovBobAmp = 2.0
 
 const (
 	ovMargin    = 16.0 // to the edges of the screen
@@ -136,6 +140,9 @@ func (g *Game) tagLift(p *Player) float64 {
 // ovFixed: what the labels must keep off and never moves.
 func (g *Game) ovFixed() []Rect {
 	var out []Rect
+	if g.bandOn() {
+		out = append(out, Rect{0, 0, screenW, bandH}) // topband.go
+	}
 	for _, p := range g.players() {
 		if p == nil || p.hidden {
 			continue
@@ -244,12 +251,14 @@ func (g *Game) ovWanted() []ovLabel {
 			})
 		}
 	}
+	out = g.smgSigns(out) // a dropped machine gun (machinegun.go)
 	for _, it := range g.skate.items {
 		for _, pl := range g.players() {
 			if !g.skateOn(pl) && !pl.dead && dist(pl.pos, it.pos) < 46 && g.skateNearest(pl) == it {
 				cx, cy := g.wx(it.pos.X), g.wy(it.pos.Y)
-				bob := math.Round(math.Sin(g.time*4) * 2)
-				out = append(out, g.ovSign(ovKey{ovBoard, nil, it}, fmt.Sprintf(tr("%s: coger"), actionHintFor(actInteract, g.playerIndex(pl))), cx, cy-36+bob))
+				l := g.ovSign(ovKey{ovBoard, nil, it}, fmt.Sprintf(tr("%s: coger"), actionHintFor(actInteract, g.playerIndex(pl))), cx, cy-36)
+				l.bob = math.Round(math.Sin(g.time*4) * ovBobAmp)
+				out = append(out, l)
 				break
 			}
 		}
@@ -307,10 +316,15 @@ func (g *Game) overLabels() []ovLabel {
 		if l.key.kind == ovSkate {
 			gap = skateBubbleGap - 2 // the frames are in the boxes
 		}
-		nx, ny := ovPlace(l.box, fixed, placed, gap)
+		room := l.box
+		if l.key.kind == ovBoard { // the whole travel of the float is its room
+			room.Y, room.H = room.Y-ovBobAmp, room.H+2*ovBobAmp
+		}
+		nx, ny := ovPlace(room, fixed, placed, gap)
+		placed = append(placed, Rect{nx, ny, room.W, room.H})
+		ny += l.box.Y - room.Y + l.bob
 		l.x, l.y = l.x+nx-l.box.X, l.y+ny-l.box.Y
 		l.box.X, l.box.Y = nx, ny
-		placed = append(placed, l.box)
 	}
 	return want
 }

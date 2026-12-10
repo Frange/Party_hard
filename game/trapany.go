@@ -96,6 +96,9 @@ func (g *Game) trapGuardBy(gd *Guard, cause killCause) {
 	g.objDeath(gd.pos, true) // the level objective (levelobjectives_t1.go)
 	g.objGuardDown(gd)       // COMISARÍA: one of each unit of the staff (levelobjectives_sp1.go)
 	g.stat("guards", 1)
+	if smgUnit(gd.staff - 1) { // a COMISARÍA officer in army or SWAT uniform (machinegun.go)
+		g.smgMaybeDrop(gd.pos)
+	}
 	g.spawnBody(gd.pos, gd.cs, gd.dir)
 	g.bodies[len(g.bodies)-1].label = "Guardia " + g.personalName(gd, gd.cs)
 	g.snd.Play("stab")

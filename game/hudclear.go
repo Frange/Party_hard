@@ -15,6 +15,9 @@ const hudClearGap = 12.0
 // hudBlockRect: the screen area the HUD takes while playing (panel + the notes under it). ok = false when nothing is
 // shown (not playing, or the panel faded away because somebody walks under it).
 func (g *Game) hudBlockRect() (r Rect, ok bool) {
+	if g.mode == ModePlay && g.bandOn() {
+		return Rect{0, 0, screenW, bandH}, true
+	}
 	if g.mode != ModePlay || g.lvl == nil || g.hud.hide >= 0.5 {
 		return Rect{}, false
 	}

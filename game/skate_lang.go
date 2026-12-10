@@ -4,6 +4,7 @@ package game
 func init() {
 	for es, en := range map[string]string{
 		"¡Skate robado!":                    "Skateboard stolen!",
+		"¡MI PATINETE ECHA HUMO!":           "MY SCOOTER IS SMOKING!",
 		"¡Patinete robado!":                 "Scooter stolen!",
 		"%s: coger":                         "%s: take",
 		"¡OLLIE!":                           "OLLIE!",

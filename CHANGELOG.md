@@ -1,6 +1,37 @@
 # Registro de cambios de Party Rock!
 ---
 
+## [v1.9.212] - 2026-12-10 - medio
+
+### Añadido
+- Secreto: algunos militares y agentes SWAT (1 de cada 3) sueltan una metralleta. Se coge con el botón de acción, dispara sola 3 segundos (10 personas como máximo), se encasquilla y se rompe.
+- El jugador avisado por un guardia lleva un "!" rojo sobre la cabeza.
+- Cada jugador lleva su marca J1 / J2 pintada en el suelo.
+
+### Cambiado
+- La policía ya no se releva: cada pantalla de la campaña tiene un solo tipo, con sus estrellas fijas:
+  - Fiestas 1-5: policía local.
+  - Fiestas 6-10: FBI.
+  - Fiestas 11-15: ejército.
+  - Fiestas 16-20: SWAT.
+  - Fiesta 21 en adelante: Pawer Rangers.
+  - Fuera de la campaña: el tipo más duro que tengas desbloqueado.
+- Trofeos de 500 / 1000 / 1500 / 2000 bajas: ahora abren la ficha de cada cuerpo de policía.
+- "Bajo el radar" (Autopista) y el reto "Perfil bajo": se fallan si la policía halla 30 de tus cuerpos (antes, al pasar de 2 estrellas).
+- El policía en patinete ya no se cansa a pie: su patinete echa humo, se para y te escapas.
+- Con dos jugadores, si detienen a los dos la partida termina (cada uno queda en un sitio). Desaparecen las ganzúas de emergencia.
+- Guardias: el primer contacto te empuja y te avisa; el segundo es la paliza. El aviso dura toda la fiesta (cada jugador el suyo).
+- Las cámaras y el guardia de la linterna ven más lejos y más ancho (un 20 %), con conos más visibles; los militares del modo sigilo, también (un 15 % más lejos y con el cono más ancho).
+- Halos de guardias, policías y militares más grandes y visibles.
+- DJ Supernova: aguanta 20 golpes (34 con dos jugadores) y ataca más seguido; sus avisos duran lo mismo.
+- Los invitados hablan menos: como mucho dos globos de charla a la vez y después al menos 10 segundos de silencio; hablan antes los que están lejos de ti. Las pistas y los avisos salen como siempre.
+
+### Arreglado
+- Con las esposas puestas, un segundo disfraz del mismo caso no hacía nada y seguías esposado.
+- El preso fugado que se disfraza conserva el traje de rayas.
+- El cartel "coger" de un monopatín en el suelo ya no salta de sitio cuando estás quieto.
+- El juego descargado arranca siempre con el idioma por defecto (español).
+
 ## [v1.9.211] - 2026-12-10 - menor
 
 ### Arreglado
@@ -14,7 +45,6 @@
 - Aviso de versión nueva: al abrir, el juego consulta las versiones publicadas en GitHub (sin enviar ningún dato) y, si hay una más reciente, pregunta en el menú principal: Actualizar, Ahora no o No avisar de esta versión. No descarga nada sin confirmar.
 - La actualización comprueba que la descarga sea correcta, no toca la partida, los ajustes, las fotos importadas ni tus ficheros propios o editados, y si algo falla deja el juego como estaba.
 - CRÉDITOS: interruptor "Avisar de versiones nuevas".
-- Importante: la actualización automática funciona a partir de esta versión (de la siguiente en adelante). Esta primera vez hay que descargarla a mano.
 - Dos ataques nuevos por cada jefe DJ (mosaico y ecualizador; copo gigante y carámbanos; cambio de andén y paso a nivel; púlsar y anillo de rocas). En DEBUG > JEFES hay una fila "(ataques nuevos)" por jefe.
 - Más trucos de monopatín y patinete: Shove-it, Imposible, Avión, Paseo aéreo, Tabletop, Tonel y Pogo (en patinete, Volante loco y Fingerwhip). Cada pulsación da un truco distinto.
 - Tab (o Cuadrado en el mando) cambia el marcador de arriba a la izquierda entre grande y pequeño; se guarda.

@@ -15,10 +15,10 @@ func init() {
 		"4 estrellas": "4 stars",
 		"5 estrellas": "5 stars",
 
-		"Mata a un policía local":                                 "Kill a local cop",
-		"Mata a un agente de este tipo (llega con %d asesinatos)": "Kill an officer of this kind (comes at %d kills)",
-		"Escapes: %d (próximo uniforme: %d)":                      "Escapes: %d (next uniform: %d)",
-		"Escapes: %d (todos los uniformes)":                       "Escapes: %d (all the uniforms)",
+		"Mata a un policía local":                    "Kill a local cop",
+		"Con %d asesinatos, mata a uno (fiesta %d+)": "At %d kills, kill one (party %d+)",
+		"Escapes: %d (próximo uniforme: %d)":         "Escapes: %d (next uniform: %d)",
+		"Escapes: %d (todos los uniformes)":          "Escapes: %d (all the uniforms)",
 
 		"Uniforme nuevo de policía":                            "New police uniform",
 		"¡Has escapado de la policía!":                         "You got away from the police!",
@@ -35,8 +35,9 @@ func init() {
 		"El arma que llevan todos los asesinos. Solo las que ya son tuyas.":                      "The weapon every killer carries. Only the ones you already own.",
 		"Cómo viste esta policía en la fiesta. Los uniformes nuevos se ganan escapando de ella.": "How this police force dresses at the party. New uniforms are won by escaping from it.",
 	}
-	for i := 1; i <= 4; i++ { // the milestone numbers are written into the hint of the locked cards
-		m[fmt.Sprintf("Mata a un agente de este tipo (llega con %d asesinatos)", i*500)] = fmt.Sprintf("Kill an officer of this kind (comes at %d kills)", i*500)
+	for i, r := range copTierFirstRow[1:] { // the numbers are written into the hint of the locked cards
+		n := (i + 1) * 500
+		m[fmt.Sprintf("Con %d asesinatos, mata a uno (fiesta %d+)", n, r)] = fmt.Sprintf("At %d kills, kill one (party %d+)", n, r)
 	}
 	for k, v := range m {
 		if _, ok := langDataEN[k]; !ok {

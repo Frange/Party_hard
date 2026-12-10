@@ -178,11 +178,20 @@ func charGlowCol(c color.RGBA) color.RGBA {
 // glowChar: a tall halo that follows the silhouette of a character standing at feet (head to toe: a vertical
 // ellipse), in the colour of its type.
 func (g *Game) glowChar(dst *ebiten.Image, feet Vec, col color.RGBA) {
+	g.glowCharSized(dst, feet, col, charHaloRX, charHaloRY, 1)
+}
+
+// glowWatcher: the halo of the ones who watch (guards, police, soldiers): 1.9.212 wider, longer and a bit brighter.
+func (g *Game) glowWatcher(dst *ebiten.Image, feet Vec, col color.RGBA) {
+	g.glowCharSized(dst, feet, col, charHaloRX*watchHaloW, charHaloRY*watchHaloH, watchHaloK)
+}
+
+func (g *Game) glowCharSized(dst *ebiten.Image, feet Vec, col color.RGBA, brx, bry float64, k float32) {
 	sc := g.charSc
 	if sc <= 0 {
 		sc = 1
 	}
-	rx, ry := 20*sc, 38*sc
+	rx, ry := brx*sc, bry*sc
 	op := &ebiten.DrawImageOptions{}
 	h := float64(glowTexN) / 2
 	op.GeoM.Translate(-h, -h)
@@ -190,5 +199,12 @@ func (g *Game) glowChar(dst *ebiten.Image, feet Vec, col color.RGBA) {
 	op.GeoM.Translate(g.wx(feet.X), g.wy(feet.Y-22*sc))
 	op.Blend = glowScreen
 	op.ColorScale.ScaleWithColor(charGlowCol(col))
+	op.ColorScale.Scale(k, k, k, k)
 	dst.DrawImage(softGlow(), op)
 }
+
+const (
+	charHaloRX, charHaloRY = 20.0, 38.0
+	watchHaloW, watchHaloH = 1.3, 1.2
+	watchHaloK             = 1.3
+)

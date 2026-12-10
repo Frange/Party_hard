@@ -12,11 +12,11 @@ import (
 // orbit his head as headphones. His booth is a floating console in the middle of the command hall (the hall is the arena),
 // with a ring of shield that turns round it while it is protected.
 //
-//	phase 1 "Órbita":          meteorites, clones, he falls behind you                  (life 15..12)  synthwave
-//	phase 2 "Gravedad cero":   + gravity pulls you to the middle under a turning laser  (life 11..8)   space trance
-//	phase 3 "Agujero negro":   + a black hole that drags                                (life 7..5)    industrial techno
-//	phase 4 "Supernova":       everything, faster and thicker                           (life 4..1)    supernova, 170 bpm
-// 15 blows, he is armoured while he warns and attacks, dizzy 1.5-2.2 s afterwards; the teleport every 4 blows, the short armour
+//	phase 1 "Órbita":          meteorites, clones, he falls behind you                  (life 20..16)  synthwave
+//	phase 2 "Gravedad cero":   + gravity pulls you to the middle under a turning laser  (life 15..11)  space trance
+//	phase 3 "Agujero negro":   + a black hole that drags                                (life 10..6)   industrial techno
+//	phase 4 "Supernova":       everything, faster and thicker                           (life 5..1)    supernova, 170 bpm
+// 20 blows, he is armoured while he warns and attacks, dizzy 1.5-2.2 s afterwards; the teleport every 4 blows, the short armour
 // after each blow and the scream / shield on the 3rd blow in a row are the frame's (boss_core.go). Winning is completing the
 // party: the ending of the story (startEndingPre) and then the island, as always. Compulsory in the normal campaign only.
 // The things of the station that run by themselves (the zero gravity of the twist) are switched off while he fights: the
@@ -28,15 +28,15 @@ const bossSpaceID = "space"
 var supHome = Vec{480, 270} // the DJ plays in the middle of his console
 
 var bossSpace = &bossDef{
-	id: bossSpaceID, row: 29, live: true, name: "DJ SUPERNOVA", hp: 15, hp2: bossTwoPlayerHP, cuts: []int{11, 7, 4},
+	id: bossSpaceID, row: 29, live: true, name: "DJ SUPERNOVA", hp: 20, hp2: bossTwoPlayerHP, cuts: []int{15, 10, 5},
 	phases: []bossPhaseDef{
-		{name: "FASE 1: ÓRBITA", attacks: []bossAtk{baMeteors, baClones, baTeleBehind, baPulsar}, idle: 1.2,
+		{name: "FASE 1: ÓRBITA", attacks: []bossAtk{baMeteors, baClones, baTeleBehind, baPulsar}, idle: 0.9,
 			discs: 3, dancers: 2, sweeps: 1, gaps: 2, lanes: 7, waves: 1, spk: 2, beams: 2},
-		{name: "FASE 2: GRAVEDAD CERO", attacks: []bossAtk{baMeteors, baGravity, baClones, baTeleBehind, baGravity, baPulsar, baAsteroidRing}, idle: 1.0,
+		{name: "FASE 2: GRAVEDAD CERO", attacks: []bossAtk{baMeteors, baGravity, baClones, baTeleBehind, baGravity, baPulsar, baAsteroidRing}, idle: 0.75,
 			discs: 4, dancers: 3, sweeps: 1, gaps: 2, lanes: 7, waves: 1, spk: 2, beams: 2},
-		{name: "FASE 3: AGUJERO NEGRO", attacks: []bossAtk{baBlackHole, baMeteors, baGravity, baClones, baTeleBehind, baBlackHole, baPulsar, baAsteroidRing}, idle: 0.85,
+		{name: "FASE 3: AGUJERO NEGRO", attacks: []bossAtk{baBlackHole, baMeteors, baGravity, baClones, baTeleBehind, baBlackHole, baPulsar, baAsteroidRing}, idle: 0.64,
 			discs: 4, dancers: 3, sweeps: 2, gaps: 3, lanes: 9, waves: 2, spk: 3, beams: 2},
-		{name: "FASE 4: SUPERNOVA", attacks: []bossAtk{baBlackHole, baMeteors, baGravity, baClones, baTeleBehind, baMeteors, baBlackHole, baPulsar, baAsteroidRing}, idle: 0.7,
+		{name: "FASE 4: SUPERNOVA", attacks: []bossAtk{baBlackHole, baMeteors, baGravity, baClones, baTeleBehind, baMeteors, baBlackHole, baPulsar, baAsteroidRing}, idle: 0.53,
 			discs: 5, dancers: 3, sweeps: 2, gaps: 3, lanes: 9, waves: 2, spk: 3, beams: 2},
 	},
 	songs:    []string{bossSpaceStyle(0), bossSpaceStyle(1), bossSpaceStyle(2), bossSpaceStyle(3)},

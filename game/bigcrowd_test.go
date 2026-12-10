@@ -196,30 +196,6 @@ func TestBigCrowdNotInDailyNorStealth(t *testing.T) {
 	}
 }
 
-// The police stretches with the hard ceilings T = 70 and 95 (cap.go totalCap) and a wider 110: every group gets its
-// share, in order, none empty.
-func TestBigCrowdPoliceStretches(t *testing.T) {
-	for _, total := range []int{totalCapOne, totalCapTwo, 110} {
-		for n := 1; n <= len(groupStat); n++ {
-			cnt := make([]int, n)
-			prev := 0
-			for k := 1; k <= total; k++ {
-				i := policeGroupFor(k, total, n)
-				if i < prev || i >= n {
-					t.Fatalf("T=%d N=%d: kill %d -> group %d after %d", total, n, k, i, prev)
-				}
-				prev = i
-				cnt[i]++
-			}
-			for i, c := range cnt {
-				if lo := total/n - 1; c < lo || c > total/n+2 {
-					t.Errorf("T=%d N=%d: group %d handles %d kills, want ~%d", total, n, i, c, total/n)
-				}
-			}
-		}
-	}
-}
-
 // The BAJAS row with three figures (110/110 with two players, 95/95 alone), Spanish and English: inside the panel
 // with >= 6 px to its right edge, and the figures and the players' chips never touch.
 func TestBigCrowdHUDThreeFigures(t *testing.T) {

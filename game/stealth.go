@@ -731,9 +731,9 @@ func (g *Game) drawStealth(dst *ebiten.Image) {
 		return
 	}
 	s := &g.sth
-	alpha := uint8(34)
+	alpha := uint8(46)
 	if s.phase == sthRed {
-		alpha = 56
+		alpha = 72
 	}
 	g.drawSoldierCones(dst, alpha)
 	sc := g.charSc

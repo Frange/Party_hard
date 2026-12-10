@@ -193,10 +193,10 @@ var levelObjectives = []levelObjective{
 	{
 		key: "highway", id: "highway_radar",
 		name:    [2]string{"Bajo el radar", "Under the radar"},
-		goal:    [2]string{"Nunca pases de 2 estrellas", "Never go over 2 stars"},
+		goal:    [2]string{"Que no hallen 30 cuerpos", "Fewer than 30 bodies found"},
 		special: [2]string{"Coches a toda velocidad junto a la fiesta", "Cars speeding right past the party"},
-		tip:     [2]string{"Esconde los cuerpos: si los ven, sube", "Hide the bodies: if found, stars go up"},
-		tag:     [2]string{"2 ESTRELLAS", "2 STARS"},
+		tip:     [2]string{"Esconde los cuerpos: si los ven, cuentan", "Hide the bodies: found ones count"},
+		tag:     [2]string{"30 CUERPOS", "30 BODIES"},
 		kind:    rkNever,
 		broken:  func(g *Game) bool { return g.objStarsOver() },
 		clash:   []string{"estrellas"},

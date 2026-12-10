@@ -95,8 +95,8 @@ func TestSpaceBossIsTheFinalRowOfTheCampaign(t *testing.T) {
 	if g.bossOn() || !g.bossProtects(g.boss.dj) {
 		t.Error("before he jumps it is a normal party, and the DJ is protected")
 	}
-	if d.hp != 15 || len(d.phases) != 4 || len(d.cuts) != 3 || len(d.songs) != 4 || g.boss.maxHP != 15 {
-		t.Errorf("15 blows, 4 phases, 4 songs: hp %d phases %d cuts %v songs %d", d.hp, len(d.phases), d.cuts, len(d.songs))
+	if d.hp != 20 || len(d.phases) != 4 || len(d.cuts) != 3 || len(d.songs) != 4 || g.boss.maxHP != 20 {
+		t.Errorf("20 blows, 4 phases, 4 songs: hp %d phases %d cuts %v songs %d", d.hp, len(d.phases), d.cuts, len(d.songs))
 	}
 	if g.boss.dj == nil || dist(g.boss.dj.pos, d.home) > 1 || g.boss.dj.name != "DJ SUPERNOVA" {
 		t.Fatalf("the DJ is not in the middle of his console: %+v", g.boss.dj)
@@ -189,7 +189,7 @@ func TestSpaceBossProtectedUntilNoGuestsThenJumps(t *testing.T) {
 		g.p.cooldown = 0
 		g.stab()
 	}
-	if b.dj.out() || g.djDead || b.hp != 15 || b.shld <= 0 {
+	if b.dj.out() || g.djDead || b.hp != 20 || b.shld <= 0 {
 		t.Fatalf("the protected DJ was hurt: dead %v djDead %v hp %d shield %v", b.dj.dead, g.djDead, b.hp, b.shld)
 	}
 	if left := g.bossCrowdLeft(); left < 30 {
@@ -404,7 +404,7 @@ func TestSpaceBossRestartIsOnlyTheFight(t *testing.T) {
 	guests := len(g.guests)
 	g.bossRestartFight()
 	nb := g.boss
-	if nb == b || nb.hp != nb.maxHP || nb.hp != 15 || nb.phase != bpJump || g.mode != ModePlay {
+	if nb == b || nb.hp != nb.maxHP || nb.hp != 20 || nb.phase != bpJump || g.mode != ModePlay {
 		t.Fatalf("the fight must start again with all his life: hp %d phase %d mode %d", nb.hp, nb.phase, g.mode)
 	}
 	if len(g.guests) != guests || !g.bossArena {
@@ -856,7 +856,7 @@ func TestSpaceBossFifteenBlowsFourPhasesFourSongs(t *testing.T) {
 	}
 	banners := []string{}
 	phaseAt := map[int]int{} // blows done -> phase after
-	for n := 1; n <= 15; n++ {
+	for n := 1; n <= 20; n++ {
 		if b.st == bsPhase {
 			b.st, b.stT = bsMove, 0
 		}
@@ -868,7 +868,7 @@ func TestSpaceBossFifteenBlowsFourPhasesFourSongs(t *testing.T) {
 			t.Fatalf("blow %d did nothing", n)
 		}
 		phaseAt[n] = b.ph
-		if n < 15 && b.st == bsPhase {
+		if n < 20 && b.st == bsPhase {
 			banners = append(banners, b.banner)
 			if b.songPhase != b.ph {
 				t.Errorf("blow %d: song %d, phase %d", n, b.songPhase, b.ph)
@@ -876,9 +876,9 @@ func TestSpaceBossFifteenBlowsFourPhasesFourSongs(t *testing.T) {
 		}
 	}
 	if b.phase != bpDying || b.hp != 0 {
-		t.Fatalf("15 blows must kill him: phase %d hp %d", b.phase, b.hp)
+		t.Fatalf("20 blows must kill him: phase %d hp %d", b.phase, b.hp)
 	}
-	if phaseAt[3] != 0 || phaseAt[4] != 1 || phaseAt[8] != 2 || phaseAt[11] != 3 || phaseAt[14] != 3 {
+	if phaseAt[4] != 0 || phaseAt[5] != 1 || phaseAt[10] != 2 || phaseAt[15] != 3 || phaseAt[19] != 3 {
 		t.Errorf("the phases change at the wrong blows: %v", phaseAt)
 	}
 	want := []string{"FASE 2: GRAVEDAD CERO", "FASE 3: AGUJERO NEGRO", "FASE 4: SUPERNOVA"}
@@ -889,14 +889,14 @@ func TestSpaceBossFifteenBlowsFourPhasesFourSongs(t *testing.T) {
 
 func TestSpaceBossTwoPlayersHaveMoreLife(t *testing.T) {
 	g1 := supGame(t, false)
-	if g1.boss.maxHP != 15 {
+	if g1.boss.maxHP != 20 {
 		t.Fatalf("1P life %d", g1.boss.maxHP)
 	}
 	g := supGame(t, true)
 	hp, cuts := bossSpace.lifeFor(true)
-	want := int(math.Round(15 * bossTwoPlayerHP))
-	if g.boss.maxHP != want || hp != want || want != 26 || g.boss.hp != want {
-		t.Errorf("2P life %d (want %d = 15 x %.1f)", g.boss.maxHP, want, bossTwoPlayerHP)
+	want := int(math.Round(20 * bossTwoPlayerHP))
+	if g.boss.maxHP != want || hp != want || want != 34 || g.boss.hp != want {
+		t.Errorf("2P life %d (want %d = 20 x %.1f)", g.boss.maxHP, want, bossTwoPlayerHP)
 	}
 	if len(cuts) != 3 || cuts[0] <= cuts[1] || cuts[1] <= cuts[2] || cuts[0] >= want {
 		t.Errorf("2P cuts %v", cuts)
@@ -948,7 +948,7 @@ func TestSpaceBossMurreyAndGentlerAfterFiveDefeats(t *testing.T) {
 	if !g.bossEasy() || g.bossSpeedK() >= 1 || g.bossWarn(baMeteors) <= bossAttacks[baMeteors].warn {
 		t.Error("after 5 defeats in a row he must be gentler")
 	}
-	if g.boss.maxHP != 15 {
+	if g.boss.maxHP != 20 {
 		t.Errorf("never with less life: %d", g.boss.maxHP)
 	}
 	// a fall in the fight, even if not by his hand, is a defeat too (Murrey and the gentler boss count it)
@@ -1044,6 +1044,15 @@ func TestSpaceBossTextsInBothLanguages(t *testing.T) {
 	for _, a := range []bossAtk{baMeteors, baGravity, baBlackHole, baClones, baTeleBehind, baScream} {
 		if h := b.def.hints[a]; h[0] == "" || h[1] == "" {
 			t.Errorf("attack %d: no hint in both languages", a)
+		}
+	}
+}
+
+// 1.9.212: he attacks more often (the pause between two attacks), the warnings are not shortened.
+func TestSpaceBoss212AttacksMoreOften(t *testing.T) {
+	for i, want := range []float64{0.9, 0.75, 0.64, 0.53} {
+		if got := bossSpace.phases[i].idle; got != want {
+			t.Errorf("phase %d: pause %.2f, want %.2f", i+1, got, want)
 		}
 	}
 }

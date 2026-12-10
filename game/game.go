@@ -328,46 +328,47 @@ const (
 )
 
 type Cop struct {
-	vel       Vec // sliding speed on ice (ice.go)
-	pos       Vec
-	dir       Dir
-	state     cState
-	path      []Vec
-	timer     float64
-	anim      float64
-	curSpd    float64
-	moving    bool
-	icon      string
-	iconT     float64
-	lastSeen  Vec
-	lost      float64
-	repath    float64
-	chaseT    float64
-	tiredCD   float64 // seconds after getting tired during which he cannot start running again (copTiredCooldown)
-	maxChase  float64
-	target    *Body
-	carry     *Body
-	veh       *Vehicle
-	medic     bool
-	searchT   float64
-	onSceneT  float64 // seconds since the officer stepped out: nobody leaves before 20 unless relieved or the suspect is taken
-	smogT     float64 // seconds left dazed by a smoke grenade (smoke.go): he stands there, still counting onSceneT
-	maxSearch float64
-	wait      float64
-	alt       int
-	bagN      int
-	kind      int // unitPolice/unitFBI/unitMilitary/unitSWAT/unitRangers
-	shootT    float64
-	stuckT    float64
-	stuckPos  Vec
-	stuckChk  float64
-	actT      float64 // paramedic: seconds of real work (covering, carrying, examining): he never leaves with none (ambulance.go)
-	carried   int     // paramedic: bodies he has taken to his vehicle
-	climb     float64 // seconds left on the rope ladder of the pirate ship (ambulance.go)
-	climbPh   int     // ladNone / ladUp / ladDeliver / ladLeave
-	exit      Vec     // where he walks off when his vehicle was wrecked (hasExit)
-	hasExit   bool
-	idleT     float64 // seconds without seeing a body or the suspect: the whole crew goes back (copcrew.go)
+	vel        Vec // sliding speed on ice (ice.go)
+	pos        Vec
+	dir        Dir
+	state      cState
+	path       []Vec
+	timer      float64
+	anim       float64
+	curSpd     float64
+	moving     bool
+	icon       string
+	iconT      float64
+	lastSeen   Vec
+	lost       float64
+	repath     float64
+	chaseT     float64
+	tiredCD    float64 // seconds after getting tired during which he cannot start running again (copTiredCooldown)
+	maxChase   float64
+	scootBroke bool // tired while riding: the scooter smokes and stops
+	target     *Body
+	carry      *Body
+	veh        *Vehicle
+	medic      bool
+	searchT    float64
+	onSceneT   float64 // seconds since the officer stepped out: nobody leaves before 20 unless relieved or the suspect is taken
+	smogT      float64 // seconds left dazed by a smoke grenade (smoke.go): he stands there, still counting onSceneT
+	maxSearch  float64
+	wait       float64
+	alt        int
+	bagN       int
+	kind       int // unitPolice/unitFBI/unitMilitary/unitSWAT/unitRangers
+	shootT     float64
+	stuckT     float64
+	stuckPos   Vec
+	stuckChk   float64
+	actT       float64 // paramedic: seconds of real work (covering, carrying, examining): he never leaves with none (ambulance.go)
+	carried    int     // paramedic: bodies he has taken to his vehicle
+	climb      float64 // seconds left on the rope ladder of the pirate ship (ambulance.go)
+	climbPh    int     // ladNone / ladUp / ladDeliver / ladLeave
+	exit       Vec     // where he walks off when his vehicle was wrecked (hasExit)
+	hasExit    bool
+	idleT      float64 // seconds without seeing a body or the suspect: the whole crew goes back (copcrew.go)
 }
 
 type Vehicle struct {
@@ -474,6 +475,18 @@ type Player struct {
 	vipWarns   int       // warnings the VIP guards gave him on this level (vip.go: 1 thrown out, 2 beaten, 3 killed)
 	vipImmT    float64   // seconds left of immunity after a warning
 	stunT      float64   // seconds left of being stunned, stars over his head (vip.go)
+
+	guardWarned bool    // 1.9.212: a security guard has already pushed him in this party (guard_warn.go)
+	guardSafeT  float64 // seconds in which no guard sees or touches him after the push
+	shoveT      float64 // seconds left of the push
+	shove       Vec     // its speed
+
+	smgT     float64 // 1.9.212: seconds left of the machine gun in his hands (machinegun.go)
+	smgShots int     // people it has shot at
+	smgCD    float64 // until the next shot
+	smgAim   Vec     // where the last shot went
+	smgShotT float64 // seconds its flash still shows
+	smgBroke float64 // seconds the "jammed" words still show
 }
 
 type Assets struct {
@@ -510,6 +523,8 @@ type Assets struct {
 // ---------------------------------------------------------------------------
 
 type Game struct {
+	smg                    smgState      // dropped machine guns (machinegun.go)
+	smgFiring              bool          // the kill being counted is a shot of the machine gun
 	pauseDbgGodSet         bool          // INVENCIBLE of the pause DEBUG list was touched (pause_debug.go)
 	skate                  skStolenState // robbed skateboards and scooters (skate_core.go)
 	lastBandSign           Rect          // screen box of the band banner drawn in the last frame (bands.go; tests)
@@ -937,9 +952,10 @@ func (g *Game) loadLevel(i int) {
 	g.banked = false
 	g.run = runStats{}
 	g.killCause = kcNone
-	g.dailyLoad() // RETO DE HOY armed by startDaily (daily.go)
-	g.rt = nil    // the RETO (reto.go) is armed by startLevel after the load
-	g.obj = nil   // ...and so is the objective of the level (levelobjectives.go)
+	g.smg = smgState{rng: g.smg.rng} // no machine gun from the last party (machinegun.go)
+	g.dailyLoad()                    // RETO DE HOY armed by startDaily (daily.go)
+	g.rt = nil                       // the RETO (reto.go) is armed by startLevel after the load
+	g.obj = nil                      // ...and so is the objective of the level (levelobjectives.go)
 	g.applyShop()
 	g.dailyApplyStats()
 	g.levelIdx = i
@@ -1623,6 +1639,7 @@ func (g *Game) runSelftest() {
 }
 
 func (g *Game) updatePlay(dt float64) {
+	defer g.bandClamp()        // topband.go
 	if g.royaleIntroTick(dt) { // ROYALE: the card holds the game (royale_intro.go)
 		return
 	}
@@ -1950,6 +1967,11 @@ func (g *Game) updatePlayer(dt float64) {
 	if p.stabT > 0 {
 		p.stabT -= dt
 	}
+	g.smgDebugStart()
+	g.smgTick(p, dt)             // the machine gun in his hands (machinegun.go)
+	if g.guardShoveTick(p, dt) { // pushed by a guard (guard_warn.go)
+		return
+	}
 	if p.knockT > 0 {
 		p.knockT -= dt
 		p.moving = false
@@ -2148,7 +2170,7 @@ func (g *Game) danceRoll() {
 
 func (g *Game) stab() {
 	p := g.p
-	if p.cooldown > 0 || p.hidden || p.dead || p.knockT > 0 || p.stunT > 0 {
+	if p.smgT > 0 || p.cooldown > 0 || p.hidden || p.dead || p.knockT > 0 || p.stunT > 0 {
 		return
 	}
 	if p.carrying != nil {
@@ -2343,6 +2365,9 @@ func (g *Game) killGuard(gd *Guard) {
 	g.points += g.killVal(50)
 	g.witness()
 	g.vipOnKill(gd)
+	if smgUnit(gd.staff - 1) {
+		g.smgMaybeDrop(gd.pos)
+	}
 	g.checkDone()
 }
 
@@ -2681,6 +2706,9 @@ type candidate struct {
 
 func (g *Game) interact() {
 	p := g.p
+	if g.smgPickup(p) { // a dropped machine gun (machinegun.go)
+		return
+	}
 	if g.pickupInteract(p) { // poison and clothes can ALWAYS be picked up (items.go), before anything else
 		return
 	}
@@ -3789,7 +3817,7 @@ func (g *Game) updateGuard(gd *Guard, dt float64) {
 		if g.wanted > 0 || p.carrying != nil {
 			rng *= 1.4
 		}
-		if !p.hidden && !p.dead && !g.stealthBoxed(p) && g.sees(gd.pos, gd.dir, p.pos, rng, guardDot) && g.comStaffSees(gd, p) { // (COMISARÍA staff: only a crime, comisaria.go)
+		if !p.hidden && !p.dead && p.guardSafeT <= 0 && !g.stealthBoxed(p) && g.sees(gd.pos, gd.dir, p.pos, rng, guardDot) && g.comStaffSees(gd, p) { // (COMISARÍA staff: only a crime, comisaria.go)
 			rate := 1.0
 			if dist(gd.pos, p.pos) < 45 {
 				rate = 2.5
@@ -3903,9 +3931,7 @@ func (g *Game) updateGuard(gd *Guard, dt float64) {
 		}
 		g.guardWalk(gd, chase, dt)
 		if sees && dist(gd.pos, p.pos) < 14 {
-			gd.state = gdBeat
-			g.snd.Play("thud")
-			g.die("Los guardias de seguridad te han dado una paliza")
+			g.guardTouch(gd) // 1.9.212: the first touch pushes and warns, the second one kills (guard_warn.go)
 		}
 	case gdSearch:
 		arr := g.guardWalk(gd, 28, dt)
@@ -4070,8 +4096,7 @@ func (g *Game) raisePolice(at Vec, informed bool) {
 	if g.playerHeat() || informed {
 		// the rating never falls: a new call starts at the highest level reached
 		g.stars = maxI(1, g.starFloor)
-		// the first response is ALWAYS the local police (police_groups.go): the
-		// higher groups come after them, by the share of the party killed
+		g.stars = maxI(g.stars, g.respKind+1) // the stars are the tier of the type of the party
 		if g.stars > g.starFloor {
 			g.starFloor = g.stars
 		}
@@ -4097,7 +4122,11 @@ func (g *Game) raisePolice(at Vec, informed bool) {
 		}
 	}
 	g.pendingCar = g.time + g.dailyDelay(6)
-	g.sayNews("police_call", nil)
+	if g.respKind > unitPolice {
+		g.announceUnit(g.respKind)
+	} else {
+		g.sayNews("police_call", nil)
+	}
 }
 
 // changeResponse enforces a single responder type on scene at a time: every
@@ -4881,8 +4910,12 @@ func (g *Game) updateCop(c *Cop, dt float64) {
 			}
 		}
 		if c.chaseT > c.maxChase {
+			c.scootBroke = g.skateCopRides(c) // on a scooter it is the scooter that gives up (skate_police.go)
 			c.state, c.timer, c.tiredCD = cTired, 5, copTiredCooldown
 			c.icon, c.iconT = g.line(copCategory(c.kind), "tired"), 4
+			if c.scootBroke {
+				c.icon = scootBrokeLine
+			}
 			break
 		}
 		c.repath -= dt

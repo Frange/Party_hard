@@ -155,31 +155,26 @@ func TestPoliceTierNeverFallsInsideACase(t *testing.T) {
 	}
 }
 
-// The group of each case, by the numbers (1 and 2 players): the first case as always (share of the whole party);
-// after an escape, the deaths before it no longer count and the rest of the party is split again. The cap of the
-// unlocked groups stays.
+// v1.9.212: the type does not move with the numbers: neither the deaths nor an escape change it; the stars of a new
+// case still count its own located kills.
 func TestPoliceCaseGroupsByNumbers(t *testing.T) {
 	for _, two := range []bool{false, true} {
 		g := layerGame(t, two)
 		withGroups(t, 5)
 		g.loadLevel(0)
-		g.total = 60
-		g.kills = 40 // 5 groups: (40-1)*5/60 = 3 -> SWAT
-		if u := g.groupUnitNow(); u != unitSWAT {
-			t.Fatalf("2P=%v first case at 40/60: unit %d, want SWAT", two, u)
+		g.total, g.kills = 60, 1
+		if u := g.groupUnitNow(); u != unitRangers {
+			t.Fatalf("2P=%v first death: unit %d, want the type of the party", two, u)
 		}
 		g.policeCalled = true
 		policeEscape(g)
-		for _, c := range []struct{ k, want int }{{40, unitPolice}, {41, unitPolice}, {44, unitPolice}, {45, unitFBI}, {60, unitRangers}} {
-			g.kills = c.k
-			if u := g.groupUnitNow(); u != c.want {
-				t.Errorf("2P=%v case 2 at %d deaths: unit %d, want %d", two, c.k, u, c.want)
-			}
-		}
-		withGroups(t, 2) // the cap of the unlocked groups: never past the FBI
 		g.kills = 60
+		if u := g.groupUnitNow(); u != unitRangers {
+			t.Errorf("2P=%v case 2: unit %d", two, u)
+		}
+		withGroups(t, 2)
 		if u := g.groupUnitNow(); u != unitFBI {
-			t.Errorf("2P=%v with 2 groups: unit %d", two, u)
+			t.Errorf("2P=%v with the second type: unit %d", two, u)
 		}
 		// the stars of the new case count its own located kills only
 		g.locatedN, g.caseLocBase = 30, 30

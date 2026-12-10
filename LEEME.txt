@@ -23,7 +23,7 @@ TU PARTIDA Y CÓMO ACTUALIZAR
   vez; desde la 1.9.207 se guarda además una copia en la carpeta de usuario.
 - Cada versión llega como juego completo (PartyRock-Windows.zip o PartyRock-Mac.zip). No hay parches.
 - Al abrir, el juego mira en GitHub si hay versión nueva y la instala solo si aceptas (se quita en CRÉDITOS).
-  Esto empieza en la 1.9.211: esta primera vez hay que descargarla a mano.
+  Esto empieza en la 1.9.212: esta primera vez hay que descargarla a mano.
 - Descomprime la versión nueva en una carpeta nueva y ábrela: sin partida en esa carpeta, el juego recupera solo la de tu
   carpeta de usuario. Si la carpeta del juego ya tiene partida, manda la de la carpeta. La carpeta vieja puedes borrarla.
 - Para empezar de cero usa BORRA TODO en el menú (borra también la copia); si borras ficheros a mano, borra también esa
@@ -43,4 +43,4 @@ MÁS
 - Lo que trae cada versión: CHANGELOG.md. Licencia y avisos de terceros: LICENSE y NOTICE. Formato del editor: ASSETS.md.
 
 Página del proyecto: https://ko-fi.com/frange_tips
-Versión v.1.9.211 - Frange 2k26
+Versión v.1.9.212 - Frange 2k26

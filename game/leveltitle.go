@@ -91,6 +91,9 @@ type startCard struct {
 // startCardLayout: the box sized to its texts (never wider than startCardMaxW), centred, its top at levelTitleY.
 func (g *Game) startCardLayout() startCard {
 	c := startCard{title: g.lvl.Def.Title, lines: g.levelCardLines(), goal: g.startCardGoal(), y: levelTitleY}
+	if g.bandOn() {
+		c.y = math.Max(c.y, bandH+12) // under the band (topband.go)
+	}
 	c.scale = pxScale(g.levelTitleScale(c.title))
 	if g.isHell() && c.scale > 3 { // hell: one size smaller, so the box ends where the bare title used to (clear of Satan on his throne)
 		c.scale = 3

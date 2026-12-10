@@ -665,7 +665,7 @@ func (g *Game) drawBossUI(dst *ebiten.Image) {
 	if b == nil || g.mode == ModeMenu {
 		return
 	}
-	if b.phase >= bpJump && b.phase < bpDone {
+	if b.phase >= bpJump && b.phase < bpDone && !g.bandOn() { // with the band the bar is in it (topband.go)
 		if b.tw != nil {
 			g.drawTwinBar(dst)
 		} else {

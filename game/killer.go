@@ -673,26 +673,8 @@ func (g *Game) removeCop(c *Cop) {
 	g.cops = out
 }
 
-// unitForStars maps a criminality level to the responder tier that handles it.
-func unitForStars(stars int) int {
-	u := unitForStarsRaw(stars)
-	return minI(u, len(policeGroups())-1) // only the types that have come, strictly in order (police_groups.go, goalcops.go)
-}
-
-func unitForStarsRaw(stars int) int {
-	switch stars {
-	case 2:
-		return unitFBI
-	case 3:
-		return unitMilitary
-	case 4:
-		return unitSWAT
-	case 5:
-		return unitRangers
-	default:
-		return unitPolice
-	}
-}
+// unitForStars: the responder of a criminality level: always the type of the party (police_rowcap.go).
+func unitForStars(int) int { return policeUnit() }
 
 // starStep: how many located player kills raise one star. The level's total
 // number of people is split in six (police, FBI, military, SWAT, rangers and

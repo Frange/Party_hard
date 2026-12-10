@@ -21,7 +21,8 @@ import (
 //     does not flicker,
 //   - new ones come in one at a time, at least bubGap seconds apart,
 //   - a bubble that would overlap another one is moved up, or dropped,
-//   - and they never cover the player.
+//   - and they never cover the player,
+//   - the small talk of the guests is rationed (guesttalk.go).
 // ---------------------------------------------------------------------------
 
 const (
@@ -95,6 +96,7 @@ type bubReq struct {
 	loud     bool    // shouted through a megaphone: yellow box, bold text (pe_megaphone.go)
 	pad      float64 // blank rows over the first line of text (the box is taller by menuBubbleExtraH): the bubbles of the bedroom (menu2p.go)
 	raw      bool    // a line in the language of the place (locallang.go): drawn without tr
+	chat     bool    // small talk of a guest: rationed (guesttalk.go)
 }
 
 type bubSt struct {
@@ -110,6 +112,7 @@ type bubMgr struct {
 	shownTxt  map[string]float64 // exact text -> last time it was on screen
 	keyLast   map[any]keyPhrase  // what each character said last
 	extra     []bubRect          // more rectangles no bubble may cover (the second player)
+	talk      talkRation
 }
 
 type keyPhrase struct {
@@ -156,6 +159,9 @@ func (m *bubMgr) pick(reqs []bubReq, now float64, avoid *bubRect, screenW float6
 			s = &bubSt{}
 			m.st[r.key] = s
 		}
+		if r.chat && s.admitted && now-s.seen > talkLapse { // he had stopped talking: that was the end of that balloon
+			s.admitted = false
+		}
 		s.seen = now
 		if s.admitted && s.txt != r.text() { // the character changed what it says: it has to be admitted again
 			s.admitted, s.cool = false, 0
@@ -179,6 +185,9 @@ func (m *bubMgr) pick(reqs []bubReq, now float64, avoid *bubRect, screenW float6
 	// one newcomer at a time
 	if now-m.lastAdmit >= bubGap {
 		for _, r := range fresh {
+			if r.chat && !m.talk.may(sel, now) {
+				continue
+			}
 			full := len(sel) >= bubMax
 			if full && r.pri < bubAlarm {
 				continue
@@ -200,6 +209,9 @@ func (m *bubMgr) pick(reqs []bubReq, now float64, avoid *bubRect, screenW float6
 				m.st[sel[vi].key].admitted = false
 				m.st[sel[vi].key].cool = now + 1
 				sel = append(sel[:vi], sel[vi+1:]...)
+			}
+			if r.chat {
+				m.talk.admit(sel)
 			}
 			s := m.st[r.key]
 			s.admitted, s.since, s.txt = true, now, r.text()
@@ -272,6 +284,7 @@ func (m *bubMgr) pick(reqs []bubReq, now float64, avoid *bubRect, screenW float6
 		placed = append(placed, box)
 		out = append(out, r)
 	}
+	m.talk.shown(out, now)
 	return out
 }
 
@@ -310,6 +323,7 @@ func (g *Game) bubble(key any, pri int, pos Vec, txt string, red bool, up float6
 	if len(bubbleReqs) > 400 {
 		bubbleReqs = bubbleReqs[:0]
 	}
+	src := txt           // as written, before tr
 	raw := localRaw[txt] // a line in the language of the place (locallang.go): drawn as it is, never translated
 	width := g.textW
 	if raw {
@@ -341,8 +355,14 @@ func (g *Game) bubble(key any, pri int, pos Vec, txt string, red bool, up float6
 			}
 		}
 	}
+	score := float64(pri)*10000 - d
+	gu, isGuest := key.(*Guest)
+	chat := isGuest && pri == bubGuest && g.mode == ModePlay && !g.talkUseful(gu, src)
+	if chat { // the ones far from the players talk first; any notice goes before small talk
+		score = talkScore + d
+	}
 	bubbleReqs = append(bubbleReqs, bubReq{
-		key: key, pri: pri, score: float64(pri)*10000 - d,
+		key: key, pri: pri, score: score, chat: chat,
 		cx: g.wx(pos.X), y: g.wy(pos.Y) - 52*bk - up - (h - bubBoxBase), w: w, h: h, lines: lines, red: red, up: up, loud: loud,
 		raw: raw,
 	})

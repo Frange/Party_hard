@@ -243,6 +243,10 @@ func buildLevelRaw(def *LevelDef) *Level {
 	bounds := []Rect{{-b, -b, def.W + 2*b, b}, {-b, def.H, def.W + 2*b, b}, {-b, 0, b, def.H}, {def.W, 0, b, def.H}}
 	l.solidsP = append(l.solidsP, bounds...)
 	l.solidsN = append(l.solidsN, bounds...)
+	if bandLevel(def) { // prototype: nobody walks under the band of the top (topband.go)
+		l.solidsP = append(l.solidsP, bandWall(def.W))
+		l.solidsN = append(l.solidsN, bandWall(def.W))
+	}
 	l.initNav()
 	if isHellDef(def) || def.Title == royaleTitle { // hell has its own objects: no booths, toilets or items added (hell.go)
 		return l

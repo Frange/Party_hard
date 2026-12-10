@@ -98,6 +98,7 @@ func Main() {
 	ringF := flag.Int("ring", 0, "1 red / 2 yellow: a guest rings a phone at second 2 (debug)")
 	pyroF := flag.Bool("pyronow", false, "the arsonist walks into the party a moment after the start (debug)")
 	sprintDemoF := flag.Bool("sprintdemo", false, "the players start tired, to see the stamina bar over their heads (debug)")
+	smgF := flag.Int("metralleta", 0, "machine gun: 1 = on the floor next to the player, 2 = in his hands (debug, machinegun.go)")
 	zapF := flag.Bool("zapnow", false, "electrocute a few guests next to the player a moment after the start (debug)")
 	hideDemoF := flag.String("hidedemo", "", "x,y,in|out|busy: the player stands at x,y, goes into the nearest hiding place at second 1 and (out, busy: the partner on the spot) comes out at second 2 (debug)")
 	pauseF := flag.Bool("pausenow", false, "open the PAUSE window (Esc) a moment after the party starts (debug)")
@@ -606,6 +607,7 @@ func Main() {
 	dbgPeleaDie = *peleaDieF     // pe_pelea.go
 	g.dbgCheer = *cheerF
 	debugZap = *zapF
+	smgNowDebug = *smgF       // machinegun.go
 	sprintDemo = *sprintDemoF // sprintbar.go
 	hideDemo = *hideDemoF     // hideexit.go
 	pauseNow = *pauseF

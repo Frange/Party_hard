@@ -178,6 +178,7 @@ func (g *Game) debugEnd() {
 	g.murray.iconForce = false // the icon of Murrey forced by the row of the page MENÚ (menu_murray_debug.go)
 	g.debugMenu = false
 	g.powerImmune = false
+	topBandOn = false
 	fastEv = false
 	g.syncShop()
 	g.applyShop()
@@ -369,6 +370,7 @@ func (g *Game) debugRows() []debugRow {
 		R(dbgPgParty, "Coche negro: Michael Night llega en él", func() string { return onOff(ateamForce.car) }, func() { ateamForce.car = !ateamForce.car }), // ateam.go
 		R(dbgPgParty, "Furgoneta negra: llega el equipo", func() string { return onOff(ateamForce.van) }, func() { ateamForce.van = !ateamForce.van }),       // ateam.go
 		R(dbgPgParty, "Furgoneta negra: pasa por la calle", func() string { return onOff(ateamForce.pass) }, func() { ateamForce.pass = !ateamForce.pass }),  // ateam.go
+		R(dbgPgParty, "Franja superior (prototipo: casa, Barcelona, esquí)", func() string { return onOff(topBandOn) }, func() { topBandOn = !topBandOn }),   // topband.go
 		R(dbgPgParty, stealthMenuLabel, noVal, func() { g.debugBegin(); g.startStealth(0) }),
 		R(dbgPgParty, stealth2pMenuLabel, noVal, func() { g.debugBegin(); g.startStealth2P(0) }),
 

@@ -1,17 +1,7 @@
 package game
 
-// Police groups (2026-11-09).
-//
-// The groups the player has unlocked (kills milestones in trophies.go: local police
-// always, FBI 500, military 1000, SWAT 1500, Power Rangers 2000) share the party out
-// in equal stretches: with N groups and T guests, the k-th death of the party (the
-// player's or not, 2026-11-10) is handled by group (k-1)*N/T (capped at N-1). 60 guests and police+FBI: kills 1-30
-// police, 31-60 FBI; with 3 groups 20 each, with 4 groups 15, with 5 groups 12.
-//
-// A call ALWAYS brings the local police first (1 officer for one body found, 2 for
-// more). Once they are on scene the group of the current stretch is sent in, and
-// when it gets out of its vehicle the lower groups leave without questions
-// (changeResponse in game.go).
+// Police types (v1.9.212): one per party, chosen by police_rowcap.go. No more turns inside a party. A party never
+// changes type: policeUnit() names the unit of every call, vehicle and star rating.
 
 // groupStat: how hard each group searches. Small steps, all in one place.
 var groupStat = [...]struct {
@@ -46,51 +36,21 @@ func groupPace(kind int) float64 {
 	return groupStat[kind].pace
 }
 
-// policeGroupFor: which stretch (0 = police, 1 = the next group...) the k-th kill of
-// a party of T guests falls in, with N groups unlocked.
-func policeGroupFor(k, total, n int) int {
-	if n <= 1 || total <= 0 || k <= 1 {
-		return 0
-	}
-	i := (k - 1) * n / total
-	if i > n-1 {
-		i = n - 1
-	}
-	return i
-}
-
-// policeGroups: the unit of every group the player can get IN THIS PARTY, in order (the local police first): the ones
-// the save has unlocked, within the ceiling of the campaign row (police_rowcap.go).
+// policeGroups: the star ladder of the party, 0 .. its type (so starCap = its tier).
 func policeGroups() []int {
-	if dbgPoliceGroups > 0 {
-		n := minI(dbgPoliceGroups, len(groupStat))
-		out := make([]int, n)
-		for i := range out {
-			out[i] = i
-		}
-		return out
+	out := make([]int, policeUnit()+1)
+	for i := range out {
+		out[i] = i
 	}
-	out := []int{unitPolice}
-	for u := unitFBI; u < len(groupStat); u++ {
-		if policeTierOpen(u) { // strictly in order: FBI, army, SWAT, rangers (goalcops.go)
-			out = append(out, u)
-		}
-	}
-	return copRowCapCut(out) // v1.9.207: the first rows of the campaign get fewer of them (police_rowcap.go)
+	return out
 }
 
-// groupUnitNow: the group that should handle the case right now.
+// groupUnitNow: the unit that handles the case.
 func (g *Game) groupUnitNow() int {
-	gs := policeGroups()
 	if g.isIsland() && dbgRexKill { // -trexkill: the Power Rangers come for the T-Rex at once
 		return unitRangers
 	}
-	// every death of the party counts, not only the player's (2026-11-10), but only those of THIS case: after the
-	// police leave, a new call starts again with the local police and the rest of the party is split among the
-	// groups once more (v1.5.0; caseKillBase is 0 until a first case closes)
-	k := maxI(g.kills, g.partyDeaths())
-	b := minI(g.caseKillBase, k)
-	return gs[policeGroupFor(k-b, g.total-b, len(gs))]
+	return policeUnit()
 }
 
 // groupCrew: how many officers a vehicle of this group brings.
@@ -110,9 +70,7 @@ func (g *Game) groupCrew(unit int) int {
 	return 1
 }
 
-// updatePoliceGroup sends in the group of the current stretch once somebody is
-// actually working the case (so the local police always arrive first, and nothing
-// is sent after the case has been closed). Groups only go up during a call.
+// updatePoliceGroup: only the T-Rex debug switch still sends another unit in (the type of a party never changes).
 func (g *Game) updatePoliceGroup() {
 	want := g.groupUnitNow()
 	if g.swatKills > 0 { // the burst of this call was fired: everybody is going back, nobody new comes (copcrew.go)
@@ -135,8 +93,7 @@ func (g *Game) updatePoliceGroup() {
 	g.announceUnit(want)
 }
 
-// starCap: the most stars there can be: one per police type that has come to the parties (2026-11-12, owner): with
-// the local police, the FBI and the army the rating stops at 3 and the HUD shows only 3 stars (no empty extra ones).
+// starCap: the most stars there can be: the tier of the police type of the party.
 func (g *Game) starCap() int { return len(policeGroups()) }
 
 // clampStars keeps the rating (and the floor a new call starts from) inside starCap.
@@ -188,12 +145,10 @@ func (g *Game) starsShown() int {
 	return minI(maxI(g.stars, g.starFloor), g.starCap())
 }
 
-// floorUnit: the unit that every dispatch of this case starts from, v1.8.0: the highest tier reached (starFloor, in stars)
-// inside the party, within the types that have come (starCap). It is the single floor for the first response of a call
-// after an escape; it only goes back to the local police when a party starts (v1.8.1: a closed case keeps it too).
+// floorUnit: the unit that every dispatch starts from: the type of the party (comisaría: nobody comes by car).
 func (g *Game) floorUnit() int {
-	if g.starFloor <= 1 || g.comisariaNow() {
+	if g.comisariaNow() {
 		return unitPolice
 	}
-	return minI(g.starFloor, g.starCap()) - 1 // the groups come strictly in order: unit = stars-1 (syncStars)
+	return policeUnit()
 }

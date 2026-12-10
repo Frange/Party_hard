@@ -24,8 +24,8 @@ import (
 
 const (
 	sthSoldiers   = 5     // always five, in 1 and 2 players
-	sthSoldRange  = 150.0 // their cone reaches further than the guards' (100) and the cops' (130)
-	sthSoldDot    = 0.5
+	sthSoldRange  = 172.0 // their cone reaches further than the guards' (100) and the cops' (130)
+	sthSoldDot    = 0.45  // (1.9.212: range +15 % and a wider cone, drawn from the same two numbers)
 	sthSoldCatch  = 15.0  // closer than this, in alert or caution: captured
 	sthPostFar    = 230.0 // a post is at least this far from the start
 	sthPostEdge   = 70.0  // ...and this far from the edge of the party
@@ -595,7 +595,7 @@ func (g *Game) stealthDrawItems(dst *ebiten.Image) []drawItem {
 	for _, sd := range g.sth.sold {
 		sd := sd
 		items = append(items, drawItem{sd.pos.Y, func() {
-			g.glowChar(dst, sd.pos, color.RGBA{110, 220, 70, 46})
+			g.glowWatcher(dst, sd.pos, color.RGBA{110, 220, 70, 46})
 			anim, phase := sthSoldierPose(g, sd)
 			g.drawActor(dst, sd.cs, anim, phase, sd.pos, sd.dir, 0, false)
 		}})

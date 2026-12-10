@@ -103,7 +103,7 @@ func (g *Game) skateDemoStep(dt float64) {
 			case 11:
 				if once("grind", 0.2) {
 					pl.moving = true
-					g.lvl.Props = append(g.lvl.Props, &Prop{Name: "bench", Foot: Rect{pl.pos.X - 10, pl.pos.Y - 4, 20, 8}})
+					g.lvl.Props = append(g.lvl.Props, &Prop{Name: "bench", K: propKinds["bench"], X: pl.pos.X, Y: pl.pos.Y + 4, Foot: Rect{pl.pos.X - 10, pl.pos.Y - 4, 20, 8}, Sort: pl.pos.Y + 4})
 					g.skateTrickPick(pl, r, false)
 				}
 			}

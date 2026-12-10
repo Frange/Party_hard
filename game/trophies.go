@@ -78,10 +78,10 @@ var trophyList = []Trophy{
 	{"t_ki1", "Cazador de asesinos", "Derrota a un asesino especial.", "killers", 1, kil("tr_k_sombra", "La Sombra", "Un asesino que solo se ve cuando ya es tarde. Muy discreto.")},
 	{"t_ki5", "Matamonstruos", "Derrota a 5 asesinos especiales.", "killers", 5, wep("guadana", "Guadaña", HoldMachete, "Una hoja curva de la que huyen hasta los asesinos más duros.")},
 	// police types: not bought any more, they arrive as the body count grows (see policeUnlocks)
-	{"t_cop1", "Llamada al FBI", "Mata a 500 personas en total: llega el FBI.", "kills", 500, evr("police:1", "Policía: FBI", "Molder y Skully acuden con 2 estrellas.")},
-	{"t_cop2", "El ejército toma la calle", "Mata a 1000 personas en total: llegan los militares.", "kills", 1000, evr("police:2", "Policía: Ejército", "Soldados con casco y fusiles, con 3 estrellas.")},
-	{"t_cop3", "Operación SWAT", "Mata a 1500 personas en total: llega el SWAT.", "kills", 1500, evr("police:3", "Policía: SWAT", "Operadores que entran por la ventana, con 4 estrellas.")},
-	{"t_cop4", "Rangers al rescate", "Mata a 2000 personas en total: llegan los Pawer Rangers.", "kills", 2000, evr("police:4", "Policía: Pawer Rangers", "Cinco colores y una coreografía, con 5 estrellas.")},
+	{"t_cop1", "Llamada al FBI", "Mata a 500 personas en total: el FBI te ficha.", "kills", 500, evr("police:1", "Policía: FBI", "Molder y Skully, de la fiesta 6 a la 10.")},
+	{"t_cop2", "El ejército toma la calle", "Mata a 1000 personas en total: el ejército te ficha.", "kills", 1000, evr("police:2", "Policía: Ejército", "Soldados con casco y fusiles, de la fiesta 11 a la 15.")},
+	{"t_cop3", "Operación SWAT", "Mata a 1500 personas en total: el SWAT te ficha.", "kills", 1500, evr("police:3", "Policía: SWAT", "Entran por la ventana, de la fiesta 16 a la 20.")},
+	{"t_cop4", "Rangers al rescate", "Mata a 2000 personas en total: te fichan los Pawer Rangers.", "kills", 2000, evr("police:4", "Policía: Pawer Rangers", "Cinco colores y una coreografía, desde la fiesta 21.")},
 	{"t_d20", "Pies ligeros", "Baila 20 veces.", "dance", 20, wr(shopOutfits, "out:tr_disco", "Traje disco brillante", "outfit", func(s *CharSpec) {
 		s.Top, s.Shirt, s.Shirt2, s.Pants, s.Pattern = TopSuit, hx(0xf0c030), hx(0xe83a8a), hx(0xf0c030), 3
 	}, "Brilla más que la bola de la discoteca.")},

@@ -53,6 +53,8 @@ if [ -d assets ]; then
     cp -R assets $OUT/$d/assets
     # personal data stays out of the packages: your own save and editor preferences
     rm -f $OUT/$d/assets/progress.json* $OUT/$d/assets/editor_prefs.json* $OUT/$d/assets/settings.json* $OUT/$d/assets/last_title.json* $OUT/$d/assets/.held_objects_fixed $OUT/$d/crash.txt $OUT/$d/assets/crash.txt $OUT/$d/debug.flag $OUT/$d/assets/debug.flag
+    # the zips ship the default language (Spanish), never the one chosen on this computer
+    printf '{\n  "game": "es",\n  "editor": "es"\n}' > $OUT/$d/assets/language.json
     cp LEEME.txt ASSETS.md CHANGELOG.md LICENSE NOTICE $OUT/$d/
     printf 'Party Rock! v%s\n' "$VERSION" > $OUT/$d/VERSION.txt
     # music of music/, more/ and DJ/ is shipped; intros/*.mp3 is not (only .bpm and README)

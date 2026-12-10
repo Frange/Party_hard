@@ -189,74 +189,6 @@ func TestPartnerHurtWhileHeldGetsSixtySecondsThenBothLose(t *testing.T) {
 	}
 }
 
-// v1.8.1: the second one falls while the first waits in custody: the party goes on, the first gets emergency picks.
-func TestSecondCaughtGivesEmergencyPicksAndGoesOn(t *testing.T) {
-	g, c := jailGame(t)
-	p1, p2 := g.p, g.p2
-	g.jailPlayer(c, p1)
-	g.copCatch(c, p2)
-	if g.mode != ModePlay || !p1.jail.held || !p2.jail.held || p2.dead {
-		t.Fatalf("both held and the party goes on (mode=%d)", g.mode)
-	}
-	if !p1.jail.picks || p2.jail.picks {
-		t.Fatal("only the first gets the emergency picks")
-	}
-	for i := 0; i < 600 && g.mode == ModePlay; i++ { // 10 s with both held and nobody free: no lock, no defeat
-		g.updateJail(1.0 / 60)
-		g.updateTwoPlayers(1.0 / 60)
-	}
-	if g.mode != ModePlay || !p1.jail.held || !jailHold {
-		t.Fatal("10 s later the first is still chained and the party goes on")
-	}
-	g.updateJail(9.5)
-	if !p1.jail.held {
-		t.Fatal("19.5 s: still chained")
-	}
-	g.updateJail(1)
-	if p1.jail.held || !p1.jail.lastLife || !p2.jail.held || g.mode != ModePlay {
-		t.Fatal("at 20 s the first breaks free alone; the second is still held")
-	}
-	if !jailHold {
-		t.Fatal("the second is still held: the officers stay")
-	}
-}
-
-func TestFreedFirstRescuesTheSecond(t *testing.T) {
-	g, c := jailGame(t)
-	p1, p2 := g.p, g.p2
-	g.jailPlayer(c, p1)
-	g.copCatch(c, p2)
-	g.updateJail(20.1)
-	if p1.jail.held {
-		t.Fatal("J1 must be free")
-	}
-	c.pos, c.dir = Vec{700, 100}, DirUp
-	p1.pos = Vec{p2.jail.pos.X + 10, p2.jail.pos.Y}
-	g.jailRescue(p2, p1, true, 0.1)
-	if !p2.jail.picks {
-		t.Fatal("one press of E from the freed J1 hands the picks to J2")
-	}
-	g.updateJail(20.1)
-	if p2.jail.held || g.mode != ModePlay || jailHold {
-		t.Fatal("both free, party on, nobody held")
-	}
-}
-
-func TestFreedFirstCaughtAgainBothLose(t *testing.T) {
-	g, c := jailGame(t)
-	p1 := g.p
-	g.jailPlayer(c, p1)
-	g.copCatch(c, g.p2)
-	g.updateJail(20.1)
-	g.copCatch(c, p1) // J1 caught again before freeing J2
-	if g.mode != ModeLose {
-		t.Fatal("the one who escaped was caught again with the other still held: both lose")
-	}
-	if jailHold {
-		t.Fatal("the defeat screen is free")
-	}
-}
-
 func TestFirstThatAlreadyEscapedGetsNoSecondChance(t *testing.T) {
 	g, c := jailGame(t)
 	p1, p2 := g.p, g.p2
@@ -269,7 +201,7 @@ func TestFirstThatAlreadyEscapedGetsNoSecondChance(t *testing.T) {
 	}
 	g.copCatch(c, p1) // J1 (already used his chance) caught with J2 held
 	if g.mode != ModeLose {
-		t.Fatal("no second emergency: both lose")
+		t.Fatal("both in custody: both lose")
 	}
 }
 
@@ -296,21 +228,6 @@ func TestPartnerHandsThePicksUnseenAndCanLeave(t *testing.T) {
 	}
 	if g.progress.Stats["jail_helps"] != 1 {
 		t.Fatalf("the help is counted once (jail_helps=%d)", g.progress.Stats["jail_helps"])
-	}
-}
-
-func TestRescuerCaughtWhileTheTimerRunsKeepsTheTimer(t *testing.T) {
-	g, c := jailGame(t)
-	g.jailPlayer(c, g.p)
-	g.handPicks(g.p, g.p2)
-	g.updateJail(5)
-	g.copCatch(c, g.p2)
-	if g.mode != ModePlay || !g.p2.jail.held || !g.p.jail.picks {
-		t.Fatal("the rescuer was caught during the 20 s: both held, the timer goes on, the party goes on")
-	}
-	g.updateJail(15.1)
-	if g.p.jail.held || g.p.jail.t != 0 && g.p.jail.picks {
-		t.Fatal("the original timer ends at 20 s from the picks")
 	}
 }
 

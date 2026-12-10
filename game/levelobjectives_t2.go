@@ -29,8 +29,7 @@ import (
 //     this party (oktoberfest_props.go) and a drink there lasts oktoDrinkSecs, so there are always people drinking.
 //     The pirate ship has usable cannons (3 trap cannons, pcannon, plus 4 decorative ones run out on the south rail):
 //     the objective counts the kills of the pcannon traps; the dynamite does not count.
-//   - AUTOPISTA: fails when the stars pass 1, or when the located kills would give 2 stars even if the police types
-//     the player has met cap the stars at 1 (a new player with only the local police could never fail it otherwise).
+//   - AUTOPISTA: fails when the police find objHeatMax (30) bodies of the players' kills.
 //   - ITALIA: kills inside the amphitheatre: the inner ellipse of its ring (italyColos, colosRX-colosT x colosRY-colosTY),
 //     the named place of the level (the design said "zone by rectangle": the ellipse is the exact one).
 //   - ESTACIÓN DE TREN: bodies of the players' kills left on the rails (the "rails" floor, trainRails as fallback), not
@@ -225,21 +224,25 @@ func inItalyArena(p Vec) bool {
 	return dx*dx+dy*dy <= 1
 }
 
-// objStarsOver: AUTOPISTA, the stars went over 2 (or the located kills would give 3).
+// objHeatMax: "Bajo el radar" and the RETO "Perfil bajo" fail when this many of the players' kills are found.
+const objHeatMax = 30
+
+// objStarsOver: the police have found objHeatMax bodies of the players' kills (all cases of the party). Until v1.9.211
+// it was "more than 2 stars"; since v1.9.212 the stars are the police type of the screen.
 func (g *Game) objStarsOver() bool {
-	if g.stars > 2 || g.starFloor > 2 || g.starPeak > 2 {
+	if g.locatedN >= objHeatMax {
 		return true
 	}
 	if !g.policeCalled {
 		return false
 	}
-	n := g.locatedN - g.caseLocBase
+	n := g.locatedN
 	for _, b := range g.bodies {
 		if b.byPlayer && b.reported && !b.counted {
 			n++
 		}
 	}
-	return n/g.starStep() >= 3
+	return n >= objHeatMax
 }
 
 // objT2Tick: every frame of a party with an objective (objTick): the traps that reload, the bodies on the tracks.

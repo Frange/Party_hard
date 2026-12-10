@@ -101,7 +101,7 @@ var objCases = []objCase{
 	// ---- TANDA 2 (the real hooks in levelobjectives_t2_test.go) ----
 	{key: "snow", met: func(g *Game) { g.objBump(objBallK, 3) }, fail: func(g *Game) { g.objBump(objBallK, 2) }},
 	{key: "roof", met: func(g *Game) { g.objBump(objZapK, 3) }, fail: func(g *Game) { g.objBump(objZapK, 2) }},
-	{key: "highway", met: func(g *Game) { g.stars, g.starFloor = 2, 2 }, fail: func(g *Game) { g.stars = 3 }, failsNow: true},
+	{key: "highway", met: func(g *Game) { g.locatedN = objHeatMax - 1 }, fail: func(g *Game) { g.locatedN = objHeatMax }, failsNow: true},
 	{key: "italy", met: func(g *Game) { g.objBump(objArenaK, 4) }, fail: func(g *Game) { g.objBump(objArenaK, 3) }},
 	{key: "train", met: func(g *Game) { g.objBump(objRailK, 3) }, fail: func(g *Game) { g.objBump(objRailK, 2) }},
 	{key: "cake", met: func(g *Game) { g.objBump(objDrinkK, 4) }, fail: func(g *Game) { g.objBump(objDrinkK, 3) }}, // the OKTOBERFEZT

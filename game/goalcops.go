@@ -7,13 +7,12 @@ import (
 
 // ---------------------------------------------------------------------------
 // GOALS / POLICÍAS. The police types (patrol, FBI, army, SWAT, Power Rangers) are cards of OBJETIVOS (key "cop:<unit>",
-// unit = unitPolice..unitRangers). The types come STRICTLY in order by career kills (copTypeOpen: local always, FBI
-// 500, army 1000, SWAT 1500, rangers 2000); a type that has not come shows "???" and can win nothing. An open type is
-// CONSEGUIDO by reaching its milestone (the kills trophies t_cop1..t_cop4, "police:N" in Progress.Owned) and
-// ELIMINADO once the player KILLS one of its officers (stabCop / trapCop -> copDefeated). The local police is won by
-// killing one (or by a local uniform the save bought in the old shop). A uniform of another force (trophy rewards
-// "army:tr_gala", "swat:tr_plata", the escapes sets) never opens its type (bug of 2026-11-11: it did).
-// What the type does when it comes (which stars call it) is unchanged: unitForStars (killer.go) still reads police:N.
+// unit = unitPolice..unitRangers). The types open STRICTLY in order (copTypeOpen: local always) by career kills
+// (trophies t_cop1..t_cop4, "police:N"); a type that is not
+// open shows "???" and can win nothing. An open type is CONSEGUIDO and ELIMINADO once the player KILLS one of its
+// officers (stabCop / trapCop -> copDefeated). The local police is won by killing one (or by a local uniform bought in
+// the old shop). A uniform of another force never opens its type (bug of 2026-11-11: it did).
+// Which type comes to a party: police_rowcap.go.
 // The uniforms of every force are won by escaping the police (copsets.go) and worn from VESTUARIO > POLICÍAS.
 // ---------------------------------------------------------------------------
 
@@ -109,6 +108,9 @@ func (g *Game) copGot(unit int) bool {
 // copDefeated: an officer died by the player's hand or a trap (not the medics). A type that has not come yet (only
 // a debug switch can bring it: -trexkill, -unlocked) marks nothing.
 func (g *Game) copDefeated(c *Cop) {
+	if c != nil && !c.medic && smgUnit(c.kind) {
+		g.smgMaybeDrop(c.pos) // sometimes he drops his machine gun (machinegun.go)
+	}
 	if c == nil || c.medic || c.kind < 0 || c.kind >= len(copForces) || !g.copTypeOpen(c.kind) {
 		return
 	}
@@ -154,7 +156,7 @@ func copLockedHint(unit int) string {
 	if unit <= unitPolice {
 		return "Mata a un policía local"
 	}
-	return fmt.Sprintf("Mata a un agente de este tipo (llega con %d asesinatos)", policeNeed(fmt.Sprintf("police:%d", unit)))
+	return fmt.Sprintf("Con %d asesinatos, mata a uno (fiesta %d+)", policeNeed(fmt.Sprintf("police:%d", unit)), copTierFirstRow[unit])
 }
 
 // copEscapeLine: the escapes counter shown on the POLICÍAS page.

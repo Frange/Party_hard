@@ -28,9 +28,8 @@ import (
 //     if he is caught again the officer SHOOTS him (he dies and the yellow booth cannot bring him
 //     back, p.jail.lastLife / reviveBlocked "disparado").
 //   - if the free player dies while the other is held the party is lost (a hurt one that can be revived has 60 s,
-//     case H). If he is CAUGHT while the other is held (v1.8.1, the owner) the party goes on: both are held and the
-//     first gets emergency picks (20 s timer, emergencyPicks); if he breaks free he can free the second with E. If the
-//     one who escaped is caught again, or the first had already used his chance, both lose.
+//     case H). If he is CAUGHT while the other is held (v1.9.212, the owner) BOTH are in custody, each at his own
+//     place (jailSpot), and the party is lost at once: no emergency picks, the picks he had do not save anybody.
 //
 // With one player none of this runs: a catch ends the party as always.
 // ---------------------------------------------------------------------------
@@ -86,6 +85,7 @@ func (g *Game) isSuspectP(p *Player) bool {
 func (g *Game) markSuspect(p *Player) {
 	if g.is2P() && p != nil && !p.dead && !p.jail.held && !g.playerCleared() {
 		p.jail.sus = true
+		p.disguised = false // seen again: the old disguise no longer covers him (the next one must work)
 	}
 }
 
@@ -212,14 +212,16 @@ func (g *Game) copCatch(c *Cop, p *Player) {
 		g.withPlayer(p, func() { g.die("¡La policía te ha disparado!") })
 		return
 	}
-	if o != nil && !o.dead && o.jail.held && !o.jail.lastLife && !p.jail.lastLife {
-		// v1.8.1: the second one falls while the first waits in custody (or while his picks run): the party is NOT over.
-		// Both are held; the first gets emergency picks (20 s) and, if he breaks free, may free the second.
+	if o != nil && !o.dead && o.jail.held {
+		// v1.9.212: both in custody = the party is over (also two catches in the same frame)
+		if g.safeFrom(p) {
+			return
+		}
 		g.jailPlayer(c, p)
-		g.emergencyPicks(o, p)
+		g.lose("¡Os han detenido a los dos!")
 		return
 	}
-	if p.jail.lastLife || o == nil || o.dead || o.jail.held {
+	if p.jail.lastLife || o == nil || o.dead {
 		// no second chance, or nobody left outside to free him: out
 		g.withPlayer(p, func() { g.die("¡La policía te ha atrapado!") })
 		return
@@ -235,7 +237,7 @@ func (g *Game) jailPlayer(c *Cop, p *Player) {
 	}
 	p.jail.held, p.jail.t, p.jail.free, p.jail.picks = true, 0, 0, false
 	p.jail.sus = false
-	p.jail.pos = g.lvl.NearestFree(at)
+	p.jail.pos = g.jailSpot(p, g.lvl.NearestFree(at))
 	p.pos = p.jail.pos
 	p.dir = DirDown
 	p.cs = g.prisonerCS(p) // the prisoner suit from the very moment of the arrest (v1.8.0)
@@ -254,13 +256,39 @@ func (g *Game) jailPlayer(c *Cop, p *Player) {
 	g.snd.Play("thud")
 	g.snd.Play("alert")
 	g.shake = math.Max(g.shake, 0.15)
-	if o := g.otherPlayer(p); o != nil && o.jail.held {
-		// both in custody: the message comes from emergencyPicks
-	} else {
-		g.say(g.playerName(p) + " detenido: ¡que " + g.playerName(g.otherPlayer(p)) + " lo saque (" + actionHintFor(actInteract, g.playerIndex(g.otherPlayer(p))) + ")!") // template "{a} detenido: ¡que {b} lo saque ({k})!"
+	if o := g.otherPlayer(p); o != nil && !o.jail.held {
+		g.say(g.playerName(p) + " detenido: ¡que " + g.playerName(o) + " lo saque (" + actionHintFor(actInteract, g.playerIndex(o)) + ")!") // template "{a} detenido: ¡que {b} lo saque ({k})!"
 	}
 	g.sayNews("jail_held", map[string]string{"victim": g.playerName(p)})
 	jailHold = true
+}
+
+// jailApart: two prisoners are never held closer than this.
+const jailApart = 120.0
+
+// jailSpot: where p is held: at, unless the partner is held near it; then the free spot farthest in the first ring
+// of candidates that keeps jailApart from him.
+func (g *Game) jailSpot(p *Player, at Vec) Vec {
+	o := g.otherPlayer(p)
+	if o == nil || !o.jail.held || dist(at, o.jail.pos) >= jailApart {
+		return at
+	}
+	best := at
+	for _, r := range []float64{jailApart, jailApart * 1.5, jailApart * 2.5} {
+		for _, d := range []Vec{{1, 0}, {-1, 0}, {0, 1}, {0, -1}, {1, 1}, {-1, 1}, {1, -1}, {-1, -1}} {
+			q := g.lvl.NearestFree(Vec{o.jail.pos.X + d.X*r, o.jail.pos.Y + d.Y*r})
+			if q.X < 40 || q.X > screenW-40 || q.Y < 90 || q.Y > screenH-30 {
+				continue
+			}
+			if dist(q, o.jail.pos) >= jailApart {
+				return q
+			}
+			if dist(q, o.jail.pos) > dist(best, o.jail.pos) {
+				best = q
+			}
+		}
+	}
+	return best
 }
 
 var jailCries = []string{"¡SOY INOCENTE!", "¡FUE EL MAYORDOMO!", "¡QUIERO MI LLAMADA!", "¡ESTO ES UN MALENTENDIDO!", "¡ME HAN PLANTADO UN CUCHILLO!"}
@@ -342,19 +370,6 @@ func (g *Game) handPicks(p, o *Player) {
 	g.say(g.playerName(p) + " tiene las ganzúas: las cadenas ceden en 20 s") // template "{a} tiene las ganzúas: las cadenas ceden en 20 s"
 }
 
-// emergencyPicks (v1.8.1): both players are in custody. The first one (o) gets emergency picks: his 20 s timer starts (or
-// goes on if he already had it) and the chains break by themselves; then he can free the second one (p) with one press of E.
-func (g *Game) emergencyPicks(o, p *Player) {
-	if !o.jail.picks {
-		o.jail.picks, o.jail.t, o.jail.free = true, 0, 0
-		o.msg, o.msgT = "¡GANZÚAS DE EMERGENCIA!", 2.2
-		g.burst(Vec{o.jail.pos.X, o.jail.pos.Y - 18}, 12, 60, rgb(0xf8e040), 0.5, 2, 30)
-		g.snd.Play("win")
-	}
-	p.msg, p.msgT = "¡NOS HAN PILLADO!", 2.2
-	g.say(g.playerName(o) + " se libera solo en 20 s: " + g.playerName(p) + " también ha caído") // template "{a} se libera solo en 20 s: {b} también ha caído"
-}
-
 // escapeJail: the 20 s of the picks are over: the chains break, prison break in a striped suit and with a
 // ball and chain, slower, on his last life. It counts as one escape helped (trophy "Cómplice", stat "jail_helps").
 func (g *Game) escapeJail(p *Player) {
@@ -428,7 +443,7 @@ func (g *Game) drawSuspectCuffs(dst *ebiten.Image) {
 
 // jailItems adds the prisoners (sitting by the police vehicle) and the broken bars to the scene.
 func (g *Game) jailItems(dst *ebiten.Image, items []drawItem) []drawItem {
-	if !g.is2P() || g.mode != ModePlay {
+	if !g.is2P() || (g.mode != ModePlay && g.mode != ModeLose) {
 		return items
 	}
 	for _, p := range g.players() {

@@ -43,8 +43,8 @@ import (
 // ---------------------------------------------------------------------------
 
 const (
-	camRange     = 150.0
-	camHalf      = 0.42 // half opening of the cone (about 24 degrees)
+	camRange     = 180.0
+	camHalf      = 0.50 // half opening of the cone (about 29 degrees)
 	camSweep     = math.Pi / 4
 	camSweepT    = 3.4 // seconds of one sweep from end to end
 	camPause     = 1.3 // seconds resting at each end
@@ -529,12 +529,12 @@ func (g *Game) drawCamCone(dst *ebiten.Image, c *secCam) {
 		return
 	}
 	hot := c.alert > 0
-	base := 40.0
+	base := 54.0
 	hex := uint32(0x18e060)
 	if hot {
-		base, hex = 66, 0xff2a1a
+		base, hex = 82, 0xff2a1a
 		if int(g.time*8)%2 == 0 {
-			base = 52 // a slight flicker while it is alarmed
+			base = 68 // a slight flicker while it is alarmed
 		}
 	}
 	for y := -rng; y <= rng; y += camCell {
@@ -560,7 +560,7 @@ func (g *Game) drawCamCone(dst *ebiten.Image, c *secCam) {
 			}
 			a := base * (1 - 0.5*d/rng)
 			if math.Abs(da) > camHalf*0.9 || d > c.rays[i]-camCell*1.5 { // brighter rim: the cone reads on any floor
-				a = math.Min(a*1.7, 120)
+				a = math.Min(a*1.7, 140)
 			}
 			fillRect(dst, math.Round(ex+x), math.Round(ey+y), camCell, camCell, rgba(hex, uint8(a)))
 		}

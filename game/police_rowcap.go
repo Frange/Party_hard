@@ -1,66 +1,73 @@
 package game
 
 // ---------------------------------------------------------------------------
-// THE POLICE CEILING BY ROW (v1.9.207). The police groups are unlocked by the kills of the whole save (FBI 500, army
-// 1000, SWAT 1500, Pawer Rangers 2000: trophies.go, goalcops.go) and every group the save has shares each party out in
-// stretches (police_groups.go). So whoever played the most had the hardest FIRST party: the rangers in row 1.
+// ONE POLICE TYPE PER SCREEN (v1.9.212, the owner). The police types no longer take turns inside a party: every party
+// has ONE type from the first call to the last (same cars, same officers, stars = its tier). In the NORMAL campaign
+// the type is fixed by the row of the party, in stretches of five, the hardest at the end:
 //
-// The unlock stays exactly as it was (it is a collectible: OBJETIVOS > POLICÍAS reads the save, never this file). What
-// is new is a CEILING by row of the NORMAL campaign on which of the unlocked groups may come to a party:
+//	rows  1-5   local police      (1 star)
+//	rows  6-10  FBI               (2 stars)
+//	rows 11-15  army              (3 stars)
+//	rows 16-20  SWAT              (4 stars)
+//	rows 21-29  Pawer Rangers     (5 stars)
 //
-//	rows  1-4   only the local police
-//	rows  5-10  up to the FBI
-//	rows 11-17  up to the army
-//	rows 18-24  up to SWAT
-//	rows 25 on  every group
+// Out of the normal campaign (campaignRowNow = 0: RETO DE HOY, random mode, island, a test party of the editor) it is
+// the hardest type the save has come to. The debug switch -unlocked N (dbgPoliceGroups) plays with the N-th type.
+// Parties with their own enemies (hell, comisaría, stealth) do not use any of this.
 //
-// The ceiling never brings a group the save has not unlocked: it only cuts the list. It is applied in ONE place,
-// policeGroups() (police_groups.go), which is what shares the party out (groupUnitNow), caps the stars (starCap: a
-// party with two groups has two stars at most) and names the unit of a star rating (unitForStars, killer.go).
-//
-// Out of the normal campaign (campaignRowNow, campaignrow.go: the RETO DE HOY, the random mode, the stealth mode, the
-// island, hell, a test party of the editor) nothing changes. The debug switch -unlocked N (dbgPoliceGroups) still
-// plays with exactly N groups, whatever the row: it is there to look at a group in any party.
-//
-// Under go test the ceiling is OFF unless a test asks for it (copRowCapInTests, police_rowcap_test.go): many tests
-// unlock groups and play them in the first party. Production code never asks whether it runs in a test.
+// Under go test the row rule is OFF unless a test asks for it (copRowCapTestsOff): then it is the hardest type
+// unlocked in the shop (police:N). Production code never asks whether it runs in a test.
 // ---------------------------------------------------------------------------
 
-// copRowCapLast: the last row (1 based) of each ceiling: 1 group up to row 4, 2 up to row 10, 3 up to 17, 4 up to 24.
-var copRowCapLast = [...]int{4, 10, 17, 24}
+// copTierFirstRow: the first campaign row (1 based) of every police type, by unit.
+var copTierFirstRow = [...]int{1, 6, 11, 16, 21}
 
-// copRowCapFor: how many groups (1 = only the local police ... 4 = up to SWAT) may come to campaign row r (1 based);
-// 0 = no ceiling (row 25 and on, or r <= 0: not a party of the normal campaign).
-func copRowCapFor(r int) int {
+// copRowUnit: the police type of campaign row r (1 based); -1 for r <= 0 (not a party of the normal campaign).
+func copRowUnit(r int) int {
 	if r <= 0 {
-		return 0
+		return -1
 	}
-	for i, last := range copRowCapLast {
-		if r <= last {
-			return i + 1
+	u := unitPolice
+	for i, first := range copTierFirstRow {
+		if r >= first {
+			u = i
 		}
 	}
-	return 0
+	return u
 }
 
-// copRowCap: the ceiling of the party in progress (0 = none). Set by loadLevel (copRowCapSet), read by policeGroups.
-var copRowCap int
+// copFixed: the type of the party in progress; -1 = the hardest one unlocked. Set by loadLevel (copRowCapSet).
+var copFixed = -1
 
-// copRowCapTestsOff: set by the tests' init (ramp_flag_test.go); a test that wants the ceiling clears it.
+// copRowCapTestsOff: set by the tests' init (ramp_flag_test.go); a test that wants the row rule clears it.
 var copRowCapTestsOff bool
 
 // copRowCapSet: loadLevel, once it knows which party and which mode it loads.
 func (g *Game) copRowCapSet() {
-	copRowCap = 0
-	if !copRowCapTestsOff {
-		copRowCap = copRowCapFor(g.campaignRowNow())
+	copFixed = -1
+	if copRowCapTestsOff {
+		return
+	}
+	if copFixed = copRowUnit(g.campaignRowNow()); copFixed >= 0 {
+		return
+	}
+	copFixed = unitPolice
+	for u := unitFBI; u < len(groupStat) && g.copTypeOpen(u); u++ {
+		copFixed = u
 	}
 }
 
-// copRowCapCut: the groups the save has unlocked, cut to the ceiling of the party.
-func copRowCapCut(groups []int) []int {
-	if copRowCap > 0 && len(groups) > copRowCap {
-		return groups[:copRowCap]
+// policeUnit: the one police type of the party.
+func policeUnit() int {
+	if dbgPoliceGroups > 0 {
+		return minI(dbgPoliceGroups, len(groupStat)) - 1
 	}
-	return groups
+	if copFixed >= 0 {
+		return copFixed
+	}
+	u := unitPolice
+	for next := unitFBI; next < len(groupStat) && policeTierOpen(next); next++ {
+		u = next
+	}
+	return u
 }

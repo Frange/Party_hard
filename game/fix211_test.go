@@ -2,6 +2,7 @@ package game
 
 import (
 	"fmt"
+	"math"
 	"testing"
 )
 
@@ -94,8 +95,8 @@ func TestFix211OverheadNeverOverlaps(t *testing.T) {
 								g.skate.items = append(g.skate.items, &skItem{kind: 1, pos: Vec{at.X + 8, at.Y + 2}, ttl: 30, col: hx(0x3a8ae0)})
 							}
 							// the camera brings the first player to the point of the screen asked for
-							g.camI.X += g.wx(g.p.pos.X) - edge[0]
-							g.camI.Y += g.wy(g.p.pos.Y) - edge[1]
+							g.camI.X += edge[0] - g.wx(g.p.pos.X)
+							g.camI.Y += edge[1] - g.wy(g.p.pos.Y)
 							for _, l := range ovCheck(t, g, fmt.Sprintf("%s 2p=%v riding=%d mask=%d d=%v edge=%d", lang, two, riding, mask, d, ei)) {
 								seen[l.key.kind] = true
 							}
@@ -151,5 +152,51 @@ func TestFix211CreditsSwitchMargins(t *testing.T) {
 	}
 	if updTogX < 16 || updTogX+updTogW > screenW-16 {
 		t.Error("the switch leaves the side margins")
+	}
+}
+
+// Q211: with the player still, the sign of a board only floats: it does not jump from one place to another.
+func TestUI212BoardSignDoesNotJump(t *testing.T) {
+	for _, two := range []bool{false, true} {
+		g := skLoad(t, two)
+		g.face = auditGame(t).face
+		p := g.p
+		p.stamShowT, p.msgT, p.msg = 0, 0, ""
+		g.skate.items = []*skItem{{kind: 1, pos: Vec{p.pos.X + 6, p.pos.Y + 2}, ttl: 30, col: hx(0x3a8ae0)}}
+		t0 := g.time
+		t.Cleanup(func() { g.time = t0 })
+		var first ovLabel
+		n := 0
+		for k := 0; k < 200; k++ {
+			g.time = t0 + float64(k)/60
+			l, ok := g.overPos(ovBoard, nil, g.skate.items[0])
+			if !ok {
+				t.Fatal("no sign")
+			}
+			if n == 0 {
+				first = l
+			}
+			n++
+			if l.x != first.x || math.Abs(l.y-first.y) > 2*ovBobAmp {
+				t.Fatalf("2p=%v: the sign jumps: %v,%v -> %v,%v", two, first.x, first.y, l.x, l.y)
+			}
+		}
+	}
+}
+
+// Q211: -skatedemo 11 (the grind) puts a whole bench in the level.
+func TestUI212SkateDemoBenchHasKind(t *testing.T) {
+	g := skLoad(t, false)
+	n := len(g.lvl.Props)
+	t.Cleanup(func() { g.lvl.Props = g.lvl.Props[:n] })
+	skateDemo = 11
+	g.skateMount(g.p, 1, hx(0x3a8ae0))
+	t0 := g.time
+	t.Cleanup(func() { g.time = t0 })
+	g.skateDemoStep(1.0 / 60)
+	g.time += 0.3
+	g.skateDemoStep(1.0 / 60)
+	if len(g.lvl.Props) != n+1 || g.lvl.Props[n].K == nil {
+		t.Fatalf("bench: %d props", len(g.lvl.Props)-n)
 	}
 }
