@@ -8,7 +8,6 @@ import (
 	"strings"
 
 	"github.com/hajimehoshi/ebiten/v2"
-	"github.com/hajimehoshi/ebiten/v2/inpututil"
 )
 
 // ---------------------------------------------------------------------------
@@ -126,7 +125,7 @@ func (g *Game) openGoalDetail() {
 // move (it would select the card under it) and the hover scroll waits for the mouse to move again.
 func (g *Game) closeGoalDetail() {
 	goalDet = goalDetailState{}
-	g.lastMX, g.lastMY = ebiten.CursorPosition()
+	g.lastMX, g.lastMY = mouseCursorFn()
 	for _, id := range []string{"goals", "trophies"} {
 		if e := edgeStates[id]; e != nil {
 			e.mouse, e.acc = false, 0
@@ -154,8 +153,8 @@ func (g *Game) updateGoalDetail() bool {
 		return false
 	}
 	goalDet.t += 1.0 / 60
-	if inpututil.IsMouseButtonJustPressed(ebiten.MouseButtonLeft) {
-		mx, my := ebiten.CursorPosition()
+	if mouseClickFn() {
+		mx, my := mouseCursorFn()
 		switch goalDetailHit(float64(mx), float64(my)) {
 		case gdHitOutside, gdHitClose:
 			g.closeGoalDetail()
@@ -400,7 +399,7 @@ func (g *Game) drawGoalDetail(dst *ebiten.Image) {
 	fillRect(dst, gdX-2, gdY-2, gdW+4, gdH+4, rgb(0x6a4ab0))
 	fillRect(dst, gdX, gdY, gdW, gdH, rgb(0x0a0814)) // opaque: the grid does not show through
 	fillRect(dst, gdX, gdY+32, gdW, 1, rgba(0x6a4ab0, 160))
-	mx, my := ebiten.CursorPosition()
+	mx, my := mouseCursorFn()
 	hot := goalDetailHit(float64(mx), float64(my))
 	// the X
 	xbg := rgb(0x6a1a2a)

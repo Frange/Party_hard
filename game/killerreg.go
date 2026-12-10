@@ -132,6 +132,9 @@ func (g *Game) killerLevelReset() {
 
 // killerDue: may a new killer come now?
 func (g *Game) killerDue() bool {
+	if g.noSlashers() { // (nokillers.go)
+		return false
+	}
 	g.kp.played = true // only the party being played asks (updateSlasher)
 	if !killerRegulation {
 		return !g.slasherDone && g.time >= g.slasherT

@@ -8,8 +8,8 @@ import (
 )
 
 // ---------------------------------------------------------------------------
-// COMPLETADO: the percentage of the game finished and what is still missing, top right of the main menu (under the
-// trophy counter). It only READS counters that already exist (careerLevelsDone, careerGot, trophyCount, shopOwned);
+// COMPLETADO: the percentage of the game finished, top right of the main menu (under the trophy counter); what is still
+// missing is a line of the header of the OBJETIVOS window (album.go, drawTabs). It only READS counters that already exist (careerLevelsDone, careerGot, trophyCount, shopOwned);
 // nothing new is saved.
 // ---------------------------------------------------------------------------
 
@@ -99,39 +99,40 @@ func complMissing(parts []complPart, max int) []string {
 const (
 	complRight = 944.0 // right edge of the dark box: 16 px from the screen edge
 	complPad   = 8.0   // air between the text and the box (left and right)
-	complY     = 55.0  // first text line; the box starts 3 px higher, 12 px under the trophy counter (it ends at y=40)
-	complPitch = 14.0
-	complMaxW  = 142.0 // widest text line: the box then starts at x=786, 16 px right of the right picture (ends at x=770, bedroom_decor.go)
+	complY     = 59.0  // the text line; the box starts 3 px higher, 16 px under the trophy counter (it ends at y=40)
+	complPitch = 14.0  // the height of the line
 )
 
-// complLines: the lines of the block, already in the language in force (the first one is the title).
-func (g *Game) complLines(parts []complPart) []string {
-	pc := complPercent(parts)
-	if pc >= 100 {
-		return []string{"100 %"}
+// complTitle: the only line of the block of the main menu (v1.9.207: what is missing moved to the OBJETIVOS window, complBreakdown):
+// "COMPLETADO NN%", or "100 %" when everything is done or was done once (the gold stays, medals.go).
+func (g *Game) complTitle(parts []complPart) string {
+	if pc := complPercent(parts); pc < 100 && g.progress.MenuTier < tierGold {
+		return tr(fmt.Sprintf("COMPLETADO %d%%", pc))
 	}
-	lines := []string{tr(fmt.Sprintf("COMPLETADO %d%%", pc))}
+	return "100 %"
+}
+
+// complBreakdown: what is still missing, in one line for the header of the OBJETIVOS window: the biggest gaps first, as many (up to 4) as
+// fit in maxW px at scale 1 ("Faltan: 319 personajes · 158 de tienda"); "" when nothing is missing. Once the 100 % was reached what
+// came later is "new" (medals.go).
+func (g *Game) complBreakdown(parts []complPart, maxW float64) string {
+	miss := complMissing(parts, 4)
+	if len(miss) == 0 {
+		return ""
+	}
 	head := tr("Faltan:")
-	if g.progress.MenuTier >= tierGold { // the 100 % was reached once: it stays, what came later is "new" (medals.go)
-		lines[0], head = "100 %", tr("Nuevo:")
+	if g.progress.MenuTier >= tierGold {
+		head = tr("Nuevo:")
 	}
-	cur := head
-	for _, m := range complMissing(parts, 4) {
-		next := cur + " " + m
-		if cur != head {
-			next = cur + " · " + m
+	out := head + " " + miss[0]
+	for _, m := range miss[1:] {
+		next := out + " · " + m
+		if g.textW(next, 1) > maxW {
+			break // the smallest gaps stay out rather than run into the counter of the tab
 		}
-		if cur != head && g.textW(next, 1) > complMaxW && len(lines) < 3 {
-			lines = append(lines, cur)
-			cur = m
-			continue
-		}
-		if cur != head && len(lines) >= 3 && g.textW(next, 1) > complMaxW {
-			break // the last line is full: the smallest gaps stay out rather than spill over the picture
-		}
-		cur = next
+		out = next
 	}
-	return append(lines, cur)
+	return out
 }
 
 var complCache struct {
@@ -139,29 +140,22 @@ var complCache struct {
 	parts []complPart
 }
 
-func (g *Game) drawCompletion(dst *ebiten.Image) {
+// complPartsCached: the parts of the game, counted again every half second (the main menu and the OBJETIVOS window draw them every frame).
+func (g *Game) complPartsCached() []complPart {
 	complCache.frame++
 	if complCache.parts == nil || complCache.frame%30 == 0 {
 		complCache.parts = g.complParts()
 	}
-	lines := g.complLines(complCache.parts)
-	w := 0.0
-	for _, l := range lines {
-		w = maxF(w, g.textW(l, 1))
+	return complCache.parts
+}
+
+func (g *Game) drawCompletion(dst *ebiten.Image) {
+	l := g.complTitle(g.complPartsCached())
+	w := g.textW(l, 1)
+	fillRect(dst, complRight-w-2*complPad, complY-3, w+2*complPad, complPitch+4, rgba(0x05070e, 170)) // complPad of air on each side of the text
+	col := rgb(0xf0e060)
+	if _, th := menuTierColors(g.menuTier()); g.menuTier() > tierNormal { // the letters follow the mode (menutier.go)
+		col = th
 	}
-	h := float64(len(lines)) * complPitch
-	fillRect(dst, complRight-w-2*complPad, complY-3, w+2*complPad, h+4, rgba(0x05070e, 170)) // complPad of air on each side of the text
-	for i, l := range lines {
-		col := rgb(0xb8b0d0)
-		if i == 0 {
-			col = rgb(0xf0e060)
-		}
-		if tc, th := menuTierColors(g.menuTier()); g.menuTier() > tierNormal { // the letters follow the mode (menutier.go)
-			col = mixc(col, tc, 0.55)
-			if i == 0 {
-				col = th
-			}
-		}
-		g.drawText(dst, l, complRight-complPad-g.textW(l, 1), complY+float64(i)*complPitch, col, 1)
-	}
+	g.drawText(dst, l, complRight-complPad-w, complY, col, 1)
 }

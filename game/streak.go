@@ -178,6 +178,8 @@ func (g *Game) streakLabelRect(p *Player, i int) (s string, x, y, w, h float64, 
 // line for 1 player during the first 16 s, players.go drawControlsHelp for 2); the screen height otherwise.
 func (g *Game) streakBottomFree() float64 {
 	switch {
+	case !g.keyStripOn(): // the key strips are only for the first parties (keystrip.go)
+		return screenH
 	case twoPlayerMode && g.time <= controlsHelpTime:
 		return screenH - 64
 	case !twoPlayerMode && g.time < 16:
@@ -211,7 +213,7 @@ func (g *Game) streakLabels() []streakLabel {
 			}
 		}
 		if g.hudAlpha() > 0 { // the panel is (partly) on screen: the counter never paints over it
-			x0, y0, x1, y1 := g.hudHideRect()
+			x0, y0, x1, y1 := hudX-6, hudY-6, hudX+hudCurW()+6, math.Max(g.hud.bottom-3, hudY+hudCurBaseH())+6
 			if x < x1 && x+w > x0 && y < y1 && y+h > y0 {
 				continue
 			}

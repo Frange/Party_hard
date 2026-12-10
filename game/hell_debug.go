@@ -105,6 +105,10 @@ func (g *Game) hellForceFight() {
 	}
 	if h.phase <= hpRise {
 		h.phase, h.t, h.sb, h.sbT = hpFight, 0, sbChase, 0
+		h.pos = hellLow(h.pos) // down from the throne, as after the rise
+		if h.b2 != nil {
+			h.b2.pos = hellLow(h.b2.pos)
+		}
 		if h.b2 != nil {
 			h.b2.sb, h.b2.sbT = sbChase, 0
 		}

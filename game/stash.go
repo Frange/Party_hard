@@ -104,12 +104,6 @@ func stashRoll(g *Game) {
 	}
 }
 
-// stashHas: the prop still holds an object.
-func (g *Game) stashHas(pr *Prop) *stashItem {
-	stashRoll(g)
-	return stash.item[pr]
-}
-
 // stashInteract: E next to a container with an object takes it.
 func (g *Game) stashInteract(p *Player) bool {
 	if p == nil || p.dead || p.hidden || p.carrying != nil || p.jail.held || g.lvl == nil || g.mode != ModePlay {

@@ -233,8 +233,6 @@ func (u *UI) menuBtn(x, y, w, h int, icon, label, id string, items []segItem, ti
 	return -1
 }
 
-func (u *UI) menuRows() int { return len(u.menu.items) }
-
 // finishMenu draws the open pop-up on top of everything and handles its clicks. Call it last.
 func (u *UI) finishMenu() {
 	m := &u.menu

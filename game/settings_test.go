@@ -117,18 +117,19 @@ func TestSettingsNoExtraRows(t *testing.T) {
 	}
 }
 
-// the tabs: Tab / ←→ on the tab row / a click switch them; ↑↓ walk only the rows of the tab shown, with the
-// language and the tabs on top; the language box changes the language from the keyboard and with the mouse
+// the tabs: L1 / R1, Q / E, Tab or a click switch them (tabkeys_test.go); ↑↓ walk only the rows of the tab shown, with the
+// language on top; the language box changes the language from the keyboard and with the mouse
 func TestSettingsTabsAndLanguage(t *testing.T) {
 	pg, pu := gameLang, uiLang
 	t.Cleanup(func() { gameLang, uiLang = pg, pu; settingsTab = 0 })
 	settingsTab = 0
-	if settingsRowAt(setRowLang, 1) != setRowTabs || settingsRowAt(setRowTabs, 1) != 0 || settingsRowAt(setRowLang, -1) != setRowDev1 {
-		t.Fatalf("J1 order: lang->%d tabs->%d up from lang->%d", settingsRowAt(setRowLang, 1), settingsRowAt(setRowTabs, 1), settingsRowAt(setRowLang, -1))
+	// under the language come the rows of the SONIDO and SANGRE boxes (settings_left.go), then the rows of the tab
+	if settingsRowAt(setRowLang, 1) != setRowMusic || settingsRowAt(setRowGore, 1) != 0 || settingsRowAt(0, -1) != setRowGore || settingsRowAt(setRowLang, -1) != setRowDev1 {
+		t.Fatalf("J1 order: lang->%d gore->%d up from lang->%d", settingsRowAt(setRowLang, 1), settingsRowAt(setRowGore, 1), settingsRowAt(setRowLang, -1))
 	}
 	settingsTab = 1
-	if settingsRowAt(setRowTabs, 1) != setRowP2 || settingsRowAt(setRowLang, -1) != setRowDev2 {
-		t.Fatalf("J2 order: tabs->%d up from lang->%d", settingsRowAt(setRowTabs, 1), settingsRowAt(setRowLang, -1))
+	if settingsRowAt(setRowGore, 1) != setRowP2 || settingsRowAt(setRowLang, -1) != setRowDev2 {
+		t.Fatalf("J2 order: gore->%d up from lang->%d", settingsRowAt(setRowGore, 1), settingsRowAt(setRowLang, -1))
 	}
 	// the arrows go round the language, the tabs and every row of the tab, once each
 	for tab := 0; tab < 2; tab++ {
@@ -139,7 +140,7 @@ func TestSettingsTabsAndLanguage(t *testing.T) {
 			seen[r] = true
 			r = settingsRowAt(r, 1)
 		}
-		if want := 2 + len(settingsLayoutTab(tab)) - 3; len(seen) != want || r != setRowLang {
+		if want := 1 + len(setLeftNav()) + len(settingsLayoutTab(tab)) - 3; len(seen) != want || r != setRowLang {
 			t.Errorf("tab %d: the arrows visit %d rows, want %d", tab, len(seen), want)
 		}
 	}
@@ -157,17 +158,25 @@ func TestSettingsTabsAndLanguage(t *testing.T) {
 	}
 	g := &Game{}
 	g.snd = &Sounds{}
-	g.setSel = setRowTabs
+	g.setSel = 3 // a row of J1: the same row of J2, and back
 	g.settingsSetTab(1)
-	if settingsTab != 1 || g.setSel != setRowTabs {
+	if settingsTab != 1 || g.setSel != setRowP2+3 {
 		t.Errorf("tab %d sel %d", settingsTab, g.setSel)
 	}
-	g.setSel = 3 // a row of J1 while J2 is shown: the selection goes to the tabs
 	g.settingsSetTab(0)
-	g.setSel = 3
+	if g.setSel != 3 {
+		t.Errorf("back to J1: sel %d", g.setSel)
+	}
+	g.setSel = setRowDev1
 	g.settingsSetTab(1)
-	if g.setSel != setRowTabs {
-		t.Errorf("switching tab left the selection on a row of the other tab (%d)", g.setSel)
+	if g.setSel != setRowDev2 {
+		t.Errorf("the device row does not go to the one of J2 (%d)", g.setSel)
+	}
+	g.settingsSetTab(0)
+	g.setSel = setRowLang // shared: it stays
+	g.settingsSetTab(1)
+	if g.setSel != setRowLang {
+		t.Errorf("the language row moved (%d)", g.setSel)
 	}
 	settingsSyncTab(setRowP2 + 2)
 	if settingsTab != 1 {

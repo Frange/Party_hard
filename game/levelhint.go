@@ -13,7 +13,7 @@ import (
 //   - It closes with any action key (hit / use / dance, either player) or by time. Never in STEALTH, never in the
 //     endings, interludes or menus (those are other game modes; the plate is drawn from drawHUD in ModePlay only).
 //   - v1.7.0: it is shown in the message bar at the bottom (msgbar.go): over the key strips of the first seconds, clear
-//     of the minimap, and the news of the party wait for it (the objective of the level goes first).
+//     of them, and the news of the party wait for it (the objective of the level goes first).
 //   - levelHintOn=false (flag -nohint) turns it off. There is no DEBUG menu row: that menu is full (27 rows).
 // ---------------------------------------------------------------------------
 

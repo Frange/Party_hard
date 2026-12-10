@@ -72,20 +72,19 @@ type JRex struct {
 
 // jpDino is a dinosaur that only walks about its pen: drawn, nothing else.
 type jpDino struct {
-	name        string
-	v           int // first frame (the next one is v+1 when the pose changes)
-	area        Rect
-	pos, to     Vec
-	face        float64
-	speed       float64
-	pause       float64
-	phase       float64
-	moving      bool
-	flipEvery   float64
-	still       bool // stays where it is and only moves its head
-	frameT      float64
-	frame       int
-	shiftFrames int
+	name      string
+	v         int // first frame (the next one is v+1 when the pose changes)
+	area      Rect
+	pos, to   Vec
+	face      float64
+	speed     float64
+	pause     float64
+	phase     float64
+	moving    bool
+	flipEvery float64
+	still     bool // stays where it is and only moves its head
+	frameT    float64
+	frame     int
 }
 
 // jpEgg is a nest of eggs that rock, hatch and let a tiny baby wander about: only drawn.
@@ -732,7 +731,11 @@ func (g *Game) jurassicItems(screen *ebiten.Image, items []drawItem) []drawItem 
 		items = append(items, drawItem{e.pos.Y, func() { g.drawJPEgg(screen, e) }})
 	}
 	for i := range g.gibs {
+		if !bloodOn() { // SANGRE: NO (blood_switch.go): the pieces still fly and land (the party is the same), unseen
+			break
+		}
 		b := &g.gibs[i]
+		bloodDrawn.gibs++
 		items = append(items, drawItem{b.pos.Y + 0.1, func() { g.drawGib(screen, b) }})
 	}
 	if len(g.rexShots) > 0 {

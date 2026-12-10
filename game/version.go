@@ -13,7 +13,7 @@ package game
 // It is shown in the bottom right corner of the main menu, in Settings > Credits and in the window title.
 // ---------------------------------------------------------------------------
 
-const gameVersion = "1.9.206"
+const gameVersion = "1.9.211"
 
 // versionLabel: how the version is written on screen ("v.1.0.0", the owner's style).
 func versionLabel() string { return "v." + gameVersion }

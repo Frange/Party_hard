@@ -186,7 +186,7 @@ func contains(xs []string, s string) bool {
 
 func TestForbiddenFilesRejected(t *testing.T) {
 	for _, p := range []string{"assets/progress.json", "assets/progress.json.bak", "assets/settings.json", "assets/editor_prefs.json",
-		"imports/x.png", "AI_with_Claude/a.md", "assets_backup_1/a.png", "assets/.DS_Store", "intros/song.mp3", "__MACOSX/x", "assets/._a.png"} {
+		"imports/x.png", "AI_with_Claude/a.md", "assets_backup_1/a.png", "crash.txt", "assets/crash.txt", "PartyRock.app/crash.txt", "assets/.DS_Store", "intros/song.mp3", "__MACOSX/x", "assets/._a.png"} {
 		if forbiddenReason(p) == "" {
 			t.Errorf("%s should be forbidden", p)
 		}

@@ -44,6 +44,8 @@ const (
 	inBurst      = 19.0 // the cloud pops
 	inStandUp    = 19.4 // he is out of bed
 	inKnife      = 23.0 // he takes the knife
+	inShout0     = 21.7 // "¡¡YA ESTÁ BIEN!!": after the PAF caption, before the next one (one text at a time)
+	inShout1     = 23.5
 	inWalk0      = 24.5 // walks to the door
 	inWalk1      = 29.5 // arrives
 	inFadeOut    = 31.4 // the room fades to black
@@ -596,9 +598,10 @@ var introCaps = []struct {
 	{13.2, "Vale. Ovejitas. Eso siempre funciona."},
 	{15.5, "Una oveja... dos ovejas... tres..."},
 	{inBurst, "¿Esa oveja lleva gafas de sol y gorro de fiesta?"},
-	{21.8, "¡PAF! Hasta las ovejas se han ido de fiesta."},
-	{25.0, "Se acabó. Hay una sola forma de que esta ciudad duerma."},
-	{27.8, "Cuchillo en mano, a poner fin a las fiestas."},
+	{inShout0, "¡PAF! Hasta las ovejas se han ido de fiesta."},
+	{inShout1, ""}, // his shout is on: one text at a time (animtext.go)
+	{26.7, "Se acabó. Hay una sola forma de que esta ciudad duerma."},
+	{29.4, "Cuchillo en mano, a poner fin a las fiestas."},
 	{1e9, "Una fiesta menos. Y otra. Y otra..."},
 }
 
@@ -622,11 +625,7 @@ func (g *Game) introOverlay(dst *ebiten.Image, in *introState) {
 	t := in.t
 	line := introCaptionAt(t)
 	g.endCaption(dst, line)
-	if t >= inGlassLand+0.35 && t < inSheepStart-0.2 && !g.bedEmpty { // he looks at the bits, fed up
-		z := in.cam
-		g.speechBubble(dst, z.ox+g.talkX*z.z, z.oy+(g.talkY-48)*z.z, "-_-  Mi vaso...")
-	}
-	if t >= inStandUp && t < inKnife { // his first words
+	if t >= inShout0 && t < inShout1 { // his first words
 		hx, hy, s := introHeroPos(t)
 		z := in.cam
 		g.speechBubble(dst, z.ox+hx*z.z, z.oy+(hy-44*s)*z.z-6, "¡¡YA ESTÁ BIEN!!")

@@ -116,14 +116,13 @@ func bedGagPlan(seed uint32, tier int, two bool, talkBlocked func(a, b float64) 
 }
 
 type bedGagCursor struct {
-	seed       uint32
-	tier       int
-	two        bool
-	loud       bool
-	k          int
-	cur        bedGagSlot
-	valid      bool
-	talkBlocks func(a, b float64) bool
+	seed  uint32
+	tier  int
+	two   bool
+	loud  bool
+	k     int
+	cur   bedGagSlot
+	valid bool
 }
 
 var gagCur bedGagCursor
@@ -382,7 +381,9 @@ func (g *Game) drawGagRoom(dst *ebiten.Image, id int, u, t float64) {
 				y -= 10
 			}
 			x, y = budgieClamp(x, y)
-			g.speechBubble(dst, x, y, budgiePhrase(g.bedTier(), int(bedSeed()%7)+int(t/60)))
+			if g.mode != ModeIntro && g.mode != ModeEnding { // v1.9.208: no budgie talk over the animations (one text at a time)
+				g.speechBubble(dst, x, y, budgiePhrase(g.bedTier(), int(bedSeed()%7)+int(t/60)))
+			}
 		}
 	}
 }

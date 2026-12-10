@@ -80,12 +80,34 @@ func arrDisc(cv *ebiten.Image, cx, cy, rx, ry float64, col color.RGBA) {
 	}
 }
 
+// arrChyron: the title over the Earth part.
+func arrChyron(t float64) string {
+	if u := t - arrEarthT; u > 0.3 && u < 2.0 {
+		return "DE VUELTA EN LA TIERRA: TRANSBORDO AL HELICÓPTERO"
+	}
+	return ""
+}
+
+// arrChyronShown: the title once the balloons of the ride are taken out (animCap: one text at a time).
+func arrChyronShown(t float64, n int) string {
+	lines := arrLines(n)
+	return animCap(t, arrTotal, twoClock{base: arrivalRate()}, arrChyron, func(x float64) bool {
+		for _, l := range lines {
+			if x >= l.from && x < l.to {
+				return true
+			}
+		}
+		return false
+	})
+}
+
 func (g *Game) drawArrTravel(dst *ebiten.Image, a *arrivalState, cs [2]*CharSet, n int) {
 	cv, t := a.canvas, a.t
 	if t < arrEarthT {
 		g.arrSpace(cv, t)
 		dst.DrawImage(cv, nil)
 		if t > 0.3 && t < 3.0 {
+			animNote("caption", "DE LA ESTACIÓN A LA TIERRA: VUELO DIRECTO (Y SIN FRENOS)")
 			al := clampF((t-0.3)/0.5, 0, 1) * (1 - clampF((t-2.4)/0.6, 0, 1))
 			g.drawTextC(dst, "DE LA ESTACIÓN A LA TIERRA: VUELO DIRECTO (Y SIN FRENOS)", 480, 22, rgba(0xf4f0ff, uint8(255*al)), 2)
 		}
@@ -104,9 +126,10 @@ func (g *Game) drawArrTravel(dst *ebiten.Image, a *arrivalState, cs [2]*CharSet,
 	// the sign of the rental (on the screen: crisp letters)
 	g.drawTextC(dst, "HELICÓPTEROS DE ALQUILER", 530, 206, rgb(0x2a2018), 2)
 	g.drawTextC(dst, "Seguro no incluido. El fuego, tampoco.", 530, 234, rgb(0x8a1a14), 1)
-	if u > 0.3 && u < 2.0 {
+	if s := arrChyronShown(t, n); s != "" {
+		animNote("caption", s)
 		al := clampF((u-0.3)/0.4, 0, 1) * (1 - clampF((u-1.5)/0.5, 0, 1))
-		g.drawTextC(dst, "DE VUELTA EN LA TIERRA: TRANSBORDO AL HELICÓPTERO", 480, 22, rgba(0x14102a, uint8(255*al)), 2)
+		g.drawTextC(dst, s, 480, 22, rgba(0x14102a, uint8(255*al)), 2)
 	}
 	// the jokes of the Earth part
 	for _, l := range arrLines(n) {

@@ -191,9 +191,10 @@ func (g *Game) updateAmbientSound() {
 		if err != nil {
 			return
 		}
-		p.SetVolume(ambientVolume)
+		p.SetVolume(ambientLoopVolume())
 		a.owner, a.key, a.p = g.snd, want, p
 	}
+	a.p.SetVolume(ambientLoopVolume()) // the EFECTOS setting may change while it plays (audio_volume.go)
 	if !a.p.IsPlaying() {
 		a.p.Play()
 	}

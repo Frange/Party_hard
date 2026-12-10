@@ -88,10 +88,17 @@ func (g *Game) slowTick() {
 	s.t += 1.0 / 60
 	if s.t >= slowTotal {
 		s.active = false
-		if g.aliveCount() == 0 || g.mazeDone() { // (the maze is won with the DJ, not with the last guest)
+		if g.partyWonBySlow() {
 			g.completeLevel()
 		}
 	}
+}
+
+// partyWonBySlow: the party is over when the slow motion of the last kill ends. v1.9.208: ONE condition for every kind of
+// party (it was `aliveCount()==0 || mazeDone()` and WALLY, which is won with the odd one while dozens of guests are alive, never
+// ended: the slow motion began, ended and nothing completed the level). The maze is won with the DJ, WALLY with the odd one.
+func (g *Game) partyWonBySlow() bool {
+	return g.aliveCount() == 0 || g.mazeDone() || g.wallyWon()
 }
 
 // slowFlashAlpha: strength (0..255) of the white flash t real seconds after the kill.

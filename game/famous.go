@@ -127,6 +127,9 @@ func (g *Game) pickStartTarget() {
 	}
 	g.crowdExtra = g.crowdExtraFit(g.crowdExtra) // the big-crowd parties (cap.go): +30, less with two players
 	g.startTarget += g.crowdExtra
+	if g.rampRow() > 0 { // the first rows of the campaign start with fewer people (ramp.go); the dice above were thrown as always
+		g.startTarget = g.goalMax() - g.startRoom()
+	}
 }
 
 // fillGuests tops the party up with ordinary guests until it has the target number.

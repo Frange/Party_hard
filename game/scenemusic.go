@@ -213,7 +213,7 @@ func (s *Sounds) SetSceneVolume(layer string, v float64) {
 	if s.muted {
 		v = 0
 	}
-	p.SetVolume(math.Max(0, math.Min(1, v)) * sceneGain)
+	p.SetVolume(sceneLayerVolume(v))
 }
 
 // SceneActive: the layer has been asked for (it may be silent because of mute).

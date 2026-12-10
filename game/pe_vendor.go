@@ -412,7 +412,12 @@ func vendorOver(g *Game, dst *ebiten.Image, a *partyAct) {
 		if !s.canSell(g, pl) {
 			continue
 		}
-		txt, x, y, w := g.vendorPromptAt(s, pl, row)
+		l, ok := g.overPos(ovVendor, pl, nil) // (overhead.go)
+		if !ok {
+			continue
+		}
+		txt, x, y := l.txt, l.x, l.y
+		w := g.textW(txt, 1)
 		col := rgb(0xffd860)
 		g.drawTextC(dst, txt, x, y, col, 1)
 		if g.is2P() {
@@ -433,29 +438,4 @@ func (g *Game) vendorPromptAt(s *vendorState, pl *Player, row int) (txt string, 
 		y = g.clearOfTags(x, y, w+10)
 	}
 	return
-}
-
-// vendorPromptRects: the rectangles of the vendor's prompts, for the speech bubbles to keep off them (usePromptRects, items.go): v1.9.1
-// (area C, C10) a bubble of a street scene ("That car owes me a pear!") could sit on "[E] Buy (free)".
-func (g *Game) vendorPromptRects() []bubRect {
-	a := g.partyRunning("vendor")
-	if a == nil {
-		return nil
-	}
-	s, ok := a.D.(*vendorState)
-	if !ok || s.mem.gu == nil {
-		return nil
-	}
-	var out []bubRect
-	row := 0
-	for _, pl := range g.players() {
-		if pl == nil || !s.canSell(g, pl) {
-			continue
-		}
-		_, x, y, w := g.vendorPromptAt(s, pl, row)
-		w += map2P(g.is2P())
-		out = append(out, bubRect{x - w/2 - 3, y - 3, x + w/2 + 3, y + 13})
-		row++
-	}
-	return out
 }

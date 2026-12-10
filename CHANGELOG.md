@@ -1,6 +1,192 @@
 # Registro de cambios de Party Rock!
 ---
 
+## [v1.9.211] - 2026-12-10 - menor
+
+### Arreglado
+- Con dos jugadores, los avisos de interacción ("[E] ..."), los carteles del monopatín/patinete y las marcas J1/J2 ya no se pisan entre sí ni salen de la pantalla.
+- Tienda: con el cursor en COMPRAR TODO ya no aparece un segundo cursor en la primera fila.
+- Créditos: el interruptor de avisos de versiones nuevas tiene más margen.
+
+## [v1.9.210] - 2026-12-10 - medio
+
+### Añadido
+- Aviso de versión nueva: al abrir, el juego consulta las versiones publicadas en GitHub (sin enviar ningún dato) y, si hay una más reciente, pregunta en el menú principal: Actualizar, Ahora no o No avisar de esta versión. No descarga nada sin confirmar.
+- La actualización comprueba que la descarga sea correcta, no toca la partida, los ajustes, las fotos importadas ni tus ficheros propios o editados, y si algo falla deja el juego como estaba.
+- CRÉDITOS: interruptor "Avisar de versiones nuevas".
+- Importante: la actualización automática funciona a partir de esta versión (de la siguiente en adelante). Esta primera vez hay que descargarla a mano.
+- Dos ataques nuevos por cada jefe DJ (mosaico y ecualizador; copo gigante y carámbanos; cambio de andén y paso a nivel; púlsar y anillo de rocas). En DEBUG > JEFES hay una fila "(ataques nuevos)" por jefe.
+- Más trucos de monopatín y patinete: Shove-it, Imposible, Avión, Paseo aéreo, Tabletop, Tonel y Pogo (en patinete, Volante loco y Fingerwhip). Cada pulsación da un truco distinto.
+- Tab (o Cuadrado en el mando) cambia el marcador de arriba a la izquierda entre grande y pequeño; se guarda.
+- En el Vestuario, un clic en el valor de una fila pasa al siguiente.
+
+### Cambiado
+- La pareja de DJs de la Estación de Esquí tiene bastante menos vida (con un jugador, 8 golpes cada uno en la fase 1 y 4 en la fase 2; con dos, 14 y 7) y en la fase 2 el gemelo embiste menos seguido.
+- Todos los ataques de los DJs, y los de Satán y Satanasa en el Infierno (también las bolas de fuego, los rayos y los diablillos), avisan durante más tiempo antes de golpear.
+- Ni los DJs ni Satán y Satanasa (una vez levantados del trono) suben al cuarto superior de la pantalla: se les ve siempre enteros.
+- El marcador se oculta bastante antes de que un jugador llegue a él y en su lugar solo queda el contador de bajas (12/60).
+- Las pestañas (Ajustes, Tienda y Vestuario, Objetivos, DEBUG) se cambian solo con L1 / R1 (teclado Q / E; Tab donde ya valía) o con un clic; las flechas se quedan dentro de la pestaña.
+- COMPRAR TODO es la primera opción de cada lista: el cursor empieza ahí y la pregunta empieza en NO.
+
+### Quitado
+- El minimapa (y el modificador "Sin minimapa" del RETO DE HOY).
+
+### Arreglado
+- Los guardias de patrulla ya no se quedan clavados contra el personal VIP parado (por ejemplo, en el Cementerio).
+- Las fiestas extra (Encuentra al distinto, Todos contra ti, el laberinto y el Battle Royal) ya no tienen zona VIP ni guardias VIP. El reto de hoy no cae en ellas.
+- Con dos mandos conectados el ratón vuelve a mandar en los menús: un clic gana a los mandos, un stick descentrado ya no bloquea el desplazamiento de las listas y un clic cancela la espera de tecla o mando en Ajustes.
+- Tienda: ya no se puede comprar el último artículo pinchando en el hueco bajo la lista, y las filas se pueden pinchar aunque el cursor esté en COMPRAR TODO.
+- El consejo de Murrey vuelve a verse al viajar en coche y en cohete (1 y 2 jugadores) y al llegar a la isla (1 jugador), con frases más cortas, sin parpadeos y solo cuando no hay otro texto que leer.
+- La primera frase de Murrey tras perder contra un jefe nombra al jefe correcto.
+- A dos jugadores con patín o patinete, los carteles de ayuda y de truco ya no se pisan.
+- Dos titulares del periódico: la medalla del asesino de Encuentra al distinto y del Battle Royal (en español) y el de las 3:47 de la madrugada (en inglés).
+
+---
+
+## [v1.9.209] - 2026-12-06 - menor
+
+### Arreglado
+- En las animaciones solo se lee un texto a la vez: el rótulo del vuelo a la Isla Nublada y la línea de consejo de Murrey (arriba) se apartan cuando habla un globo.
+- Llegada a Isla Nublada: se retira el rótulo 'vuelo sin turbulencias', que no tenía hueco para leerse junto a los globos.
+
+---
+
+## [v1.9.208] - 2026-12-01 - medio
+
+### Wally (ENCUENTRA AL DISTINTO)
+- Arreglado: al matar al invitado distinto la partida no terminaba (tras la cámara lenta seguía el juego). Ahora acaba y sale el periódico.
+- 30 invitados más (unos 80-90 con 1 jugador, hasta 100 con 2), repartidos siempre separados y que se apartan entre sí al moverse. Es una excepción pedida para esta pantalla al tope habitual de invitados.
+- El cuchillo se cansa: cada golpe llena una barra de CANSANCIO (una por jugador, abajo a la derecha); con la barra llena, el jugador queda cansado 3 segundos sin poder golpear. Hay que buscar al distinto en vez de ir uno por uno.
+- Cuando los invitados se quedan quietos, la mayoría (70 %) mira de frente (hacia abajo) y el resto en otras direcciones; el distinto sigue la misma regla.
+- Ya no vienen asesinos especiales en ENCUENTRA AL DISTINTO, el laberinto, Todos contra ti, el Battle Royal ni el Infierno.
+
+### Jefes y dormitorio
+- Dormitorio: el durmiente ya no abraza una segunda almohada (se veía como un objeto raro en la cama). Esa postura ahora es de lado con las manos bajo la cara.
+- Jefes DJ: el afro que crecía con cada muerte ha desaparecido. Se mantiene todo lo demás (la pelea se reinicia sola, el jefe recupera la vida, Murrey cada 5 derrotas con pistas y el jefe más suave tras 5 seguidas). El primer golpe del jefe ahora avisa con "¡TE HA DADO!".
+- Murrey: reescritas 3 frases de burla de los jefes que hablaban del pelo.
+
+### Animaciones
+- Ahora sólo hay UN texto a la vez: cuando alguien habla en un globo, el pie de pantalla (la frase de narración) se aparta y sólo vuelve si tiene un hueco con tiempo de sobra para leerse entero; nunca parpadea. Vale para la intro, los interludios (coche, barca, globo, cohete), los preludios, la llegada en helicóptero, la fiesta de la isla, los finales de la calle, la puerta y la cama, la escena en casa y la invitación, con 1 y con 2 jugadores.
+- Intro (1 jugador): el grito "¡¡YA ESTÁ BIEN!!" sale justo después del "¡PAF!" y las dos frases siguientes se retrasan un poco para leerse sin solaparse. El globo "Mi vaso..." desaparece (ya lo dice el pie de pantalla).
+- Intro y fiesta de la isla: dos personajes ya no hablan a la vez; si dos globos coinciden sale primero el que empieza antes y el otro espera su turno (o se quita si no le queda tiempo de lectura).
+- Cohete con 2 jugadores: se quita un globo repetido ("¿Vale un chicle?") y los globos del guardia y del jugador rojo ya no se pisan.
+- En las animaciones el durmiente y el periquito de la habitación ya no hablan por encima de la historia.
+- Arreglado: no se dibuja una barra negra vacía al pie de pantalla cuando no toca ningún texto.
+
+### Interfaz
+- Con 2 jugadores, la línea de la ambulancia del HUD (Ambulancia: J1 1 · J2 1) va ahora en una caja oscura con borde: se lee bien sobre cualquier fondo y no pisa el resto del HUD.
+- Menú de pausa con DEBUG y 2 jugadores: panel 2 px más alto para que no corte las etiquetas J1/J2.
+
+### Interno
+- Limpieza interna: retirado código que ya no se usaba (funciones, variables y campos huérfanos y cinco traducciones de frases que ya no salen). El juego se comporta igual.
+- Pruebas internas más estables (sin cambios para el jugador).
+
+---
+
+## [v1.9.207] - 2026-11-30 - medio
+
+### Añadido
+**Dentro de la partida**
+- **Avisos de una sola vez**: cinco consejos cortos que salen la primera vez que te pasa cada cosa, abajo en el centro y sin parar el juego: junto a tu primer cadáver (cómo cargarlo y dónde esconderlo), junto a una trampa (cómo armarla), cuando te ve un testigo (el «!»), cuando salen las esposas (te buscan, no te han detenido) y qué hace de verdad bailar. Nombran tus teclas o los botones de tu mando, valen para 1 y 2 jugadores y no vuelven a salir. Quien ya ha ganado 3 fiestas no los ve.
+- **Rótulo de inicio con caja**: el nombre de la fiesta, su tipo y música y ahora también el **objetivo en frase completa** («Objetivo: Esconde 3 cuerpos») van dentro de una caja oscura con borde; ya no caen encima del neón ni de los invitados.
+- **Halo del jugador en la oscuridad**: en fiestas de noche y durante un apagón cada jugador lleva un resplandor suave y un anillo de su color (J1 azul, J2 rojo) para no perderse entre la gente.
+- **Battle Royal con arena de verdad**: pista con textura y líneas (círculo central, medio campo, áreas, esquinas), bordillo de rayas donde acaba el recinto, grada llena de público, vallas, farolas y primera fila. Sigue sin muros ni escondites.
+- **Battle Royal: marcador grande J1 / J2** con flecha y su color encima de cada jugador, siempre visible entre los 600, también en el duelo de 2 jugadores.
+**Menús, historia y modos**
+- Murrey te pasa la pantalla: si mueres 10 veces en la misma fiesta sin ganarla, al reintentar te lo ofrece con un SÍ / NO
+  (NO por defecto). Con SÍ se abre la fiesta siguiente y vuelves a la lista; la fiesta pasada así NO queda ganada (sin medalla,
+  sin puntos, sin trofeos, sin récord). Con NO sigues como siempre y te lo vuelve a ofrecer 10 muertes después. No lo ofrece
+  contra los jefes, ni en el Infierno, la Isla, los RETOS, el modo aleatorio, el sigilo o el editor. Con 2 jugadores cuenta la
+  derrota de la fiesta (los dos caídos).
+- Las cuatro fiestas raras (TODOS CONTRA TI, ENCUENTRA AL DISTINTO, LABERINTONTO y BATTLE ROYAL) son pesadillas: llevan la
+  etiqueta PESADILLA en su ficha de la lista y, al empezar, una frase del protagonista bajo el cartel del objetivo.
+- OBJETIVOS: una línea en la cabecera dice lo que te falta para completar el juego ("Faltan: 319 personajes · 158 de tienda...").
+**Sonido, sangre, fallos y copia de la partida**
+- **Volumen de MÚSICA y de EFECTOS** en Ajustes (caja SONIDO, columna izquierda): de 0 a 100 % en pasos de 10. Se cambian con ←→, con el botón de confirmar (sube un paso y de 100 vuelve a 0) o con el ratón, y se guardan al momento. La tecla M sigue silenciándolo todo.
+- **Interruptor "Mostrar sangre: SÍ / NO"** en Ajustes (caja SANGRE). Con NO no se pintan los charcos ni las gotas de sangre de las fiestas, la sangre ambiental, la transición roja del menú dorado, los goterones y charcos de El Infierno ni las manchas de sangre del periódico y de la carta de la estación. Los cuerpos siguen ahí y la partida es exactamente la misma (testigos, policía, limpiadores y puntos no cambian).
+- **Registro de fallos**: si el juego se cierra por un error, deja un fichero `crash.txt` junto al ejecutable con la versión, el sistema, la fecha y el detalle técnico del fallo, para poder enviarlo. Si todo va bien no se crea nada.
+- **Copia de la partida en la carpeta de usuario**: cada vez que el juego guarda la partida, los ajustes o el idioma, guarda además una copia fuera de la carpeta del juego (`%AppData%\PartyRock` en Windows, `~/Library/Application Support/PartyRock` en Mac). Al abrir una versión nueva recién descomprimida, que no trae partida, el juego la recupera sola: ya no hace falta copiar ficheros a mano.
+- Miniatura de BATTLE ROYAL regenerada (la lista de fiestas mostraba el suelo gris de antes; ahora la arena nueva).
+
+### Cambiado
+**Dentro de la partida**
+- **Las tres primeras fiestas empiezan con menos gente** (solo en el Modo Básico, es decir, hasta terminar la campaña): FIESTA EN CASA unos 25 invitados, CRUCERO NOCTURNO unos 35 y BARCELONA unos 45; desde la cuarta, como siempre. Con 2 jugadores, la misma proporción. Los taxis, limusinas y demás llegadas respetan ese tamaño, y el contador de bajas, las estrellas, el periódico y la medalla siguen cuadrando. No cambia el RETO DE HOY, el modo aleatorio, el sigilo, el editor ni las pantallas bonus.
+- **Policía según la fila de la campaña**: los grupos que has desbloqueado (FBI, militares, SWAT, Pawer Rangers) ya no aparecen todos en las primeras fiestas. Filas 1-4: solo policía local; 5-10: hasta FBI; 11-17: hasta militares; 18-24: hasta SWAT; de la 25 en adelante, todos. El desbloqueo por bajas y OBJETIVOS → POLICÍAS no cambian; fuera de la campaña todo sigue igual.
+- **La barra de teclas del inicio** («W/A/S/D mover · Espacio apuñalar…», y las dos líneas de 2 jugadores) deja de salir cuando has ganado 3 fiestas. Los controles siguen en «?» / F1.
+- La barra de mensajes de abajo deja 16 px (antes 12) con la barra de teclas y el minimapa.
+**Menús, historia y modos**
+- Menú principal: el recuadro de arriba a la derecha dice solo "COMPLETADO NN %" (el desglose de lo que falta está en OBJETIVOS).
+- Menú principal: el rótulo "MODO BÁSICO" no sale mientras no tengas otro modo; la frase de la habitación se queda.
+- Lista de fiestas: en vez de un muro de candados se ven las fiestas abiertas, las 3 siguientes cerradas y una línea "+N más".
+  Con todo abierto la lista es la de siempre. Las flechas, el mando y el ratón no pasan por filas que no se ven.
+- OBJETIVOS > TROFEOS: los dos números se entienden: arriba "16 / 70 · 8 opcionales" (los que cuentan y los opcionales de 2
+  jugadores) y abajo "Trofeo 1/78" (tu posición entre todos: 70 + 8).
+- El modo SIGILO de la lista se abre al vencer al segundo jefe (antes pedía ganar todas las fiestas), en las fiestas con
+  sigilo que ya tengas ganadas.
+- Los interludios de la historia salen ahora tras cada jefe: el coche tras el primero (fila 3), el globo tras el segundo
+  (fila 12) y la barca tras el tercero (fila 19); el cohete sigue justo antes de la ESTACIÓN ESPACIAL. Quien ya vio uno no lo
+  repite. El texto del coche ya no cuenta fiestas ("Otra fiesta menos...") y sus recuerdos son las tres primeras fiestas.
+- Barco pirata: los duelos de insultos tienen frases propias (parodia), ya no las del juego original (lista abajo).
+- LEEME.txt: ahora es una hoja corta para testers (qué es, cómo abrirlo, teclas, partida, actualizar, avisar de un fallo).
+  El LEEME antiguo completo está en dev/docs/LEEME-historial.txt.
+**Ajustes y guardado**
+- Ajustes: la columna izquierda tiene ahora tres cajas (IDIOMA, SONIDO y SANGRE); la fila de la sangre ambiental está dentro de la caja SANGRE y queda desactivada cuando "Mostrar sangre" está en NO.
+- BORRA TODO borra también la copia de la partida de la carpeta de usuario (la sustituye por la partida vacía).
+
+### Quitado
+- El botón de la taza (Ko-fi) del menú principal y su pregunta: el juego no enlaza a ningún sitio. Los créditos lo dicen así y
+  la dirección de la página del proyecto queda solo en LEEME.txt.
+
+### Arreglado
+**Dentro de la partida**
+- El título de la fiesta ya no pisa el cartel «PARTY ROCK!» de la casa ni queda sin fondo sobre los invitados; el aviso de la festividad y el «QUEDAN n» del Battle Royal se colocan 16 px por debajo de la caja nueva.
+**Menús, historia y modos**
+- Interludio del coche: el nombre del lugar del recuerdo ("ESTADIO"...) se veía tachado por las farolas y a medio fundir; ahora
+  se pinta por encima de la calle, más arriba, y entero.
+- Varias pruebas internas dependían del orden en que se ejecutan; ya no.
+- El interruptor «Mostrar sangre: NO» también cubre ahora los vecinos muertos de la ventana del menú (charco, herida y salpicaduras) y los charcos de los recuerdos de los interludios; los cuerpos y las tiradas de azar no cambian.
+- `crash.txt` (el informe de fallos del tester) queda excluido de los zips y de los parches, igual que la partida y los ajustes.
+
+### Textos cambiados (antes → después)
+#### Duelos de insultos del barco pirata: antes → después (para revertir alguna si se quiere)
+Fichero: game/venueacts_text.go (insultPairs). Cada línea: insulto / réplica.
+
+| # | ANTES (ES) | DESPUÉS (ES) | DESPUÉS (EN) |
+|---|---|---|---|
+| 1 | ¡Peleas como un granjero! / ¡Qué apropiado! Tú peleas como una vaca. | ¡Luchas como un pastelero! / ¡Qué oportuno! Tú encajas como un merengue. | You duel like a pastry cook! / How fitting. You take hits like a meringue. |
+| 2 | Una vez tuve un perro más listo que tú. / Te habrá enseñado todo lo que sabes. | Mi loro tiene más conversación que tú. / Normal: le copias todas las frases. | My parrot makes better conversation than you. / No wonder: you steal all his lines. |
+| 3 | Me das ganas de vomitar. / Me haces pensar que alguien ya lo hizo. | Verte me revuelve el estómago. / Y yo que creía que era por tu colonia. | The sight of you turns my stomach. / And I thought it was your cologne. |
+| 4 | La gente cae a mis pies al verme llegar. / ¿Incluso antes de que huelan tu aliento? | Las multitudes se apartan cuando paso. / Será que te huelen venir desde lejos. | Crowds step aside when I walk by. / They must smell you coming from afar. |
+| 5 | No hay palabras para lo asqueroso que eres. / Sí que las hay, solo que nunca las aprendiste. | No existe palabra para lo torpe que eres. / Existe, pero tiene más de dos sílabas. | No word exists for how clumsy you are. / It exists, but it has over two syllables. |
+| 6 | ¡Mi pañuelo limpiará tu sangre! / ¿Al final te dieron el puesto de conserje? | ¡Fregaré la cubierta con tus lágrimas! / ¿Así que por fin te ascendieron a grumete? | I'll mop the deck with your tears! / So they finally promoted you to cabin boy? |
+| 7 | He oído que eras un rastrero despreciable. / Lástima que nadie haya oído hablar de TI. | Dicen por ahí que eres un tramposo. / De ti, en cambio, no dice nada nadie. | Word is that you are a cheat. / And about you, no word at all. |
+| 8 | No eres rival para mi cerebro, pobre tonto. / Estaría en apuros si alguna vez lo usaras. | Mi ingenio es demasiado rápido para ti. / Pues irá en otro barco: aquí no ha llegado. | My wit is far too quick for you. / Then it sails on another ship: none got here. |
+
+Inglés de ANTES (por si se revierte): 1 You fight like a dairy farmer! / How appropriate. You fight like a cow. · 2 I once owned a dog
+that was smarter than you. / He must have taught you everything you know. · 3 You make me want to puke. / You make me think
+somebody already did. · 4 People fall at my feet when they see me coming. / Even BEFORE they smell your breath? · 5 There are no
+words for how disgusting you are. / Yes there are. You just never learned them. · 6 My handkerchief will wipe up your blood! /
+So you got that job as janitor, after all. · 7 I've heard you were a contemptible sneak. / Too bad no one's ever heard of YOU at
+all. · 8 You're no match for my brains, you poor fool. / I'd be in real trouble if you ever used them.
+
+#### Otros textos cambiados (antes → después)
+- Interludio del coche: "Cinco fiestas menos. Cada una, un poco peor que la anterior." → "Otra fiesta menos. Cada una, un poco peor que la anterior."
+- ESCENAS (pistas de las escenas bloqueadas): "El viaje continúa... tras la fiesta número 5." → "...tras el primer jefe." ·
+  "Pasada la discoteca hay agua. Y mal humor." → "Tras el tercer jefe hay agua. Y mal humor." ·
+  "Más allá de la fiesta número 15 hay cielo. Y poco aire." → "Tras el segundo jefe hay cielo. Y poco aire." ·
+  "La última fiesta queda muy lejos... tras la fiesta número 20." → "...tras la penúltima."
+- ESCENAS (descripción de la barca): "Cinco fiestas más a la espalda, mala cara y una lancha..." → "Más fiestas a la espalda, mala cara y una lancha..."
+- Créditos: "...El enlace a la página del proyecto (Ko-fi) es externo e independiente..." → "...La página del proyecto (su dirección está en LEEME.txt) es externa e independiente..."
+- Candado del sigilo: "SIGILO: gana todas las fiestas" → "SIGILO: vence al segundo jefe" (y "SIGILO: gana antes esta fiesta" si el jefe ya cayó pero esa fiesta no está ganada).
+
+### Pendiente de verificar en juego real
+- Audio y volumen de MÚSICA y EFECTOS, comprobados solo por código y tests: nadie los ha oído.
+- Mando real (avisos de una vez con los botones del mando, selector, SÍ / NO de Murrey).
+- Windows real: el programa se ha compilado para Windows pero no se ha ejecutado en un Windows.
+- `crash.txt` y copia de la partida en Windows (`%AppData%\PartyRock`): solo probados en Mac y con tests.
+- Partidas reales con la rampa de invitados (las fiestas iniciales con menos gente), el tope de policía por fila y los avisos de una vez: bajo `go test` están desactivados salvo en sus propios tests.
+
+
 ## [v1.9.206] - 2026-11-29 - medio
 
 ### EL INFIERNO: avisos de ataque en AMARILLO (agente H)

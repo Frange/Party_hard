@@ -1,5 +1,7 @@
 package game
 
+import "fmt"
+
 // -skatedemo N: scripted scenes of the robbed boards for the captures (debug flag, progress frozen like every flag).
 // 1 two kids with their boards, 2 their boards on the floor (one killed, one stunned), 3 riding, 4 a trick in the air,
 // 5 a ram, 6 police on electric scooters.
@@ -79,7 +81,7 @@ func (g *Game) skateDemoStep(dt float64) {
 				}
 				if once("flip", 0.3) {
 					if skateDemo == 8 {
-						r.airN = 2 // the third of the RUN chain: the backflip
+						r.rot.run = 3 // the backflip
 					}
 					g.skateTrickPick(pl, r, true)
 				}
@@ -104,6 +106,28 @@ func (g *Game) skateDemoStep(dt float64) {
 					g.lvl.Props = append(g.lvl.Props, &Prop{Name: "bench", Foot: Rect{pl.pos.X - 10, pl.pos.Y - 4, 20, 8}})
 					g.skateTrickPick(pl, r, false)
 				}
+			}
+		}
+	case 12: // one trick held half way (PH_SKTRICK = its number, PH_SKPROG = percent), to look at it
+		for _, pl := range g.players() {
+			r := g.skateRider(pl)
+			id := envInt("PH_SKTRICK", stOllie)
+			if id <= stNone || id >= stCount {
+				return
+			}
+			if once(fmt.Sprintf("t%d", pl.idx), 0.1) {
+				r.hintT = 0
+				g.skateDoTrick(pl, r, id)
+			}
+			r.msgT = 1
+			r.trick, r.trickD, r.trickT = id, 1, 1-float64(envInt("PH_SKPROG", 35))/100
+			switch id {
+			case stPogo, stManual, stNoseManual:
+				r.manualT, r.manualK = 0.5, id
+			case stGrind, st5050, stBoardslide, stTailslide, stNosegrind:
+				r.grindT, r.grindK = 0.5, id
+			default:
+				r.airDur, r.airE, r.airT = 1, 0.5, 0.5
 			}
 		}
 	case 5:

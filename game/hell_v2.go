@@ -131,12 +131,15 @@ func (v *hellV2State) speedK() float64 {
 	return 1
 }
 
+// hellWarn: a warning of Satan lasts like those of the DJs (v1.9.210): bossWarnK times its table value, never below bossWarnMin.
+func hellWarn(base float64) float64 { return math.Max(bossWarnMin, base*bossWarnK) }
+
 // hellWindOf / hellRecoverOf: the wind-up and the recovery of any attack (the new ones have their own arrays).
 func hellWindOf(atk int) float64 {
 	if atk >= atkKinds {
-		return hellV2WindDur[atk-atkKinds]
+		return hellWarn(hellV2WindDur[atk-atkKinds])
 	}
-	return hellWindDur[atk]
+	return hellWarn(hellWindDur[atk])
 }
 
 func hellRecoverOf(atk int) float64 {
@@ -158,11 +161,6 @@ func (h *hellState) v2Armored() bool {
 		return true
 	}
 	return h.v2.streak >= hellV2Chain
-}
-
-// v2Hidden: the smoke has taken him (nothing to draw).
-func (h *hellState) v2Hidden() bool {
-	return h.v2.on && h.sb == sbTele && h.sbT >= hellV2DissolveT && h.sbT < hellV2TeleT-0.15
 }
 
 // v2Absorb: a blow reaches him while armoured: it bounces (true = consumed, no damage).
@@ -237,7 +235,7 @@ func (g *Game) v2PickSpot() Vec {
 		if h.kind == 1 {
 			seat = hellSeat2
 		}
-		front := Vec{seat.X, seat.Y + 10}
+		front := hellLow(Vec{seat.X, seat.Y + 10}) // below the top quarter
 		ok := dist(front, h.pos) > 40
 		for _, pl := range g.players() {
 			if dist(pl.pos, front) < 50 {
@@ -250,7 +248,7 @@ func (g *Game) v2PickSpot() Vec {
 	}
 	best, bd := h.pos, -1.0
 	for i := 0; i < 80; i++ {
-		q := Vec{hellFloor.X + 70 + g.hellRand()*(hellFloor.W-140), hellFloor.Y + 60 + g.hellRand()*(hellFloor.H-110)}
+		q := Vec{hellFloor.X + 70 + g.hellRand()*(hellFloor.W-140), hellMinY + g.hellRand()*(hellFloor.Y+hellFloor.H-50-hellMinY)}
 		if !g.lvl.Free(q) || g.lvl.SolidP(q.X, q.Y) {
 			continue
 		}
@@ -261,7 +259,7 @@ func (g *Game) v2PickSpot() Vec {
 		return q
 	}
 	for i := 0; i < 80; i++ { // nothing ideal: the farthest free spot from the player that is not close to him
-		q := Vec{hellFloor.X + 70 + g.hellRand()*(hellFloor.W-140), hellFloor.Y + 60 + g.hellRand()*(hellFloor.H-110)}
+		q := Vec{hellFloor.X + 70 + g.hellRand()*(hellFloor.W-140), hellMinY + g.hellRand()*(hellFloor.Y+hellFloor.H-50-hellMinY)}
 		if g.lvl.Free(q) && !g.lvl.SolidP(q.X, q.Y) && dist(q, p.pos) > bd && dist(q, p.pos) >= 60 {
 			best, bd = q, dist(q, p.pos)
 		}
@@ -444,7 +442,7 @@ func (g *Game) v2ShieldPulse(k int) {
 		if !hellInArena(q, 8) || !g.lvl.Free(q) {
 			continue
 		}
-		h.v2.bolts = append(h.v2.bolts, hellBolt{pos: q, t: hellBoltWarn, t0: hellBoltWarn})
+		h.v2.bolts = append(h.v2.bolts, hellBolt{pos: q, t: hellWarn(hellBoltWarn), t0: hellWarn(hellBoltWarn)})
 	}
 	g.snd.Play("alert")
 }
@@ -583,7 +581,7 @@ func (g *Game) v2ImpStep1(im *hellImp, dt float64) {
 		}
 		im.walk += dt * 9
 	case imWind:
-		if im.t >= hellImpWindT {
+		if im.t >= hellWarn(hellImpWindT) {
 			if dist(p.pos, im.lock) < hellImpHitR {
 				g.hellHitFrom(im.lock, true)
 			}
@@ -734,7 +732,7 @@ func (g *Game) drawV2Floor(dst *ebiten.Image) {
 	}
 	for _, im := range v.imps {
 		if im.st == imWind {
-			g.drawHellRing(dst, im.lock, hellImpHitR, im.t, math.Min(1, im.t/hellImpWindT))
+			g.drawHellRing(dst, im.lock, hellImpHitR, im.t, math.Min(1, im.t/hellWarn(hellImpWindT)))
 		}
 	}
 	if v.ring > 0 { // the shock wave grows

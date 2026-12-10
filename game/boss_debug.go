@@ -7,7 +7,7 @@ import (
 )
 
 // DEBUG of the DJ bosses (boss_core.go): the page JEFES of DEBUG launches a loose fight of every boss of the table (straight to
-// the jump: the crowd is gone, the arena clean), the flags -boss ID and -bossdeaths N (see the afro sizes and Murrey without
+// the jump: the crowd is gone, the arena clean), the flags -boss ID and -bossdeaths N (see Murrey and the gentler boss without
 // playing) and, for the screenshots, PH_BOSS_DEMO. Nothing is saved: the DEBUG snapshot and the frozen progress take care of it.
 // The normal campaign does not need any of this: the boss of a live party starts by itself (bossDef.live).
 
@@ -17,6 +17,7 @@ const (
 	bossRowSatanV2 = "Jefe: Satán mejorado (prueba)"
 	bossRowPrefix  = "Jefe DJ: "
 	bossRowPhase2  = " (fase 2)"
+	bossRowNew     = " (ataques nuevos)"
 )
 
 // bossDebugPhase2: the pair of twins jumps to phase 2 at once (both on the floor, the second song).
@@ -37,6 +38,10 @@ func (g *Game) bossDebugRows() []debugRow {
 		if d.twin { // the pair: straight to phase 2 (both on the floor)
 			rows = append(rows, debugRow{bossRowPrefix + d.name + bossRowPhase2, noVal, func() { g.bossDebugAct(id); g.bossDebugPhase2() }, dbgPgBoss})
 		}
+		rows = append(rows, debugRow{bossRowPrefix + d.name + bossRowNew, noVal, func() {
+			g.bossDebugAct(id)
+			g.bossRun.onlyNew = true
+		}, dbgPgBoss})
 	}
 	rows = append(rows,
 		debugRow{bossRowSatan, noVal, func() { g.bossDebugSatan(false) }, dbgPgBoss},
@@ -109,8 +114,7 @@ func (g *Game) bossFlag(id string, deaths int) {
 //	tele                 the teleport: held while the mark shows where he will appear
 //	shield               the shield of the reaction on, he stands (stun)
 //	dead                 the boss kills player 1 and the fight restarts at once (what R does on the defeat screen)
-//	hurt                 the boss' first blow on player 1 (the afro grows)
-//	face                 the player looks at the camera (to see the afro from the front)
+//	hurt                 the boss' first blow on player 1 (knocked back, immune for 2 s)
 var (
 	bossDemoMode = os.Getenv("PH_BOSS_DEMO")
 	bossDemoDone bool
@@ -141,12 +145,6 @@ func (g *Game) bossDemoTick() {
 			}
 		}
 		return def
-	}
-	if parts[0] == "face" {
-		for _, pl := range g.players() {
-			pl.dir = DirDown
-		}
-		return
 	}
 	hold := parts[0] == "wind" || parts[0] == "stun" || parts[0] == "tele"
 	if bossDemoDone {

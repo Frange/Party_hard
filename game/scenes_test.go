@@ -2,6 +2,7 @@ package game
 
 import (
 	"fmt"
+	"strings"
 	"testing"
 )
 
@@ -108,39 +109,91 @@ func TestIntroShownOnlyTheFirstTime(t *testing.T) {
 	}
 }
 
-func TestInterludesAfterLevels5And10(t *testing.T) {
+// v1.9.207: the interludes follow the DJ bosses of the list, whatever the order of the other rows: the car after the first one (row 3,
+// BARCELONA), the balloon after the second (row 12, the ski resort), the boat after the third (row 19, the train station) and the
+// rocket after the row before the last one (the space station). Nowhere else; and never again once seen.
+func TestInterludesFollowTheBosses(t *testing.T) {
 	g := testGame()
-	// v1.7.0 order (campaignOrder): the car after the 5th row (the CIRCUITO DE NASHCAR), the boat after the 10th (LAS
-	// VEGAS)
-	// (v1.9.205: TODOS CONTRA TI is the 5th row, the circuit the 6th, the BANCO the 10th and LAS VEGAS the 11th)
-	hunt, bank := campaignIdx(huntedIcon), campaignIdx("neon")
-	if k, ok := g.interludeAfter(hunt); !ok || k != interCar {
-		t.Error("after TODOS CONTRA TI (5th row) there must be the car interlude")
-	}
-	if k, ok := g.interludeAfter(bank); !ok || k != interBoat {
-		t.Error("after the BANCO (10th row of the list) there must be the boat interlude")
-	}
-	if p := interludePlaces(interCar); p[0] != campaignIdx("house") || p[4] != hunt {
-		t.Errorf("the car remembers %v, want the first five rows", p)
-	}
-	for _, i := range []int{0, 3, 4, 5, 6, 8, 9, 10, 20} {
-		if _, ok := g.interludeAfter(i); ok {
-			t.Errorf("level %d should not have an interlude", i)
+	builtinLevels()
+	var bosses []int
+	for s, i := range campaignSlots() {
+		if bossDefForLevel(i) != nil {
+			bosses = append(bosses, s)
 		}
 	}
-	g.markSeen("seen_interlude5")
-	g.markSeen("seen_interlude10")
-	if _, ok := g.interludeAfter(hunt); ok {
-		t.Error("the first interlude shows again")
+	if len(bosses) != 4 || bosses[0] != interCarRow || bosses[1] != interBalloonRow || bosses[2] != interBoatRow || bosses[3] != campaignShown()-1 {
+		t.Fatalf("boss rows %v: the interludes are set after rows %d, %d and %d, and the last boss must be the last row", bosses, interCarRow+1, interBalloonRow+1, interBoatRow+1)
 	}
-	if _, ok := g.interludeAfter(bank); ok {
-		t.Error("the second interlude shows again")
+	want := map[int]int{interCarRow: interCar, interBalloonRow: interBalloon, interBoatRow: interBoat, campaignShown() - 2: interRocket}
+	keys := map[int]string{interCar: "seen_interlude5", interBoat: "seen_interlude10", interBalloon: "seen_interlude15", interRocket: "seen_interlude20"}
+	for s, i := range campaignSlots() {
+		k, ok := g.interludeAfter(i)
+		if w, has := want[s]; has != ok || (ok && k != w) {
+			t.Errorf("row %d (%s): interlude %d (%v), want %d (%v)", s+1, campaignLevels[i].icon, k, ok, w, has)
+		}
+	}
+	if campaignAtSlot(interCarRow) != campaignIdx("ranch") || campaignAtSlot(interBalloonRow) != campaignIdx("snow") || campaignAtSlot(interBoatRow) != campaignIdx("train") ||
+		campaignNext(campaignAtSlot(campaignShown()-2)) != campaignIdx("station") {
+		t.Error("the rows of the interludes are not BARCELONA, the ski resort, the train station and the row before the space station")
+	}
+	// the car remembers the parties left behind by then: the rows up to its boss, in order
+	if p := interludePlaces(interCar); len(p) != interCarRow+1 || p[0] != campaignIdx("house") || p[len(p)-1] != campaignIdx("ranch") {
+		t.Errorf("the car remembers %v, want the first %d rows", p, interCarRow+1)
+	}
+	for _, i := range interludePlaces(interCar) {
+		if isBonusIdx(i) {
+			t.Errorf("a bonus party (%d) among the memories of the car", i)
+		}
+	}
+	// seen once, never again; and seeing one does not mark the others (the keys of the save are the old ones)
+	for s, w := range want {
+		i := campaignAtSlot(s)
+		g.markSeen(keys[w])
+		if _, ok := g.interludeAfter(i); ok {
+			t.Errorf("row %d: the interlude shows again after being seen", s+1)
+		}
+		for s2, w2 := range want {
+			if _, ok := g.interludeAfter(campaignAtSlot(s2)); ok == g.seen(keys[w2]) {
+				t.Errorf("row %d: shown %v with seen %v", s2+1, ok, g.seen(keys[w2]))
+			}
+		}
+	}
+	// a save that saw them where they used to be (rows 5, 10, 15) does not see them again in the new rows
+	g2 := testGame()
+	g2.progress.Stats = map[string]int{"seen_interlude5": 1, "seen_interlude10": 1, "seen_interlude15": 1}
+	for s, i := range campaignSlots() {
+		if k, ok := g2.interludeAfter(i); ok && k != interRocket {
+			t.Errorf("row %d: interlude %d repeats for a save that had seen it", s+1, k)
+		}
+	}
+	// no caption of an interlude counts parties any more (the count was false as soon as the list changed or a party was passed)
+	for _, c := range interCaps {
+		for _, n := range []string{"Cinco", "Tres", "Diez", "Quince", "Veinte"} {
+			if strings.Contains(c.text, n+" fiestas") {
+				t.Errorf("caption %q counts parties", c.text)
+			}
+		}
+	}
+	if langDataEN[interCapCount] == "" {
+		t.Errorf("%q has no English", interCapCount)
+	}
+	// the hints of the locked scenes say where each one comes now (and none names a retired party or an old row)
+	for _, sc := range []int{sceneInter1, sceneInter2, sceneInter15, sceneInter3} {
+		hint := sceneList[sc].hint
+		for _, bad := range []string{"número 5", "número 15", "número 20", "discoteca"} {
+			if strings.Contains(hint, bad) {
+				t.Errorf("scene %d: the hint %q still says %q", sc, hint, bad)
+			}
+		}
+		if hint == "" || langDataEN[hint] == "" {
+			t.Errorf("scene %d: hint %q has no English", sc, hint)
+		}
 	}
 }
 
 func TestInterludeTimeline(t *testing.T) {
-	if len(interludePlaces(interCar)) != 5 || len(interludePlaces(interBoat)) != 0 || len(interludePlaces(interBalloon)) != 0 {
-		t.Fatal("five memories in the car; the boat and the balloon have their own scenes")
+	if n := len(interludePlaces(interCar)); n != interCarRow+1 || 1+float64(n)*interSlot > itDecel0 || len(interludePlaces(interBoat)) != 0 || len(interludePlaces(interBalloon)) != 0 {
+		t.Fatal("the car remembers the rows up to its boss, all of them shown before the street slows down; the boat and the balloon have their own scenes")
 	}
 	// the street never goes backwards and the vehicle is at its place when it stops
 	prev := -1.0

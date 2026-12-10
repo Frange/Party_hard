@@ -244,11 +244,7 @@ func battleFlee(g *Game, s *battleState, r *rand.Rand) {
 	}
 	s.crowd.mem = nil
 	s.phase = btOver
-	battleFled++
 }
-
-// battleFled: battles broken up by an alarm (tests).
-var battleFled int
 
 func battleEnd(g *Game, s *battleState) {
 	if s.phase == btOver {

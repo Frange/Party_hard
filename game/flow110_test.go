@@ -120,6 +120,7 @@ func TestKonamiNoLongerNeedsHellDone(t *testing.T) {
 	g := prizeGame(t)
 	debugFlagForce = -1
 	t.Cleanup(func() { debugFlagForce = 0 })
+	t.Cleanup(func() { g.konamiOn, g.konami = false, 0 })
 	g.progress.DebugPrize, g.progress.HellDone = debugPrizeSeen, false
 	pressSeq(t, g, konamiSeq)
 	if !g.konamiOn || !hasDebugRow(g) {

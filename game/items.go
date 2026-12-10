@@ -264,7 +264,11 @@ func (g *Game) drawUseMarksFor(dst *ebiten.Image, pl *Player, drawn map[*Prop]bo
 			g.drawAmbulancePrompt(dst, pr, "["+hint+"] "+lab, pl)
 		} else if d < 30 && pr == textProp {
 			txt := "[" + hint + "] " + lab
-			x, ty := g.usePromptXY(txt, x, y)
+			l, ok := g.overPos(ovUse, pl, nil) // placed with every other label (overhead.go)
+			if !ok {
+				continue
+			}
+			x, ty := l.x, l.y
 			g.drawTextC(dst, txt, x, ty, col, 1)
 			if g.is2P() { // a small square in the player's colour says whose key it is
 				pc := playerColor(pl.idx)
@@ -280,7 +284,9 @@ func (g *Game) drawUseMarksFor(dst *ebiten.Image, pl *Player, drawn map[*Prop]bo
 			fillRect(dst, x-i, y-4+i, 1+2*i, 1, col)
 			fillRect(dst, x-3+i, y+i, 7-2*i, 1, col)
 		}
-		g.drawTextC(dst, "["+hint+"] Ofrecer copa envenenada", x, y-16, col, 1)
+		if l, ok := g.overPos(ovPoison, pl, nil); ok {
+			g.drawTextC(dst, l.txt, l.x, l.y, col, 1)
+		}
 	}
 }
 
@@ -311,41 +317,16 @@ func (g *Game) usePromptXY(txt string, mx, my float64) (x, ty float64) {
 	return x, ty
 }
 
-// usePromptRects: the screen boxes of the "[E] ..." texts on screen this frame (every player's), with a small margin.
-// The use prompts come first: no speech bubble may cover them (flushBubbles; the sleeping guard's "¡Eh!" sat on
+// usePromptRects: the screen boxes of the words over the heads this frame (every player's), with a small margin.
+// They come first: no speech bubble may cover them (flushBubbles; the sleeping guard's "¡Eh!" sat on
 // "[E] Necesita veneno").
 func (g *Game) usePromptRects() []bubRect {
-	if g.mode != ModePlay || g.lvl == nil {
-		return nil
-	}
 	var out []bubRect
-	add := func(txt string, x, ty float64) {
-		w := g.textW(txt, 1) + map2P(g.is2P())
-		out = append(out, bubRect{x - w/2 - 3, ty - 3, x + w/2 + 3, ty + 13})
+	for _, l := range g.overLabels() {
+		b := l.box
+		out = append(out, bubRect{b.X - 3, b.Y - 4, b.X + b.W + 3, b.Y + b.H + 3})
 	}
-	for _, pl := range g.players() {
-		if pl == nil || pl.dead || pl.hidden {
-			continue
-		}
-		hint := actionHintFor(actInteract, pl.idx)
-		g.withPlayer(pl, func() {
-			if pr := g.useTextProp(); pr != nil {
-				lab, _ := g.useLabel(pr)
-				d := distRect(g.p.pos, pr.Foot)
-				if !(d < revPromptNear && lab == "Llamar a la ambulancia") {
-					txt := "[" + hint + "] " + lab
-					mx, my := g.useMarkXY(pr)
-					x, ty := g.usePromptXY(txt, mx, my)
-					add(txt, x, ty)
-				}
-			}
-			if gu := g.poisonTarget(); gu != nil {
-				mx, my := g.poisonMarkXY(gu)
-				add("["+hint+"] Ofrecer copa envenenada", mx, my-16)
-			}
-		})
-	}
-	return append(out, g.vendorPromptRects()...) // the vendor's own prompt is not a prop (pe_vendor.go)
+	return out
 }
 
 // clearOfTags (two players): the y for a text of width w centred on x whose top is at ty so that it does not
@@ -362,8 +343,8 @@ func (g *Game) clearOfTags(x, ty, w float64) float64 {
 				sc = 1
 			}
 			px, py0 := math.Round(g.wx(p.pos.X)), math.Round(g.wy(p.pos.Y))-40*sc-6
-			py := py0 - g.sprintLift(p) // the tag goes up over the stamina bar while it shows (sprintbar.go)
-			top := py - 30              // the tag is ~10 px tall and the arrow marker of the player floats above it; the cry sits over both
+			py := py0 - g.tagLift(p) // the tag goes up over the stamina bar while it shows (sprintbar.go)
+			top := py - 30           // the tag is ~10 px tall and the arrow marker of the player floats above it; the cry sits over both
 			if p.msgT > 0 && p.msg != "" {
 				top -= 11
 			}

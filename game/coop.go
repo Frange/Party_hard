@@ -653,8 +653,6 @@ func (g *Game) coopMeet(dt float64) {
 // drawing in the world
 // ---------------------------------------------------------------------------
 
-func fillRectF(dst *ebiten.Image, x, y, w, h float64, c color.RGBA) { fillRect(dst, x, y, w, h, c) }
-
 var heartPix = []string{
 	".X.X.",
 	"XXXXX",

@@ -67,7 +67,7 @@ func (g *Game) murfxBudGreet(t, x, y float64) {
 	if !b.init || t < b.until || t < b.hoverNext || len(murfxBudHello) == 0 || !murfxBudHover(x, y) {
 		return
 	}
-	if !g.murfxBudMayTalkHover(true) || g.kofi.ask || g.helpOv || g.trophyOv {
+	if !g.murfxBudMayTalkHover(true) || g.helpOv || g.trophyOv {
 		return
 	}
 	n := b.rnd(len(murfxBudHello))

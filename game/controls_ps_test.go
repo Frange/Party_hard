@@ -45,7 +45,7 @@ func TestPadDefaultsPlayStationLayout(t *testing.T) {
 }
 
 // every party action has a pad button, no two party actions share one (only confirm / back of the menus share
-// ✕ / ○ with stab / interact), and START, SELECT and the minimap's □ stay free
+// ✕ / ○ with stab / interact), and START, SELECT and the HUD size's □ stay free
 func TestPadDefaultsNoGapsNoClashes(t *testing.T) {
 	for p, b := range [2]Bindings{defaultBindings(), defaultBindings2()} {
 		owner := map[ebiten.StandardGamepadButton]Action{}
@@ -55,7 +55,7 @@ func TestPadDefaultsNoGapsNoClashes(t *testing.T) {
 				t.Errorf("J%d %s has no pad button", p+1, actionNames[a])
 				continue
 			}
-			if pad == psStart || pad == psSelect || pad == minimapPadButton {
+			if pad == psStart || pad == psSelect || pad == hudSizePadButton {
 				t.Errorf("J%d %s on the fixed button %s", p+1, actionNames[a], padLabel(pad))
 			}
 			if menuAction(a) {
@@ -70,8 +70,8 @@ func TestPadDefaultsNoGapsNoClashes(t *testing.T) {
 			t.Errorf("J%d: menus ✕ / ○ do not match stab / interact", p+1)
 		}
 	}
-	if !minimapPadFree() && binds == defaultBindings() && binds2 == defaultBindings2() {
-		t.Error("the minimap's □ is taken by a default action")
+	if !hudSizePadFree() && binds == defaultBindings() && binds2 == defaultBindings2() {
+		t.Error("the □ of the HUD size is taken by a default action")
 	}
 }
 

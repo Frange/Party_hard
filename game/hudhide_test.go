@@ -9,7 +9,14 @@ import (
 )
 
 // hudShown: does the HUD panel write anything now (alpha > 0)?
-func hudShown(g *Game) bool { return len(hudRecord(g).texts) > 0 }
+func hudShown(g *Game) bool {
+	for _, tx := range hudRecord(g).texts { // the kill plate of the hidden panel writes only the figures
+		if tx.s == "BAJAS" {
+			return true
+		}
+	}
+	return false
+}
 
 // hudSettle runs the HUD animation for sec seconds.
 func hudSettle(g *Game, sec float64) {
@@ -85,7 +92,7 @@ func TestHUDHysteresis(t *testing.T) {
 	}
 }
 
-// The hide box is the real panel plus 6 px, in both languages, with long figures and many forces.
+// The hide box is the real panel plus hudHideGap, in both languages, with long figures and many forces.
 func TestHUDHideRectMatchesPanel(t *testing.T) {
 	snapshotLang(t)
 	for _, lang := range []string{"es", "en"} {
@@ -100,10 +107,10 @@ func TestHUDHideRectMatchesPanel(t *testing.T) {
 			}
 			rec := hudRecord(g)
 			x0, y0, x1, y1 := g.hudHideRect()
-			if x0 != hudX-6 || y0 != hudY-6 || x1 != hudX+hudW+6 {
+			if x0 != hudX-hudHideGap || y0 != hudY-hudHideGap || x1 != hudX+hudW+hudHideGap {
 				t.Errorf("%s: rect %v,%v,%v", lang, x0, y0, x1)
 			}
-			if want := g.hud.bottom - 3 + 6; y1 != want {
+			if want := g.hud.bottom - 3 + hudHideGap; y1 != want {
 				t.Errorf("%s/%d: bottom %.0f, want %.0f", lang, forces, y1, want)
 			}
 			minX, minY, maxX, maxY := 1e9, 1e9, -1e9, -1e9
@@ -111,8 +118,8 @@ func TestHUDHideRectMatchesPanel(t *testing.T) {
 				minX, minY = min(minX, tx.x), min(minY, tx.y)
 				maxX, maxY = max(maxX, tx.x+tx.w), max(maxY, tx.y+tx.h)
 			}
-			if minX < x0+6 || minY < y0+6 || maxX > x1-6 || maxY > y1-6 {
-				t.Errorf("%s/%d: the texts %.0f,%.0f-%.0f,%.0f leave the panel box %.0f,%.0f-%.0f,%.0f", lang, forces, minX, minY, maxX, maxY, x0+6, y0+6, x1-6, y1-6)
+			if minX < hudX || minY < hudY || maxX > hudX+hudW || maxY > g.hud.bottom-3 {
+				t.Errorf("%s/%d: the texts %.0f,%.0f-%.0f,%.0f leave the panel box %.0f,%.0f-%.0f,%.0f", lang, forces, minX, minY, maxX, maxY, hudX, hudY, hudX+hudW, g.hud.bottom-3)
 			}
 		}
 	}

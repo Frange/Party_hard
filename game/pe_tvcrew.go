@@ -62,7 +62,7 @@ type tvState struct {
 	entry, camEntry  Vec
 	crowd            pevCrowd
 	repDead, camDead bool
-	next, shout      float64
+	next             float64
 	line             int
 	mess             bool
 	say              string // what the reporter says now

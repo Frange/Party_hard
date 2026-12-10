@@ -3,46 +3,90 @@ package game
 import (
 	"fmt"
 	"math"
+	"os"
 	"strings"
 	"testing"
 
 	"github.com/hajimehoshi/ebiten/v2"
 )
 
-func TestKofiURLExact(t *testing.T) {
-	if kofiURL != "https://ko-fi.com/frange_tips" {
-		t.Fatalf("kofiURL = %q", kofiURL)
+// v1.9.207: the project-page icon and its question left the game (the credits say that nothing is asked). The game opens no web page and
+// writes no address: the page is one line of LEEME.txt.
+func TestNoProjectLinkInTheGame(t *testing.T) {
+	const page = "ko-fi.com/frange_tips"
+	files, _ := globSrc("*.go")
+	for _, f := range files {
+		if strings.HasSuffix(f, "_test.go") {
+			continue
+		}
+		b, _ := readSrcOrDie(f)
+		for _, bad := range []string{"ko-fi", "Ko-fi", "kofi"} {
+			if strings.Contains(string(b), bad) {
+				t.Errorf("%s still has %q", f, bad)
+			}
+		}
+	}
+	for es, en := range langDataEN {
+		if l := strings.ToLower(es + " " + en); strings.Contains(l, "ko-fi") || strings.Contains(l, "kofi") {
+			t.Errorf("a text of the game names the page: %q", es)
+		}
+	}
+	l, err := os.ReadFile("LEEME.txt")
+	if err != nil {
+		t.Fatal(err)
+	}
+	n := 0
+	for _, line := range strings.Split(string(l), "\n") {
+		if strings.Contains(line, page) {
+			n++
+			if strings.TrimSpace(line) != "Página del proyecto: https://"+page {
+				t.Errorf("LEEME.txt: the line of the project page is %q", line)
+			}
+		}
+	}
+	if n != 1 {
+		t.Errorf("LEEME.txt names the project page %d times, want one line", n)
 	}
 }
 
-// the answer opens the page only on YES, through the replaceable function (no real browser in a test)
-func TestKofiAnswerOpensOnlyOnYes(t *testing.T) {
+// the main menu draws no link, in 1 and 2 players and with Murrey's icon, and the focus cycle has no hidden stop: from the last row
+// DOWN goes to the first one (or to Murrey's icon and from there to the first one).
+func TestMainMenuHasNoLinkNorHiddenStop(t *testing.T) {
 	g := auditGame(t)
+	pl := twoPlayerMode
+	t.Cleanup(func() { twoPlayerMode = pl; g.murray.iconForce = false; auditReset(g) })
+	for _, two := range []bool{false, true} {
+		for _, mur := range []bool{false, true} {
+			auditReset(g)
+			twoPlayerMode, g.murray.iconForce = two, mur
+			g.mode = ModeMenu
+			for _, r := range drawRec(g) {
+				if l := strings.ToLower(r.s); strings.Contains(l, "ko-fi") || strings.Contains(l, "navegador") || strings.Contains(l, "browser") {
+					t.Errorf("two=%v murrey=%v: the menu draws %q", two, mur, r.s)
+				}
+			}
+		}
+	}
 	auditReset(g)
-	var opened []string
-	prev := kofiOpenURL
-	kofiOpenURL = func(u string) error { opened = append(opened, u); return fmt.Errorf("no browser") } // an error is ignored
-	t.Cleanup(func() { kofiOpenURL = prev })
-	g.kofiAskOpen()
-	if !g.kofi.ask || g.kofi.askSel != 1 {
-		t.Fatalf("the question must open on NO: %+v", g.kofi)
+	g.mode = ModeMenu
+	g.murray.iconSel = true
+	if !g.murrayIconShown() {
+		g.murray.iconForce = true
 	}
-	g.kofiAnswer(1)
-	if g.kofi.ask || len(opened) != 0 {
-		t.Fatalf("NO opened %v / left the question open", opened)
+	g.mainSel = 3
+	navFake = map[Action]bool{actDown: true}
+	t.Cleanup(func() { navFake = nil })
+	if !g.updateMurrayIcon(len(g.menuList()), false, false) || g.murray.iconSel || g.mainSel != 0 {
+		t.Errorf("DOWN on Murrey's icon: iconSel %v row %d, want the first row", g.murray.iconSel, g.mainSel)
 	}
-	g.kofiAskOpen()
-	g.kofiAnswer(0)
-	if g.kofi.ask || len(opened) != 1 || opened[0] != "https://ko-fi.com/frange_tips" {
-		t.Fatalf("YES opened %v", opened)
-	}
+	navFake = nil
 }
 
-func kofiTouch(a, b mBlock, gap float64) bool { return mGap(a, b) < gap }
+func tributeTouch(a, b mBlock, gap float64) bool { return mGap(a, b) < gap }
 
-// the Ko-fi icon and the tribute line: 16 px from the edges, clear (>= 12 px) of every other text and block of the main menu,
+// the tribute line: 16 px from the edges, centred, clear (>= 12 px) of every other text and block of the main menu,
 // in 1 and 2 players, both languages, the four colours, with and without DEBUG and with Murrey's icon
-func TestKofiAndTributeGeometry(t *testing.T) {
+func TestTributeGeometry(t *testing.T) {
 	g := auditGame(t)
 	pl, pu, pg, pe := twoPlayerMode, uiLang, gameLang, editorLang
 	t.Cleanup(func() {
@@ -60,49 +104,33 @@ func TestKofiAndTributeGeometry(t *testing.T) {
 						twoPlayerMode, g.dbg.tier, g.debugMenu, g.murray.iconForce = two, tier, dbg, mur
 						g.mode = ModeMenu
 						ctx := fmt.Sprintf("%s two=%v tier=%d dbg=%v murrey=%v", lang, two, tier, dbg, mur)
-						cx, cy, cw, ch := g.kofiRect()
-						chip := mBlock{"kofi", cx, cy, cw, ch}
-						if math.Abs(chip.y1()-kofiRowBottom) > 0.5 {
-							t.Errorf("%s: icon bottom %.1f, want %.0f", ctx, chip.y1(), kofiRowBottom)
-						}
-						needEdge(t, ctx, chip)
-						blocks := []mBlock{}
 						tx, ty, tw, th, tok := g.tributeRect()
+						if !tok {
+							continue
+						}
 						trib := mBlock{"tribute", tx, ty, tw, th}
-						if tok {
-							needEdge(t, ctx, trib)
-							needGap(t, ctx, menuGap, chip, trib)
-							if mid := trib.x + trib.w/2; math.Abs(mid-screenW/2) > 1 {
-								t.Errorf("%s: the tribute is not centred (%.1f)", ctx, mid)
-							}
-							blocks = append(blocks, trib)
+						if math.Abs(trib.y1()-tributeRowBottom) > 0.5 {
+							t.Errorf("%s: tribute bottom %.1f, want %.0f", ctx, trib.y1(), tributeRowBottom)
+						}
+						needEdge(t, ctx, trib)
+						if mid := trib.x + trib.w/2; math.Abs(mid-screenW/2) > 1 {
+							t.Errorf("%s: the tribute is not centred (%.1f)", ctx, mid)
 						}
 						if mur && g.murrayIconShown() {
 							mx, my, mw, mh := murrayIconRect()
-							needGap(t, ctx, menuGap, chip, mBlock{"murrey", mx, my, mw, mh})
-							if tok {
-								needGap(t, ctx, menuGap, trib, mBlock{"murrey", mx, my, mw, mh})
-							}
+							needGap(t, ctx, menuGap, trib, mBlock{"murrey", mx, my, mw, mh})
 						}
-						blocks = append(blocks, chip)
 						for _, r := range drawRec(g) {
-							if r.s == kofiLabel || r.s == tr(kofiTribute) || r.s == menuVersionLine() {
+							if r.s == tr(tributeText) || r.s == menuVersionLine() {
 								continue
 							}
-							o := inkBlock("text "+r.s, r)
-							for _, b := range blocks {
-								if kofiTouch(o, b, menuGap) && !(r.kind == "drawText" && false) {
-									t.Errorf("%s: %q too close to %s", ctx, r.s, b.name)
-								}
+							if o := inkBlock("text "+r.s, r); tributeTouch(o, trib, menuGap) {
+								t.Errorf("%s: %q too close to the tribute", ctx, r.s)
 							}
 						}
-						// the version line keeps its air from the icon
+						// the version line keeps its air from the tribute
 						vw := g.textW(menuVersionLine(), 1)
-						ver := mBlock{"version", screenW - menuCornerMargin - vw, menuVersionY + 3, vw, 11}
-						needGap(t, ctx, menuGap, chip, ver)
-						if tok {
-							needGap(t, ctx, menuGap, trib, ver)
-						}
+						needGap(t, ctx, menuGap, trib, mBlock{"version", screenW - menuCornerMargin - vw, menuVersionY + 3, vw, 11})
 					}
 				}
 			}
@@ -110,14 +138,8 @@ func TestKofiAndTributeGeometry(t *testing.T) {
 	}
 }
 
-// the menu list is the same as before (the icon is an extra stop that follows the last row)
-func TestKofiLabelAndTextsRegistered(t *testing.T) {
-	for _, s := range []string{"¿Abrir la página del proyecto en el navegador?", kofiTribute} {
-		if langDataEN[s] == "" {
-			t.Errorf("%q is not registered in EN", s)
-		}
-	}
-	if langDataEN[kofiTribute] != "This is not the best game in the World, this is just a tribute" || kofiTribute != "Este no es el mejor juego del mundo, es solo un tributo" {
+func TestTributeTextRegistered(t *testing.T) {
+	if langDataEN[tributeText] != "This is not the best game in the World, this is just a tribute" || tributeText != "Este no es el mejor juego del mundo, es solo un tributo" {
 		t.Error("the tribute text changed")
 	}
 	if strings.Contains(menuVersionLine(), "Pinokl") {
@@ -188,7 +210,7 @@ func TestBudgieGreetsPointer(t *testing.T) {
 	}
 }
 
-func TestBudgieGreetingNotOverMurreyOrQuestion(t *testing.T) {
+func TestBudgieGreetingNotOverMurrey(t *testing.T) {
 	g := budGameReady(t)
 	budCursor = func() (int, int) { return 500, 35 }
 	g.murray.phase = murrayTalk
@@ -197,12 +219,6 @@ func TestBudgieGreetingNotOverMurreyOrQuestion(t *testing.T) {
 		t.Fatal("it talked over Murrey")
 	}
 	g.murray = murrayOffer{}
-	g.kofi.ask = true
-	g.murfxBudGreet(2, 500, 40)
-	if murfxBudSpeaking(2.5) {
-		t.Fatal("it talked over the Ko-fi question")
-	}
-	g.kofi.ask = false
 	g.mode = ModePlay
 	g.murfxBudGreet(2, 500, 40)
 	if murfxBudSpeaking(2.5) {
@@ -212,7 +228,7 @@ func TestBudgieGreetingNotOverMurreyOrQuestion(t *testing.T) {
 }
 
 // the greetings fit the small bubble, have English, and the bubble of every perch stays 16 px inside the screen and >= 12 px from
-// the other texts of the menu (and from the Ko-fi icon and the tribute line)
+// the other texts of the menu (and from the tribute line)
 func TestBudgieGreetingBubbleClear(t *testing.T) {
 	g := auditGame(t)
 	pl, pu := twoPlayerMode, uiLang
@@ -232,7 +248,6 @@ func TestBudgieGreetingBubbleClear(t *testing.T) {
 			twoPlayerMode = two
 			g.mode = ModeMenu
 			texts := drawRec(g)
-			kx, ky, kw, kh := g.kofiRect()
 			tx, ty, tw, th, _ := g.tributeRect()
 			for _, sp := range budgieSpots(two) {
 				for _, p := range murfxBudHello {
@@ -243,9 +258,7 @@ func TestBudgieGreetingBubbleClear(t *testing.T) {
 					}
 					b := mBlock{"bubble", bx, by, bw, bh}
 					needEdge(t, fmt.Sprintf("%s two=%v %s %q", lang, two, sp.name, txt), b)
-					for _, o := range []mBlock{{"kofi", kx, ky, kw, kh}, {"tribute", tx, ty, tw, th}} {
-						needGap(t, lang+" "+sp.name+" "+txt, 8, b, o)
-					}
+					needGap(t, lang+" "+sp.name+" "+txt, 8, b, mBlock{"tribute", tx, ty, tw, th})
 					for _, r := range texts {
 						if o := inkBlock("text "+r.s, r); mGap(b, o) < 8 && !strings.Contains(sp.name, "!") {
 							t.Errorf("%s two=%v %s %q: bubble touches %q", lang, two, sp.name, txt, r.s)

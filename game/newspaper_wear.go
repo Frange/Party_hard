@@ -66,6 +66,9 @@ func (c *pcv) wear(seed int64, kills int) {
 	w.rips()
 	w.bottomStains()
 	w.middleStains()
+	if !bloodOn() { // SANGRE: NO (blood_switch.go): the page of a party without victims (at most a drop of red wine, no hands)
+		kills = 0
+	}
 	w.blood(kills)
 }
 

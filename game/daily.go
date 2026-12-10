@@ -43,19 +43,18 @@ const (
 	dmPolice   dailyMod = iota // the police arrive much sooner
 	dmBlackout                 // there is a power cut for sure
 	dmKiller                   // there is a killer for sure
-	dmNoMap                    // no minimap
 	dmTime                     // maximum time
 	dmSight                    // guests, guards and officers see farther
 	dmStamina                  // half the stamina
 	dmN
 )
 
-var dailyModName = [dmN]string{"Poli veloz", "Apagón seguro", "Asesino seguro", "Sin minimapa", "Contrarreloj 6:30", "Ojo de lince", "Sin aliento"}
+var dailyModName = [dmN]string{"Poli veloz", "Apagón seguro", "Asesino seguro", "Contrarreloj 6:30", "Ojo de lince", "Sin aliento"}
 
 func init() {
 	for k, v := range map[string]string{
 		"Poli veloz": "Speedy cops", "Apagón seguro": "Sure blackout", "Asesino seguro": "Sure killer",
-		"Sin minimapa": "No minimap", "Contrarreloj 6:30": "Race the clock 6:30", "Ojo de lince": "Eagle eyes",
+		"Contrarreloj 6:30": "Race the clock 6:30", "Ojo de lince": "Eagle eyes",
 		"Sin aliento": "Out of breath", "RETO DE HOY": "TODAY'S CHALLENGE", "RETO DE HOY: ": "TODAY'S CHALLENGE: ",
 		"YA JUGADO HOY · vuelve mañana": "ALREADY PLAYED TODAY · see you tomorrow", "Completado hoy · vuelve mañana": "Done today · come back tomorrow",
 		"Se acabó el tiempo": "Time is up",
@@ -128,7 +127,7 @@ func dailyPick(date string, unlocked int, album map[string]int) dailyChallenge {
 		}
 	}
 	for _, i := range order { // the first (in the order of the date) where the VIP carpet fits
-		if campaignRetired(i) {
+		if campaignRetired(i) || (i >= 0 && i < len(levelDefs) && vipBanned(levelDefs[i])) { // the challenge always has a VIP
 			continue
 		}
 		if dailyVIPRoom(i) {
@@ -314,13 +313,6 @@ func (g *Game) dailyLinesFor(d dailyChallenge) (lines []string) {
 	}
 	mods := strings.Join(trAll(d.modNames()), " · ")
 	return append(lines, g.wrapText(mods, 1, dailyBtnW-2*dailyBtnPad)...)
-}
-
-// drawDailyButton: the single RETO DE HOY button on top of the party list. Whole-pixel boxes and scale-1 text,
-// with an inner margin: the title and the party on the first line, the modifiers on the second.
-func (g *Game) drawDailyButton(dst *ebiten.Image, sel bool) {
-	label, lines, open := g.dailyButtonLines()
-	g.drawDailyBox(dst, sel, label, lines, open)
 }
 
 // drawDailyBox: the box and its texts (split from drawDailyButton so the tests can feed every party and modifier).

@@ -165,8 +165,8 @@ func (g *Game) wardPickTry(slot string) bool {
 		return false
 	}
 	open := actConfirm.just()
-	if inpututil.IsMouseButtonJustPressed(ebiten.MouseButtonLeft) {
-		x, y := ebiten.CursorPosition()
+	if mouseClickFn() {
+		x, y := mouseCursorFn()
 		if x >= 244 && x <= 600 && y >= 148+wardRow*25 && y <= 148+wardRow*25+23 {
 			open = true
 		}
@@ -221,8 +221,8 @@ func (g *Game) updateWardPick() bool {
 		g.wardPickClose()
 		return true
 	}
-	if inpututil.IsMouseButtonJustPressed(ebiten.MouseButtonLeft) {
-		x, y := ebiten.CursorPosition()
+	if mouseClickFn() {
+		x, y := mouseCursorFn()
 		if y >= 100 && y <= 120 { // the page tabs: close and let the wardrobe change page
 			wardPick = false
 			return false

@@ -1,7 +1,5 @@
 package game
 
-import "math/rand"
-
 // ---------------------------------------------------------------------------
 // More cast: films, series, cartoons and TV. Some can turn up at any party,
 // the "shop only" ones have to be bought first (see allowedSlug).
@@ -174,5 +172,3 @@ func (g *Game) updateQuirk(gu *Guest, dt float64) {
 		}
 	}
 }
-
-func _unusedRand(r *rand.Rand) {}

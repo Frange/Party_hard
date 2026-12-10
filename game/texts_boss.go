@@ -6,7 +6,7 @@ package game
 func init() {
 	for k, v := range map[string]string{
 		"Golpéale cuando se quede mareado":                                 "Hit him when he gets dizzy",
-		"¡TU AFRO CRECE!":                                                  "YOUR AFRO GROWS!",
+		"¡TE HA DADO!":                                                     "HE HIT YOU!",
 		"Otro golpe y te quedas fuera":                                     "One more blow and you are out",
 		"El DJ está protegido: elimina primero a todos los invitados":      "The DJ is protected: take out every guest first",
 		"Su cabina está protegida: acaba con todos los invitados primero.": "His booth is protected: finish off every guest first.",
@@ -20,6 +20,10 @@ func init() {
 	}
 	for _, d := range bossDefs {
 		langDataEN[bossRowPrefix+d.name] = "DJ boss: " + d.name
+		langDataEN[bossRowPrefix+d.name+bossRowNew] = "DJ boss: " + d.name + " (new attacks)"
+		if d.twin {
+			langDataEN[bossRowPrefix+d.name+bossRowPhase2] = "DJ boss: " + d.name + " (phase 2)"
+		}
 		langDataEN[d.name+" SALTA DE LA CABINA"] = d.name + " JUMPS OUT OF THE BOOTH"
 		langDataEN[d.name+" HA CAÍDO"] = d.name + " HAS FALLEN"
 	}

@@ -585,7 +585,8 @@ func (g *Game) drawTrophyPanel(dst *ebiten.Image) {
 		g.drawAlbumPanel(dst)
 		return
 	}
-	g.drawText(dst, fmt.Sprintf("%d / %d", g.trophyCount(), trophyMainTotal()), 770, 66, rgb(0xf0e060), 1.6)
+	head := g.trophyHeadCount()
+	g.drawText(dst, head, g.goalCountX(head), goalHeadY, rgb(0xf0e060), 1.6)
 	view := g.trophyView()
 	nMain, hdr := trophyMainInView(), trophyHeaderRow(trophyMainInView(), len(view))
 	for i := 0; i < trophyRows; i++ {
@@ -630,7 +631,8 @@ func (g *Game) drawTrophyPanel(dst *ebiten.Image) {
 	// the selected trophy: name, how to win it and the prize
 	t := view[clampI(g.trophySel, 0, len(view)-1)]
 	tag, tc := g.trophyTag(t)
-	g.drawText(dst, fmt.Sprintf("%d/%d", g.trophySel+1, len(trophyList)), 910-g.textW(fmt.Sprintf("%d/%d", g.trophySel+1, len(trophyList)), 1), trophyInfoY+4, rgb(0x6a6680), 1)
+	pos := trophyPosLabel(g.trophySel+1, len(view))
+	g.drawText(dst, pos, 910-math.Ceil(g.textW(pos, 1)), trophyInfoY+4, rgb(0x6a6680), 1)
 	if g.secretHidden(t) {
 		g.drawText(dst, "???  Trofeo secreto", trophyGridX, trophyInfoY, rgb(0xf4f0ff), 1.3)
 		if h := g.secretHintFor(t.id); h != "" { // a hint that does not give the condition away (trophies_hints.go)

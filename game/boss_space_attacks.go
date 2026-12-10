@@ -120,7 +120,7 @@ func init() {
 		actTick: holeActTick, floor: floorHole, windPose: AnimPoint, actPose: AnimCheer}
 	bossAttacks[baClones] = &bossAttack{name: "clones", warn: 1.4, act: supCloneTime, stun: 2.2, windBegin: clonesWindBegin, actBegin: clonesActBegin,
 		actTick: clonesActTick, floor: floorClones, windPose: AnimDJ, actPose: AnimWalk}
-	bossAttacks[baTeleBehind] = &bossAttack{name: "behind", warn: 1.3, act: 0.4, stun: 1.8, windBegin: behindWindBegin, windTick: behindWindTick,
+	bossAttacks[baTeleBehind] = &bossAttack{name: "behind", warn: 1.4, act: 0.4, stun: 1.8, windBegin: behindWindBegin, windTick: behindWindTick,
 		actBegin: behindActBegin, floor: floorBehind, windPose: AnimCrouch, actPose: AnimPunch}
 }
 
@@ -372,9 +372,9 @@ func clonesWindBegin(g *Game) {
 	c := b.def.stage.Center()
 	fx.slots = nil
 	for _, sg := range [][2]float64{{-1, -1}, {1, -1}, {1, 1}, {-1, 1}} {
-		q := Vec{c.X + sg[0]*supCloneR, c.Y + sg[1]*supCloneR}
+		q := bossLow(Vec{c.X + sg[0]*supCloneR, c.Y + sg[1]*supCloneR})
 		if !g.supFreeSpot(q) {
-			q = g.lvl.NearestFree(q)
+			q = bossLow(g.lvl.NearestFree(q))
 		}
 		fx.slots = append(fx.slots, q)
 	}
@@ -516,7 +516,7 @@ func behindWindBegin(g *Game) {
 	b := g.boss
 	fx := b.supfx()
 	b.from = b.pos
-	fx.lock = g.supBehind(g.bossNearTarget(b.pos))
+	fx.lock = bossLow(g.supBehind(g.bossNearTarget(b.pos)))
 	fx.hidden, fx.lift, fx.alpha = false, 0, 1
 	g.snd.Play("whoosh")
 	g.burst(Vec{b.pos.X, b.pos.Y - 30}, 16, 70, rgb(0x18d8e8), 0.7, 3, -30)
@@ -533,7 +533,7 @@ func behindWindTick(g *Game, dt float64) {
 	case k < supBehindK:
 		fx.hidden, fx.alpha = true, 0
 		if p := g.nearestPlayer(b.pos); p != nil && !p.dead {
-			fx.lock = g.supBehind(p)
+			fx.lock = bossLow(g.supBehind(p))
 		}
 	default:
 		u := math.Min(1, (k-supBehindK)/(1-supBehindK))

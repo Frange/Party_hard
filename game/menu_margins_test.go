@@ -156,12 +156,8 @@ func TestMenuMarginsMainMenu(t *testing.T) {
 						needGap(t, ctx, menuGap, *titleB, first)
 					}
 					// the right hand blocks
-					lines := g.complLines(g.complParts())
-					w := 0.0
-					for _, l := range lines {
-						w = math.Max(w, g.textW(l, 1))
-					}
-					box := mBlock{"completion", complRight - w - 2*complPad, complY - 3, w + 2*complPad, float64(len(lines))*complPitch + 4}
+					w := g.textW(g.complTitle(g.complParts()), 1)
+					box := mBlock{"completion", complRight - w - 2*complPad, complY - 3, w + 2*complPad, complPitch + 4}
 					trophy := mBlock{"trophy counter", trophyHudX, trophyHudY, trophyHudW, trophyHudH}
 					help := mBlock{"help button", helpBtnX, helpBtnY, helpBtnW, helpBtnH}
 					needGap(t, ctx, menuGap, box, trophy)
@@ -173,7 +169,7 @@ func TestMenuMarginsMainMenu(t *testing.T) {
 					window := mBlock{"bedroom window", 340, 22, 356, 190} // the frame of the neighbours' window (bedroom.go)
 					needGap(t, ctx, menuGap, box, window)
 					for _, r := range texts {
-						if r.kind == "drawText" && r.x >= complRight-w-2*complPad && r.y >= complY-3 && r.y < complY+float64(len(lines))*complPitch {
+						if r.kind == "drawText" && r.x >= complRight-w-2*complPad && r.y >= complY-3 && r.y < complY+complPitch {
 							x0, _, x1, _ := r.ink()
 							if x0-box.x < menuPad || box.x1()-x1 < menuPad {
 								t.Errorf("%s: %q is %.0f / %.0f px from the sides of its dark box (min %.0f)", ctx, r.s, x0-box.x, box.x1()-x1, menuPad)

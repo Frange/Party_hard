@@ -296,6 +296,9 @@ func TestToonAlbumCards(t *testing.T) {
 }
 
 func TestToonInFamousListsAndCaps(t *testing.T) {
+	prevK := famPrioKills // (a global left by other tests: a fresh album has no kills)
+	famPrioKills = nil
+	t.Cleanup(func() { famPrioKills = prevK })
 	inPool := false
 	for _, s := range specialPool {
 		inPool = inPool || s == toonDoctor

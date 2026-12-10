@@ -3,29 +3,30 @@ package game
 // ---------------------------------------------------------------------------
 // The lines of the venue acts (venueacts.go), Spanish with their English in langDataEN (merged from init so that
 // lang_data.go stays untouched). Every bubble <= 48 characters in both languages (tandah_test.go).
-// The insult duels use the classic insult and comeback pairs of the pirate adventure games, as the owner asked
-// (2026-11-12): the lines themselves, never the names of the characters.
+// The insult duels are a PARODY of the insult and comeback duels of the pirate adventure games (v1.9.207: they used to be the
+// lines of the original game, word for word): the same game of an insult and the comeback that turns it around, our own words.
+// No name of a character.
 // ---------------------------------------------------------------------------
 
 type insultPair struct{ insult, reply, insultEN, replyEN string }
 
 var insultPairs = []insultPair{
-	{"¡Peleas como un granjero!", "¡Qué apropiado! Tú peleas como una vaca.",
-		"You fight like a dairy farmer!", "How appropriate. You fight like a cow."},
-	{"Una vez tuve un perro más listo que tú.", "Te habrá enseñado todo lo que sabes.",
-		"I once owned a dog that was smarter than you.", "He must have taught you everything you know."},
-	{"Me das ganas de vomitar.", "Me haces pensar que alguien ya lo hizo.",
-		"You make me want to puke.", "You make me think somebody already did."},
-	{"La gente cae a mis pies al verme llegar.", "¿Incluso antes de que huelan tu aliento?",
-		"People fall at my feet when they see me coming.", "Even BEFORE they smell your breath?"},
-	{"No hay palabras para lo asqueroso que eres.", "Sí que las hay, solo que nunca las aprendiste.",
-		"There are no words for how disgusting you are.", "Yes there are. You just never learned them."},
-	{"¡Mi pañuelo limpiará tu sangre!", "¿Al final te dieron el puesto de conserje?",
-		"My handkerchief will wipe up your blood!", "So you got that job as janitor, after all."},
-	{"He oído que eras un rastrero despreciable.", "Lástima que nadie haya oído hablar de TI.",
-		"I've heard you were a contemptible sneak.", "Too bad no one's ever heard of YOU at all."},
-	{"No eres rival para mi cerebro, pobre tonto.", "Estaría en apuros si alguna vez lo usaras.",
-		"You're no match for my brains, you poor fool.", "I'd be in real trouble if you ever used them."},
+	{"¡Luchas como un pastelero!", "¡Qué oportuno! Tú encajas como un merengue.",
+		"You duel like a pastry cook!", "How fitting. You take hits like a meringue."},
+	{"Mi loro tiene más conversación que tú.", "Normal: le copias todas las frases.",
+		"My parrot makes better conversation than you.", "No wonder: you steal all his lines."},
+	{"Verte me revuelve el estómago.", "Y yo que creía que era por tu colonia.",
+		"The sight of you turns my stomach.", "And I thought it was your cologne."},
+	{"Las multitudes se apartan cuando paso.", "Será que te huelen venir desde lejos.",
+		"Crowds step aside when I walk by.", "They must smell you coming from afar."},
+	{"No existe palabra para lo torpe que eres.", "Existe, pero tiene más de dos sílabas.",
+		"No word exists for how clumsy you are.", "It exists, but it has over two syllables."},
+	{"¡Fregaré la cubierta con tus lágrimas!", "¿Así que por fin te ascendieron a grumete?",
+		"I'll mop the deck with your tears!", "So they finally promoted you to cabin boy?"},
+	{"Dicen por ahí que eres un tramposo.", "De ti, en cambio, no dice nada nadie.",
+		"Word is that you are a cheat.", "And about you, no word at all."},
+	{"Mi ingenio es demasiado rápido para ti.", "Pues irá en otro barco: aquí no ha llegado.",
+		"My wit is far too quick for you.", "Then it sails on another ship: none got here."},
 }
 
 var (

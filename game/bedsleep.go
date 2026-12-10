@@ -47,7 +47,6 @@ type sleepPose struct {
 	slope  float64 // the fold of the blanket is slanted by this much
 	covU   float64 // the blanket reaches this far up the screen (negative y)
 	covD   float64 // and this far down
-	hug    float64 // 1 = holds a second pillow
 	under  float64 // 1 = an arm is tucked under the pillow
 }
 
@@ -66,18 +65,18 @@ const (
 	pFetal
 	pArmUnder
 	pFootOut
-	pHug
+	pTucked
 	pBelly
 	pCount
 )
 
-var sleepPoseNames = [pCount]string{"boca arriba", "de lado (arriba)", "de lado (abajo)", "fetal", "brazo bajo la almohada", "pie fuera", "abrazando la almohada", "boca abajo"}
+var sleepPoseNames = [pCount]string{"boca arriba", "de lado (arriba)", "de lado (abajo)", "fetal", "brazo bajo la almohada", "pie fuera", "de lado, manos bajo la cara", "boca abajo"}
 
 var sleepPoses = [pCount]sleepPose{
 	pBack: {j: jp(0, 0, 6.5, -4.8, 6.5, 4.8, 27, -2.6, 27, 2.6, 40, -3.2, 40, 3.2, 52, -4.2, 52, 4.2, 15, -7.8, 15, 7.8, 26, -8.8, 26, 8.8),
 		fv: 1, fs: 0, cover: 14, slope: 0, covU: -16.5, covD: 16.5},
 	pSideU: {j: jp(0, -0.6, 6.5, -2.4, 6.5, 2.0, 26, -1.8, 26, 2.0, 37, -6.6, 38, -3.4, 47, -4.4, 49, -1.2, 11, -6.8, 12, -2.6, 5, -8.6, 7, -5.4),
-		fv: 0, fs: -1, cover: 12, slope: 0.22, covU: -16.5, covD: 11, hug: 0},
+		fv: 0, fs: -1, cover: 12, slope: 0.22, covU: -16.5, covD: 11},
 	pSideD: {j: jp(0, 0.7, 6.5, -2.0, 6.5, 2.5, 25, -2.0, 25, 2.2, 35, 2.0, 36, 6.2, 44, 0.4, 47, 4.0, 9, 6.6, 12, 5.4, 0, 9.0, 6, 8.2),
 		fv: 0, fs: 1, cover: 13, slope: -0.2, covU: -11, covD: 16.5},
 	pFetal: {j: jp(-1, -0.8, 5.6, -3.4, 5.6, 3.0, 19, -2.4, 19, 3.2, 12, -7.6, 12, -4.0, 22, -5.8, 22, -1.6, 10, -5.2, 10, -0.8, 14, -3.2, 14, 0.8),
@@ -86,8 +85,8 @@ var sleepPoses = [pCount]sleepPose{
 		fv: 0.8, fs: 0, cover: 16, slope: 0.1, covU: -16.5, covD: 16.5, under: 1},
 	pFootOut: {j: jp(0, 0.5, 6.5, -4.8, 6.5, 4.8, 27, -2.8, 27, 2.8, 39, -3.2, 41, 7.4, 52, -4.0, 47, 13.4, 14, -7.5, 13, 6.5, 24, -8.5, 18, 2.5),
 		fv: 1, fs: 0, cover: 18, slope: -0.1, covU: -16.5, covD: 10.5},
-	pHug: {j: jp(0, 0.8, 6, -3.0, 6, 3.4, 26, -2.6, 26, 2.6, 36, 1.6, 37, 6.8, 46, 0.6, 48, 5.0, 11, 5.6, 12, 9.0, 18, 7.0, 22, 6.6),
-		fv: 0, fs: 1, cover: 27, slope: -0.18, covU: -12, covD: 16.5, hug: 1},
+	pTucked: {j: jp(0, 0.8, 6, -3.0, 6, 3.4, 26, -2.6, 26, 2.6, 36, 1.6, 37, 6.8, 46, 0.6, 48, 5.0, 10, 6.2, 12, 8.6, 4, 7.2, 7, 8.8),
+		fv: 0, fs: 1, cover: 27, slope: -0.18, covU: -12, covD: 16.5},
 	pBelly: {j: jp(0, 0.6, 6, -5.2, 6, 5.2, 27, -2.8, 27, 2.8, 40, -3.4, 40, 3.8, 52, -5.0, 52, 5.4, 4, -8.6, 4, 8.6, -2.5, -9.6, -3.6, 8.2),
 		fv: -1, fs: 0, cover: 19, slope: 0, covU: -16.5, covD: 16.5},
 }
@@ -100,7 +99,7 @@ func blendPose(a, b *sleepPose, u float64) sleepPose {
 	}
 	o.fv, o.fs = l(a.fv, b.fv), l(a.fs, b.fs)
 	o.cover, o.slope, o.covU, o.covD = l(a.cover, b.cover), l(a.slope, b.slope), l(a.covU, b.covU), l(a.covD, b.covD)
-	o.hug, o.under = l(a.hug, b.hug), l(a.under, b.under)
+	o.under = l(a.under, b.under)
 	return o
 }
 
@@ -489,7 +488,6 @@ type sleepDraw struct {
 	enter             float64 // 0 = not entering; (0,1) = sliding in under the blanket
 	t                 float64
 	still             bool
-	pHug              color.RGBA
 	stripeEvery       float64 // cells
 	empty, sitting    bool    // nobody in bed (only the blanket) / sitting up (only the legs lie under it)
 }
@@ -542,10 +540,6 @@ func renderSleeper(r *sleepRaster, ps sleepPose, d sleepDraw) {
 		return
 	}
 	if look.heads != nil && r.warpFor(&p, look.heads) != nil { // the sprite is the whole body (legs included): see paintHead
-		if p.hug > 0.05 { // the second pillow he hugs (under the blanket and the sprite)
-			pc := mixc(rgb(0xb8c0d4), rgb(0xe4e8f2), 0.3)
-			r.hugPillow(p.hug, pc)
-		}
 		r.paintBlanket(&p, d, gap)
 		r.paintHead(&p, d, look)
 		r.pillowOn(&p, d)
@@ -566,11 +560,6 @@ func renderSleeper(r *sleepRaster, ps sleepPose, d sleepDraw) {
 	// torso (with the character's sprite the sprite is the torso: painted over the blanket, see paintHead)
 	if look.heads == nil {
 		r.limb(sh, hp, rs, rh, shirt, nil)
-	}
-	// the second pillow he hugs (before the arms, which go over it)
-	if p.hug > 0.05 {
-		pc := mixc(rgb(0xb8c0d4), rgb(0xe4e8f2), 0.3)
-		r.hugPillow(p.hug, pc)
 	}
 	// arms: sleeve to the elbow, skin below
 	arm := func(s, e, w bv) {
@@ -898,15 +887,4 @@ func sleepFrameBytes(ps sleepPose, who int, look sleepLook) (w, h int, pix []byt
 	d := sleepDraw{look: look, main: rgb(0x3a6aa0), light: rgb(0x6a9ac8), dark: rgb(0x2c5688), pillowCol: rgb(0xa2aabb)}
 	renderSleeper(r, ps, d)
 	return r.w, r.h, r.pix
-}
-
-// hugPillow: the second pillow he hugs. v1.9.2: it read as an empty grey outline ("what is that thing in the bed?"):
-// the rim was dark and the fill the colour of the sheet. Now it is a plump near-white pillow with a soft blue rim, a
-// highlight along the top and a seam down the middle, so nobody takes it for a cable.
-func (r *sleepRaster) hugPillow(hug float64, pc color.RGBA) {
-	fill := mixc(pc, rgb(0xf6f4ee), 0.7)
-	r.limb(bv{11, 7.4}, bv{26, 7.8}, 3.3*hug+0.9, 3.1*hug+0.9, mixc(fill, rgb(0x6a74a0), 0.55), nil)
-	r.limb(bv{11, 7.4}, bv{26, 7.8}, 3.3*hug, 3.1*hug, fill, nil)
-	r.limb(bv{12.5, 6.2}, bv{24.5, 6.5}, 0.7*hug, 0.7*hug, mixc(fill, rgb(0xffffff), 0.6), nil)    // light on the top
-	r.limb(bv{18.5, 5.4}, bv{18.8, 9.6}, 0.35*hug, 0.35*hug, mixc(fill, rgb(0x8890b4), 0.45), nil) // the seam
 }

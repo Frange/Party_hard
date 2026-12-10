@@ -143,12 +143,12 @@ func TestMedalV100SaveMatrix(t *testing.T) {
 			t.Errorf("%s: allTrophies %v with tier %d", c.name, g.allTrophies(), c.want)
 		}
 		parts := g.complParts()
-		lines := g.complLines(parts)
+		lines := []string{g.complTitle(parts), g.complBreakdown(parts, 2000)} // (the title of the menu and the line of OBJETIVOS)
 		if (lines[0] == "100 %") != (c.want == tierGold) {
 			t.Errorf("%s: COMPLETADO %q with tier %d", c.name, lines, c.want)
 		}
 		if c.want == tierGold { // the 100 % stays; what came after (the ship, ALCALÁ, GUADALAJARA, the maze and the trophy) is "new"
-			txt := strings.Join(lines[1:], " ")
+			txt := lines[1]
 			if !strings.HasPrefix(lines[1], tr("Nuevo:")) || !strings.Contains(txt, tr("1 trofeo")) ||
 				!strings.Contains(txt, fmt.Sprintf(tr("%d fiestas"), 7)) {
 				t.Errorf("%s: COMPLETADO with the kept gold: %q", c.name, lines)
@@ -207,8 +207,8 @@ func TestMedalV100AllPartiesAllOldTrophies(t *testing.T) {
 		if g.progress.MenuTier != want || g.menuTier() != want {
 			t.Fatalf("everything=%v: tier %d (kept %d), v1.0.0 gave %d", everything, g.menuTier(), g.progress.MenuTier, want)
 		}
-		if lines := g.complLines(g.complParts()); everything && lines[0] != "100 %" {
-			t.Errorf("COMPLETADO lost: %q", lines)
+		if l := g.complTitle(g.complParts()); everything && l != "100 %" {
+			t.Errorf("COMPLETADO lost: %q", l)
 		}
 	}
 }

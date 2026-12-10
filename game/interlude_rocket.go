@@ -176,6 +176,7 @@ func (g *Game) drawRocketScene(dst *ebiten.Image, in *interState) {
 	c.Fill(rgb(0x070a1c))
 	g.interPanel(c, in)
 	g.rocketRoof(c, in, W)
+	g.interMemoryLabel(c, in) // (over the roof, as over the street of the car one)
 	g.rocketActors(c, in)
 	// camera: a stomp shake while walking, the PUM, a rumble before the lift off, a hard shake while it takes off
 	ox, oy := 0.0, cam
@@ -909,8 +910,6 @@ func (g *Game) rocketFlight(dst *ebiten.Image, in *interState, cam float64) {
 
 // ---- captions and speech -------------------------------------------------------------------------------
 
-var rocketMutters = []string{"Otra fiesta más...", "¿Dónde dejé el cohete?"}
-
 // rocketCaps: the bottom bar of the roof, each until second `to` of the clock (rateInterRkt, readtime.go).
 var rocketCaps = []struct {
 	to   float64
@@ -937,9 +936,18 @@ func rocketCaptionLine(t float64) string {
 	return ""
 }
 
+// rocketCaptionShown: the caption of the roof's bar once the balloons are taken out (animCap).
+func rocketCaptionShown(t float64, two bool) string {
+	if two {
+		return animCap(t, rkSpace, rktTwoClock, rocketCaptionLine, func(x float64) bool { return slotOn(rocketTwoSays(), x) })
+	}
+	return animCap(t, rkSpace, twoClock{base: rateInterRkt}, rocketCaptionLine, func(x float64) bool { return slotOn(rocketSays, x) })
+}
+
 func (g *Game) rocketCaption(dst *ebiten.Image, in *interState) {
 	t := in.t
-	if line := rocketCaptionLine(t); line != "" {
+	if line := rocketCaptionShown(t, in.two); line != "" {
+		animNote("caption", line)
 		w := g.textW(tr(line), 1.5) + 40
 		fillRect(dst, 480-w/2, 478, w, 32, rgba(0x000000, 170))
 		g.drawTextC(dst, line, 480, 485, rgb(0xf4f0ff), 1.5)

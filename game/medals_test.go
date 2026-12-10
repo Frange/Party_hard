@@ -262,13 +262,12 @@ func TestMedalStickyMenuTier(t *testing.T) {
 	}
 	// COMPLETADO: the 100 % stays, the new trophy is listed as "new"
 	parts := []complPart{{"1 trofeo", "%d trofeos", 59, 60}}
-	lines := g.complLines(parts)
-	if lines[0] != "100 %" || !strings.HasPrefix(lines[1], tr("Nuevo:")) {
-		t.Errorf("COMPLETADO with the kept gold: %q", lines)
+	if a, b := g.complTitle(parts), g.complBreakdown(parts, 400); a != "100 %" || !strings.HasPrefix(b, tr("Nuevo:")) {
+		t.Errorf("COMPLETADO with the kept gold: %q / %q", a, b)
 	}
 	g.progress.MenuTier = tierNormal
-	if lines := g.complLines(parts); lines[0] == "100 %" || strings.HasPrefix(lines[1], tr("Nuevo:")) {
-		t.Errorf("COMPLETADO without the kept gold: %q", lines)
+	if a, b := g.complTitle(parts), g.complBreakdown(parts, 400); a == "100 %" || !strings.HasPrefix(b, tr("Faltan:")) {
+		t.Errorf("COMPLETADO without the kept gold: %q / %q", a, b)
 	}
 }
 

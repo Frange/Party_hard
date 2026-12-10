@@ -158,8 +158,12 @@ func TestKidStreetExactlyEveryOtherParty(t *testing.T) {
 		if outside > 0 {
 			t.Errorf("party %d: %d frames of a kid inside a building", n, outside)
 		}
-		if icon != royaleIcon && (g.total > g.goalMax() || g.aliveCount() > g.goalMax()) { // (the royale has its own: 600 people, royale_level.go)
-			t.Errorf("party %d: caps broken: total %d alive %d goal %d", n, g.total, g.aliveCount(), g.goalMax())
+		capN := g.goalMax()
+		if g.wallyOn() { // WALLY: +30 guests, the user's explicit exception (wally_crowd.go): its own ceiling
+			capN = wallyCrowdMax(false)
+		}
+		if icon != royaleIcon && (g.total > capN || g.aliveCount() > capN) { // (the royale has its own: 600 people, royale_level.go)
+			t.Errorf("party %d: caps broken: total %d alive %d goal %d", n, g.total, g.aliveCount(), capN)
 		}
 	}
 	t.Logf("tricks shouted on the flat in all the parties: %d", tricksAll)

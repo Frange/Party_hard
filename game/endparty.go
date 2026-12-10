@@ -610,6 +610,17 @@ var partyLines = []partyLine{
 	{"rex", 29.85, 31.4, "¡Digan RAWR!", false},
 }
 
+// partyBalloonLine: the balloon of second t ("" in .s when nobody talks).
+func partyBalloonLine(t float64, two bool) partyLine {
+	l, _ := partyBalloonAt(t, two)
+	return l
+}
+
+// partyCaptionShown: the caption at the top of the party once the balloons are taken out (animCap).
+func partyCaptionShown(t float64, two bool) string {
+	return animCap(t, partyFlashAt+0.5, twoClock{base: rateParty}, partyCaption, func(x float64) bool { _, ok := partyBalloonAt(x, two); return ok })
+}
+
 func partyCaption(t float64) string {
 	switch {
 	case t < partyActConga:
@@ -620,6 +631,32 @@ func partyCaption(t float64) string {
 		return partyCapTxt[2]
 	}
 	return partyCapTxt[3]
+}
+
+// partyBalloonAt: the one balloon of the party that is on at second t (animtext.go: one text at a time). The lines of the
+// kids, the heroes, Rex and the DJ are sorted by start; one that begins while another is still talking waits for it, and one that
+// is left without the time to be read is not said at all.
+func partyBalloonAt(t float64, two bool) (partyLine, bool) {
+	var all []partyLine
+	for _, l := range append(append([]partyLine{}, partyLines...), djLines...) {
+		if !l.two || two {
+			all = append(all, l)
+		}
+	}
+	sort.SliceStable(all, func(i, j int) bool { return all[i].a < all[j].a })
+	cur := 0.0
+	clk := twoClock{base: rateParty}
+	for _, l := range all {
+		s := math.Max(l.a, cur)
+		if clk.span(s, l.b)+1e-9 < readNeed(l.s) {
+			continue
+		}
+		cur = l.b
+		if t >= s && t < l.b {
+			return l, true
+		}
+	}
+	return partyLine{}, false
 }
 
 func (g *Game) partyTexts(dst *ebiten.Image, e *endState, crowd []pMember, head Vec) {
@@ -637,11 +674,7 @@ func (g *Game) partyTexts(dst *ebiten.Image, e *endState, crowd []pMember, head 
 			}
 		}
 	}
-	n := 0
-	for _, l := range append(append([]partyLine{}, partyLines...), djLines...) {
-		if (l.two && !two) || t < l.a || t >= l.b || n >= 2 {
-			continue
-		}
+	if l := partyBalloonLine(t, two); l.s != "" {
 		var px, py float64
 		ok := false
 		if l.who == "rex" {
@@ -657,11 +690,9 @@ func (g *Game) partyTexts(dst *ebiten.Image, e *endState, crowd []pMember, head 
 				}
 			}
 		}
-		if !ok || px < -40 || px > screenW+40 {
-			continue
+		if ok && px >= -40 && px <= screenW+40 {
+			g.speechBubble(dst, px, py, l.s)
 		}
-		n++
-		g.speechBubble(dst, px, py, l.s)
 	}
 	g.djTexts(dst, t)
 	// the polaroid
@@ -683,7 +714,7 @@ func (g *Game) partyTexts(dst *ebiten.Image, e *endState, crowd []pMember, head 
 		}
 		return
 	}
-	g.partyCaptionTop(dst, partyCaption(t)) // at the top: the bottom belongs to the three kids (endparty_kids.go)
+	g.partyCaptionTop(dst, partyCaptionShown(t, two)) // at the top: the bottom belongs to the three kids (endparty_kids.go)
 }
 
 func (g *Game) partySounds(e *endState) {

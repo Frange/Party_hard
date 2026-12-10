@@ -4,7 +4,6 @@ import (
 	"sort"
 
 	"github.com/hajimehoshi/ebiten/v2"
-	"github.com/hajimehoshi/ebiten/v2/inpututil"
 )
 
 // ---------------------------------------------------------------------------
@@ -234,10 +233,10 @@ func wardKindDesc(slot string) string {
 
 // updateWardKinds: the mouse on the tabs of the pages.
 func (g *Game) updateWardKinds() {
-	if !inpututil.IsMouseButtonJustPressed(ebiten.MouseButtonLeft) {
+	if !mouseClickFn() {
 		return
 	}
-	x, y := ebiten.CursorPosition()
+	x, y := mouseCursorFn()
 	if y < 100 || y > 120 {
 		return
 	}

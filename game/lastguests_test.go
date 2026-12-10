@@ -291,31 +291,6 @@ func TestLastArrowBeatsEmote(t *testing.T) {
 	}
 }
 
-// The minimap dot of a last guest is 2x2 and blinks gold / white.
-func TestLastMinimapBlink(t *testing.T) {
-	mmRestore(t)
-	g := hudPlay(t, false)
-	keep := leaveAlive(g, 1)
-	keep[0].pos = g.lvl.NearestFree(Vec{300, 300})
-	g.first().pos = Vec{80, 450}
-	var cols [2][4]uint8
-	for i, tm := range []float64{0.0, 1.0 / 6} {
-		g.time = tm
-		g.minimapFrame()
-		cols[i] = mmAt(g, keep[0].pos)
-		x, y := g.mm.pos(keep[0].pos)
-		for _, d := range [][2]int{{1, 0}, {0, 1}, {1, 1}} {
-			i2 := ((y+d[1])*mmW + x + d[0]) * 4
-			if [4]uint8{g.mm.buf[i2], g.mm.buf[i2+1], g.mm.buf[i2+2], g.mm.buf[i2+3]} != cols[i] {
-				t.Errorf("the dot is not 2x2 (t=%.2f)", tm)
-			}
-		}
-	}
-	if cols[0] == cols[1] || cols[0] != mmLastB || cols[1] != mmLastA {
-		t.Errorf("no gold/white blink: %v", cols)
-	}
-}
-
 // No allocations of its own per frame: the cost is that of the plain draw calls.
 func TestLastMarkerAllocs(t *testing.T) {
 	g := hudPlay(t, false)

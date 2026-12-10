@@ -167,13 +167,6 @@ func maxI(a, b int) int {
 	return b
 }
 
-func (l *rigLayer) at(x, y int) color.RGBA {
-	if x < 0 || y < 0 || x >= l.w || y >= l.h {
-		return color.RGBA{}
-	}
-	return l.pix[y*l.w+x]
-}
-
 // blitRot draws a limb rotated by theta (0 = hanging straight down) and shortened by k.
 func (r *Rig) blitRot(dst *pixBuf, l *rigLayer, pdx, pdy, theta, k float64) {
 	if !l.ok {

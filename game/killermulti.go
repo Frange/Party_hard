@@ -53,7 +53,7 @@ func killerXDice() *rand.Rand {
 
 // killerExtrasOK: a party where extra / guaranteed killers may come.
 func (g *Game) killerExtrasOK() bool {
-	return killerRegulation && g.lvl != nil && !g.stealth && !g.noRandomExtras() && !g.isHell() &&
+	return killerRegulation && g.lvl != nil && !g.stealth && !g.noRandomExtras() && !g.isHell() && !g.noSlashers() &&
 		g.slasherT < 1e8 && g.objGrave() == nil
 }
 

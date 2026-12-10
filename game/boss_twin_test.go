@@ -31,11 +31,11 @@ func twinRun(g *Game, secs float64) { bossStep(g, int(secs*60)) }
 func TestTwinLifeAndTwoBars(t *testing.T) {
 	g := twinFight(t, false)
 	tw := g.boss.tw
-	if tw.hp != [2]int{20, 20} || tw.fase != 1 || g.boss.hp != 20 || g.boss.maxHP != 20 {
-		t.Errorf("one player: double life each: %v hp %d", tw.hp, g.boss.hp)
+	if tw.hp != [2]int{8, 8} || tw.fase != 1 || g.boss.hp != 8 || g.boss.maxHP != 8 {
+		t.Errorf("one player: 8 blows each: %v hp %d", tw.hp, g.boss.hp)
 	}
 	g2 := twinFight(t, true)
-	if g2.boss.tw.hp != [2]int{34, 34} {
+	if g2.boss.tw.hp != [2]int{14, 14} {
 		t.Errorf("two players: %v", g2.boss.tw.hp)
 	}
 	if tw.cs[0] == tw.cs[1] || tw.cs[0].Spec.Shirt == tw.cs[1].Spec.Shirt {
@@ -79,7 +79,7 @@ func TestTwinTakeTurnsAndTheBoothPlays(t *testing.T) {
 		b.immT = [2]float64{}
 	}
 	twinRun(g, 2)
-	if tw.act != 1 || tw.swaps != 1 || b.hp != 20 || tw.hp[0] != 20-twinSwapHits {
+	if tw.act != 1 || tw.swaps != 1 || b.hp != 8 || tw.hp[0] != 8-twinSwapHits {
 		t.Errorf("after %d blows: act %d swaps %d hp %d hps %v", twinSwapHits, tw.act, tw.swaps, b.hp, tw.hp)
 	}
 	if b.dj.cs != tw.cs[1] {
@@ -116,7 +116,7 @@ func TestTwinPhaseOneEndsInFallThenPhaseTwo(t *testing.T) {
 		t.Error("nobody can be hit while they lie there")
 	}
 	twinRun(g, twinFallT+0.3)
-	if tw.fase != 2 || b.ph != 2 || tw.hp != [2]int{8, 8} || tw.down != [2]bool{} {
+	if tw.fase != 2 || b.ph != 2 || tw.hp != [2]int{4, 4} || tw.down != [2]bool{} {
 		t.Fatalf("phase 2: fase %d ph %d hp %v down %v", tw.fase, b.ph, tw.hp, tw.down)
 	}
 	if b.songPhase != 2 {
@@ -133,7 +133,7 @@ func TestTwinPhaseOneEndsInFallThenPhaseTwo(t *testing.T) {
 	}
 	g2 := twinFight(t, true)
 	g2.twinJumpPhase2()
-	if g2.boss.tw.hp != [2]int{14, 14} {
+	if g2.boss.tw.hp != [2]int{7, 7} {
 		t.Errorf("phase 2 with two players: %v", g2.boss.tw.hp)
 	}
 }
@@ -176,12 +176,12 @@ func TestTwinCombinedChargeHurtsAndCanBeHit(t *testing.T) {
 	b.immT = [2]float64{}
 	twinRun(g, twinDashWarn+0.3+twinDashT)
 	if b.hits[0] != 1 {
-		t.Errorf("the charge must hurt: hits %d (afro grows)", b.hits[0])
+		t.Errorf("the charge must hurt: hits %d", b.hits[0])
 	}
 	// dizzy after it: a blow lands on him
 	tw.pt.st, tw.pt.stT, tw.pt.prot = ptStun, 0, 0
 	g.p.pos = Vec{tw.pt.pos.X + 12, tw.pt.pos.Y}
-	if !g.bossStab(g.p) || tw.hp[1] != 7 {
+	if !g.bossStab(g.p) || tw.hp[1] != 3 {
 		t.Errorf("a blow on the dizzy twin: hp %v", tw.hp)
 	}
 	// armoured while he winds up
@@ -225,16 +225,13 @@ func TestTwinWinWhenBothFallAndDefeatRestartsTheFight(t *testing.T) {
 	g2.twinJumpPhase2()
 	bossStep(g2, 5)
 	bossKill(g2, g2.p)
-	if g2.mode != ModeLose || g2.bossRun.deaths[0] != 1 {
-		t.Fatalf("mode %d deaths %v", g2.mode, g2.bossRun.deaths)
+	if g2.mode != ModeLose || g2.bossRun.defeats != 1 {
+		t.Fatalf("mode %d defeats %d", g2.mode, g2.bossRun.defeats)
 	}
 	g2.bossRestartFight()
 	n := g2.boss.tw
-	if n == nil || n.fase != 1 || n.hp != [2]int{20, 20} || n.act != 0 || g2.boss.phase != bpJump {
+	if n == nil || n.fase != 1 || n.hp != [2]int{8, 8} || n.act != 0 || g2.boss.phase != bpJump {
 		t.Errorf("the fight restarts: %+v", n)
-	}
-	if g2.bossAfro(g2.p) != 1 {
-		t.Error("the afro grows by his death")
 	}
 }
 

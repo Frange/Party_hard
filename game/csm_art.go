@@ -96,7 +96,6 @@ var (
 	cwBodyL = hx(0x6a5c34)
 	cwBodyD = hx(0x342c18)
 	cwArm   = hx(0xb07038)
-	cwArmD  = hx(0x80501f)
 	cwHand  = hx(0x5e3818)
 	cwStrap = hx(0x6e6e72)
 	cwShell = hx(0xc4c4c8)

@@ -3,7 +3,6 @@ package game
 import (
 	"image"
 	"image/color"
-	"math"
 
 	"github.com/hajimehoshi/bitmapfont/v3"
 	"golang.org/x/image/font"
@@ -61,13 +60,6 @@ func (c *pcv) put(x, y int, col color.RGBA) {
 	}
 	i := c.im.PixOffset(x, y)
 	c.im.Pix[i], c.im.Pix[i+1], c.im.Pix[i+2], c.im.Pix[i+3] = col.R, col.G, col.B, 255
-}
-
-func (c *pcv) at(x, y int) color.RGBA {
-	if x < 0 || y < 0 || x >= c.im.Rect.Dx() || y >= c.im.Rect.Dy() {
-		return color.RGBA{}
-	}
-	return c.im.RGBAAt(x, y)
 }
 
 func (c *pcv) fill(x, y, w, h int, col color.RGBA) {
@@ -332,18 +324,6 @@ func (c *pcv) ellipse(cx, cy, rx, ry int, col color.RGBA) {
 			if x*x*ry*ry+y*y*rx*rx <= rx*rx*ry*ry {
 				c.put(cx+x, cy+y, col)
 			}
-		}
-	}
-}
-
-func (c *pcv) thickLine(x0, y0, x1, y1, th int, colAt func(i int) color.RGBA) {
-	n := int(math.Max(math.Abs(float64(x1-x0)), math.Abs(float64(y1-y0))))
-	for i := 0; i <= n; i++ {
-		x := x0 + (x1-x0)*i/maxI(n, 1)
-		y := y0 + (y1-y0)*i/maxI(n, 1)
-		col := colAt(i)
-		for t := 0; t < th; t++ {
-			c.put(x, y+t, col)
 		}
 	}
 }

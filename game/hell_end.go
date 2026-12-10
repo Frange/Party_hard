@@ -95,15 +95,6 @@ func (g *Game) hellEndBegin() {
 	}
 }
 
-func hellPathLen(from Vec, path []Vec) float64 {
-	l, c := 0.0, from
-	for _, q := range path {
-		l += dist(c, q)
-		c = q
-	}
-	return l
-}
-
 func (g *Game) hellEndUpdate(dt float64) {
 	h, p := g.hell, g.first()
 	e := &h.end

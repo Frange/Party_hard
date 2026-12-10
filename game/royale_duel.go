@@ -184,10 +184,20 @@ func (g *Game) royaleDuelDraw(dst *ebiten.Image) {
 	}
 	// the rounds won, one box under the title: "J1 0/2   J2 1/2"
 	t := fmt.Sprintf("J1  %d/%d     J2  %d/%d", d.wins[0], royRoundsToWin, d.wins[1], royRoundsToWin)
+	b := g.royaleDuelBox()
+	fillRect(dst, b.X, b.Y, b.W, b.H, rgba(0x08060f, 190))
+	g.textInBox(dst, t, b.X, b.Y, b.W, b.H, rgb(0xe8e0f8), pxScale(2), true)
+}
+
+// royaleDuelBox: the box of the rounds won (the markers of the players keep clear of it, royale_marker.go).
+func (g *Game) royaleDuelBox() Rect {
+	var wins [2]int
+	if g.royale != nil {
+		wins = g.royale.duel.wins
+	}
+	t := fmt.Sprintf("J1  %d/%d     J2  %d/%d", wins[0], royRoundsToWin, wins[1], royRoundsToWin)
 	w, h := g.bubbleFor(t, pxScale(2), 8, 4, true)
-	x, y := math.Round(screenW/2-w/2), g.royaleTopY(112)
-	fillRect(dst, x, y, w, h, rgba(0x08060f, 190))
-	g.textInBox(dst, t, x, y, w, h, rgb(0xe8e0f8), pxScale(2), true)
+	return Rect{math.Round(screenW/2 - w/2), g.royaleTopY(112), w, h}
 }
 
 // royBanner: a line of big text on a dark band, centred on the screen at y (top of the text).

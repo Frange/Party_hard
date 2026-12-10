@@ -48,7 +48,7 @@ func murfxMenuGame(t *testing.T) *Game {
 // ---- texts --------------------------------------------------------------------------------------------------------------------
 
 func TestMurfxTextsHaveEnglishAndFit(t *testing.T) {
-	limits := map[string]int{"budgie": 26, "tips": 44, "hints": 38, "chat": 38, "keny": 48}
+	limits := map[string]int{"budgie": 26, "tips": 25, "hints": 38, "chat": 38, "keny": 48}
 	check := func(name string, tb [][2]string, max int) {
 		seen := map[string]bool{}
 		for _, p := range tb {
@@ -62,7 +62,7 @@ func TestMurfxTextsHaveEnglishAndFit(t *testing.T) {
 			if n := len([]rune(p[0])); n > max {
 				t.Errorf("%s: %q has %d letters (max %d)", name, p[0], n, max)
 			}
-			if n := len([]rune(p[1])); n > max+4 {
+			if n := len([]rune(p[1])); n > max+4 || (name == "tips" && n > max) {
 				t.Errorf("%s: %q has %d letters in English (max %d)", name, p[1], n, max+4)
 			}
 			if langDataEN[p[0]] == "" {

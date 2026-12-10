@@ -329,8 +329,10 @@ func (g *Game) levelCardFor(sel, shown int) (L cardLayout, medalState int, ok bo
 		reserve += sthBtnReserve
 		special = ""
 	}
-	return g.levelCardLayoutRes(fmt.Sprintf("%d %s", sel+1, tr(d.Title)), partySubtitle(d.Title), rgb(0xff7a96), rgb(0xc8d0e0),
-		m, objGoalLine(d.Icon), special, reserve), g.medalOf(d.Icon), true
+	L = g.levelCardLayoutRes(fmt.Sprintf("%d %s", sel+1, tr(d.Title)), nightmareSub(d.Icon, partySubtitle(d.Title)), rgb(0xff7a96), rgb(0xc8d0e0),
+		m, objGoalLine(d.Icon), special, reserve)
+	g.nightmareTint(&L) // the word "PESADILLA" of the four bonus parties, in its colour (nightmare.go)
+	return L, g.medalOf(d.Icon), true
 }
 
 func (g *Game) drawLevelCard(dst *ebiten.Image, shown int) {

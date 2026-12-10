@@ -58,7 +58,6 @@ type textSrc struct {
 	// Sirve para avisar al cargar (readNeed frente a ventana) y para calcular el "máximo seguro" de la ayuda.
 	win      func(group string, i int, text string) float64
 	fixedOf  map[string]bool                  // grupos de largo fijo (además de fixedLen para todos)
-	note     string                           // frase extra de ayuda para el fichero (p. ej. dónde sale)
 	freeNote string                           // texto del límite cuando no hay ventana (si win == nil)
 	freeOf   map[string]string                // idem, por grupo
 	enOf     func(group string, i int) string // inglés de fábrica de la frase i cuando no está en langDataEN (portadas)
@@ -434,8 +433,6 @@ func sortedKeys[V any](m map[string]V) []string {
 	sort.Strings(ks)
 	return ks
 }
-
-func textErrorf(format string, a ...any) error { return fmt.Errorf("textos: "+format, a...) }
 
 // ---- ventanas de tiempo (animaciones) ------------------------------------------------------------------------------
 

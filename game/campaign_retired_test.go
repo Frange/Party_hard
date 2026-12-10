@@ -148,7 +148,8 @@ func TestRetiredSkippedByUnlockAndInterludes(t *testing.T) {
 		}
 	}
 	g.progress.Stats = map[string]int{} // no interlude seen yet
-	for slot, want := range map[int]int{4: interCar, 9: interBoat, 14: interBalloon} {
+	// (v1.9.207: one after each boss)
+	for slot, want := range map[int]int{interCarRow: interCar, interBoatRow: interBoat, interBalloonRow: interBalloon} {
 		if k, ok := g.interludeAfter(campaignAtSlot(slot)); !ok || k != want {
 			t.Errorf("no interlude after the party of row %d", slot+1)
 		}

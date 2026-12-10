@@ -63,23 +63,29 @@ func (e *edgeScroll) tick(mx, my int, keys bool, r [4]float64, canUp, canDown bo
 	return n
 }
 
-// edgeInputKeys: was any key or gamepad button pressed this frame (the mouse is not the device in use then)?
+// edgeInputKeys: was a key or a gamepad button pressed, or a stick MOVED, this frame (the mouse is not the device in
+// use then)? A stick or trigger that rests off centre (drift, unknown pads) does not count: it blocked the mouse.
 func edgeInputKeys() bool {
 	if len(inpututil.AppendJustPressedKeys(nil)) > 0 {
 		return true
 	}
-	for _, id := range ebiten.AppendGamepadIDs(nil) {
-		if len(inpututil.AppendJustPressedGamepadButtons(id, nil)) > 0 {
-			return true
+	used := false
+	for _, id := range padList() {
+		if len(padButtonsFn(id, nil)) > 0 {
+			used = true
 		}
-		for a := 0; a < ebiten.GamepadAxisCount(id); a++ {
-			if v := ebiten.GamepadAxisValue(id, a); v > 0.5 || v < -0.5 {
-				return true
+		for k, a := range [2]ebiten.StandardGamepadAxis{ebiten.StandardGamepadAxisLeftStickHorizontal, ebiten.StandardGamepadAxisLeftStickVertical} {
+			v, key := padAxisFn(id, a), [2]int{int(id), k}
+			if math.Abs(v) > 0.5 && math.Abs(v-edgeAxis[key]) > 0.25 {
+				used = true
 			}
+			edgeAxis[key] = v
 		}
 	}
-	return false
+	return used
 }
+
+var edgeAxis = map[[2]int]float64{}
 
 // edgeListScroll: the hover scroll of a list of n items shown rows at a time, cols per row, inside r. sel and scroll
 // (in rows) are the list's own; it returns them moved so that the scroll advances and the selection stays in view
@@ -90,7 +96,7 @@ func edgeListScroll(id string, sel, scroll, rows, cols, n int, r [4]float64, rat
 		e = &edgeScroll{}
 		edgeStates[id] = e
 	}
-	mx, my := ebiten.CursorPosition()
+	mx, my := mouseCursorFn()
 	return edgeApply(e.tick(mx, my, edgeInputKeys(), r, scroll > 0, scroll+rows < (n+cols-1)/cols, 1.0/60, rate), sel, scroll, rows, cols, n)
 }
 

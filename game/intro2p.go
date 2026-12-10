@@ -540,13 +540,10 @@ var introTwoSays = []saySlot{
 	{isHead0, inGlassLand + 0.1, inGlassLand + 1.8, "Con calma."},
 	{isHead1, i2GlassBreak + 0.3, i2GlassBreak + 1.7, "¡¡MI VASO!!"},
 	{isSit1, i2Sit2 + 0.7, i2Sit2 + 2.4, "Resoplo, luego existo"},
-	{isHead0, i2Plug + 0.9, i2Plug + 2.6, "Respira. Ommm."},
 	{isHead1, i2WallA + 0.3, i2WallA + 2.0, "¡¡Callaos YA!!"},
 	{isHead0, i2WallA + 2.0, i2WallA + 3.7, "(no oigo nada)"},
 	{isHead1, i2Slip0, i2Slip0 + 1.0, "¡Toma pantufla!"},
 	{isSit1, i2Pillow0 - 0.1, inBurst, "¡¡Y TOMA ALMOHADA!!"},
-	{isHead0, i2SlipBack + 0.1, inBurst + 0.4, "...no pasa nada."},
-	{isHead0, inBurst + 0.5, inBurst + 1.7, "Iba por la cuarta..."},
 	{isActor1, inStandUp, inStandUp + 1.3, "¡¡YA ESTÁ BIEN!!"},
 	{isActor0, i2RPS0, i2RPS0 + 0.8, "Piedra... papel..."},
 	{isActor1, i2RPS0 + 0.8, i2RPS0 + 1.6, "¡¡TIJERA!!"},
@@ -563,9 +560,14 @@ var introTwoSays = []saySlot{
 // seconds, see thumpRealOf).
 var introTwoClock = twoClock{base: rateIntro, segs: []rateSeg{{1.00, 2.70, 0.93}, {3.51, 6.25, 0.84}, {6.25, 7.60, 0.49}, {7.60, 8.85, 0.42}, {8.85, 10.40, 0.53}, {10.40, 13.01, 0.85}, {13.01, 16.70, 0.93}, {16.81, 16.90, 0.70}, {16.90, 17.90, 0.55}, {17.90, 18.10, 0.70}, {18.10, 19.40, 0.49}, {19.40, 20.51, 0.54}, {20.51, 20.70, 0.66}, {20.70, 23.90, 0.44}, {23.90, 24.60, 0.38}, {24.60, 25.21, 0.58}, {25.21, 26.00, 0.77}, {27.50, 29.30, 0.99}, {29.40, 31.00, 0.88}, {31.00, 32.81, 0.89}}}
 
+// introTwoCaptionShown: the caption of the two player intro once the balloons are taken out (animCap: one text at a time).
+func introTwoCaptionShown(t float64) string {
+	return animCap(t, inCard, introTwoClock, introTwoCaptionAt, func(x float64) bool { return slotOn(introTwoSays, x) })
+}
+
 func (g *Game) introOverlayTwo(dst *ebiten.Image, in *introState) {
 	t := in.t
-	g.endCaption(dst, introTwoCaptionAt(t))
+	g.endCaption(dst, introTwoCaptionShown(t))
 	for _, sl := range introTwoSays {
 		if !sceneIn(t, sl.a, sl.b) {
 			continue
@@ -585,6 +587,7 @@ func (g *Game) introOverlayTwo(dst *ebiten.Image, in *introState) {
 				g.introSay(dst, in, a.x, a.y-44*a.s, sl.text)
 			}
 		}
+		break // one balloon at a time
 	}
 }
 

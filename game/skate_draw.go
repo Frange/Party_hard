@@ -36,6 +36,14 @@ func (g *Game) skatePose(p *Player, anim int, phase float64, pdir Dir) (int, flo
 	return AnimIdle, 0, pdir
 }
 
+// skateAlong: an offset along where he faces (left is mirrored; front and back views move to the side).
+func skateAlong(d Dir, x float64) float64 {
+	if d == DirLeft {
+		return -x
+	}
+	return x
+}
+
 func skView(d Dir) int {
 	if d == DirLeft || d == DirRight {
 		return skViewSide
@@ -48,11 +56,14 @@ func skView(d Dir) int {
 type skateLook struct {
 	tilt, sx, sy, lift, wob float64
 	mastTilt, mastSx        float64
-	front                   bool // the deck seen end-on (a boardslide)
+	front                   bool    // the deck seen end-on (a boardslide)
+	bx                      float64 // the board away from his feet, along where he faces
+	hop                     float64 // rider and board bounce (pogo)
+	turn, roll              float64 // the whole rider: leaning over (radians) and upside-down scale (barrel roll, 1 = upright)
 }
 
 func (r *skRider) look(t float64) skateLook {
-	l := skateLook{sx: 1, sy: 1, mastSx: 1}
+	l := skateLook{sx: 1, sy: 1, mastSx: 1, roll: 1}
 	prog := 0.0
 	if r.trickD > 0 {
 		prog = math.Max(0, math.Min(1, 1-r.trickT/r.trickD))
@@ -72,6 +83,11 @@ func (r *skRider) look(t float64) skateLook {
 			l.tilt = -0.32
 		}
 	case r.manualT > 0:
+		if r.manualK == stPogo {
+			l.tilt, l.bx = 1.35, 9 // standing on the tail, just ahead of his legs (in sight)
+			l.hop = math.Round(math.Abs(math.Sin(t*11)) * 8)
+			break
+		}
 		if r.manualK == stNoseManual {
 			l.tilt = -0.42
 		} else {
@@ -99,9 +115,45 @@ func (r *skRider) look(t float64) skateLook {
 			} else {
 				l.lift, l.tilt = 5, 0.5
 			}
+		case stShoveIt:
+			if r.kind == 1 { // bus driver: the handlebar turns round like a steering wheel
+				l.mastTilt = 2 * math.Pi * prog
+			} else { // the deck spins flat under the feet
+				l.sx, l.lift = math.Cos(2*math.Pi*prog), -4*math.Sin(math.Pi*prog)
+			}
+		case stImpossible: // the deck loops round, nose over tail
+			l.tilt, l.lift = 2*math.Pi*prog, 6*math.Sin(math.Pi*prog)
+		case stAirplane: // held out in front, upright, at the height of his arms
+			e := math.Min(1, 1.8*math.Sin(math.Pi*prog))
+			l.bx, l.lift, l.tilt = math.Round(15*e), math.Round(16*e), 1.57*e
+		case stSkyStroll: // far below the feet, swinging
+			l.lift = -math.Round(10 * math.Min(1, 1.8*math.Sin(math.Pi*prog)))
+			l.bx = math.Round(9 * math.Sin(4*math.Pi*prog))
+		case stTabletop: // lying flat
+			l.turn = math.Pi / 2 * math.Min(1, 1.6*math.Sin(math.Pi*prog))
+		case stBarrel: // over and upside down, back again
+			l.roll = math.Cos(2 * math.Pi * prog)
+			if math.Abs(l.roll) < 0.15 {
+				l.roll = math.Copysign(0.15, l.roll)
+			}
 		}
 	}
 	return l
+}
+
+// skateYoff: how high the rider is over the floor (jump, grind, manual, hop).
+func (g *Game) skateYoff(r *skRider) float64 {
+	if !r.on {
+		return 0
+	}
+	yoff := -r.height()
+	if r.grindT > 0 {
+		yoff -= 3 // on the edge of the bench
+	}
+	if r.manualT > 0 && r.manualK == stManual {
+		yoff -= 1
+	}
+	return yoff - r.look(g.time).hop
 }
 
 // skateDrawUnder draws the deck (and the handlebar when it is behind the rider) and returns the jump height as yoff.
@@ -111,21 +163,16 @@ func (g *Game) skateDrawUnder(dst *ebiten.Image, p *Player, pos Vec, pdir Dir) f
 		return 0
 	}
 	cx, cy := g.wx(pos.X), g.wy(pos.Y)
-	yoff := -r.height()
-	if r.grindT > 0 {
-		yoff -= 3 // on the edge of the bench
-	}
-	if r.manualT > 0 && r.manualK == stManual {
-		yoff -= 1
-	}
+	yoff := g.skateYoff(r)
 	l := r.look(g.time)
 	view := skView(pdir)
 	if l.front {
 		view = 1 - view
 	}
-	skateDrawPieceT(dst, skateSprite(r.kind, view, skPartBase, r.col), cx+l.wob, cy+2+yoff-l.lift, pdir == DirLeft, l.tilt, l.sx, l.sy)
+	bx := skateAlong(pdir, l.bx)
+	skateDrawPieceT(dst, skateSprite(r.kind, view, skPartBase, r.col), cx+l.wob+bx, cy+2+yoff-l.lift, pdir == DirLeft, l.tilt, l.sx, l.sy)
 	if r.kind == 1 && pdir == DirUp {
-		skateDrawPieceT(dst, skateSprite(r.kind, skViewFront, skPartMast, r.col), cx, cy-9+yoff, false, l.mastTilt, l.mastSx, 1)
+		skateDrawPieceT(dst, skateSprite(r.kind, skViewFront, skPartMast, r.col), cx+bx, cy-9+yoff-l.lift, false, l.mastTilt, l.mastSx, 1)
 	}
 	return yoff
 }
@@ -139,6 +186,10 @@ func (g *Game) skateDrawOver(dst *ebiten.Image, p *Player, pos Vec, pdir Dir, yo
 	cx, cy := g.wx(pos.X), g.wy(pos.Y)
 	if r.on && r.kind == 1 {
 		l := r.look(g.time)
+		cx, yoff := cx+skateAlong(pdir, l.bx), yoff
+		if r.trick == stAirplane || r.trick == stSkyStroll {
+			yoff -= l.lift // the handlebar goes with the deck
+		}
 		switch pdir {
 		case DirDown:
 			skateDrawPieceT(dst, skateSprite(r.kind, skViewFront, skPartMast, r.col), cx, cy-9+yoff, false, l.mastTilt, l.mastSx, 1)
@@ -168,18 +219,29 @@ func (g *Game) skateDrawOver(dst *ebiten.Image, p *Player, pos Vec, pdir Dir, yo
 
 // skateDrawMsg: the sign of the trick (or the controls hint) over his head, crisp and centred, inside the screen.
 func (g *Game) skateDrawMsg(dst *ebiten.Image, p *Player, pos Vec, yoff float64) {
+	_, col, _, _, ok := g.skateMsg(p, pos, yoff)
+	if !ok {
+		return
+	}
+	if l, ok := g.overPos(ovSkate, p, nil); ok { // placed with every other label (overhead.go)
+		g.skateBubbleAt(dst, l.txt, l.x, l.y, l.box.W-2, l.box.H-2, col)
+	}
+}
+
+// skateMsg: what is written over that rider now, and the anchor (centre x, bottom y) of its box.
+func (g *Game) skateMsg(p *Player, pos Vec, yoff float64) (txt string, col color.RGBA, cx, y float64, ok bool) {
 	r := g.skateRider(p)
 	if r == nil {
 		return
 	}
-	cx, cy := g.wx(pos.X), g.wy(pos.Y)
 	sc := g.charSc
 	if sc <= 0 {
 		sc = 1
 	}
+	cx, y = g.wx(pos.X), g.wy(pos.Y)-charH*sc-18+yoff
 	switch {
 	case r.msgT > 0 && r.msg != "":
-		g.skateBubble(dst, r.msg, cx, cy-charH*sc-18+yoff, hx(0xffe060))
+		return r.msg, hx(0xffe060), cx, y, true
 	case r.on && r.hintT > 0:
 		i := g.playerIndex(p)
 		h := fmt.Sprintf(tr("%s: truco · %s: golpe · %s: bajar"), actionHintFor(actInteract, i), actionHintFor(actAttack, i), actionHintFor(actDance, i))
@@ -187,17 +249,21 @@ func (g *Game) skateDrawMsg(dst *ebiten.Image, p *Player, pos Vec, yoff float64)
 			e := actionHintFor(actInteract, i)
 			h = fmt.Sprintf(tr("%s: ollie · en el aire: %s giros · CORRER+%s: flips"), e, e, e)
 		}
-		g.skateBubble(dst, h, cx, cy-charH*sc-18+yoff, hx(0xffffff))
+		return h, hx(0xffffff), cx, y, true
 	}
+	return
 }
 
-// skateFlipImg: the buffer a rider is drawn in while he does a loop (backflip / frontflip), screen sized, made once.
+// skateBubbleGap: free pixels between the boxes of the signs of the two players (their 1 px frames inside it).
+const skateBubbleGap = 8
+
+// skateFlipImg: the buffer a rider is drawn in while he turns over (loops, tabletop, barrel roll), screen sized, made once.
 var skateFlipImg *ebiten.Image
 
 // skateFlipTarget: where to draw the rider: the screen, or the buffer during a loop.
 func (g *Game) skateFlipTarget(screen *ebiten.Image, p *Player) *ebiten.Image {
 	r := g.skateRider(p)
-	if r == nil || !r.on || r.trickT <= 0 || (r.trick != stBackflip && r.trick != stFrontflip) {
+	if r == nil || !r.on || r.trickT <= 0 || !skateWholeRider(r.trick) {
 		return screen
 	}
 	b := screen.Bounds()
@@ -206,6 +272,11 @@ func (g *Game) skateFlipTarget(screen *ebiten.Image, p *Player) *ebiten.Image {
 	}
 	skateFlipImg.Clear()
 	return skateFlipImg
+}
+
+// skateWholeRider: the tricks that turn the rider and the board together.
+func skateWholeRider(id int) bool {
+	return id == stBackflip || id == stFrontflip || id == stTabletop || id == stBarrel
 }
 
 // skateFlipAngle: the angle of the loop at progress prog (12 steps, crisp), facing d. Backflip turns against the travel.
@@ -235,18 +306,33 @@ func (g *Game) skateFlipFlush(screen, tgt *ebiten.Image, p *Player, pos Vec, pdi
 	prog := math.Min(1, 1-r.trickT/r.trickD)
 	op := &ebiten.DrawImageOptions{}
 	op.GeoM.Translate(-(px - float64(rect.Min.X)), -(py - float64(rect.Min.Y)))
-	op.GeoM.Rotate(skateFlipAngle(r.trick, pdir, prog))
+	switch r.trick {
+	case stBackflip, stFrontflip:
+		op.GeoM.Rotate(skateFlipAngle(r.trick, pdir, prog))
+	default:
+		l := r.look(g.time)
+		op.GeoM.Scale(1, l.roll)
+		turn := l.turn
+		if pdir == DirLeft {
+			turn = -turn
+		}
+		op.GeoM.Rotate(math.Round(turn*12/math.Pi) * math.Pi / 12) // steps of 15 degrees, crisp
+	}
 	op.GeoM.Translate(px, py)
 	screen.DrawImage(tgt.SubImage(rect).(*ebiten.Image), op)
 }
 
-// skateBubble: a short message in a box above (cx, y), crisp and centred (bubbleFor + textInBox).
-func (g *Game) skateBubble(dst *ebiten.Image, txt string, cx, y float64, col color.RGBA) {
-	w, h := g.bubbleFor(txt, 1, 6, 4, true)
-	x, y := math.Round(cx-w/2), math.Round(y-h)
-	if sw := float64(dst.Bounds().Dx()); sw > w+32 { // 16 px of margin to the edges of the screen
-		x = math.Max(16, math.Min(x, sw-16-w))
+// skateBubbleRect: the box of a message standing on (cx, y), on a screen sw wide.
+func (g *Game) skateBubbleRect(sw float64, txt string, cx, y float64) (bx, by, w, h float64) {
+	w, h = g.bubbleFor(txt, 1, 6, 4, true)
+	bx, by = math.Round(cx-w/2), math.Round(y-h)
+	if sw > w+32 { // 16 px of margin to the edges of the screen
+		bx = math.Max(16, math.Min(bx, sw-16-w))
 	}
+	return
+}
+
+func (g *Game) skateBubbleAt(dst *ebiten.Image, txt string, x, y, w, h float64, col color.RGBA) {
 	fillRect(dst, x-1, y-1, w+2, h+2, hx(0xf4f4f4))
 	fillRect(dst, x, y, w, h, hx(0x1c1c26))
 	g.textInBox(dst, txt, x, y, w, h, col, 1, true)
@@ -268,11 +354,8 @@ func (g *Game) skateItems(dst *ebiten.Image, items []drawItem) []drawItem {
 			}
 			bob := math.Round(math.Sin(g.time*4) * 2)
 			fillRect(dst, cx-1, cy-30+bob, 3, 3, hx(0xffe060))
-			for _, pl := range g.players() {
-				if !g.skateOn(pl) && !pl.dead && dist(pl.pos, it.pos) < 46 && g.skateNearest(pl) == it { // only the board he would take
-					g.skateBubble(dst, fmt.Sprintf(tr("%s: coger"), actionHintFor(actInteract, g.playerIndex(pl))), cx, cy-36+bob, hx(0xffffff))
-					break
-				}
+			if l, ok := g.overPos(ovBoard, nil, it); ok { // (overhead.go)
+				g.skateBubbleAt(dst, l.txt, l.x, l.y, l.box.W-2, l.box.H-2, hx(0xffffff))
 			}
 		}})
 	}

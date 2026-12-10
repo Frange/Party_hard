@@ -118,7 +118,9 @@ func saveProgress(p Progress) {
 	if p.Started == 0 {
 		p.Started = progressNow()
 	}
-	writeProgressFile(path, p) // obfuscated + signed, atomic, keeps progress.json.bak (progress_store.go)
+	if writeProgressFile(path, p) == nil { // obfuscated + signed, atomic, keeps progress.json.bak (progress_store.go)
+		mirrorSaved(path) // and its copy in the user folder (userdir.go); a copy that cannot be written is ignored
+	}
 }
 
 // unlockNext advances the campaign by one level, but only when the level

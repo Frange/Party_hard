@@ -232,14 +232,13 @@ func (p *gruaPlay) end(g *Game, s *sscnRun) { g.sscnVehEnd(p.v) }
 // ---- 29: the removal van loses the sofa -----------------------------------------------------------------------
 
 type mudPlay struct {
-	v       *sscnVeh
-	stopX   float64
-	phase   int // 0 coming, 1 the sofa falls, 2 movers out, 3 to the sofa, 4 carry it back, 5 up it goes, 6 get in, 7 leaving
-	t0      float64
-	sofa    Vec     // where it lies on the road
-	up      float64 // how high it is above the road while it falls / is carried
-	movers  [2]*pevPerf
-	nextSay float64
+	v      *sscnVeh
+	stopX  float64
+	phase  int // 0 coming, 1 the sofa falls, 2 movers out, 3 to the sofa, 4 carry it back, 5 up it goes, 6 get in, 7 leaving
+	t0     float64
+	sofa   Vec     // where it lies on the road
+	up     float64 // how high it is above the road while it falls / is carried
+	movers [2]*pevPerf
 }
 
 const mudLen = 100.0

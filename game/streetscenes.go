@@ -403,18 +403,6 @@ func (g *Game) sscnDepart(a *Ambient, dt float64, waited *float64, force bool) b
 // sscnGone: the vehicle left the street (drove off the screen) or was destroyed.
 func (g *Game) sscnGone(a *Ambient) bool { return a == nil || a.dead || !ambIn(g, a) }
 
-// sscnPark: the end of a scene: a vehicle still standing goes back to its lane (it drives off by itself); one that
-// never got into the street is simply dropped.
-func (g *Game) sscnPark(a *Ambient, entered bool) {
-	if a == nil || a.dead {
-		return
-	}
-	if entered && !ambIn(g, a) {
-		var w float64
-		g.sscnDepart(a, 0, &w, true)
-	}
-}
-
 // sscnHoldBehind: the queue behind a standing vehicle (and its honks).
 func (g *Game) sscnHoldBehind(a *Ambient, h *streetHonk, r *rand.Rand) {
 	if a == nil || a.dead || ambIn(g, a) {

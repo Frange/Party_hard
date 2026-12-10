@@ -144,7 +144,7 @@ func carTwoSays() []saySlot {
 }
 
 // interTwoClock: the clock of the two player car interlude (the slow stretches give each balloon its time to be read).
-var interTwoClock = twoClock{base: rateInterCar, segs: []rateSeg{{1.30, 2.70, 0.88}, {2.70, 3.50, 0.50}, {3.60, 4.60, 0.62}, {4.70, 5.70, 0.62}, {6.00, 8.00, 0.96}, {8.10, 10.80, 0.56}}}
+var interTwoClock = twoClock{base: rateInterCar, segs: []rateSeg{{0, 1.30, 0.63}, {1.30, 2.70, 0.88}, {2.70, 3.50, 0.50}, {3.60, 4.60, 0.62}, {4.70, 5.70, 0.62}, {6.00, 8.00, 0.96}, {8.10, 10.80, 0.56}}}
 
 // the speech of the street and the car: one of them at a time, each in his own voice
 func (g *Game) interTwoSay(dst *ebiten.Image, in *interState) bool {

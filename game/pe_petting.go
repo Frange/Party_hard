@@ -181,7 +181,6 @@ type petState struct {
 	t     float64
 	dur   float64
 	spot  Vec
-	said  bool
 	purr  bool
 	// for the tests
 	petted bool

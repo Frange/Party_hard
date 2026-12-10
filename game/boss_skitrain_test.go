@@ -303,8 +303,8 @@ func TestBossSkiTrainProtectedUntilNoGuestsThenLeaps(t *testing.T) {
 		g := sktGame(t, false, d)
 		b := g.boss
 		wantHP := d.hp
-		if d.twin { // the pair: twice the life each (boss_twin.go)
-			wantHP = 2 * d.hp
+		if d.twin { // the pair: its own life each (boss_twin.go)
+			wantHP = int(math.Round(float64(d.hp) * twinLifeK))
 		}
 		if b.hp != wantHP || b.maxHP != wantHP || b.phase != bpSeated || dist(b.dj.pos, d.home) > 1 {
 			t.Fatalf("%s: hp %d phase %d at %v", d.id, b.hp, b.phase, b.dj.pos)
@@ -457,7 +457,7 @@ func TestBossSkiTrainNoNewPeopleAndNoStars(t *testing.T) {
 			if m := len(g.guests) + len(g.guards); m != n {
 				t.Errorf("%s 2P %v: the number of people went from %d to %d", d.id, two, n, m)
 			}
-			if g.stars != 0 || g.wanted != 0 || len(g.cops) != 0 || len(g.veh) != 0 || g.bossRun.deaths[0] > 6 {
+			if g.stars != 0 || g.wanted != 0 || len(g.cops) != 0 || len(g.veh) != 0 || g.bossRun.defeats > 6 {
 				t.Errorf("%s: stars %d cops %d cars %d", d.id, g.stars, len(g.cops), len(g.veh))
 			}
 			if d == bossTrain {
@@ -749,7 +749,7 @@ func TestBossSkiSlalomRailCrashAndStun(t *testing.T) {
 	for ph := 1; ph < 3; ph++ {
 		g := sktFight(t, bossSki, false, ph)
 		b := g.boss
-		b.pos = Vec{150, 120}
+		b.pos = Vec{150, 260}
 		g.p.pos = Vec{400, 390}
 		sktAttack(g, baSlalom)
 		f := b.ski()
@@ -758,7 +758,7 @@ func TestBossSkiSlalomRailCrashAndStun(t *testing.T) {
 		}
 		end := Vec{b.pos.X + math.Cos(f.slDir)*f.slLen, b.pos.Y + math.Sin(f.slDir)*f.slLen}
 		sktWarned(t, g, baSlalom)
-		if dist(b.pos, Vec{150, 120}) > 1 {
+		if dist(b.pos, Vec{150, 260}) > 1 {
 			t.Fatal("he must stand still during the warning")
 		}
 		if bxSegDist(g.p.pos, b.pos, end) > skiSlalomHalf {
@@ -790,7 +790,7 @@ func TestBossSkiSlalomRailCrashAndStun(t *testing.T) {
 		// on the rail: hurt
 		bossFightNow(g, ph)
 		b.hits = [2]int{}
-		b.pos = Vec{150, 120}
+		b.pos = Vec{150, 260}
 		g.p.pos = Vec{400, 390}
 		sktAttack(g, baSlalom)
 		sktWarned(t, g, baSlalom)
@@ -1021,9 +1021,9 @@ func TestBossTrainTurnstileBars(t *testing.T) {
 	}
 }
 
-// ---- life, phases, afro, Murrey, two players, winning ---------------------------------------------------------------------------
+// ---- life, phases, Murrey, two players, winning ---------------------------------------------------------------------------
 
-func TestBossSkiTrainLifeAfroMurreyTwoPlayersAndWin(t *testing.T) {
+func TestBossSkiTrainLifeMurreyTwoPlayersAndWin(t *testing.T) {
 	snapshotLang(t)
 	for _, d := range sktBosses {
 		if d.twin { // the pair has its own life rules: boss_twin_test.go
@@ -1043,21 +1043,18 @@ func TestBossSkiTrainLifeAfroMurreyTwoPlayersAndWin(t *testing.T) {
 		if b.ph != 1 || b.hp != d.cuts[0] || b.st != bsPhase {
 			t.Errorf("%s: after %d blows: phase %d hp %d state %d", d.id, d.hp-d.cuts[0], b.ph, b.hp, b.st)
 		}
-		// a death by his hand: only the fight restarts, the afro grows; a death before he jumps does not count
+		// a death by his hand: only the fight restarts; a death before he jumps does not count
 		for try := 1; try <= 7; try++ {
 			if try > 1 {
 				bossFightNow(g, 0)
 			}
 			bossKill(g, g.p)
-			if g.mode != ModeLose || g.bossRun.deaths[0] != try || g.bossRun.defeats != try {
-				t.Fatalf("%s try %d: mode %d deaths %v defeats %d", d.id, try, g.mode, g.bossRun.deaths, g.bossRun.defeats)
+			if g.mode != ModeLose || g.bossRun.defeats != try {
+				t.Fatalf("%s try %d: mode %d defeats %d", d.id, try, g.mode, g.bossRun.defeats)
 			}
 			g.bossRestartFight()
 			if g.boss.hp != d.hp || g.boss.phase != bpJump {
 				t.Fatalf("%s try %d: he must start with all his life", d.id, try)
-			}
-			if got, want := g.bossAfro(g.p), minI(try, bossAfroMax); got != want {
-				t.Fatalf("%s try %d: afro %d want %d", d.id, try, got, want)
 			}
 			if try == 5 && !g.bossEasy() {
 				t.Errorf("%s: after 5 defeats he is a little gentler", d.id)
@@ -1084,12 +1081,12 @@ func TestBossSkiTrainLifeAfroMurreyTwoPlayersAndWin(t *testing.T) {
 			g.taunt.active = false
 		}
 		uiLang = "es"
-		// the afro only grows with deaths he caused: a fall in the party before he jumps does not
+		// a fall in the party before he jumps is no defeat
 		g2 := sktGame(t, false, d)
 		g2.p.dead = false
 		g2.die("x")
-		if g2.bossRun.deaths[0] != 0 || g2.bossAfro(g2.p) != 0 {
-			t.Errorf("%s: a death before the jump must not grow the afro", d.id)
+		if g2.bossRun.defeats != 0 {
+			t.Errorf("%s: a death before the jump must not count as a defeat", d.id)
 		}
 		// two players: life x1.7, both can hit him
 		g3 := sktFight(t, d, true, 0)
@@ -1113,7 +1110,7 @@ func TestBossSkiTrainLifeAfroMurreyTwoPlayersAndWin(t *testing.T) {
 			t.Errorf("%s: winning must complete the party: won %v mode %d", d.id, b4.won, g4.mode)
 		}
 		if g4.bossRun.on {
-			t.Errorf("%s: the afro goes back to normal on winning", d.id)
+			t.Errorf("%s: the run goes back to normal on winning", d.id)
 		}
 	}
 }

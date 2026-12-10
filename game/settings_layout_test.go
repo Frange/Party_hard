@@ -3,6 +3,7 @@ package game
 import (
 	"fmt"
 	"math"
+	"strings"
 	"testing"
 
 	"github.com/hajimehoshi/ebiten/v2"
@@ -61,6 +62,7 @@ func settingsBlocks(t *testing.T, g *Game, sel int) []setBlock {
 	note := fmt.Sprintf("Jugador %d: pulsa un botón para unirte (una tecla = teclado)", 1)
 	bl = append(bl, tb("notice", find(note)[0]))
 	bl = append(bl, setBlock{"language box", setLangX, setLangY, setLangW, setLangH})
+	bl = append(bl, setBlock{"sound box", setLeftX, setSoundY, setLeftW, setSoundH}, setBlock{"blood box", setLeftX, setGoreY, setLeftW, setGoreH(g.setLeftAmbLocked())})
 	for _, w := range []string{"PARTY", "ROCK!"} {
 		for _, r := range texts {
 			if r.s == w && r.kind == "gradText" {
@@ -89,7 +91,7 @@ func TestSettingsLayoutMargins(t *testing.T) {
 			auditReset(g)
 			bl := settingsBlocks(t, g, sel)
 			for i, a := range bl {
-				inPanel := a.name != "language box" && a.name[:4] != "logo"
+				inPanel := !strings.HasSuffix(a.name, " box") && a.name[:4] != "logo" // the boxes of the left column are outside it
 				if inPanel && (a.x < panel.x+4 || a.y < panel.y+4 || a.x+a.w > panel.x+panel.w-4 || a.y+a.h > panel.y+panel.h-4) {
 					t.Errorf("%s sel=%d: %s %+v leaves the panel", lang, sel, a.name, a)
 				}

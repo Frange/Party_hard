@@ -80,22 +80,21 @@ type bloodState struct {
 	elems [bloodElems]bloodElem
 	rng   *rand.Rand
 
-	drops    [bloodMaxDrops]bloodDrop
-	live     bool // the tick follows the party (false: off or not in a party)
-	level    int
-	lastT    float64
-	lastD    int // deaths already turned into drops
-	pending  int // deaths waiting to become a drop
-	spawnT   float64
-	born     int // deaths seen since the party began (a drop each, or lost)
-	spawned  int // drops launched
-	lost     int // deaths that found no place (more than bloodMaxPend waiting)
-	demo     int // -blooddemo: N deaths pretended (< 0: pretend the blood is locked)
-	buf      *image.RGBA
-	img      *ebiten.Image
-	step     int
-	noticeT  float64 // > 0: the unlock notice is on (seconds)
-	noticeOn bool
+	drops   [bloodMaxDrops]bloodDrop
+	live    bool // the tick follows the party (false: off or not in a party)
+	level   int
+	lastT   float64
+	lastD   int // deaths already turned into drops
+	pending int // deaths waiting to become a drop
+	spawnT  float64
+	born    int // deaths seen since the party began (a drop each, or lost)
+	spawned int // drops launched
+	lost    int // deaths that found no place (more than bloodMaxPend waiting)
+	demo    int // -blooddemo: N deaths pretended (< 0: pretend the blood is locked)
+	buf     *image.RGBA
+	img     *ebiten.Image
+	step    int
+	noticeT float64 // > 0: the unlock notice is on (seconds)
 }
 
 // ambientBloodPref: the SETTINGS switch (settings.json "ambient_blood"; an old file without it: YES).
@@ -120,6 +119,9 @@ func (g *Game) bloodUnlocked() bool {
 
 // bloodActive: the effect is drawn and ticked now.
 func (g *Game) bloodActive() bool {
+	if !bloodOn() { // SANGRE: NO (blood_switch.go) wins over everything, the DEBUG switch and -blooddemo too
+		return false
+	}
 	if g.mode != ModePlay || thumbMode || g.isHell() || g.fromEditor {
 		return false
 	}
@@ -510,11 +512,7 @@ func (g *Game) drawBloodNotice(dst *ebiten.Image) {
 }
 
 // ---- the SETTINGS row ------------------------------------------------------------------------------------------------
-
-const (
-	setBloodX, setBloodY = 22.0, 232.0 // under the language box (12 px of air)
-	setBloodW, setBloodH = 196.0, 84.0
-)
+// (drawn by the SANGRE box of the left column, settings_left.go, v1.9.207: second row, under the general blood switch)
 
 const (
 	bloodLockedText = "se desbloquea ganando TODOS CONTRA TI"
@@ -534,10 +532,6 @@ func init() {
 			langDataEN[es] = en
 		}
 	}
-}
-
-func setBloodOver(mx, my float64) bool {
-	return mx >= setBloodX && mx < setBloodX+setBloodW && my >= setBloodY && my < setBloodY+setBloodH
 }
 
 // bloodWrap: the lines of the (translated) text that fit in w px at scale 1.
@@ -580,88 +574,9 @@ func (g *Game) bloodWrap(s string, w float64) []string {
 	return lines
 }
 
-// settingsBloodLayout: the y (whole pixels) of the title, then of each line of the box. Unlocked: the title and the selector at
-// scale 2; locked: the title, a padlock and the lines of the hint. Everything together is centred vertically in the box.
-func (g *Game) settingsBloodLayout(unlocked bool) (ty float64, lines []string, ly, lineH float64) {
-	_, h1 := textMeasure(g, tr(bloodRowTitle))
-	h1 *= pxScale(1)
-	const gap = 5.0
-	if unlocked {
-		label := g.settingsBloodLabel()
-		_, h2 := textMeasure(g, tr(label))
-		h2 *= pxScale(2)
-		top := math.Round(setBloodY + (setBloodH-(h1+gap+h2))/2)
-		return top, []string{label}, math.Round(top + h1 + gap), h2
-	}
-	lines = g.bloodWrap(bloodLockedText, setBloodW-24)
-	_, hl := textMeasure(g, "Ag")
-	lineH = math.Round(hl*pxScale(1)) + 2
-	const lockH = 12.0
-	total := h1 + gap + lockH + gap + lineH*float64(len(lines)) - 2
-	top := math.Round(setBloodY + (setBloodH-total)/2)
-	return top, lines, math.Round(top + h1 + gap + lockH + gap), lineH
-}
-
-func (g *Game) settingsBloodLabel() string {
-	if ambientBloodPref {
-		return "◄ SÍ ►"
-	}
-	return "◄ NO ►"
-}
-
-// drawSettingsBlood: the row of the ambient blood under the language box (the left column of SETTINGS).
-func (g *Game) drawSettingsBlood(dst *ebiten.Image) {
-	un := g.bloodUnlocked()
-	sel := g.setSel == setRowBlood && un
-	edge, tc := rgba(0x6a4ab0, 200), rgb(0xffe060)
-	if !un {
-		edge, tc = rgba(0x6a4ab0, 110), rgb(0x8a86a0)
-	}
-	fillRect(dst, setBloodX, setBloodY, setBloodW, setBloodH, rgba(0x05070e, 225))
-	if sel {
-		edge = rgb(0xff6a8a)
-		fillRect(dst, setBloodX, setBloodY, setBloodW, setBloodH, rgba(0x6a4ab0, 70))
-	}
-	fillRect(dst, setBloodX, setBloodY, setBloodW, 1, edge)
-	fillRect(dst, setBloodX, setBloodY+setBloodH-1, setBloodW, 1, edge)
-	fillRect(dst, setBloodX, setBloodY, 1, setBloodH, edge)
-	fillRect(dst, setBloodX+setBloodW-1, setBloodY, 1, setBloodH, edge)
-	hc := rgb(0xffa030)
-	if sel {
-		hc = rgb(0xff6a8a)
-	}
-	if !un {
-		hc = rgb(0x9a7a50)
-	}
-	cx := setBloodX + setBloodW/2
-	ty, lines, ly, lh := g.settingsBloodLayout(un)
-	g.drawTextC(dst, bloodRowTitle, cx, ty, hc, 1)
-	if un {
-		if !ambientBloodPref {
-			tc = rgb(0xb8b0d0)
-		} else {
-			tc = rgb(0xff5a5a)
-		}
-		g.drawTextC(dst, lines[0], cx, ly, tc, 2)
-		return
-	}
-	// the padlock (pixel art, 9 x 12): body and shackle
-	_, h1 := textMeasure(g, tr(bloodRowTitle))
-	lx, lyy := math.Round(cx)-4, math.Round(ty+h1*pxScale(1)+5)
-	lc := rgb(0xb0a070)
-	fillRect(dst, lx+2, lyy, 5, 1, lc)
-	fillRect(dst, lx+1, lyy+1, 1, 4, lc)
-	fillRect(dst, lx+7, lyy+1, 1, 4, lc)
-	fillRect(dst, lx, lyy+5, 9, 7, lc)
-	fillRect(dst, lx+4, lyy+7, 1, 3, rgb(0x2a2030))
-	for i, l := range lines {
-		g.drawTextC(dst, l, cx, ly+float64(i)*lh, tc, 1)
-	}
-}
-
 // bloodToggle: the switch of SETTINGS (only when unlocked); saved at once.
 func (g *Game) bloodToggle() {
-	if !g.bloodUnlocked() {
+	if !g.bloodUnlocked() || !bloodOn() { // locked, or SANGRE: NO (the row is disabled, settings_left.go)
 		return
 	}
 	ambientBloodPref = !ambientBloodPref

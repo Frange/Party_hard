@@ -8,17 +8,34 @@ import (
 	"github.com/hajimehoshi/ebiten/v2"
 )
 
-// The big title of the party at its start (drawn by drawHUD while g.titleT > 0), centred at the top of the screen.
-// Rule of the margins: it keeps >= levelTitleGap px from the HUD panel on the left (and from its mirror place on the
-// right), in Spanish and in English. A name too long for the big size (scale 4) is drawn one size smaller.
+// THE PARTY CARD of the start (drawn by drawHUD while g.titleT > 0), top centre: since v1.9.207 a dark see-through BOX
+// with a border (the style of the Battle Royal card, royale_intro.go) that holds the big name of the party, the small
+// line with the kind of party and the style of its music and, in a medal party, the OBJECTIVE of the party in a full
+// sentence (the one of the party list: "Objetivo: Esconde 3 cuerpos"; the HUD chip keeps its short form after it).
+// Before the box the title fell over the neon sign of the house and the small line over the guests, with no paper.
+// Rule of the margins: the box keeps >= startCardEdge px from the HUD panel on the left, from the "?" button (and the
+// trophy counter) on the right and from the top edge, in Spanish and in English; the texts keep startCardPadX/Y px
+// inside it. A name too long for the big size (scale 4) is drawn one size smaller.
 
-const levelTitleGap = 12.0
+const (
+	levelTitleGap = 12.0 // (the news box of the bottom keeps this from the HUD panel: leveltitle_test.go)
+	startCardEdge = 16.0 // the box to the HUD panel, to the "?" button and to the top edge
+	startCardPadX = 14.0 // the texts inside the box, left and right
+	startCardPadY = 10.0 // ...and top and bottom
+	startCardRowH = 16.0 // the step of the small lines: the cell of the font, so two lines never share a row
+)
 
-// levelTitleRoom: the width the title (with its outline) may take, centred, between the HUD panel and its mirror.
-func levelTitleRoom() float64 { return screenW - 2*(hudX+hudW+levelTitleGap) }
+// startCardMaxW: the widest the box may be: centred on the screen and startCardEdge px clear of the HUD panel (left)
+// and of the "?" button (right, help.go).
+func startCardMaxW() float64 {
+	return 2 * math.Min(screenW/2-(hudX+hudW+startCardEdge), helpBtnX-startCardEdge-screenW/2)
+}
+
+// levelTitleRoom: the width a text of the card (the title with its outline, a small line) may take inside the box.
+func levelTitleRoom() float64 { return startCardMaxW() - 2*startCardPadX }
 
 // levelTitleSpan: the width the title takes at that scale, outline included (it reaches pxOff left, 2*pxOff right:
-// counted on both sides, so the centred text is clear of the panel whatever side is wider).
+// counted on both sides, so the centred text is clear of the border whatever side is wider).
 func (g *Game) levelTitleSpan(s string, scale float64) float64 {
 	return g.textW(s, scale) + 4*pxOff(pxScale(scale))
 }
@@ -33,14 +50,11 @@ func (g *Game) levelTitleScale(s string) float64 {
 	return 2
 }
 
-// levelCardGap: px between the bottom of the big title (outline included) and the small line under it.
-const levelCardGap = 6.0
-
 // levelCardLines: the small line of the party card (the kind of party and the style of its music), split in two at
 // " · " when it does not fit in levelTitleRoom in one line.
 func (g *Game) levelCardLines() []string {
 	line := g.partyCardLine()
-	if line == "" || g.isHell() { // hell: the line ("Música: Rock") fell on the top edge of the throne and grazed Satan
+	if line == "" || g.isHell() { // hell: only its name (the card stays short, clear of the throne)
 		return nil
 	}
 	if g.textW(line, 1) <= levelTitleRoom() {
@@ -52,51 +66,99 @@ func (g *Game) levelCardLines() []string {
 	return []string{line}
 }
 
-// drawLevelTitle: the title (orange with a dark outline, fading out) and, small UNDER it, the kind of party and the
-// style of its music (v1.4.0: it was above the title, 2 px from the top edge; now it keeps the margins: clear of the
-// edge, of the title and, like the title, of the HUD panel).
+// startCardGoal: the objective line of the card ("Objetivo: Esconde 3 cuerpos", the same sentence as the party list,
+// thumbs.go), only in a party that gives a medal; "" in every other one (RETO DE HOY, random, stealth, editor, bonus
+// parties, the island, hell). Cut with "..." if a translation ever outgrows the box.
+func (g *Game) startCardGoal() string {
+	if !g.partyMedalOn() {
+		return ""
+	}
+	return g.barCut(objGoalLine(g.lvl.Def.Icon), levelTitleRoom())
+}
+
+// startCard: where everything of the party card goes this frame.
+type startCard struct {
+	x, y, w, h float64 // the box
+	title      string
+	scale      float64 // of the title (whole)
+	titleY     float64 // the y bigText gets
+	lines      []string
+	lineY      float64 // the y of the first small line (drawTextC), then every startCardRowH
+	goal       string  // "" = none
+	goalY      float64
+}
+
+// startCardLayout: the box sized to its texts (never wider than startCardMaxW), centred, its top at levelTitleY.
+func (g *Game) startCardLayout() startCard {
+	c := startCard{title: g.lvl.Def.Title, lines: g.levelCardLines(), goal: g.startCardGoal(), y: levelTitleY}
+	c.scale = pxScale(g.levelTitleScale(c.title))
+	if g.isHell() && c.scale > 3 { // hell: one size smaller, so the box ends where the bare title used to (clear of Satan on his throne)
+		c.scale = 3
+	}
+	off := pxOff(c.scale)
+	inner := g.levelTitleSpan(c.title, c.scale)
+	for _, l := range c.lines {
+		inner = math.Max(inner, g.textW(l, 1)+1)
+	}
+	if c.goal != "" {
+		inner = math.Max(inner, g.textW(c.goal, 1)+1)
+	}
+	c.w = math.Min(startCardMaxW(), float64(int(math.Ceil(inner)+1)&^1)+2*startCardPadX) // even: centred on whole pixels
+	c.x = math.Round(screenW/2 - c.w/2)
+	// the title: its outline starts startCardPadY under the top of the box (the ink of the font is rows 3..13 of its cell)
+	c.titleY = c.y + startCardPadY + off - fontInkTop*c.scale
+	y := c.titleY + 16*c.scale // the small lines start under the cell of the title (its outline ends over it)
+	c.lineY = y
+	y += float64(len(c.lines)) * startCardRowH
+	if c.goal != "" {
+		c.goalY = y
+		y += startCardRowH
+	}
+	bottom := c.titleY + (fontInkTop+fontInkRows)*c.scale + 2*off // title only: the end of its outline and shadow
+	if len(c.lines) > 0 || c.goal != "" {
+		bottom = y - (16 - fontInkTop - fontInkRows) + 1 // the ink of the last small line and its shadow
+	}
+	c.h = math.Ceil(bottom + startCardPadY - c.y)
+	return c
+}
+
+// startCardRect: the box of the party card (what else is drawn at the top keeps clear of it while g.titleT > 0).
+func (g *Game) startCardRect() (x, y, w, h float64) {
+	c := g.startCardLayout()
+	return c.x, c.y, c.w, c.h
+}
+
+// drawLevelTitle: the party card, fading out with g.titleT: the box, the title (orange with a dark outline), the
+// small line(s) and the objective in gold.
 func (g *Game) drawLevelTitle(dst *ebiten.Image) {
 	a := math.Min(1, g.titleT)
-	c := color.RGBA{uint8(255 * a), uint8(150 * a), uint8(30 * a), uint8(255 * a)}
-	title := g.lvl.Def.Title
-	g.bigText(dst, title, screenW/2, levelTitleY, c, color.RGBA{uint8(90 * a), uint8(30 * a), 0, uint8(255 * a)}, g.levelTitleScale(title))
-	y := g.levelCardY()
-	back := levelCardBacked[title]
-	for _, line := range g.levelCardLines() {
-		if back { // light facades under the line: a dark see-through strip so it reads (QA v1.4.0)
-			w := math.Ceil(g.textW(line, 1))
-			fillRect(dst, math.Round(screenW/2-w/2)-4, y-1, w+8, g.levelCardLineH(), color.RGBA{0, 0, 0, uint8(150 * a)})
-		}
-		g.drawTextC(dst, line, screenW/2, y, color.RGBA{uint8(200 * a), uint8(190 * a), uint8(230 * a), uint8(255 * a)}, 1)
-		y += g.levelCardLineH()
+	c := g.startCardLayout()
+	g.recPanel(c.x, c.y, c.w, c.h)
+	fillRect(dst, c.x, c.y, c.w, c.h, rgba(0x08060f, uint8(215*a)))
+	edge := fa(rgb(0xe040a0), a)
+	fillRect(dst, c.x, c.y, c.w, 2, edge)
+	fillRect(dst, c.x, c.y+c.h-2, c.w, 2, edge)
+	fillRect(dst, c.x, c.y, 2, c.h, edge)
+	fillRect(dst, c.x+c.w-2, c.y, 2, c.h, edge)
+	g.bigText(dst, c.title, screenW/2, c.titleY, fa(color.RGBA{255, 150, 30, 255}, a), fa(color.RGBA{90, 30, 0, 255}, a), c.scale)
+	y := c.lineY
+	for _, line := range c.lines {
+		g.drawTextC(dst, line, screenW/2, y, fa(color.RGBA{200, 190, 230, 255}, a), 1)
+		y += startCardRowH
+	}
+	if c.goal != "" {
+		g.drawTextC(dst, c.goal, screenW/2, c.goalY, fa(rgb(0xf0c030), a), 1)
 	}
 }
 
-// levelCardBacked: the parties whose small card line sits over light cream facades (lilac on cream did not read): the
-// line gets a dark see-through strip behind it.
-var levelCardBacked = map[string]bool{alcalaTitle: true, guadalajaraTitle: true}
+// levelTitleY: the top of the party card (level with the HUD panel and the "?" button).
+const levelTitleY = startCardEdge
 
-// levelTitleY: the top of the big title.
-const levelTitleY = 12.0
-
-// levelCardLineH: the step between two small lines of the card.
-func (g *Game) levelCardLineH() float64 {
-	_, h := textMeasure(g, "Ág")
-	return math.Ceil(h) + 2
-}
-
-// levelCardY: the top of the small line(s) under the title: under the title's line box and its outline.
-func (g *Game) levelCardY() float64 {
-	title := g.lvl.Def.Title
-	sc := pxScale(g.levelTitleScale(title))
-	_, th := textMeasure(g, tr(title))
-	return levelTitleY + math.Ceil(th*sc) + 2*pxOff(sc) + levelCardGap
-}
-
-// levelTitleBottom: the lowest y the party card (title and small lines) reaches; the messages under it start lower
-// while it is up (draw.go).
+// levelTitleBottom: the lowest y the party card (its box) reaches; what is drawn under it at the top centre starts
+// lower while it is up (the festival banner, the counter of the Battle Royal).
 func (g *Game) levelTitleBottom() float64 {
-	return g.levelCardY() + float64(len(g.levelCardLines()))*g.levelCardLineH()
+	_, y, _, h := g.startCardRect()
+	return y + h
 }
 
 // msgBox: the box of the news line of the party, as the message bar paints it.

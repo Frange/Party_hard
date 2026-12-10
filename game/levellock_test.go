@@ -7,7 +7,8 @@ import (
 )
 
 // TestPartyListHidesLockedParties: in the party list a party not reached yet paints neither its number, nor its
-// name, nor its subtitle (only "???"), in ES and EN, with 1 and 2 players; the parties reached show all of it.
+// name, nor its subtitle (only "???", and from the fourth locked one on nothing at all: one line "+N más" stands for them), in ES and
+// EN, with 1 and 2 players; the parties reached show all of it.
 func TestPartyListHidesLockedParties(t *testing.T) {
 	snapshotLang(t)
 	g := auditGame(t)
@@ -63,8 +64,15 @@ func TestPartyListHidesLockedParties(t *testing.T) {
 							}
 						}
 					}
-					if hidden != shown-open {
-						t.Errorf("%s %s: %d rows painted as %q, want %d", sh.name, lang, hidden, lockedPartyLabel, shown-open)
+					wantHidden := shown - open // v1.9.207: past the third padlock the rest is one line "+N más" (levellist_fold.go)
+					if wantHidden-levelFoldKeep >= levelFoldMin {
+						wantHidden = levelFoldKeep
+						if more := tr(levelFoldLabel(shown - open - levelFoldKeep)); !strings.Contains(joined, "\n"+more+"\n") {
+							t.Errorf("%s %s: the line %q is missing", sh.name, lang, more)
+						}
+					}
+					if hidden != wantHidden {
+						t.Errorf("%s %s: %d rows painted as %q, want %d", sh.name, lang, hidden, lockedPartyLabel, wantHidden)
 					}
 					uiLang = prevUI
 				}

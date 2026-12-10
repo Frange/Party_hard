@@ -9,7 +9,7 @@ import (
 
 // the free-game notice (v1.9.1): registered in EN and with no phrase asking for money.
 func TestLegalNoticeTexts(t *testing.T) {
-	for _, s := range []string{creditsFree, kofiNote} {
+	for _, s := range []string{creditsFree} {
 		if langDataEN[s] == "" {
 			t.Errorf("%q is not registered in EN", s)
 		}
@@ -21,8 +21,7 @@ func TestLegalNoticeTexts(t *testing.T) {
 	}
 }
 
-// the notice fits: the credits of the menu end above the thanks line, and the Ko-fi note sits inside the dialog,
-// 16 px from its sides and clear of the buttons.
+// the notice fits: the credits of the menu end above the thanks line.
 func TestLegalNoticeLayout(t *testing.T) {
 	snapshotLang(t)
 	for _, lang := range []string{"es", "en"} {
@@ -31,27 +30,6 @@ func TestLegalNoticeLayout(t *testing.T) {
 		gameLang, editorLang, uiLang = lang, lang, lang
 		if n := g.wrapCount(creditsLegal, 580) + g.wrapCount(creditsFree, 580); 362+14*n+8+4 > 458 {
 			t.Errorf("%s: credits notice too long (%d lines)", lang, n)
-		}
-		g.mode = ModeMenu
-		g.kofiAskOpen()
-		img := ebiten.NewImage(screenW, screenH)
-		textRec = &textRecorder{}
-		g.drawKofiAsk(img)
-		x, y, w, _ := kofiDlgRect()
-		_, by, _, _ := kofiBtnRect(0)
-		found := false
-		for _, r := range textRec.texts {
-			if r.s == tr(kofiNote) {
-				found = true
-				if r.x < x+16 || r.x+r.w > x+w-16 || r.y+r.h > by-6 || r.y < y {
-					t.Errorf("%s: kofi note %+v out of the dialog", lang, r)
-				}
-			}
-		}
-		textRec = nil
-		g.kofi.ask = false
-		if !found {
-			t.Errorf("%s: kofi note not drawn", lang)
 		}
 	}
 }

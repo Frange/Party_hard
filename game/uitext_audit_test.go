@@ -312,7 +312,7 @@ func auditReset(g *Game) {
 		g.kp.xSlot[i].s = nil
 	}
 	g.challenge = false
-	g.kofi = kofiState{} // the Ko-fi question (kofi.go)
+	g.skip = skipOffer{} // Murrey's offer to pass the party (murrey_skip.go)
 	murfxBud = murfxBudSt{}
 	budCursor = ebiten.CursorPosition
 	g.shopBuyOpen, g.shopBuyFocus = false, false
@@ -325,7 +325,8 @@ func auditReset(g *Game) {
 	}
 	g.end, g.intro, g.title = nil, nil, nil
 	g.showCredits, g.trophyOv, g.debugMenu, g.helpOv = false, false, false, false
-	goalDet = goalDetailState{} // the OBJETIVOS detail window (goal_detail.go)
+	g.konamiOn, g.konami = false, 0 // the end of hell (hell_end.go) and the code turn DEBUG on: a later audit must not see its panel
+	goalDet = goalDetailState{}     // the OBJETIVOS detail window (goal_detail.go)
 	g.pause = pauseState{}
 	g.allFx = allTrophiesFx{} // the "every trophy" celebration (alltrophiesfx.go)
 	g.msgs = nil
@@ -437,6 +438,35 @@ func auditShots() []auditShot {
 			g.mode = ModeLevelSelect
 			g.menuSel = sel
 		})
+	}
+	for _, open := range []int{1, 14} { // v1.9.207: the locked rows folded into "+N más" (levellist_fold.go): a new game and half the campaign
+		for _, sel := range []int{0, open - 1, open + levelFoldKeep - 1, 99} { // first row, newest open, last padlock in view, ALEATORIO
+			open, sel := open, sel
+			add(fmt.Sprintf("level select folded open=%d sel=%d", open, sel), true, func(g *Game) {
+				auditReset(g)
+				g.progress.Unlocked = open
+				g.mode = ModeLevelSelect
+				g.menuSel = minI(sel, campaignShown())
+			})
+		}
+	}
+	for _, sel := range []int{4, 20, 22, 24} { // the four bonus parties: the word "PESADILLA" on their card (nightmare.go)
+		sel := sel
+		add(fmt.Sprintf("level select bonus card sel=%d", sel), true, func(g *Game) {
+			auditReset(g)
+			g.mode = ModeLevelSelect
+			g.menuSel = sel
+		})
+	}
+	for line := range skipLines { // Murrey's offer to pass the party, full screen (murrey_skip.go)
+		for _, two := range []bool{false, true} {
+			line, two := line, two
+			add(fmt.Sprintf("Murrey offers to pass the party line=%d two=%v", line, two), false, func(g *Game) {
+				auditPlay(g, two)
+				g.mode = ModeLose
+				g.skip = skipOffer{active: true, sel: 1, idx: g.levelIdx, n: 990, line: line}
+			})
+		}
 	}
 	for _, sel := range []int{28} { // the RETO DE HOY button selected (26 parties shown + ALEATORIO + Isla: index = rows)
 		sel := sel
@@ -692,13 +722,16 @@ func auditShots() []auditShot {
 			helpCursorFn = func() (int, int) { return int(helpBtnX) + 3, int(helpBtnY) + 3 } // auditReset puts it back
 		})
 	}
-	for _, two := range []bool{false, true} { // the PAUSE window of Esc (pause.go), first and longest row selected
+	for _, two := range []bool{false, true} { // the PAUSE window of Esc (pause.go), first and longest row selected, with and without DEBUG (the taller panel)
 		for _, sel := range []int{pauseRowContinue, pauseRowQuit} {
-			two, sel := two, sel
-			add(fmt.Sprintf("pause window players=%d sel=%d", map[bool]int{false: 1, true: 2}[two], sel), true, func(g *Game) {
-				auditPlay(g, two)
-				g.pause = pauseState{open: true, sel: sel}
-			})
+			for _, dbg := range []bool{false, true} {
+				two, sel, dbg := two, sel, dbg
+				add(fmt.Sprintf("pause window players=%d sel=%d debug=%v", map[bool]int{false: 1, true: 2}[two], sel, dbg), true, func(g *Game) {
+					auditPlay(g, two)
+					g.konamiOn = dbg // (auditReset turns it off again)
+					g.pause = pauseState{open: true, sel: sel}
+				})
+			}
 		}
 	}
 	add("trophies window in game + toast", false, func(g *Game) {
@@ -745,13 +778,13 @@ func auditShots() []auditShot {
 		g.titleT = 4.5
 		g.say("Bienvenido a la fiesta. Que no quede nadie vivo.")
 	})
-	for _, two := range []bool{false, true} { // the level hint plate (levelhint.go) and the minimap (minimap.go) over a party
+	for _, two := range []bool{false, true} { // the level hint plate (levelhint.go) over a party with the small HUD (hudsize.go)
 		two := two
 		n := map[bool]int{false: 1, true: 2}[two]
-		add(fmt.Sprintf("level hint + minimap players=%d", n), false, func(g *Game) {
+		add(fmt.Sprintf("level hint + small HUD players=%d", n), false, func(g *Game) {
 			auditPlay(g, two)
 			g.stealth = false
-			levelHintOn, minimapOn = true, true
+			levelHintOn, hudSmall = true, true
 			g.lh.reset(g)
 			g.sb.t = sbDur + 1
 			g.lh.t = 1
@@ -819,7 +852,7 @@ func auditShots() []auditShot {
 
 func TestUITextAudit(t *testing.T) {
 	g := auditGame(t)
-	defer func(a, b bool) { levelHintOn, minimapOn = a, b }(levelHintOn, minimapOn)
+	defer func(a, b bool) { levelHintOn, hudSmall = a, b }(levelHintOn, hudSmall)
 	defer func(a, b, c string) { gameLang, editorLang, uiLang = a, b, c }(gameLang, editorLang, uiLang) // Draw copies gameLang into uiLang
 	langs := []string{"es", "en"}
 	if testing.Short() {

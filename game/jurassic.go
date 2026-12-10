@@ -81,15 +81,6 @@ var jpClearings = []struct {
 	{Rect{610, 376, 80, 90}, "grass"}, {Rect{562, 112, 24, 36}, "grass"},
 }
 
-func inRects(x, y float64, rs ...Rect) bool {
-	for _, r := range rs {
-		if r.Has(x, y) {
-			return true
-		}
-	}
-	return false
-}
-
 func jpOnRoad(x, y float64) bool {
 	return jpRoadV.Has(x, y) || jpRoadH.Has(x, y) || jpRoadE.Has(x, y)
 }

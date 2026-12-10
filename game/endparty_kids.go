@@ -105,6 +105,10 @@ func (g *Game) partyKids(t float64) []pMember {
 
 // partyCaptionTop: the caption of the party at the top of the screen (the bottom belongs to the kids).
 func (g *Game) partyCaptionTop(dst *ebiten.Image, line string) {
+	if line == "" { // the balloons have the screen (animtext.go): no empty bar
+		return
+	}
+	animNote("caption", line)
 	w := g.textW(tr(line), 1.5) + 40
 	fillRect(dst, 480-w/2, 14, w, 34, rgba(0x000000, 170))
 	g.drawTextC(dst, line, 480, 22, rgb(0xf4f0ff), 1.5)

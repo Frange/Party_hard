@@ -59,6 +59,9 @@ type bonusState struct {
 	oddKind int
 	base    CharSpec
 	hinted  bool
+	face    map[*Guest]Dir // the direction every guest takes when he stands still (wally_crowd.go)
+	fat     [2]float64     // the fatigue of each player, 0..1 (wally_tired.go)
+	tired   [2]float64     // seconds left of the exhaustion of each player
 	// ALL AGAINST YOU
 	crowd  *chaseCrowd
 	waveOn [huntWaves]bool
@@ -142,6 +145,7 @@ func (g *Game) bonusSetup() {
 }
 
 func (g *Game) wallySetup() {
+	g.wallyDemoInit() // -wallydemo (captures)
 	s := &bonusState{kind: wallyIcon}
 	r := rand.New(rand.NewSource(rand.Int63()))
 	if wallySeedOverride != 0 {
@@ -156,6 +160,7 @@ func (g *Game) wallySetup() {
 		s.oddKind = (wallyKindOverride - 1) % wallyKinds
 	}
 	odd := wallyOddSpec(base, s.oddKind, r)
+	g.wallyCrowdSetup(s, r) // +30 guests, spread out, with their faces (wally_crowd.go)
 	same := newCharSet(&base)
 	var cands []*Guest
 	for _, gu := range g.guests {
@@ -263,6 +268,8 @@ func (g *Game) bonusTick(dt float64) {
 	s.t += dt
 	switch s.kind {
 	case wallyIcon:
+		g.wallyFatigueTick(dt)
+		g.wallyDemoTick()
 		if !s.hinted && s.t >= wallyHintSecs && s.odd != nil && !s.odd.out() {
 			s.hinted = true
 			g.say(wallyHint(s.oddKind))
@@ -316,13 +323,19 @@ func (g *Game) bonusBlock(gu *Guest, byPlayer bool) bool {
 	return true
 }
 
+// wallyWon: WALLY is over, the odd one is dead.
+func (g *Game) wallyWon() bool {
+	s := g.bonus
+	return s != nil && s.kind == wallyIcon && s.odd != nil && s.odd.out()
+}
+
 // bonusCheckDone: WALLY is won when the odd one is dead. True = this party takes the check (the normal one is skipped).
 func (g *Game) bonusCheckDone() bool {
 	s := g.bonus
 	if s == nil || s.kind != wallyIcon {
 		return false
 	}
-	if g.mode == ModePlay && s.odd != nil && s.odd.out() && !g.slowBegin() {
+	if g.mode == ModePlay && g.wallyWon() && !g.slowBegin() {
 		g.completeLevel()
 	}
 	return true

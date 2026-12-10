@@ -102,12 +102,16 @@ func TestGuestTotalNeverExceedsCap(t *testing.T) {
 				if g.lvl.Def.Title == royaleTitle { // 300 people on purpose: the user's explicit exception (royale_play.go)
 					continue
 				}
+				ceil := ceiling
+				if g.lvl.Def.Icon == wallyIcon { // WALLY: the user's explicit exception (+30 guests), checked against its own ceiling (wally_crowd.go)
+					ceil = wallyCrowdMax(two)
+				}
 				if g.goalMax() > ceiling {
 					t.Errorf("L%02d %s two=%v: goalMax %d above the ceiling %d", i+1, g.lvl.Def.Title, two, g.goalMax(), ceiling)
 				}
 				r := capTotalPlay(g, secs, forced)
-				if r.total > ceiling {
-					t.Errorf("L%02d %s two=%v forced=%v: g.total reached %d (ceiling %d)", i+1, g.lvl.Def.Title, two, forced, r.total, ceiling)
+				if r.total > ceil {
+					t.Errorf("L%02d %s two=%v forced=%v: g.total reached %d (ceiling %d)", i+1, g.lvl.Def.Title, two, forced, r.total, ceil)
 				}
 				if r.total > worst.total {
 					worstName = g.lvl.Def.Title

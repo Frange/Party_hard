@@ -30,13 +30,13 @@ var supHome = Vec{480, 270} // the DJ plays in the middle of his console
 var bossSpace = &bossDef{
 	id: bossSpaceID, row: 29, live: true, name: "DJ SUPERNOVA", hp: 15, hp2: bossTwoPlayerHP, cuts: []int{11, 7, 4},
 	phases: []bossPhaseDef{
-		{name: "FASE 1: ÓRBITA", attacks: []bossAtk{baMeteors, baClones, baTeleBehind, baMeteors}, idle: 1.2,
+		{name: "FASE 1: ÓRBITA", attacks: []bossAtk{baMeteors, baClones, baTeleBehind, baPulsar}, idle: 1.2,
 			discs: 3, dancers: 2, sweeps: 1, gaps: 2, lanes: 7, waves: 1, spk: 2, beams: 2},
-		{name: "FASE 2: GRAVEDAD CERO", attacks: []bossAtk{baMeteors, baGravity, baClones, baTeleBehind, baGravity}, idle: 1.0,
+		{name: "FASE 2: GRAVEDAD CERO", attacks: []bossAtk{baMeteors, baGravity, baClones, baTeleBehind, baGravity, baPulsar, baAsteroidRing}, idle: 1.0,
 			discs: 4, dancers: 3, sweeps: 1, gaps: 2, lanes: 7, waves: 1, spk: 2, beams: 2},
-		{name: "FASE 3: AGUJERO NEGRO", attacks: []bossAtk{baBlackHole, baMeteors, baGravity, baClones, baTeleBehind, baBlackHole}, idle: 0.85,
+		{name: "FASE 3: AGUJERO NEGRO", attacks: []bossAtk{baBlackHole, baMeteors, baGravity, baClones, baTeleBehind, baBlackHole, baPulsar, baAsteroidRing}, idle: 0.85,
 			discs: 4, dancers: 3, sweeps: 2, gaps: 3, lanes: 9, waves: 2, spk: 3, beams: 2},
-		{name: "FASE 4: SUPERNOVA", attacks: []bossAtk{baBlackHole, baMeteors, baGravity, baClones, baTeleBehind, baMeteors, baBlackHole}, idle: 0.7,
+		{name: "FASE 4: SUPERNOVA", attacks: []bossAtk{baBlackHole, baMeteors, baGravity, baClones, baTeleBehind, baMeteors, baBlackHole, baPulsar, baAsteroidRing}, idle: 0.7,
 			discs: 5, dancers: 3, sweeps: 2, gaps: 3, lanes: 9, waves: 2, spk: 3, beams: 2},
 	},
 	songs:    []string{bossSpaceStyle(0), bossSpaceStyle(1), bossSpaceStyle(2), bossSpaceStyle(3)},

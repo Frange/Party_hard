@@ -214,12 +214,12 @@ func TestBossTenBlowsThreePhasesAndTheStunWindow(t *testing.T) {
 			used[a] = true
 		}
 	}
-	if len(used) < 7 || len(used) > 9 { // the five of the first prototype and the three new ones (the scream is a reaction)
-		t.Errorf("the boss has %d attacks, want 7 to 9", len(used))
+	if len(used) < 9 || len(used) > 11 { // the five of the first prototype, the three of later and the two of v1.9.210
+		t.Errorf("the boss has %d attacks, want 9 to 11", len(used))
 	}
 }
 
-// ---- dying: only the FIGHT starts again, all his life, the afro grows, 6 sizes ---------------------------------------------
+// ---- dying: only the FIGHT starts again, all his life back ---------------------------------------------
 
 // bossKill: the boss kills player pl (two blows).
 func bossKill(g *Game, pl *Player) {
@@ -230,11 +230,8 @@ func bossKill(g *Game, pl *Player) {
 	g.bossHurt(pl, b.pos, baDiscs)
 }
 
-func TestBossDeathRestartsOnlyTheFightAndGrowsTheAfro(t *testing.T) {
+func TestBossDeathRestartsOnlyTheFight(t *testing.T) {
 	g := bossGame(t, false, 0)
-	if g.bossAfro(g.p) != 0 {
-		t.Fatal("the afro starts at 0")
-	}
 	bossFightNow(g, 0)
 	lvl, nProps := g.lvl, len(g.lvl.Props)
 	nGuests, nGuards := len(g.guests), len(g.guards)
@@ -257,10 +254,10 @@ func TestBossDeathRestartsOnlyTheFightAndGrowsTheAfro(t *testing.T) {
 		if g.mode != ModeLose || !g.p.dead {
 			t.Fatalf("try %d: the party must be lost (mode %d)", try, g.mode)
 		}
-		if g.bossRun.deaths[0] != try || g.bossRun.defeats != try {
-			t.Fatalf("try %d: deaths %v defeats %d", try, g.bossRun.deaths, g.bossRun.defeats)
+		if g.bossRun.defeats != try {
+			t.Fatalf("try %d: defeats %d", try, g.bossRun.defeats)
 		}
-		// the retry: ONLY the fight: the same level, nobody new, ALL his life, the afro one size bigger
+		// the retry: ONLY the fight: the same level, nobody new, ALL his life
 		if !g.bossFightRetry() {
 			t.Fatalf("try %d: the fight must be able to restart without loading the party", try)
 		}
@@ -277,31 +274,11 @@ func TestBossDeathRestartsOnlyTheFightAndGrowsTheAfro(t *testing.T) {
 		if st := g.bossStartFor(0); dist(g.p.pos, st) > 1 {
 			t.Fatalf("try %d: the player is at %v, want the start %v", try, g.p.pos, st)
 		}
-		want := try
-		if want > bossAfroMax {
-			want = bossAfroMax
-		}
-		if g.bossAfro(g.p) != want {
-			t.Fatalf("try %d: afro %d, want %d", try, g.bossAfro(g.p), want)
-		}
-	}
-	if bossAfroMax != 6 || len(bossAfroDims) != 7 {
-		t.Fatalf("6 sizes of afro, got %d", bossAfroMax)
-	}
-	for n := 1; n <= bossAfroMax; n++ { // every size draws something and each is bigger than the one before
-		im := bossAfroImage(n, bossAfroColor(g.p), false)
-		front := bossAfroImage(n, bossAfroColor(g.p), true)
-		if im == nil || front == nil || im.Bounds().Dx() <= 2 {
-			t.Fatalf("afro %d has no picture", n)
-		}
-		if n > 1 && im.Bounds().Dx() <= bossAfroImage(n-1, bossAfroColor(g.p), false).Bounds().Dx() {
-			t.Errorf("afro %d is not bigger than %d", n, n-1)
-		}
 	}
 	// it goes back to normal on leaving
 	g.loadLevel(0)
-	if g.bossRun.on || g.bossAfro(g.p) != 0 || g.boss != nil || g.bossArena {
-		t.Fatalf("leaving the party must clear the mode and the afro: %+v", g.bossRun)
+	if g.bossRun.on || g.bossRun.defeats != 0 || g.boss != nil || g.bossArena {
+		t.Fatalf("leaving the party must clear the mode and the defeats: %+v", g.bossRun)
 	}
 }
 
@@ -321,14 +298,14 @@ func bossLiveGuests(g *Game) int {
 	return n
 }
 
-// the afro grows ONLY with the deaths the boss causes: not a death before he jumps, nor any other cause
-func TestBossAfroOnlyFromBossDeaths(t *testing.T) {
+// a defeat counts (for Murrey and the gentler boss) only once he has jumped: a death before that loads the party again
+func TestBossDefeatsOnlyCountOnceHeJumped(t *testing.T) {
 	g := bossGame(t, false, 0)
-	// before he jumps: a death does not grow the afro, does not count as a defeat, and the party loads again
+	// before he jumps: a death does not count as a defeat, and the party loads again
 	g.p.dead = false
 	g.die("test")
-	if g.mode != ModeLose || g.bossRun.deaths[0] != 0 || g.bossRun.defeats != 0 || g.bossAfro(g.p) != 0 {
-		t.Fatalf("a death before the boss: deaths %v defeats %d", g.bossRun.deaths, g.bossRun.defeats)
+	if g.mode != ModeLose || g.bossRun.defeats != 0 {
+		t.Fatalf("a death before the boss: defeats %d", g.bossRun.defeats)
 	}
 	if g.bossFightRetry() {
 		t.Fatal("before the jump the retry loads the party (there is no fight to restart)")
@@ -339,24 +316,24 @@ func TestBossAfroOnlyFromBossDeaths(t *testing.T) {
 	if g.boss == nil || g.boss.phase != bpSeated || g.bossArena {
 		t.Fatalf("the party loads again, seated: %+v", g.boss)
 	}
-	// in the fight but not by his hand (a test death): the defeat counts for Murrey, the afro does not grow
+	// in the fight but not by his hand (a test death): the defeat counts for Murrey
 	bossFightNow(g, 0)
 	g.p.dead = false
 	g.die("test")
-	if g.bossRun.deaths[0] != 0 || g.bossRun.defeats != 1 || g.bossAfro(g.p) != 0 {
-		t.Fatalf("a death that is not his: deaths %v defeats %d", g.bossRun.deaths, g.bossRun.defeats)
+	if g.bossRun.defeats != 1 {
+		t.Fatalf("a death that is not his: defeats %d", g.bossRun.defeats)
 	}
-	// by his hand: it grows
+	// by his hand: one more
 	g.bossRestartFight()
 	bossFightNow(g, 0)
 	bossKill(g, g.p)
 	g.bossRestartFight()
-	if g.bossRun.deaths[0] != 1 || g.bossAfro(g.p) != 1 {
-		t.Fatalf("killed by the boss: deaths %v afro %d", g.bossRun.deaths, g.bossAfro(g.p))
+	if g.bossRun.defeats != 2 {
+		t.Fatalf("killed by the boss: defeats %d", g.bossRun.defeats)
 	}
 }
 
-// two players: the fight restarts only when both fall; every player has his own afro
+// two players: the fight restarts only when both fall
 func TestBossTwoPlayersRestartWhenBothFall(t *testing.T) {
 	g := bossGame(t, true, 0)
 	bossFightNow(g, 0)
@@ -367,15 +344,15 @@ func TestBossTwoPlayersRestartWhenBothFall(t *testing.T) {
 		t.Fatalf("p2 fell, p1 goes on: mode %d", g.mode)
 	}
 	bossKill(g, p1)
-	if g.mode != ModeLose || g.bossRun.deaths != [2]int{1, 1} || g.bossRun.defeats != 1 {
-		t.Fatalf("both fell: mode %d deaths %v defeats %d", g.mode, g.bossRun.deaths, g.bossRun.defeats)
+	if g.mode != ModeLose || g.bossRun.defeats != 1 {
+		t.Fatalf("both fell: mode %d defeats %d", g.mode, g.bossRun.defeats)
 	}
 	g.bossRestartFight()
 	if g.mode != ModePlay || p1.dead || p2.dead || g.boss == b || g.boss.hp != g.boss.maxHP {
 		t.Fatalf("restart: mode %d p1 %v p2 %v", g.mode, p1.dead, p2.dead)
 	}
-	if g.bossAfro(p1) != 1 || g.bossAfro(p2) != 1 || dist(p1.pos, p2.pos) < 10 {
-		t.Errorf("afros %d %d, players at %v %v", g.bossAfro(p1), g.bossAfro(p2), p1.pos, p2.pos)
+	if dist(p1.pos, p2.pos) < 10 {
+		t.Errorf("players at %v %v", p1.pos, p2.pos)
 	}
 	for _, p := range []*Player{p1, p2} {
 		if !g.lvl.Free(p.pos) || g.lvl.SolidP(p.pos.X, p.pos.Y) {
@@ -384,17 +361,14 @@ func TestBossTwoPlayersRestartWhenBothFall(t *testing.T) {
 	}
 }
 
-// the blow of the boss: the first makes the afro bigger (immunity, a knock), the second kills
-func TestBossFirstBlowGrowsTheAfroSecondKills(t *testing.T) {
+// the blow of the boss: the first gives immunity and a knock, the second kills
+func TestBossFirstBlowKnocksSecondKills(t *testing.T) {
 	g := bossGame(t, false, 2)
 	b := g.boss
 	bossFightNow(g, 0)
-	if g.bossAfro(g.p) != 2 {
-		t.Fatalf("two deaths = afro 2, got %d", g.bossAfro(g.p))
-	}
 	g.bossHurt(g.p, b.pos, baDiscs)
-	if g.p.dead || g.mode != ModePlay || g.bossAfro(g.p) != 3 || b.immT[0] <= 0 || g.p.knockT <= 0 {
-		t.Fatalf("the first blow: dead %v afro %d imm %.1f knock %.1f", g.p.dead, g.bossAfro(g.p), b.immT[0], g.p.knockT)
+	if g.p.dead || g.mode != ModePlay || b.hits[0] != 1 || b.immT[0] <= 0 || g.p.knockT <= 0 {
+		t.Fatalf("the first blow: dead %v hits %d imm %.1f knock %.1f", g.p.dead, b.hits[0], b.immT[0], g.p.knockT)
 	}
 	g.bossHurt(g.p, b.pos, baDiscs) // inside the 2 s of immunity: nothing
 	if g.p.dead || b.hits[0] != 1 {
@@ -405,8 +379,8 @@ func TestBossFirstBlowGrowsTheAfroSecondKills(t *testing.T) {
 	if !g.p.dead || g.mode != ModeLose {
 		t.Fatalf("the second blow must kill: dead %v mode %d", g.p.dead, g.mode)
 	}
-	if g.bossRun.lastAtk != int(baWoofer) || g.bossRun.deaths[0] != 3 {
-		t.Errorf("last attack %d deaths %v", g.bossRun.lastAtk, g.bossRun.deaths)
+	if g.bossRun.lastAtk != int(baWoofer) || g.bossRun.defeats != 3 {
+		t.Errorf("last attack %d defeats %d", g.bossRun.lastAtk, g.bossRun.defeats)
 	}
 }
 
@@ -528,8 +502,8 @@ func TestBossWinCompletesTheParty(t *testing.T) {
 	if !g.djDead || !b.dj.dead {
 		t.Error("the DJ must be out once beaten")
 	}
-	if g.bossRun.on || g.bossAfro(g.p) != 0 {
-		t.Errorf("the afro must go back to normal on winning: %+v", g.bossRun)
+	if g.bossRun.on || g.bossRun.defeats != 0 {
+		t.Errorf("the run must go back to normal on winning: %+v", g.bossRun)
 	}
 	if g.endTime <= 0 {
 		t.Error("completeLevel did not run (no end time)")
@@ -789,18 +763,15 @@ func TestBossTwoPlayers(t *testing.T) {
 	if b.hp != b.maxHP-2 {
 		t.Fatalf("both players hit the same life bar: hp %d, want %d", b.hp, b.maxHP-2)
 	}
-	// every player has his own blows and his own afro
+	// every player has his own blows
 	g.bossHurt(p2, b.pos, baDiscs)
-	if g.bossAfro(p2) != 1 || g.bossAfro(p1) != 0 {
-		t.Fatalf("afro p1 %d p2 %d", g.bossAfro(p1), g.bossAfro(p2))
+	if b.hits[1] != 1 || b.hits[0] != 0 {
+		t.Fatalf("hits p1 %d p2 %d", b.hits[0], b.hits[1])
 	}
 	b.immT = [2]float64{}
 	g.bossHurt(p2, b.pos, baDiscs) // the second blow: p2 falls, p1 goes on
 	if !p2.dead || p1.dead || g.mode != ModePlay || b.phase != bpFight {
 		t.Fatalf("p2 falls and p1 goes on: p1 dead %v p2 dead %v mode %d", p1.dead, p2.dead, g.mode)
-	}
-	if g.bossRun.deaths != [2]int{0, 1} {
-		t.Fatalf("the deaths of the team count for the afro by player: %v", g.bossRun.deaths)
 	}
 	b.st, b.stT, b.stDur = bsStun, 0, 9
 	b.prot, b.shieldT, b.streak = 0, 0, 0
@@ -821,8 +792,8 @@ func TestBossTwoPlayers(t *testing.T) {
 	b.hits = [2]int{1, 1}
 	g.bossHurt(p1, b.pos, baDiscs)
 	g.bossHurt(p2, b.pos, baDiscs)
-	if g.mode != ModeLose || g.bossRun.defeats != 1 || g.bossRun.deaths != [2]int{1, 1} {
-		t.Fatalf("both fell: mode %d defeats %d deaths %v", g.mode, g.bossRun.defeats, g.bossRun.deaths)
+	if g.mode != ModeLose || g.bossRun.defeats != 1 {
+		t.Fatalf("both fell: mode %d defeats %d", g.mode, g.bossRun.defeats)
 	}
 }
 
@@ -907,7 +878,7 @@ func TestBossOffBarcelonaIsUntouched(t *testing.T) {
 	// loading any other party clears a mode that was left on
 	g.bossBegin(bossBcnID, 3)
 	g.loadLevel(0)
-	if g.bossRun.on || g.bossRun.deaths != [2]int{} {
+	if g.bossRun.on || g.bossRun.defeats != 0 {
 		t.Errorf("another party must clear the boss mode: %+v", g.bossRun)
 	}
 }
@@ -985,7 +956,7 @@ func TestBossTextsInBothLanguages(t *testing.T) {
 	snapshotLang(t)
 	g := bossGame(t, false, 0)
 	b := g.boss
-	strs := []string{"¡TU AFRO CRECE!", "Otro golpe y te quedas fuera", "Golpéale cuando se quede mareado", bossRowPrefix + bossBarcelona.name,
+	strs := []string{"¡TE HA DADO!", "Otro golpe y te quedas fuera", "Golpéale cuando se quede mareado", bossRowPrefix + bossBarcelona.name,
 		"El DJ está protegido: elimina primero a todos los invitados", "El DJ te ha mandado a la cola del guardarropa",
 		b.def.name + " SALTA DE LA CABINA", b.def.name + " HA CAÍDO", g.lvl.Def.Intro}
 	for _, ph := range b.def.phases {
@@ -1025,7 +996,7 @@ func TestBossDebugRowAndFlag(t *testing.T) {
 		t.Errorf("the row is on page %d, want JEFES", row.page)
 	}
 	row.act()
-	if !g.bossRun.on || g.boss == nil || g.levelIdx != bossBarcelona.levelIdx() || g.bossRun.deaths != [2]int{} {
+	if !g.bossRun.on || g.boss == nil || g.levelIdx != bossBarcelona.levelIdx() || g.bossRun.defeats != 0 {
 		t.Fatalf("the DEBUG row did not start the boss: %+v", g.bossRun)
 	}
 	if !g.bossArena || g.boss.phase != bpJump || bossLiveGuests(g) != 0 {
@@ -1035,8 +1006,8 @@ func TestBossDebugRowAndFlag(t *testing.T) {
 		t.Error("the DEBUG row must freeze the progress (debugBegin)")
 	}
 	g.bossFlag(bossBcnID, 4)
-	if g.bossRun.deaths != [2]int{4, 4} || g.bossAfro(g.p) != 4 || g.bossRun.defeats != 4 || !progressFrozen {
-		t.Fatalf("-bossdeaths 4: %+v afro %d frozen %v", g.bossRun, g.bossAfro(g.p), progressFrozen)
+	if g.bossRun.defeats != 4 || !progressFrozen {
+		t.Fatalf("-bossdeaths 4: %+v frozen %v", g.bossRun, progressFrozen)
 	}
 	if g.bossStart("nobody", 0) || g.bossBegin("nobody", 0) {
 		t.Error("an unknown boss must not start")
@@ -1122,6 +1093,7 @@ func TestBossDebugPageListsTheTable(t *testing.T) {
 		if d.twin {
 			want = append(want, bossRowPrefix+d.name+bossRowPhase2)
 		}
+		want = append(want, bossRowPrefix+d.name+bossRowNew)
 	}
 	want = append(want, bossRowSatan, bossRowSatanV2)
 	if len(labels) != len(want) {

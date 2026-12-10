@@ -528,11 +528,50 @@ func (g *Game) preBlit(dst *ebiten.Image, e *endState, shake float64) {
 }
 
 // preBubbles draws the balloons that are on at time t over the actors.
+// preLinesOn: a balloon of the lines is on at second t (with one player the lines for two are left out).
+func preLinesOn(lines []preLine, two bool) func(float64) bool {
+	return func(t float64) bool {
+		for _, l := range lines {
+			if (!l.two || two) && t >= l.a && t < l.b {
+				return true
+			}
+		}
+		return false
+	}
+}
+
+// preTexts: the balloons, the caption and the loudspeaker of each prelude (animtext.go: one text at a time).
+func preTexts(kind int) (lines []preLine, caption func(float64) string) {
+	switch kind {
+	case preLetter:
+		return preLetterLines, preLetterCaption
+	case preBad:
+		return preBadLines, preBadCaption
+	}
+	return preIslandLines, preIslandCaption
+}
+
+// preAlarmShown: the loudspeaker of the bad prelude when no balloon is on.
+func preAlarmShown(t float64, two bool) string {
+	return animCap(t, preBadLen, twoClock{base: ratePrelude}, preAlarm, preLinesOn(preBadLines, two))
+}
+
+// preCaptionShown: the caption of a prelude once the balloons and the loudspeaker are taken out.
+func preCaptionShown(kind int, t float64, two bool) string {
+	lines, cap := preTexts(kind)
+	bub := preLinesOn(lines, two)
+	on := bub
+	if kind == preBad {
+		on = func(x float64) bool { return bub(x) || preAlarmShown(x, two) != "" }
+	}
+	return animCap(t, preludeLen(kind), twoClock{base: ratePrelude}, cap, on)
+}
+
 func (g *Game) preBubbles(dst *ebiten.Image, e *endState, lines []preLine, who [4]prePose, rexHead Vec) {
 	two := g.scene2P()
 	n := 0
 	for _, l := range lines {
-		if (l.two && !two) || e.t < l.a || e.t >= l.b || n >= 2 {
+		if (l.two && !two) || e.t < l.a || e.t >= l.b || n >= 1 {
 			continue
 		}
 		n++
@@ -896,7 +935,7 @@ func (g *Game) drawPrelude(dst *ebiten.Image, e *endState) {
 		if f := clampF((t-16.2)/0.8, 0, 1); f > 0 {
 			fillRect(c, 0, 0, endCW, endCH, rgba(0xfff4d0, uint8(255*f)))
 		}
-		lines, caption = preLetterLines, preLetterCaption(t)
+		lines, caption = preLetterLines, preCaptionShown(preLetter, t, two)
 	case preBad:
 		g.preStation(c, t, clampF(t/0.5, 0, 1))
 		g.drawPodStation(c, t)
@@ -911,7 +950,7 @@ func (g *Game) drawPrelude(dst *ebiten.Image, e *endState) {
 		if f := clampF((t-11.8)/0.8, 0, 1); f > 0 {
 			fillRect(c, 0, 0, endCW, endCH, rgba(0x000000, uint8(255*f)))
 		}
-		lines, caption = preBadLines, preBadCaption(t)
+		lines, caption = preBadLines, preCaptionShown(preBad, t, two)
 	default:
 		g.preIsland(c, t)
 		g.preRaptors(c, t)
@@ -928,7 +967,7 @@ func (g *Game) drawPrelude(dst *ebiten.Image, e *endState) {
 		if f := clampF((t-14.7)/0.8, 0, 1); f > 0 {
 			fillRect(c, 0, 0, endCW, endCH, rgba(0xfff4d0, uint8(255*f)))
 		}
-		lines, caption = preIslandLines, preIslandCaption(t)
+		lines, caption = preIslandLines, preCaptionShown(preIsland, t, two)
 	}
 	if t < 0.8 { // fade in from black
 		fillRect(c, 0, 0, endCW, endCH, rgba(0x000000, uint8(255*(1-t/0.8))))
@@ -936,7 +975,8 @@ func (g *Game) drawPrelude(dst *ebiten.Image, e *endState) {
 	g.preBlit(dst, e, shake)
 	// texts (on the screen, not on the canvas)
 	if p.kind == preBad {
-		if s := preAlarm(t); s != "" {
+		if s := preAlarmShown(t, two); s != "" {
+			animNote("banner", s)
 			g.preBanner(dst, s, t)
 		}
 	}

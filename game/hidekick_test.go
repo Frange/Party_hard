@@ -1,6 +1,7 @@
 package game
 
 import (
+	"fmt"
 	"testing"
 )
 
@@ -20,6 +21,19 @@ func hkScene(t *testing.T, guests bool) (*Game, *Prop, *Guest) {
 	g.lvl.Props = append(g.lvl.Props, pr)
 	var gu *Guest
 	if guests {
+		// The quirk of a guest (the famous ones with a routine of their own: quirkOf) is only set on his first update
+		// (game.go updateGuest, quirkInit), and hkPickGuest never sends a guest with a quirk. Right after loadLevel every
+		// quirk is still "": the scene took whoever came first, and when that was one of them (Meathook, the skeletons, the
+		// moonwalker...: it depends on who the party drew, and that on the parties loaded before) nobody could ever come
+		// and the tests failed with "no kick" only in a long run. The quirks are set here as the game does, before choosing.
+		for _, o := range g.guests {
+			if !o.quirkInit {
+				o.quirkInit = true
+				if o.cs != nil && o.cs.Spec != nil {
+					o.quirk = quirkOf(o.cs.Spec.Name)
+				}
+			}
+		}
 		for _, o := range g.guests {
 			if gu == nil && !o.out() && o.perf == "" && o.leader == nil && o.partner == nil && o.py == nil && o.quirk == "" {
 				gu = o
@@ -38,6 +52,40 @@ func hkScene(t *testing.T, guests bool) (*Game, *Prop, *Guest) {
 		gu.state, gu.timer, gu.path, gu.need = gIdle, 3, nil, 0
 	}
 	return g, pr, gu
+}
+
+// hkWhy: what the scene looks like when the guest did not do his part (a test that fails only in a long run says why).
+func hkWhy(g *Game, gu *Guest) string {
+	states := ""
+	for _, c := range g.cops {
+		states += fmt.Sprint(c.state, " ")
+	}
+	free := 0
+	for _, o := range g.guests {
+		if !o.out() && o.timer <= 1000 {
+			free++
+		}
+	}
+	ran := ""
+	for id := range g.pev.ran {
+		ran += id + " "
+	}
+	door, path, near := Vec{}, -1, ""
+	if pr := hkPotty(g.p); pr != nil {
+		door = Vec{pr.X, pr.Y + 10}
+		path = len(g.lvl.PathG(gu.pos, door))
+		for _, o := range g.lvl.Props {
+			if o != pr && dist(Vec{o.X, o.Y}, door) < 90 {
+				near += fmt.Sprintf("%s@%.0f,%.0f ", o.Name, o.X, o.Y)
+			}
+		}
+	}
+	extra := fmt.Sprintf(" | perf %q py %v leader %v partner %v quirk %q bitten %.1f | door %.0f,%.0f dist %.0f path %d free(door) %v free(guest) %v | players %d charSc %.2f ice %v tablesOff %v | props near the door: %s",
+		gu.perf, gu.py != nil, gu.leader != nil, gu.partner != nil, gu.quirk, gu.bitten, door.X, door.Y, dist(gu.pos, door), path, g.lvl.Free(door), g.lvl.Free(gu.pos),
+		len(g.players()), g.charSc, iceLevel != nil, tablesOff, near)
+	return extra + fmt.Sprintf(" || time %.1f | hk phase %d hid %.1f thr %.1f cool %.1f retry %.1f | player hidden %v potty %v | guest state %d timer %.1f out %v dead %v pos %.0f,%.0f queue %v inside %v poison %.1f drunk %d icon %q | free guests %d | police %v wanted %.1f called %v cops [%s] bodies %d | storm %v | events [%s] | off %v",
+		g.time, hk.phase, hk.hid[0], hk.thr[0], hk.cool, hk.retry, g.p.hidden, hkPotty(g.p) != nil, gu.state, gu.timer, gu.out(), gu.dead, gu.pos.X, gu.pos.Y,
+		gu.queue != nil, gu.inside != nil, gu.poison, gu.drunk, gu.icon, free, g.hkPolice(), g.wanted, g.policeCalled, states, len(g.bodies), g.wth.started, ran, g.hkOff())
 }
 
 // hkHold: keeps the guest from wandering off before the thing starts.
@@ -110,7 +158,7 @@ func TestHideKickDazeStopsSprintButNotDamage(t *testing.T) {
 		g.updatePlay(1.0 / 60)
 	}
 	if hk.kicks != 1 {
-		t.Fatal("no kick")
+		t.Fatal("no kick: " + hkWhy(g, gu))
 	}
 	if !g.hkDazed(g.p) {
 		t.Fatal("not dazed")
@@ -129,7 +177,7 @@ func TestHideKickInteractLockedForAMoment(t *testing.T) {
 		g.updatePlay(1.0 / 60)
 	}
 	if hk.kicks != 1 {
-		t.Fatal("no kick")
+		t.Fatal("no kick: " + hkWhy(g, gu))
 	}
 	g.p.pos = Vec{pr.X, pr.Y + pr.Foot.H + 6}
 	g.p.cooldown = 0
@@ -156,7 +204,7 @@ func TestHideKickCancelledWhenHeLeavesFirst(t *testing.T) {
 		}
 		return false
 	}() {
-		t.Fatal("the guest never knocked")
+		t.Fatal("the guest never knocked: " + hkWhy(g, gu))
 	}
 	g.hideLeave(g.p) // he comes out before the door opens
 	runPlay(g, 3, func() bool { return false })
@@ -202,7 +250,7 @@ func TestHideKickNeverWhilePoliceChase(t *testing.T) {
 		ok = hk.kicks == 1
 	}
 	if !ok {
-		t.Fatal("with police in the level but no chase the guest must still come")
+		t.Fatal("with police in the level but no chase the guest must still come: " + hkWhy(g, gu))
 	}
 }
 
@@ -214,7 +262,7 @@ func TestHideKickCooldownNoLoop(t *testing.T) {
 		g.updatePlay(1.0 / 60)
 	}
 	if hk.kicks != 1 {
-		t.Fatal("no kick")
+		t.Fatal("no kick: " + hkWhy(g, gu))
 	}
 	t0 := g.time
 	runPlay(g, hkBusy+0.5, func() bool { return false })

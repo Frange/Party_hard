@@ -52,11 +52,13 @@ type hudState struct {
 	hold   float64 // seconds left before the panel may come back
 	hide   float64 // 0 = fully shown, 1 = hidden (zero value: shown)
 	armed  bool    // a player is being drawn: hudTouch counts (hudhide.go)
+	boxes  []Rect  // the players drawn this frame (hudhide.go): the kill plate keeps off them
+	mini   int     // the spot of the kill plate (hudsize.go)
 	info   int     // the detail box of a chip that is open (hudinfo.go): hudInfoNone / hudInfoReto / hudInfoObj
 }
 
 func (h *hudState) reset(g *Game) {
-	*h = hudState{pts: float64(g.points), bar: g.hudProgress(), people: g.hudCounts().people, bottom: hudY + hudBaseH + 4}
+	*h = hudState{pts: float64(g.points), bar: g.hudProgress(), people: g.hudCounts().people, bottom: hudY + hudCurBaseH() + 4}
 }
 
 // hudCounts: everything the panel shows, computed in one place (the draw and the tests use it).
@@ -153,18 +155,21 @@ func drawPersonIcon(dst *ebiten.Image, x, y float64, c color.RGBA) {
 func (g *Game) drawHUDPanel(dst *ebiten.Image) {
 	cnt := g.hudCounts()
 	lines := g.hudForceLines(cnt.forces)
-	rows := len(lines)
-	rows += len(g.hudChipLines())
-	g.hud.bottom = hudY + hudPanelH(rows) + 3 // the column under the panel keeps its place while the panel is hidden
-	g.withHudFade(dst, func(d *ebiten.Image) { g.paintHUDPanel(d, cnt, lines) })
+	g.hud.bottom = hudY + hudPanelH(g.hudRows(len(lines))) + 3 // the column under the panel keeps its place while hidden
+	g.withHudFade(dst, func(d *ebiten.Image) {
+		if hudSmall {
+			g.paintHUDSmall(d, cnt, lines)
+		} else {
+			g.paintHUDPanel(d, cnt, lines)
+		}
+	})
+	g.drawHUDMini(dst) // the kill count while the panel is hidden (hudsize.go)
+	g.hud.boxes = g.hud.boxes[:0]
 }
 
 // hudPanelH: the height of the panel with n scale-1 rows under the TIME row (chips row + forces).
 func hudPanelH(n int) float64 {
-	if n > 0 {
-		return hudBaseH + hudRowDY*float64(n)
-	}
-	return hudBaseH
+	return hudCurBaseH() + hudRowPitchNow()*float64(maxI(n, 0))
 }
 
 func (g *Game) paintHUDPanel(dst *ebiten.Image, cnt hudCounts, lines []string) {
@@ -182,12 +187,7 @@ func (g *Game) paintHUDPanel(dst *ebiten.Image, cnt hudCounts, lines []string) {
 
 	// ---- people left: icon + number (scale 2), then the guards: shield + number
 	people := cnt.people
-	numCol := rgb(0xff8070)
-	if h.pop > 0 {
-		numCol = hudLerp(rgb(0xff8070), rgb(0xffffff), h.pop/0.35)
-	} else if a := g.aliveCount(); a >= 1 && a <= lastGuestsMax && g.mode == ModePlay {
-		numCol = hudLerp(rgb(0xff8070), rgb(0xffd860), 0.5+0.5*math.Sin(g.time*4)) // the last guests: the number glows gold
-	}
+	numCol := g.hudPeopleColor(people)
 	r1 := py + hudRow1Y
 	drawPersonIcon(dst, px+hudPad, r1+8, numCol)
 	ns := itoa(people)
@@ -207,28 +207,7 @@ func (g *Game) paintHUDPanel(dst *ebiten.Image, cnt hudCounts, lines []string) {
 	g.drawText(dst, ps, right-g.textW(ps, 2), r1, rgb(0xb88cff), 2)
 
 	// ---- progress bar (the thin line): how much of the party is done
-	bx, by, bw := px+hudPad, py+hudBarY, hudW-2*hudPad
-	fillRect(dst, bx-1, by-1, bw+2, 5, rgb(0x14102a))
-	fillRect(dst, bx, by, bw, 3, rgb(0x2a2440))
-	fw := math.Round(bw * clampF(h.bar, 0, 1))
-	if g.is2P() {
-		k0, k1 := g.run.killsOf(0), g.run.killsOf(1)
-		w0 := 0.0
-		if k0+k1 > 0 {
-			w0 = math.Round(fw * float64(k0) / float64(k0+k1))
-		}
-		c0, c1 := ringColor(g.players()[0]), ringColor(g.players()[1])
-		fillRect(dst, bx, by, w0, 3, color.RGBA{c0[0], c0[1], c0[2], 255})
-		fillRect(dst, bx+w0, by, fw-w0, 3, color.RGBA{c1[0], c1[1], c1[2], 255})
-		if k0+k1 == 0 {
-			fillRect(dst, bx, by, fw, 3, rgb(0x9a90c0))
-		}
-	} else {
-		fillRect(dst, bx, by, fw, 3, hudLerp(rgb(0xff6aa8), rgb(0x60ff80), h.bar))
-	}
-	if fw >= 2 { // a lighter top line gives the fill a little relief
-		fillRect(dst, bx, by, fw, 1, rgba(0xffffff, 70))
-	}
+	g.paintHUDBar(dst, px+hudPad, py+hudBarY, hudW-2*hudPad, 3)
 
 	// ---- kills: the figures at scale 2; the word BAJAS and the 2P kills at scale 1, centred on the same line
 	ry := py + hudRowBY
@@ -236,7 +215,7 @@ func (g *Game) paintHUDPanel(dst *ebiten.Image, cnt hudCounts, lines []string) {
 	kw := "BAJAS"
 	g.drawText(dst, kw, px+hudPad, ry1, rgb(0xff6aa8), 1)
 	kx := px + hudPad + g.textW(kw+" ", 1)
-	ks := fmt.Sprintf("%d/%d", g.total-g.aliveCount(), g.total)
+	ks := g.hudKillText()
 	g.drawText(dst, ks, kx, ry, rgb(0xff6aa8), 2)
 	if g.is2P() {
 		x := kx + g.textW(ks, 2) + 10
@@ -268,6 +247,43 @@ func (g *Game) paintHUDPanel(dst *ebiten.Image, cnt hudCounts, lines []string) {
 	}
 }
 
+// hudPeopleColor: the colour of the people counter (pops white when it drops, gold for the last guests).
+func (g *Game) hudPeopleColor(people int) color.RGBA {
+	if g.hud.pop > 0 {
+		return hudLerp(rgb(0xff8070), rgb(0xffffff), g.hud.pop/0.35)
+	}
+	if a := g.aliveCount(); a >= 1 && a <= lastGuestsMax && g.mode == ModePlay {
+		return hudLerp(rgb(0xff8070), rgb(0xffd860), 0.5+0.5*math.Sin(g.time*4)) // the last guests: the number glows gold
+	}
+	return rgb(0xff8070)
+}
+
+// paintHUDBar: the progress line, bh px high (2P: split by who killed).
+func (g *Game) paintHUDBar(dst *ebiten.Image, bx, by, bw, bh float64) {
+	h := &g.hud
+	fillRect(dst, bx-1, by-1, bw+2, bh+2, rgb(0x14102a))
+	fillRect(dst, bx, by, bw, bh, rgb(0x2a2440))
+	fw := math.Round(bw * clampF(h.bar, 0, 1))
+	if g.is2P() {
+		k0, k1 := g.run.killsOf(0), g.run.killsOf(1)
+		w0 := 0.0
+		if k0+k1 > 0 {
+			w0 = math.Round(fw * float64(k0) / float64(k0+k1))
+		}
+		c0, c1 := ringColor(g.players()[0]), ringColor(g.players()[1])
+		fillRect(dst, bx, by, w0, bh, color.RGBA{c0[0], c0[1], c0[2], 255})
+		fillRect(dst, bx+w0, by, fw-w0, bh, color.RGBA{c1[0], c1[1], c1[2], 255})
+		if k0+k1 == 0 {
+			fillRect(dst, bx, by, fw, bh, rgb(0x9a90c0))
+		}
+	} else {
+		fillRect(dst, bx, by, fw, bh, hudLerp(rgb(0xff6aa8), rgb(0x60ff80), h.bar))
+	}
+	if fw >= 2 { // a lighter top line gives the fill a little relief
+		fillRect(dst, bx, by, fw, 1, rgba(0xffffff, 70))
+	}
+}
+
 // drawGuardIcon: the little shield of the guards counter (7x8, dark edge).
 func drawGuardIcon(dst *ebiten.Image, x, y float64) {
 	dark, c := rgb(0x1a0c10), rgb(0xff9a60)
@@ -289,7 +305,7 @@ func (g *Game) hudForceLines(forces []string) []string {
 		if cur != "" {
 			try = cur + " " + f
 		}
-		if cur != "" && g.textW(try, 1) > hudW-2*hudPad {
+		if cur != "" && g.textW(try, 1) > hudCurW()-2*hudPad {
 			lines = append(lines, cur)
 			cur = f
 			continue
@@ -373,6 +389,10 @@ func (g *Game) hudChipRow() bool {
 		return false
 	}
 	left := g.hudIconsX()
+	if hudSmall { // the small panel has no clock on that row: only the icons take room there
+		ic := g.hudIcons()
+		return len(ic) == 0 || hudX+hudSmallW-hudPad-g.hudChipsW(chips) < hudX+hudPad+hudStripW(ic)+hudChipGap
+	}
 	if ic := g.hudIcons(); len(ic) > 0 {
 		left += hudStripW(ic)
 	}
@@ -385,7 +405,7 @@ func (g *Game) hudChipLines() [][]hudChip {
 	if !g.hudChipRow() {
 		return nil
 	}
-	room := hudW - 2*hudPad
+	room := hudCurW() - 2*hudPad
 	var out [][]hudChip
 	var cur []hudChip
 	for _, c := range g.hudChips() {
@@ -476,7 +496,10 @@ func hudClockText(t float64) string {
 }
 
 // drawHUDClock: a 7x7 clock icon and the time, on the TIME row of the panel.
-func (g *Game) drawHUDClock(dst *ebiten.Image, x, y float64) {
+func (g *Game) drawHUDClock(dst *ebiten.Image, x, y float64) { g.drawHUDClockAt(dst, x, y, y) }
+
+// drawHUDClockAt: the icon at height y, the figures with their text box at ty.
+func (g *Game) drawHUDClockAt(dst *ebiten.Image, x, y, ty float64) {
 	c := hudClockColor(g.clockTime())
 	dark := rgb(0x1a0c10)
 	fillRect(dst, x, y, 7, 7, dark)
@@ -484,7 +507,7 @@ func (g *Game) drawHUDClock(dst *ebiten.Image, x, y float64) {
 	fillRect(dst, x+2, y+2, 3, 3, dark)
 	fillRect(dst, x+3, y+2, 1, 2, c) // minute hand
 	fillRect(dst, x+3, y+3, 2, 1, c) // hour hand
-	g.drawText(dst, hudClockText(g.clockTime()), x+11, y, c, 1)
+	g.drawText(dst, hudClockText(g.clockTime()), x+11, ty, c, 1)
 }
 
 // hudSideGap: the free space between the HUD panel and the first note under it.

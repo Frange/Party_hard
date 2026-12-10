@@ -31,20 +31,19 @@ import (
 //   - like Satan (hell_v2.go) he TELEPORTS every 4 blows (a mark 0.6 s before), no blow chains (a short shield after each
 //     blow; the 3rd blow in a row makes him scream (a bass wave that pushes, no damage, and leaves him dizzy) or raise
 //     his shield 1.8 s);
-//   - his blows: the first one grows the afro of the player (like the skeleton of Satan), the second kills; 2 s of
+//   - his blows: the first one knocks the player back (like the skeleton of Satan), the second kills; 2 s of
 //     immunity after the first. No checkpoints: when HE kills you only the FIGHT restarts (clean arena, no guests, no
 //     objects, he has ALL his life back, you at the start); the party is not loaded again;
-//   - every death AT HIS HANDS gives the player a bigger AFRO (6 sizes: boss_draw.go); every 5th defeat Murrey appears
+//   - every 5th defeat Murrey appears
 //     full screen with a hint about the boss' moves (boss_murrey.go); after 5 defeats in a row the boss is a little
 //     gentler (projectiles 15 % slower and 0.2 s more warning), never with less life;
 //   - winning = completing the party (completeLevel); two players: one life bar, both can hit him, the other goes on
-//     when one falls, every player has his own afro.
+//     when one falls.
 // ---------------------------------------------------------------------------
 
 const (
 	bossHitR        = 40.0 // reach of the player's blow to the boss (his body is big)
 	bossImmT        = 2.0  // the player's immunity after the first blow of the boss
-	bossAfroMax     = 6    // sizes of the afro (0 = none)
 	bossMurreyEvery = 5    // Murrey shows up every this many defeats
 	bossEasyAfter   = 5    // defeats in a row after which the boss is a little gentler
 	bossEasySpeed   = 0.85 // ...projectiles this much slower
@@ -64,6 +63,12 @@ const (
 	bossTeleDis     = 0.5  // the smoke eats him
 	bossTeleMark    = 0.6  // the mark of where he will appear (the warning)
 	bossTeleT       = bossTeleDis + bossTeleMark + 0.15
+	bossWarnK       = 1.4 // v1.9.210: every warning lasts this much longer than its row says...
+	bossWarnMin     = 0.8 // ...and never less than this
+	// v1.9.210: the DJ never goes higher than this (feet). His sprite is bossTall high, so all of him stays below the top
+	// QUARTER of the screen (which holds the bar of his life). The camera does not scroll: the screen is the world.
+	bossTall = 104.0
+	bossMinY = screenH/4 + bossTall + 1
 )
 
 // the phases of the party (the boss)
@@ -116,6 +121,15 @@ const (
 	baBlackHole  // a black hole opens and drags: do not touch its core
 	baClones     // three holograms (no shadow) next to the real one: only the real one takes the blows
 	baTeleBehind // he vanishes and falls behind you (the ring warns)
+	// the new floor patterns (v1.9.210, boss_zones.go)
+	baMosaic
+	baEqualizer
+	baSnowflake
+	baIcicles
+	baPlatforms
+	baCrossing
+	baPulsar
+	baAsteroidRing
 	baN
 )
 
@@ -160,6 +174,7 @@ type bossDef struct {
 	jump     func(g *Game)               // he jumps: the specific part of cleaning the arena (boss_ski.go, boss_train.go)
 	hints    [baN][2]string              // the hint of each attack, for Murrey
 	hint     [2]string                   // the general hint
+	fresh    []bossAtk                   // the attacks added in v1.9.210 (the DEBUG row that only throws these)
 	twin     bool                        // a PAIR of DJs (boss_twin.go): twice the life each, phases 1 and 2
 	look2    func(r *rand.Rand) CharSpec // (twin) the look of the second DJ
 	// optional hooks of a boss with a look and moves of his own (nil: the common ones)
@@ -223,11 +238,11 @@ func bossDefForLevel(i int) *bossDef {
 type bossRun struct {
 	on       bool
 	id       string
-	deaths   [2]int // times each player died (his afro)
-	defeats  int    // defeats of the team: Murrey and the gentler boss
-	lastAtk  int    // the attack that hurt last (-1: none): Murrey's hint
-	murreys  int    // times Murrey showed up
-	murreyAt int    // the defeat he showed up for last (a second retry of the same defeat does not call him again)
+	defeats  int  // defeats of the team: Murrey and the gentler boss
+	lastAtk  int  // the attack that hurt last (-1: none): Murrey's hint
+	murreys  int  // times Murrey showed up
+	murreyAt int  // the defeat he showed up for last (a second retry of the same defeat does not call him again)
+	onlyNew  bool // DEBUG: only the new attacks of this boss
 }
 
 // bossMinion: a dancer.
@@ -237,7 +252,6 @@ type bossMinion struct {
 	draw    func(g *Game, dst *ebiten.Image, m *bossMinion)
 	pos     Vec
 	t, life float64
-	warn    float64 // seconds before it starts to run (the "!")
 	style   int
 	dir     Dir
 	dead    bool
@@ -334,7 +348,6 @@ type bossState struct {
 	armor  float64 // a blow on his armour flashes
 	hits   [2]int  // blows of the boss that landed on each player in this try
 	immT   [2]float64
-	count  [2]bool // this player's death already counted
 	// the attacks
 	discs   []bossDisc
 	ring    bossRing
@@ -344,8 +357,7 @@ type bossState struct {
 	aims2   []float64 // the lines of the second fan (shown before it flies)
 	fanT    float64   // the second fan flies at this second of the attack (0: none)
 	fanGap  float64   // the lane of the fan that stays empty (radians)
-	atkT    float64
-	dancers []Vec // where the dancers will come out
+	dancers []Vec     // where the dancers will come out
 	spk     []bossSpeaker
 	spin    bossSpin
 	pushes  []bossPush
@@ -358,9 +370,10 @@ type bossState struct {
 	sinceTp  int     // blows since the last teleport
 	tpFrom   Vec
 	tpTo     Vec
-	teleN    int     // teleports done (tests)
-	killer   [2]bool // this player was killed by the boss in this try (his afro grows)
-	react    int     // the last reaction: 0 none, 1 shield, 2 scream
+	teleN    int        // teleports done (tests)
+	zones    []bossZone // the floor patterns (boss_zones.go)
+	freshN   int        // DEBUG "new attacks": which one comes next
+	react    int        // the last reaction: 0 none, 1 shield, 2 scream
 	// words
 	banner, banner2 string
 	bannerT         float64
@@ -392,15 +405,14 @@ func (g *Game) bossWants(i int) bool {
 	return g.bossRun.on && g.bossRun.id == d.id || g.bossCampaign(i, d)
 }
 
-// bossBegin arms the mode for a boss and sets the deaths of the run (the flag -bossdeaths and the tests). The party is
+// bossBegin arms the mode for a boss and sets the defeats of the run (the flag -bossdeaths and the tests). The party is
 // started by the caller.
-func (g *Game) bossBegin(id string, deaths int) bool {
+func (g *Game) bossBegin(id string, defeats int) bool {
 	if bossDefByID(id) == nil {
 		return false
 	}
 	g.bossRun = bossRun{on: true, id: id, lastAtk: -1}
-	g.bossRun.deaths = [2]int{deaths, deaths}
-	g.bossRun.defeats = deaths
+	g.bossRun.defeats = defeats
 	return true
 }
 
@@ -434,7 +446,7 @@ func (g *Game) bossSetup() {
 		g.bossRun = bossRun{}
 		return
 	}
-	r := rand.New(rand.NewSource(int64(1000 + g.bossRun.defeats*7 + g.bossRun.deaths[0])))
+	r := rand.New(rand.NewSource(int64(1000 + g.bossRun.defeats*7)))
 	spec := d.look(r)
 	spec.noOverride = true
 	dj.cs = newCharSet(&spec)
@@ -521,7 +533,7 @@ func (g *Game) bossSpeedK() float64 {
 
 // bossWarn: the warning of an attack in seconds.
 func (g *Game) bossWarn(a bossAtk) float64 {
-	w := bossAttacks[a].warn
+	w := math.Max(bossWarnMin, bossAttacks[a].warn*bossWarnK)
 	if g.bossEasy() {
 		w += bossEasyWarn
 	}
@@ -592,6 +604,39 @@ func (g *Game) updateBoss(dt float64) {
 	g.bossMinionsUpdate(dt)
 	if b.def.tick != nil {
 		b.def.tick(g, dt)
+	}
+	g.bossKeepLow()
+}
+
+// bossLow: a point where a DJ may stand: never above bossMinY.
+func bossLow(p Vec) Vec {
+	p.Y = math.Max(p.Y, bossMinY)
+	return p
+}
+
+// bossLift: the height of a jump, cut so the whole sprite stays below the top quarter of the screen.
+func bossLift(feetY, lift float64) float64 {
+	return math.Max(0, math.Min(lift, feetY-bossTall-screenH/4))
+}
+
+// bossKeepLow: whatever moved him (walk, leap, teleport, drop, rail, slots), no DJ goes above bossMinY once he is out of the
+// booth (nor his twin, his holograms or the mark of the teleport).
+func (g *Game) bossKeepLow() {
+	b := g.boss
+	if b == nil || b.phase < bpJump {
+		return
+	}
+	b.pos = bossLow(b.pos)
+	if b.st == bsTele {
+		b.tpTo = bossLow(b.tpTo)
+	}
+	if b.tw != nil && b.tw.fase == 2 {
+		b.tw.pt.pos = bossLow(b.tw.pt.pos)
+	}
+	if b.sp != nil {
+		for _, f := range b.sp.fakes {
+			f.pos = bossLow(f.pos)
+		}
 	}
 }
 
@@ -667,6 +712,10 @@ func (b *bossState) phaseDef() *bossPhaseDef { return &b.def.phases[b.ph] }
 func (g *Game) bossPick() bossAtk {
 	b := g.boss
 	pool := b.phaseDef().attacks
+	if g.bossRun.onlyNew && len(b.def.fresh) > 0 {
+		b.freshN++
+		return b.def.fresh[(b.freshN-1)%len(b.def.fresh)]
+	}
 	for tries := 0; tries < 12; tries++ {
 		a := pool[b.rng.Intn(len(pool))]
 		if a != b.last || len(pool) == 1 {
@@ -712,7 +761,9 @@ func (g *Game) bossFight(dt float64) {
 		}
 	case bsAct:
 		if g.bossActTick(dt) {
-			b.last = b.atk
+			if b.atk != baScream { // the reaction does not make him repeat the attack of before
+				b.last = b.atk
+			}
 			b.st, b.stT = bsStun, 0
 			b.stDur = bossAttacks[b.atk].stun
 			b.clearFx(false)
@@ -744,7 +795,10 @@ func (g *Game) bossChase(dt float64) {
 	b.rep -= dt
 	if b.rep <= 0 || len(b.path) == 0 {
 		b.rep = 0.4
-		b.path = g.lvl.Path(b.pos, p.pos)
+		b.path = g.lvl.Path(b.pos, bossLow(p.pos))
+		for i := range b.path {
+			b.path[i] = bossLow(b.path[i])
+		}
 	}
 	if dist(b.pos, p.pos) < 22 {
 		return
@@ -922,7 +976,7 @@ func (g *Game) bossDying(dt float64) {
 	}
 }
 
-// bossFinish: the DJ is beaten: the party is complete (what killing the last guest does) and the afro goes away.
+// bossFinish: the DJ is beaten: the party is complete (what killing the last guest does) and the run goes back to normal.
 func (g *Game) bossFinish() {
 	b := g.boss
 	if b.won {
@@ -934,14 +988,14 @@ func (g *Game) bossFinish() {
 		b.dj.icon = ""
 		g.djDead = true
 	}
-	g.bossRun = bossRun{} // the afro and the count go back to normal
+	g.bossRun = bossRun{} // the defeats go back to normal
 	g.bossArena = false   // (the party is over: the arena stays as it is, nothing new is added any more)
 	g.completeLevel()
 }
 
 // ---- the blows of the boss ---------------------------------------------------------------------------------------
 
-// bossHurt: a blow of the boss lands on player pl: the first makes his afro bigger (2 s of immunity, a knock), the second
+// bossHurt: a blow of the boss lands on player pl: the first one knocks him back (2 s of immunity), the second
 // kills (the same rule as Satan's skeleton). src: where it came from; atk: which attack (for Murrey's hint).
 func (g *Game) bossHurt(pl *Player, src Vec, atk bossAtk) {
 	b := g.boss
@@ -959,7 +1013,6 @@ func (g *Game) bossHurt(pl *Player, src Vec, atk bossAtk) {
 	g.shake = math.Max(g.shake, 0.3)
 	g.flash = math.Max(g.flash, 0.2)
 	if b.hits[i] >= 2 {
-		b.killer[i] = true // his afro grows for the next try: only a death at HIS hands counts
 		g.withPlayer(pl, func() { g.die("El DJ te ha mandado a la cola del guardarropa") })
 		return
 	}
@@ -968,22 +1021,7 @@ func (g *Game) bossHurt(pl *Player, src Vec, atk bossAtk) {
 	g.bossPush(pl, src, 22)
 	g.burst(Vec{pl.pos.X, pl.pos.Y - 16}, 22, 90, rgb(0xe040a0), 0.8, 2, 120)
 	g.burst(Vec{pl.pos.X, pl.pos.Y - 16}, 12, 70, rgb(0xf0e040), 0.6, 2, -40)
-	g.bossBanner("¡TU AFRO CRECE!", "Otro golpe y te quedas fuera", 2.6)
-}
-
-// bossPlayerDied: called by die() for every player that falls in a party of the boss: his afro grows for the next try, but
-// ONLY when the boss himself killed him (not a death before he jumped, nor any other cause).
-func (g *Game) bossPlayerDied(pl *Player) {
-	b := g.boss
-	if b == nil || pl == nil || b.won || b.phase < bpJump {
-		return
-	}
-	i := g.playerIndex(pl)
-	if b.count[i] || !b.killer[i] {
-		return
-	}
-	b.count[i] = true
-	g.bossRun.deaths[i]++
+	g.bossBanner("¡TE HA DADO!", "Otro golpe y te quedas fuera", 2.6)
 }
 
 // bossLost: called by lose() when the party is lost (every player is out): a defeat against the boss counts for Murrey and
@@ -997,19 +1035,6 @@ func (g *Game) bossLost() {
 	if b.phase >= bpJump {
 		g.bossRun.defeats++
 	}
-}
-
-// bossAfro: the size of the afro of player pl: his deaths plus the blow of the boss he carries now (0..6).
-func (g *Game) bossAfro(pl *Player) int {
-	if !g.bossRun.on || pl == nil {
-		return 0
-	}
-	i := g.playerIndex(pl)
-	n := g.bossRun.deaths[i]
-	if b := g.boss; b != nil {
-		n += b.hits[i]
-	}
-	return clampI(n, 0, bossAfroMax)
 }
 
 // ---- the teleport (hell_v2.go style) ----------------------------------------------------------------------------------------
@@ -1073,7 +1098,7 @@ func (g *Game) bossPickSpot() Vec {
 	best, bd := b.def.land, -1.0
 	for i := 0; i < 120; i++ {
 		q := Vec{a.X + b.rng.Float64()*a.W, a.Y + b.rng.Float64()*a.H}
-		if !g.lvl.Free(q) || g.lvl.SolidP(q.X, q.Y) || zone.Has(q.X, q.Y) {
+		if q.Y < bossMinY || !g.lvl.Free(q) || g.lvl.SolidP(q.X, q.Y) || zone.Has(q.X, q.Y) {
 			continue
 		}
 		dp, dh := near(q), dist(q, b.pos)

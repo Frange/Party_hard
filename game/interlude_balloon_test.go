@@ -106,17 +106,17 @@ func TestBalloonSeenWithFrozenProgress(t *testing.T) {
 	t.Cleanup(func() { progressFrozen = prev })
 	g := &Game{}
 	g.progress = Progress{Stats: map[string]int{}}
-	if _, ok := g.interludeAfter(campaignAtSlot(14)); !ok { // the 15th row of the list (campaign_retired.go)
-		t.Fatal("after party 15 there must be the balloon")
+	if k, ok := g.interludeAfter(campaignAtSlot(interBalloonRow)); !ok || k != interBalloon { // v1.9.207: after the second boss, row 12 (the ski resort)
+		t.Fatal("after party 12 there must be the balloon")
 	}
 	g.markSeen("seen_interlude15")
 	if !g.seen("seen_interlude15") {
 		t.Fatal("seen_interlude15 is not remembered")
 	}
-	if _, ok := g.interludeAfter(campaignAtSlot(14)); ok {
+	if _, ok := g.interludeAfter(campaignAtSlot(interBalloonRow)); ok {
 		t.Fatal("the balloon shows again")
 	}
-	for _, i := range []int{campaignAtSlot(13), campaignAtSlot(15), campaignAtSlot(16)} {
+	for _, i := range []int{campaignAtSlot(10), campaignAtSlot(12), campaignAtSlot(14), campaignAtSlot(15)} { // (14: where it used to be)
 		if _, ok := g.interludeAfter(i); ok {
 			t.Errorf("level %d has an interlude", i)
 		}

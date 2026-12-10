@@ -92,6 +92,7 @@ func TestMain(m *testing.M) {
 	}()
 	code := m.Run()
 	close(stop)
+	code = userDirCheckExit(code) // a test that reached for the real user folder fails the run (userdir_test.go)
 	os.Exit(code)
 }
 

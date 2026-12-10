@@ -31,13 +31,13 @@ const (
 )
 
 const (
-	hudInfoX      = hudX + hudW + 12 // 12 px right of the HUD panel
-	hudInfoPad    = 10.0             // text inside the box
-	hudInfoInnerW = 300.0            // the longest line before it wraps
-	hudInfoLineH  = 12.0
-	hudInfoGap    = 12.0 // to any other box (the police stars)
-	hudChipHitPX  = 3.0  // the hit box of a chip grows this much left and right (the gap between chips is 10)
-	hudChipHitH   = 11.0 // one scale-1 row of the panel (hudRowDY): the hit boxes of two rows never overlap
+	hudInfoSideGap = 12.0  // right of the HUD panel
+	hudInfoPad     = 10.0  // text inside the box
+	hudInfoInnerW  = 300.0 // the longest line before it wraps
+	hudInfoLineH   = 12.0
+	hudInfoGap     = 12.0 // to any other box (the police stars)
+	hudChipHitPX   = 3.0  // the hit box of a chip grows this much left and right (the gap between chips is 10)
+	hudChipHitH    = 11.0 // one scale-1 row of the panel (hudRowDY): the hit boxes of two rows never overlap
 )
 
 // hudInfoKey: the fixed key of the keyboard (free in a party: see input.go / input2.go).
@@ -100,15 +100,14 @@ func (g *Game) chipListBoxes(chips []hudChip, x, y float64, alignRight bool) []h
 
 // hudChipBoxes: every chip of the panel now, where paintHUDPanel draws it.
 func (g *Game) hudChipBoxes() []hudChipBox {
-	cy := hudY + hudRowTY
 	if lines := g.hudChipLines(); len(lines) > 0 {
 		var out []hudChipBox
 		for k, cl := range lines {
-			out = append(out, g.chipListBoxes(cl, hudX+hudPad, cy+hudRowDY*float64(k+1), false)...)
+			out = append(out, g.chipListBoxes(cl, hudX+hudPad, g.hudChipRowsY()+hudRowPitchNow()*float64(k), false)...)
 		}
 		return out
 	}
-	return g.chipListBoxes(g.hudChips(), hudX+hudW-hudPad, cy, true)
+	return g.chipListBoxes(g.hudChips(), hudX+hudCurW()-hudPad, hudChipShareY(), true)
 }
 
 // hit: the point is on the chip (a little wider than the ink, one panel row high).
@@ -320,7 +319,7 @@ func (g *Game) hudInfoRect(lines []hudInfoLine) (x, y, w, h float64) {
 	w = math.Ceil(tw) + 2*hudInfoPad
 	n := float64(len(lines))
 	h = (n-1)*g.hudInfoStep() + g.hudInfoTextH() + 2*hudInfoPad + 4 // +4: a little air above the footer
-	x, y = hudInfoX, hudY
+	x, y = hudX+hudCurW()+hudInfoSideGap, hudY
 	if sx, sy, sw, sh, ok := g.starsRect(); ok && x < sx+sw+hudInfoGap && x+w > sx-hudInfoGap && y < sy+sh+hudInfoGap {
 		y = sy + sh + hudInfoGap
 	}

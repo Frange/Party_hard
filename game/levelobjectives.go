@@ -378,15 +378,6 @@ func objectiveFor(key string) *levelObjective {
 	return nil
 }
 
-func objectiveIdx(o *levelObjective) int {
-	for i := range levelObjectives {
-		if &levelObjectives[i] == o {
-			return i
-		}
-	}
-	return -1
-}
-
 func (o *levelObjective) clashes(retoID string) bool {
 	for _, c := range o.clash {
 		if c == retoID {

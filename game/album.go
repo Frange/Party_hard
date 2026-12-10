@@ -436,11 +436,11 @@ func (g *Game) goTab(i int) {
 	g.albumSel, g.albumScroll = 0, 0
 }
 
-// updateAlbumTabs: the tabs (mouse, Tab key) and the card navigation. It returns true when a card page is the
+// updateAlbumTabs: the tabs (mouse, L1 / R1, Q / E, Tab key) and the card navigation. It returns true when a card page is the
 // page in view (the trophy list must not move then).
 func (g *Game) updateAlbumTabs() bool {
-	if inpututil.IsMouseButtonJustPressed(ebiten.MouseButtonLeft) {
-		mx, my := ebiten.CursorPosition()
+	if mouseClickFn() {
+		mx, my := mouseCursorFn()
 		for i, r := range g.goalTabRects() {
 			if float64(mx) >= r[0] && float64(mx) <= r[0]+r[2] && float64(my) >= r[1] && float64(my) <= r[1]+r[3] {
 				if g.trophyTab != i {
@@ -449,18 +449,10 @@ func (g *Game) updateAlbumTabs() bool {
 			}
 		}
 	}
-	if inpututil.IsKeyJustPressed(ebiten.KeyTab) {
-		if ebiten.IsKeyPressed(ebiten.KeyShift) {
-			g.goTab((g.trophyTab + tabCount - 1) % tabCount)
-		} else {
-			g.goTab((g.trophyTab + 1) % tabCount)
-		}
+	if d := tabStep(true); d != 0 { // L1 / R1, Q / E, Tab (tabkeys.go); the arrows stay in the page
+		g.goTab((g.trophyTab + d + tabCount) % tabCount)
 	}
 	if g.trophyTab == tabTrophies {
-		if actRight.just() && (g.trophyCol() == trophyCols-1 || g.trophySel >= len(trophyList)-1) { // the grid takes the other arrows
-			g.goTab(tabChars)
-			return true
-		}
 		return false
 	}
 	view := g.albumView()
@@ -483,19 +475,9 @@ func (g *Game) updateAlbumTabs() bool {
 		[4]float64{albumX0, albumY0, albumCols*(albumCardW+albumGapX) - albumGapX, albumRows*(albumCardH+albumGapY) - albumGapY}, 2.5)
 	switch {
 	case actRight.just():
-		if g.albumSel >= n-1 { // past the last card: the next tab
-			if g.trophyTab < tabCount-1 {
-				g.goTab(g.trophyTab + 1)
-			}
-		} else {
-			g.albumSel = minI(g.albumSel+1, n-1)
-		}
+		g.albumSel = maxI(minI(g.albumSel+1, n-1), 0)
 	case actLeft.just():
-		if g.albumSel%albumCols == 0 {
-			g.goTab(g.trophyTab - 1)
-			return g.trophyTab != tabTrophies
-		}
-		g.albumSel--
+		g.albumSel = maxI(g.albumSel-1, 0)
 	case actDown.just():
 		g.albumSel = minI(g.albumSel+albumCols, n-1)
 	case actUp.just():
@@ -514,9 +496,34 @@ func (g *Game) updateAlbumTabs() bool {
 
 func albumCardXY(slot int) (float64, float64) { return trophyCellXY(slot) } // the trophy grid
 
-// drawTabs: the title and the row of tabs of the OBJETIVOS screen.
+// the header line of the OBJETIVOS window: the title, what is still missing of the whole game (completion.go; it used to be in the
+// main menu) and, on the right, the counter of the tab in view.
+const (
+	goalHeadX      = 244.0 // the title (the column of the tabs and the cards)
+	goalHeadY      = 66.0
+	goalHeadGap    = 16.0  // between the three things of the line
+	goalCountLeft  = 770.0 // where the counter of a tab starts...
+	goalCountRight = 884.0 // ...unless it is long: it never ends past here, 16 px left of the close button (trophyCloseX)
+)
+
+// goalCountX: where the counter s of the header starts.
+func (g *Game) goalCountX(s string) float64 {
+	return math.Min(goalCountLeft, goalCountRight-math.Ceil(g.textW(s, 1.6)))
+}
+
+// goalMissingLine: the line of what is missing and where it starts: between the title and the longest counter (the one of TROFEOS),
+// the same in every tab.
+func (g *Game) goalMissingLine() (string, float64) {
+	x := goalHeadX + math.Ceil(g.textW("OBJETIVOS", 1.6)) + goalHeadGap
+	return g.complBreakdown(g.complPartsCached(), g.goalCountX(g.trophyHeadCount())-goalHeadGap-x), x
+}
+
+// drawTabs: the title, what is missing and the row of tabs of the OBJETIVOS screen.
 func (g *Game) drawTabs(dst *ebiten.Image) {
-	g.drawText(dst, "OBJETIVOS", 244, 66, rgb(0xff6a8a), 1.6)
+	g.drawText(dst, "OBJETIVOS", goalHeadX, goalHeadY, rgb(0xff6a8a), 1.6)
+	if miss, x := g.goalMissingLine(); miss != "" {
+		g.drawText(dst, miss, x, goalHeadY, rgb(0xb8b0d0), 1)
+	}
 	for i, r := range g.goalTabRects() {
 		bg, fg := rgba(0x120c24, 220), rgb(0x8a86a0)
 		if g.trophyTab == i {
@@ -526,6 +533,12 @@ func (g *Game) drawTabs(dst *ebiten.Image) {
 		fillRect(dst, r[0], r[1]+r[3]-2, r[2], 2, rgba(0x6a4ab0, 200))
 		g.drawText(dst, goalTabs[i].name, r[0]+7, r[1]+6, fg, 1)
 	}
+	prevL, nextL := tabLabels()
+	last := g.goalTabRects()[tabCount-1]
+	cx := math.Floor(last[0]+last[2]) + 12
+	cy := math.Round(last[1] + (last[3]-tabChipH)/2)
+	g.drawTabChip(dst, prevL, cx, cy)
+	g.drawTabChip(dst, nextL, cx+tabChipW+4, cy)
 }
 
 func (g *Game) fitText(s string, scale, w float64) string {

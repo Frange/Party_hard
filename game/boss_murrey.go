@@ -8,14 +8,22 @@ package game
 // ---------------------------------------------------------------------------
 
 var bossTaunts = [][2]string{
-	{"{Te|Os} ha ganado un DJ con gafas de neón.", "A DJ in neon glasses beat {you|you two}."},
-	{"Qué bien {te|os} sienta el afro.", "That afro looks great on {you|you two}."},
+	{}, // the first card names the boss who won (bossFirstTaunt)
+	{"Qué bien {te|os} sienta perder.", "Losing suits {you|you two} well."},
 	{"Van {n} derrotas y el DJ ni ha sudado.", "That is {n} defeats and the DJ has not even sweated."},
 	{"Dicen que a la quinta va la vencida. Mentira.", "They say fifth time lucky. Not true."},
 	{"{Pisas|Pisáis} la pista como un pato.", "{You step|You two step} on the floor like a duck."},
 	{"El DJ no se enfada: sólo pincha.", "The DJ never gets angry: he just spins."},
-	{"{Tu|Vuestro} pelo crece más que {tu|vuestra} puntería.", "Your hair grows faster than your aim."},
-	{"Así el afro tapará la pantalla.", "At this rate the afro will cover the screen."},
+	{"{Tu|Vuestra} puntería mejora más despacio que el DJ.", "Your aim improves slower than the DJ does."},
+	{"A este paso el DJ se jubila antes de caer.", "At this rate the DJ retires before he falls."},
+}
+
+// bossFirstTaunt: the first card of each boss (bossDef.id).
+var bossFirstTaunt = map[string][2]string{
+	bossBcnID:   {"{Te|Os} ha ganado DJ TRENCADÍS a golpe de azulejo.", "DJ TRENCADÍS beat {you|you two} tile by tile."},
+	bossSkiID:   {"{Te|Os} han ganado VENTISCA y CELLISCA, el dúo bajo cero.", "VENTISCA and CELLISCA, the sub-zero duo, beat {you|you two}."},
+	bossTrainID: {"{Te|Os} ha arrollado DJ EXPRESO, y encima puntual.", "DJ EXPRESO ran {you|you two} over, and right on time."},
+	bossSpaceID: {"DJ SUPERNOVA {te|os} ha mandado a ver las estrellas.", "DJ SUPERNOVA sent {you|you two} to see the stars."},
 }
 
 // the label of the hint ("Pista:" / "Hint:")
@@ -28,7 +36,11 @@ func (g *Game) bossTauntText() string {
 	if uiLang == "en" {
 		en = 1
 	}
-	taunt := bossTaunts[(r.murreys-1+len(bossTaunts))%len(bossTaunts)][en]
+	k := (r.murreys - 1 + len(bossTaunts)) % len(bossTaunts)
+	taunt := bossTaunts[k][en]
+	if k == 0 {
+		taunt = bossFirstTaunt[r.id][en]
+	}
 	hint := ""
 	if d := bossDefByID(r.id); d != nil {
 		hint = d.hint[en]

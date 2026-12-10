@@ -11,7 +11,7 @@ import (
 // ---------------------------------------------------------------------------
 // Drawing of the DJ bosses (boss_core.go): the boss at twice the size of a person (whole pixels, nearest filter), the marks
 // of the WARNINGS on the floor, the records, the ring of bass, the lasers, the dancers, the shield of the booth, the bar
-// of his life at the top and the banners; and the AFRO of the players (6 sizes, in code, over the character).
+// of his life at the top and the banners.
 // Every text goes through g.bubbleFor / g.textInBox: whole scales, whole pixels, centred in its box.
 // ---------------------------------------------------------------------------
 
@@ -21,7 +21,6 @@ const (
 )
 
 var (
-	bossRed   = rgb(0xff3a2a)
 	bossGreen = rgb(0x3aff6a)
 	bossPink  = rgb(0xe83aa8)
 	bossCyan  = rgb(0x18d8e8)
@@ -131,6 +130,7 @@ func (g *Game) drawBossBody(dst *ebiten.Image) {
 		u := math.Min(1, math.Max(0, (b.stT/g.bossWarn(baDrop)-0.55)/0.45))
 		lift = 80 * math.Sin(math.Pi*u)
 	}
+	lift = bossLift(b.pos.Y, lift)
 	fillShadow(dst, x, y, sc*(1-0.25*math.Min(1, lift/70)))
 	anim, ph := g.bossPose()
 	dir := DirDown
@@ -723,106 +723,6 @@ func (g *Game) drawBossBar(dst *ebiten.Image) {
 		}
 		fillRect(dst, math.Round(screenW/2-float64(len(b.def.phases)*16-2)/2)+float64(i)*16, bossBarY+40, 14, 4, c)
 	}
-}
-
-// ---- the afro --------------------------------------------------------------------------------------------------------
-
-// the ellipse (half width, half height) of each size of afro; size 6 is exaggerated on purpose
-var bossAfroDims = [bossAfroMax + 1][2]float64{{0, 0}, {7, 6}, {9, 8}, {12, 10}, {15, 13}, {19, 16}, {24, 20}}
-
-type bossAfroKey struct {
-	size  int
-	col   color.RGBA
-	front bool
-}
-
-var bossAfroImgs = map[bossAfroKey]*ebiten.Image{}
-
-// bossAfroColor: the hair of the player (a dark brown when he is bald or his hair is the colour of his skin).
-func bossAfroColor(p *Player) color.RGBA {
-	c := rgb(0x3a2214)
-	if p != nil && p.cs != nil && p.cs.Spec != nil {
-		s := p.cs.Spec
-		if s.Hair2 != HairBald && s.Hair.A != 0 && s.Hair != s.Skin {
-			c = s.Hair
-		}
-	}
-	return c
-}
-
-// bossAfroImage: the afro of size n: the whole ball (front=false, drawn behind the head) or its top part (front=true,
-// drawn over the head: it covers the hair of the character). Built once per size and colour.
-func bossAfroImage(size int, col color.RGBA, front bool) *ebiten.Image {
-	k := bossAfroKey{size, col, front}
-	if im, ok := bossAfroImgs[k]; ok {
-		return im
-	}
-	rx, ry := bossAfroDims[size][0], bossAfroDims[size][1]
-	w, h := int(2*rx)+3, int(2*ry)+3
-	b := newPix(w, h)
-	cx, cy := float64(w)/2, float64(h)/2
-	cut := h
-	if front {
-		cut = int(float64(h)/2 + ry*0.3 - 3) // the rows above the brow (the ball is centred a little above the head)
-	}
-	for y := 0; y < cut && y < h; y++ {
-		for x := 0; x < w; x++ {
-			dx, dy := (float64(x)+0.5-cx)/rx, (float64(y)+0.5-cy)/ry
-			r := dx*dx + dy*dy
-			if r > 1 {
-				continue
-			}
-			c := col
-			hh := phHash(x*7+size, y*13)
-			switch {
-			case r > 0.82 && dx+dy > 0: // the rim away from the light: dark
-				c = bossAfroMix(col, rgb(0x000000), 0.35)
-			case r > 0.82: // the rim facing the light: a bright line, so the ball reads against a dark floor
-				c = bossAfroMix(col, rgb(0xfff0d8), 0.45)
-			case hh%6 == 0: // curls that catch the light
-				c = bossAfroMix(col, rgb(0xfff0d8), 0.3)
-			case hh%5 == 0:
-				c = bossAfroMix(col, rgb(0x000000), 0.28)
-			}
-			b.set(x, y, c)
-		}
-	}
-	im := b.img()
-	bossAfroImgs[k] = im
-	return im
-}
-
-// bossAfroMix: c moved a fraction k towards to.
-func bossAfroMix(c, to color.RGBA, k float64) color.RGBA {
-	m := func(a, b uint8) uint8 { return uint8(float64(a)*(1-k) + float64(b)*k) }
-	return color.RGBA{m(c.R, to.R), m(c.G, to.G), m(c.B, to.B), 255}
-}
-
-// bossAfroHead: where the head of the player is on the screen (the middle of the sprite's head).
-func (g *Game) bossAfroHead(p *Player, pos Vec) (x, y float64) {
-	st := 0
-	if p.cs != nil && p.cs.Spec != nil {
-		st = p.cs.Spec.Stature
-	}
-	return g.wx(pos.X), g.wy(pos.Y) - charBase + 14 + float64(st)
-}
-
-// bossAfroDraw paints the afro of player p over (front) or behind (back) his character at pos. Whole pixels, nearest.
-func (g *Game) bossAfroDraw(dst *ebiten.Image, p *Player, pos Vec, front bool) {
-	n := g.bossAfro(p)
-	if n <= 0 || p.dead || p.knockT > 0 {
-		return
-	}
-	col := bossAfroColor(p)
-	im := bossAfroImage(n, col, front)
-	rx, ry := bossAfroDims[n][0], bossAfroDims[n][1]
-	hx0, hy0 := g.bossAfroHead(p, pos)
-	w, h := float64(im.Bounds().Dx()), float64(im.Bounds().Dy())
-	cx, cy := hx0, hy0-ry*0.3 // the ball is a little above the head
-	op := &ebiten.DrawImageOptions{}
-	op.GeoM.Translate(math.Round(cx-w/2), math.Round(cy-h/2))
-	dst.DrawImage(im, op)
-	_ = rx
 }
 
 // ---- the new things of the fight --------------------------------------------------------------------------------------------

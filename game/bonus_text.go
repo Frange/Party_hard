@@ -1,5 +1,7 @@
 package game
 
+import "strings"
+
 // ---------------------------------------------------------------------------
 // Texts and per-party tables of the two bonus parties WALLY and ALL AGAINST YOU (bonus_play.go), merged from init() as
 // maze_text.go does: the songs, the party type, the venue lines, the hint, the paper names, front pages and news. Every
@@ -67,9 +69,9 @@ func init() {
 	}
 	murfxTipIcon = append(murfxTipIcon, wallyIcon, huntedIcon, royaleIcon)
 	murfxTipTxt = append(murfxTipTxt,
-		[2]string{"Todos iguales, menos uno. Mira de cerca.", "All alike but one. Look closely."},
-		[2]string{"Hoy te quiere todo el mundo. Para mal.", "Everybody wants you today. Not in a good way."},
-		[2]string{"De seiscientos, solo uno sale. Espera.", "Of 600, only one leaves. Wait."})
+		[2]string{"Todos iguales menos uno.", "All alike but one."},
+		[2]string{"Hoy todos te quieren mal.", "Everyone's out for you."},
+		[2]string{"Entran 600, sale uno.", "600 in, one out."})
 	partyTypeOfTitle[wallyTitle] = "Fiesta de disfraces iguales"
 	partyTypeOfTitle[huntedTitle] = "Fiesta de linchamiento"
 	genreOfTitle[wallyTitle] = "pop"
@@ -111,8 +113,6 @@ func init() {
 		"Fíjate en los detalles: pies, cabeza, cara":                     "Look at the details: feet, head, face",
 		"Todos contra ti: sobrevive y mátalos":                           "All against you: survive and kill them",
 		"Usa los muros para romper su vista":                             "Use the walls to break their sight",
-		"Todos iguales, menos uno. Mira de cerca.":                       "All alike but one. Look closely.",
-		"Hoy te quiere todo el mundo. Para mal.":                         "Everybody wants you today. Not in a good way.",
 		"Ojo de lince":                                                   "Eagle eye",
 		"Encuentra al distinto antes de 1:30":                            "Find the odd one before 1:30",
 		"Todos van igual menos uno":                                      "Everybody looks alike but one",
@@ -203,7 +203,15 @@ func bonusFront(es, en string) []paperFrontTpl {
 			"POLICE ARRIVE AT "+en+" AND ARE PUZZLED", "It took an hour to know whom to ask."),
 		pfr("unseen", "NADIE VIO NADA EN "+es, "{N} bajas y todos los testigos dicen lo mismo.",
 			"NOBODY SAW A THING AT "+en, "{N} down and all the witnesses say the same."),
-		pfr("medal", "EL ASESINO DE "+es+" GANA UNA MEDALLA", "Objetivo cumplido, dicen. Nadie sabe cuál era.",
+		pfr("medal", "EL ASESINO "+deEs(es)+" GANA UNA MEDALLA", "Objetivo cumplido, dicen. Nadie sabe cuál era.",
 			"THE KILLER OF "+en+" WINS A MEDAL", "Objective met, they say. Nobody knows which."),
 	}
+}
+
+// deEs: "DE " + the name, with the contraction when the name starts with the article ("EL DISTINTO" -> "DEL DISTINTO").
+func deEs(es string) string {
+	if strings.HasPrefix(es, "EL ") {
+		return "DEL " + es[3:]
+	}
+	return "DE " + es
 }

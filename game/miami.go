@@ -141,11 +141,6 @@ func miamiLevel() *LevelDef {
 	return d
 }
 
-// miamiParty: is def MIAMI BEACH?
-func miamiParty(def *LevelDef) bool {
-	return def != nil && def.Title == miamiTitle
-}
-
 // miamiStale: an editor correction saved for the old beach concert (same key c02_beach) would lay the old stage,
 // bungalow and boardwalk over the new map: it is ignored (the file stays on disk, untouched). A correction made on
 // the new map (it has the hotels) is kept.

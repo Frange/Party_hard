@@ -68,9 +68,9 @@ func TestSkateEveryTrickFiresWithPointsAndName(t *testing.T) {
 		}
 		do(false, stOllie)
 		do(false, stSpin360)
+		do(false, stAirplane)
 		do(false, stGrab)
 		do(false, stSpin540)
-		do(false, stSpin720)
 		// a new jump on the run chain
 		for i := 0; i < 120 && r.airT > 0; i++ {
 			g.time += 1.0 / 60
@@ -80,14 +80,25 @@ func TestSkateEveryTrickFiresWithPointsAndName(t *testing.T) {
 			t.Fatal("never landed")
 		}
 		r.pts, r.comboN = 0, 0
-		do(false, stOllie)
+		do(false, stShoveIt)
 		do(true, stKickflip)
+		do(true, stTabletop)
 		do(true, stHeelflip)
 		do(true, stBackflip)
-		do(true, stFrontflip)
 		if r.airDur > skateAirMax+1e-9 {
 			t.Errorf("jump of %.2f s passes the max %.2f", r.airDur, skateAirMax)
 		}
+		for i := 0; i < 120 && r.airT > 0; i++ {
+			g.time += 1.0 / 60
+			g.skateRiderTick(p, r, 1.0/60)
+		}
+		// the rest of the lists, in a third and a fourth jump
+		r.comboN = 0
+		do(false, stImpossible)
+		do(false, stSkyStroll)
+		do(false, stSpin720)
+		do(true, stBarrel)
+		do(true, stFrontflip)
 		for i := 0; i < 120 && r.airT > 0; i++ {
 			g.time += 1.0 / 60
 			g.skateRiderTick(p, r, 1.0/60)
@@ -96,6 +107,8 @@ func TestSkateEveryTrickFiresWithPointsAndName(t *testing.T) {
 		r.comboN = 0
 		p.moving = true
 		do(true, stManual)
+		r.manualT = 0
+		do(true, stPogo)
 		r.manualT = 0
 		p.moving = false
 		do(true, stNoseManual)
@@ -175,7 +188,7 @@ func TestSkateTrickLooksDiffer(t *testing.T) {
 	r.grindT = 0
 	r.hitT = skateHitT / 2
 	seen[r.look(0)] = true
-	if flat != (skateLook{sx: 1, sy: 1, mastSx: 1}) {
+	if flat != (skateLook{sx: 1, sy: 1, mastSx: 1, roll: 1}) {
 		t.Errorf("a plain ride must look flat: %+v", flat)
 	}
 	if len(seen) < 9 {
@@ -186,6 +199,65 @@ func TestSkateTrickLooksDiffer(t *testing.T) {
 	}
 	if skateFlipAngle(stBackflip, DirRight, 0.99) == 0 {
 		t.Error("the loop never turns")
+	}
+}
+
+// v1.9.210: many presses in a row, from the ground and in the air, with and without RUN: never the same trick twice in a row,
+// in 1 and 2 players, and the new ones look different from each other.
+func TestSkateNeverTheSameTrickTwiceInARow(t *testing.T) {
+	for _, two := range []bool{false, true} {
+		g := skLoad(t, two)
+		for _, p := range g.players() {
+			g.skateMount(p, 2, hx(0x3a8ae0))
+			r := g.skateRider(p)
+			last, seen := 0, map[int]bool{}
+			for i := 0; i < 120; i++ {
+				run := i%3 == 0 || i%7 == 0
+				skHeldRun(t, run)
+				p.moving = i%4 < 2
+				if i%11 == 0 { // gets off and on: the lists go on where they were
+					g.skateDismount(p)
+					g.skateMount(p, 2, hx(0x3a8ae0))
+				}
+				n := r.tricks
+				g.skateTrickPick(p, r, run)
+				if r.tricks > n {
+					if r.trick == last {
+						t.Fatalf("2P=%v: %s twice in a row (press %d)", two, skTricks[last].name, i)
+					}
+					last, seen[r.trick] = r.trick, true
+				}
+				for k := 0; k < 40; k++ {
+					g.time += 1.0 / 60
+					g.skateRiderTick(p, r, 1.0/60)
+				}
+				r.manualT = 0
+			}
+			for _, id := range []int{stShoveIt, stImpossible, stAirplane, stSkyStroll, stTabletop, stBarrel, stPogo} {
+				if !seen[id] {
+					t.Errorf("2P=%v: %s never came up", two, skTricks[id].name)
+				}
+			}
+		}
+	}
+}
+
+func TestSkateNewTricksLookDifferent(t *testing.T) {
+	for _, kind := range []int{1, 2} {
+		seen := map[skateLook]int{}
+		r := &skRider{on: true, kind: kind}
+		for _, id := range []int{stKickflip, stHeelflip, stGrab, stShoveIt, stImpossible, stAirplane, stSkyStroll, stTabletop, stBarrel} {
+			r.trick, r.trickD, r.trickT = id, 1, 0.65
+			l := r.look(0)
+			if prev, ok := seen[l]; ok {
+				t.Errorf("kind %d: %s looks like %s", kind, skTricks[id].name, skTricks[prev].name)
+			}
+			seen[l] = id
+		}
+		r.trickT, r.manualT, r.manualK = 0, 1, stPogo
+		if _, ok := seen[r.look(0.1)]; ok || r.look(0.1).hop <= 0 {
+			t.Errorf("kind %d: the pogo does not show", kind)
+		}
 	}
 }
 

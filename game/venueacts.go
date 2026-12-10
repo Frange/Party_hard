@@ -72,10 +72,10 @@ func vaDice() *rand.Rand {
 
 // vaProj: something flying or sliding between two points (snowball, puck, water), a function of the time.
 type vaProj struct {
-	on            bool
-	from, to      Vec
-	t0, dur, arc  float64
-	kind, hitWhat int
+	on           bool
+	from, to     Vec
+	t0, dur, arc float64
+	kind         int
 }
 
 func (p *vaProj) at(now float64) (Vec, float64, bool) {
@@ -100,8 +100,6 @@ type vaAct struct {
 	next   float64
 	proj   vaProj
 	spot   Vec
-	victim *Guest
-	done   bool
 }
 
 type vaSnowFig struct {

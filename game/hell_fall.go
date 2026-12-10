@@ -161,7 +161,9 @@ func (g *Game) drawHellFall(dst *ebiten.Image) {
 		}
 	}
 	// the blood of the menu still on the screen at the very start
-	if t < 0.9 {
+	if t < 0.9 && !bloodOn() { // SANGRE: NO (blood_switch.go): the menu did not turn red; the fall opens from black
+		fillRect(dst, 0, 0, screenW, screenH, alphaCol(rgb(0x000000), uint8(255*(1-hfSmooth(t/0.9)))))
+	} else if t < 0.9 {
 		a := uint8(255 * (1 - hfSmooth(t/0.9)))
 		fillRect(dst, 0, 0, screenW, screenH, alphaCol(rgb(0x6a0a10), a))
 		for x := 0.0; x < screenW; x += 24 { // the last drips

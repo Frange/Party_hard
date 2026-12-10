@@ -285,7 +285,7 @@ func (g *Game) updateMurray() bool {
 			}
 			return true
 		}
-		cx, cy := ebiten.CursorPosition()
+		cx, cy := mouseCursorFn()
 		hit := -1
 		for i := range murrayButtons {
 			if x, y, w, h := murrayBtnRect(i); float64(cx) >= x && float64(cx) < x+w && float64(cy) >= y && float64(cy) < y+h {
@@ -404,7 +404,7 @@ func (g *Game) updateMurrayIcon(rows int, kon bool, onPlayers bool) bool {
 		m.iconSel = false
 		return false
 	}
-	cx, cy := ebiten.CursorPosition()
+	cx, cy := mouseCursorFn()
 	moved := cx != m.mx || cy != m.my
 	m.mx, m.my = cx, cy
 	x, y, w, h := murrayIconRect()
@@ -427,8 +427,8 @@ func (g *Game) updateMurrayIcon(rows int, kon bool, onPlayers bool) bool {
 			if actLeft.just() {
 				g.mainSel = clampI(g.mainSel, 0, rows-1)
 			}
-		case actDown.just(): // the cycle goes on to the Ko-fi icon (kofi.go)
-			m.iconSel, g.mainSel, g.kofi.sel = false, 0, true
+		case actDown.just(): // the cycle goes on to the first row
+			m.iconSel, g.mainSel = false, 0
 		}
 		return true
 	}

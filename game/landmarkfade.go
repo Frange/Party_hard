@@ -52,21 +52,3 @@ func italyMonument(name string) bool {
 	}
 	return name == "pisa" || name == "pisalawn" || strings.HasPrefix(name, "colos")
 }
-
-// playerBehind: like actorBehind, but only the players count.
-func (g *Game) playerBehind(pr *Prop, pi PropImg) bool {
-	w, h := float64(pi.img.Bounds().Dx()), float64(pi.img.Bounds().Dy())
-	x0, y0 := pr.X-pi.ox, pr.Y-pi.oy
-	for _, p := range g.players() {
-		if p == nil || p.dead || p.hidden {
-			continue
-		}
-		if p.pos.Y >= pr.Sort-1 || p.pos.Y < y0 {
-			continue
-		}
-		if p.pos.X > x0+2 && p.pos.X < x0+w-2 && p.pos.Y-22 < y0+h {
-			return true
-		}
-	}
-	return false
-}

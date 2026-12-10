@@ -15,7 +15,7 @@ import (
 //   - the PLAYER only sees around himself: the fog layer has a clear hole of fogClearR around each living player
 //     (TWO PLAYERS: one hole per player, each sees his own circle) that thins out in steps up to fogEdgeR. The rest is
 //     covered with a pale blue grey (never black: fogBaseA + the bands stay well under the darkness of the blackout),
-//     and the HUD and the minimap are drawn after it, always readable.
+//     and the HUD is drawn after it, always readable.
 //   - EVERYBODY ELSE sees about as far: g.sees (guests, witnesses, guards, police, the killers) cuts every sight
 //     range to fogSightR while the fog is thick (twistSighter, twist_hooks.go), with the same fades. When the bank
 //     goes the ranges are the usual ones again (the cap reads the fog of this frame, nothing is stored elsewhere).

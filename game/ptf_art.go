@@ -55,7 +55,6 @@ var (
 	ptfWhite  = hx(0xfafaf6)
 	ptfWhiteD = hx(0xd8d6cc)
 	ptfGrey   = hx(0xc4c4c8)
-	ptfBlack  = hx(0x141418)
 	ptfSock   = hx(0xffffff)
 	ptfShine  = hx(0xd8f0ff)
 	ptfBrass  = hx(0xd4aa48)

@@ -151,7 +151,6 @@ type Prop struct {
 	armWait bool    // loaded but a player is still inside the radius: it becomes armed when nobody of the team is (trapmine.go)
 	armedAt float64 // g.time when it became armed (blinking LED)
 	used    bool
-	on      bool
 	techBy  *Tech // a technician is on his way to repair this cut phone
 	shake   float64
 	Sort    float64

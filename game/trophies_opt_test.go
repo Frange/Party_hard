@@ -1,6 +1,7 @@
 package game
 
 import (
+	"fmt"
 	"testing"
 
 	"github.com/hajimehoshi/ebiten/v2"
@@ -347,5 +348,75 @@ func TestOptionalCounterTexts(t *testing.T) {
 	}
 	if !ok {
 		t.Error("the HUD does not read 0/70")
+	}
+}
+
+// v1.9.207: the two numbers of the TROFEOS tab say what they count. Above: the trophies that count, won / all, and how many optional
+// ones there are besides ("16 / 70 · 8 opcionales"); below: the place of the selection among ALL the trophies ("Trofeo 1/78").
+// 70 + 8 = 78: the list has no other kind. The longer texts keep 16 px from the edges and from what is on their line, for every
+// trophy selected, in both languages.
+func TestTrophyCountersSayWhatTheyCount(t *testing.T) {
+	snapshotLang(t)
+	g := auditGame(t)
+	psel, pscroll, ptab := g.trophySel, g.trophyScroll, g.trophyTab
+	t.Cleanup(func() { g.trophySel, g.trophyScroll, g.trophyTab = psel, pscroll, ptab; auditReset(g) })
+	main, opt := trophyMainTotal(), trophyOptTotal()
+	if main+opt != len(trophyList) || opt == 0 {
+		t.Fatalf("%d that count + %d optional != %d trophies", main, opt, len(trophyList))
+	}
+	for _, tt := range trophyList {
+		if tt.optional() && !optional2P[tt.id] {
+			t.Errorf("%s is optional without being a 2-player one", tt.id)
+		}
+	}
+	for _, lang := range []string{"es", "en"} {
+		gameLang, editorLang, uiLang = lang, lang, lang
+		word, pos := "opcionales", "Trofeo %d/%d"
+		if lang == "en" {
+			word, pos = "optional", "Trophy %d/%d"
+		}
+		head := g.trophyHeadCount()
+		if want := fmt.Sprintf("%d / %d · %d %s", g.trophyCount(), main, opt, word); head != want {
+			t.Fatalf("%s: header %q, want %q", lang, head, want)
+		}
+		if got, want := trophyPosLabel(1, len(trophyList)), fmt.Sprintf(pos, 1, len(trophyList)); got != want {
+			t.Fatalf("%s: position %q, want %q", lang, got, want)
+		}
+		for sel := range g.trophyView() {
+			auditReset(g)
+			g.mode, g.trophyTab = ModeTrophies, tabTrophies
+			g.trophySel = sel
+			g.trophyScroll = sel / trophyCols * trophyCols // (the first row in view is the one of the selection)
+			want := trophyPosLabel(sel+1, len(trophyList))
+			var posR, headR *textRect
+			recs := drawRec(g)
+			for i := range recs {
+				switch recs[i].s {
+				case want:
+					posR = &recs[i]
+				case head:
+					headR = &recs[i]
+				}
+			}
+			if posR == nil || headR == nil {
+				t.Fatalf("%s trophy %d: position drawn %v, header drawn %v", lang, sel+1, posR != nil, headR != nil)
+			}
+			pb, hb := inkBlock("position", *posR), inkBlock("header", *headR)
+			if pb.x1() > 930-16 || hb.x1() > trophyCloseX-16+0.5 {
+				t.Errorf("%s trophy %d: the position ends at %.0f (panel edge 930) and the header at %.0f (close button %.0f)", lang, sel+1, pb.x1(), hb.x1(), trophyCloseX)
+			}
+			for _, r := range recs {
+				if r.s == want || r.s == head || r.x < 230 {
+					continue
+				}
+				o := inkBlock(r.s, r)
+				if mGap(pb, o) < 12 {
+					t.Errorf("%s trophy %d: %q is %.0f px from the position %q", lang, sel+1, r.s, mGap(pb, o), want)
+				}
+				if mGap(hb, o) < 12 {
+					t.Errorf("%s trophy %d: %q is %.0f px from the header %q", lang, sel+1, r.s, mGap(hb, o), head)
+				}
+			}
+		}
 	}
 }

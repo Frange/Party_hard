@@ -125,6 +125,7 @@ func (g *Game) inviteBubbleRect(who int, s string) (x, y, w, h float64) {
 
 // inviteBubble draws balloon s of player who with its tail towards him.
 func (g *Game) inviteBubble(dst *ebiten.Image, who int, s string) {
+	animNote("bubble", s)
 	x, y, w, h := g.inviteBubbleRect(who, s)
 	fillRect(dst, x-2, y-2, w+4, h+4, rgb(0x14121c))
 	fillRect(dst, x, y, w, h, rgb(0xfffaf0))

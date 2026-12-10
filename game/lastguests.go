@@ -15,7 +15,6 @@ import (
 //   - over the head: a big gold arrow (down) with a dark outline that bobs 0..3 px in whole steps (drawLastArrows,
 //     over the people, under the HUD); with ONE person left the arrow is bigger and a small "ÚLTIMO"/"LAST" sits on it;
 //   - off screen: a big pulsing chevron stuck to the border of the screen pointing his way;
-//   - on the minimap: his 2x2 dot blinks gold/white (minimap.go).
 // An emote never covers the arrow (emoteBlocked reads lastMarks). Not in STEALTH, nor in the cinematics.
 // ---------------------------------------------------------------------------
 

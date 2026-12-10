@@ -386,6 +386,9 @@ func (g *Game) drawSleeperTalk(dst *ebiten.Image) {
 			g.drawText(dst, "Z", math.Round(hx0-8+f*34+float64(i)*3), math.Round(hy0-44-f*40), rgba(0xe8f0ff, uint8(240*(1-f))), float64(2+i))
 		}
 	case 2:
+		if g.mode == ModeIntro || g.mode == ModeEnding { // v1.9.208: in the animations the captions and balloons of the story are the only texts
+			break
+		}
 		dead := g.windowDead()
 		ls := sleeperLinesFor(g.bedTier(), dead) // dead window: no noise, but another party elsewhere (bedroom_tier_lines.go)
 		g.speechBubble(dst, hx0, hy0-48, ls[g.talkN%len(ls)])
@@ -410,6 +413,7 @@ var sleeperLines = []string{
 
 // speechBubble draws a small comic balloon centred over (x, y).
 func (g *Game) speechBubble(dst *ebiten.Image, x, y float64, s string) {
+	animNote("bubble", s)
 	// v1.9.2: sized by the real ink (bubbleFor) and the text centred in it by textInBox: whole pixels everywhere, so the
 	// letters are never glued to an edge or cut by the box and the box is as sharp as the text.
 	w, h := g.bubbleFor(s, 2, 12, 4, true)
@@ -430,9 +434,12 @@ var bodyDeadDrawn int // test counter: how many dead window guests were drawn
 func bodyDead(fr func(x, y, w, h float64, c color.RGBA), fe func(x, y, rx, ry float64, c color.RGBA), dx, ly float64, i int, shirt color.RGBA) {
 	bodyDeadDrawn++
 	dark, red := rgb(0x6a0a10), rgb(0xb01418)
-	fr(dx-13, ly-1, 28, 6, dark) // the pool
-	fr(dx-9, ly+3, 20, 2, red)
-	fr(dx-4, ly-5, 14, 3, red)
+	blood := bloodOn() // only the drawing of the blood depends on the switch (blood_switch.go)
+	if blood {
+		fr(dx-13, ly-1, 28, 6, dark) // the pool
+		fr(dx-9, ly+3, 20, 2, red)
+		fr(dx-4, ly-5, 14, 3, red)
+	}
 	dir := 1.0
 	if i%2 == 1 {
 		dir = -1
@@ -444,6 +451,9 @@ func bodyDead(fr func(x, y, w, h float64, c color.RGBA), fe func(x, y, rx, ry fl
 	} else {
 		fr(dx+5, ly-3, 7, 4, rgb(0x14141c))
 		fe(dx-9, ly-1, 3, 3, rgb(0xc8a078))
+	}
+	if !blood {
+		return
 	}
 	fr(dx-2, ly-3, 4, 2, red) // the wound
 	for k := 0; k < 3; k++ {  // splashes up the wall

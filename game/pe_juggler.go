@@ -49,7 +49,6 @@ type jugglerState struct {
 	ball    Vec // where the fallen ball is (world)
 	ballT   float64
 	given   bool // the player already got his bonus
-	lastCl  int
 }
 
 func (j *jugglerState) pevHas(gu *Guest) bool { return j.show.pevHas(gu) }

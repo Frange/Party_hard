@@ -142,10 +142,7 @@ func TestWallyOddOneUniqueAndOthersImmune(t *testing.T) {
 					t.Fatalf("seed %d: a guest is dressed differently", seed)
 				}
 			}
-			limit := 70
-			if two {
-				limit = 95
-			}
+			limit := wallyCrowdMax(two) // v1.9.208: the user's exception to the cap (wally_crowd.go)
 			if n < 40 || n > limit {
 				t.Errorf("seed %d two %v: %d guests", seed, two, n)
 			}

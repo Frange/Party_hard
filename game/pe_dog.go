@@ -53,7 +53,6 @@ type dogState struct {
 	exit  Vec
 	entry Vec
 	t0    float64
-	chk   float64
 	dead  bool
 	fade  float64
 	dir   Vec // unit vector of the last move (the body trails behind)

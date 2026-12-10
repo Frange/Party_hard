@@ -11,7 +11,9 @@ import (
 )
 
 // ---------------------------------------------------------------------------
-// The story interludes: between parties 5 and 6 (a car), 10 and 11 (a boat), 15 and 16 (a balloon) and, before the space station, the rocket.
+// The story interludes. v1.9.207: one after each DJ boss of the campaign (the list was reordered several times and the old rows 5,
+// 10 and 15 no longer meant anything): the car after row 3 (BARCELONA), the balloon after row 12 (the ski resort: down from the
+// mountain) and the boat after row 19 (the train station); and, before the space station, the rocket (interludeAfter).
 //
 // The hero walks down the street furious, muttering, steam coming out of his head,
 // while the places of the parties he has already finished pass by behind him as
@@ -121,10 +123,11 @@ func interludePlaces(kind int) []int {
 		}
 		return out
 	}
-	out := []int{0, 1, 2, 3, 4} // the car: the first five rows of the list (v1.7.0 order), all beaten by then
-	for s := range out {
+	// the car: the rows of the list up to the first boss, after which it plays (interCarRow): the parties left behind by then
+	var out []int
+	for s := 0; s <= interCarRow; s++ {
 		if i := campaignAtSlot(s); i >= 0 {
-			out[s] = i
+			out = append(out, i)
 		}
 	}
 	return out
@@ -195,17 +198,27 @@ func (g *Game) afterLevel() {
 	g.startLevel(next)
 }
 
-// interludeAfter: the interlude that follows campaign level i, if it has not been seen yet.
-// The 5th, 10th and 15th go by the row of the party in the list (campaignSlotOf: the retired parties do not count).
+// The rows of the list (0 based, campaignSlotOf: the retired parties do not count) after which each interlude plays: the three DJ
+// bosses that are not the last party. The keys of the save keep their old names (seen_interlude5 / 10 / 15 / 20): whoever saw an
+// interlude where it used to be does not see it again.
+const (
+	interCarRow     = 2  // after row 3, BARCELONA: by car to the stadium
+	interBalloonRow = 11 // after row 12, the ski resort: down from the mountain by balloon
+	interBoatRow    = 18 // after row 19, the train station: by boat (the trains are not running any more)
+)
+
+// interludeAfter: the interlude that follows campaign level i, if it has not been seen yet: the one of its boss, or the rocket after the
+// row before the space station. (A save that passed a boss before v1.9.207 without its interlude sees it by beating that boss again:
+// the hint of the locked scene in ESCENAS says after which boss it comes.)
 func (g *Game) interludeAfter(i int) (int, bool) {
 	s := campaignSlotOf(i)
 	switch {
-	case s == 4 && !g.seen("seen_interlude5"):
+	case s == interCarRow && !g.seen("seen_interlude5"):
 		return interCar, true
-	case s == 9 && !g.seen("seen_interlude10"):
-		return interBoat, true
-	case s == 14 && !g.seen("seen_interlude15"):
+	case s == interBalloonRow && !g.seen("seen_interlude15"):
 		return interBalloon, true
+	case s == interBoatRow && !g.seen("seen_interlude10"):
+		return interBoat, true
 	case s >= 0 && campaignNext(i) == len(campaignLevels)-1 && !g.seen("seen_interlude20"): // the row before the space station (v1.7.0: the COMISARÍA)
 		return interRocket, true
 	}
@@ -270,12 +283,17 @@ func (g *Game) buildFlashback(def *LevelDef, seed int64) *ebiten.Image {
 	// pools and splashes of blood
 	for i, p := range spots {
 		r := 7 + rng.Float64()*10
-		filledEllipse(m, p.X, p.Y+3, r, r*0.55, rgba(0x6a0c14, 170))
-		filledEllipse(m, p.X+2, p.Y+2, r*0.6, r*0.35, rgba(0x8a1420, 190))
+		drawBlood := bloodOn() // the dice are thrown either way: only the drawing depends on the switch
+		if drawBlood {
+			filledEllipse(m, p.X, p.Y+3, r, r*0.55, rgba(0x6a0c14, 170))
+			filledEllipse(m, p.X+2, p.Y+2, r*0.6, r*0.35, rgba(0x8a1420, 190))
+		}
 		for q := 0; q < 6; q++ {
 			a := rng.Float64() * 2 * math.Pi
 			d := r * (0.8 + rng.Float64()*1.3)
-			fillRect(m, math.Round(p.X+math.Cos(a)*d), math.Round(p.Y+3+math.Sin(a)*d*0.5), 2, 2, rgba(0x7a1018, 200))
+			if drawBlood {
+				fillRect(m, math.Round(p.X+math.Cos(a)*d), math.Round(p.Y+3+math.Sin(a)*d*0.5), 2, 2, rgba(0x7a1018, 200))
+			}
 		}
 		_ = i
 	}
@@ -494,6 +512,7 @@ func (g *Game) drawInterlude(dst *ebiten.Image) {
 	c.Fill(rgb(0x070a1c))
 	g.interPanel(c, in)
 	g.interStreet(c, in)
+	g.interMemoryLabel(c, in) // over the lamps and trees of the street, never under them
 	if in.two {
 		g.interTwoStreetGags(c, in)
 	}
@@ -677,8 +696,27 @@ func (g *Game) interPanel(c *ebiten.Image, in *interState) {
 		fillRect(c, x, 4, 12, 8, rgba(0x20202c, uint8(255*a)))
 		fillRect(c, x, interPanelH-14, 12, 8, rgba(0x20202c, uint8(255*a)))
 	}
-	g.drawText(c, in.names[cur], 24, 268, rgba(0xf4f0ff, uint8(255*a)), 2)
-	g.drawText(c, fmt.Sprintf("RECUERDO %d/%d", cur+1, n), 24, 296, rgba(0xf0e060, uint8(230*a)), 1.2)
+}
+
+// The name of the place of the memory and its number, bottom left of the picture. v1.9.207: they are drawn AFTER the street (they used
+// to be part of the panel, and the lamps and trees of the present, which go by in front of the picture, crossed the letters: the name
+// looked struck through, "doubled"), above the top of the lamps (interGround-154), and all at once: the letters do not fade with
+// the picture (half-transparent letters over the houses were hard to read), they show while the memory is more in than out.
+const (
+	interMemNameY  = 222.0 // the name, at scale 2: its ink ends at y 250 with the shadow
+	interMemCountY = 250.0 // "RECUERDO n/N": its ink ends at y 264, 14 px over the lamps (y 278)
+	interMemTextX  = 24.0
+	interMemTextA  = 0.5 // the opacity of the memory from which its texts show
+)
+
+// interMemoryLabel: the texts of the memory on screen, if there is one and it is in.
+func (g *Game) interMemoryLabel(c *ebiten.Image, in *interState) {
+	cur, _, a, ok := interMemory(in.t, len(in.bgs))
+	if !ok || a < interMemTextA || cur >= len(in.names) {
+		return
+	}
+	g.drawText(c, in.names[cur], interMemTextX, interMemNameY, rgb(0xf4f0ff), 2)
+	g.drawText(c, fmt.Sprintf("RECUERDO %d/%d", cur+1, len(in.bgs)), interMemTextX, interMemCountY, rgb(0xf0e060), 1.2)
 }
 
 // ---- the street / the pier -----------------------------------------------------------------------
@@ -879,13 +917,17 @@ func (g *Game) interCar(c *ebiten.Image, in *interState, x float64, hero func())
 
 var interMutters = []string{"Otra fiesta más...", "Ni un día de descanso.", "¿Nadie conoce el botón de silencio?", "Me llaman aguafiestas. Con razón."}
 
+// interCapCount: the caption that used to count the parties ("Cinco fiestas menos..."): it names no number now, so it is true wherever
+// the interlude plays and whatever was won or passed by Murrey before it (v1.9.207).
+const interCapCount = "Otra fiesta menos. Cada una, un poco peor que la anterior."
+
 // interCaps: the captions of the car interlude, each until second `to` of its clock (rateInterCar, readtime.go).
 var interCaps = []struct {
 	to   float64
 	text string
 }{
 	{2, ""},
-	{itDecel0, "Cinco fiestas menos. Cada una, un poco peor que la anterior."},
+	{itDecel0, interCapCount},
 	{8.5, "La siguiente fiesta queda lejos. Toca coche."},
 	{itDepart, "Que nadie lo toque, que va con mala cara."},
 	{itFadeOut - 1, "Rumbo a la siguiente fiesta."},
@@ -917,10 +959,19 @@ func interMutterAt(t float64) string {
 	return ""
 }
 
+// interCaptionShown: the caption of the bar once the grumbles and the balloons of the street are taken out (animCap).
+func interCaptionShown(t float64, two bool) string {
+	if two {
+		return animCap(t, interLen, interTwoClock, interCaptionAt, func(x float64) bool { return slotOn(carTwoSays(), x) })
+	}
+	return animCap(t, interLen, twoClock{base: rateInterCar}, interCaptionAt, func(x float64) bool { return interMutterAt(x) != "" })
+}
+
 func (g *Game) interCaption(dst *ebiten.Image, in *interState) {
 	t := in.t
-	line := interCaptionAt(t)
+	line := interCaptionShown(t, in.two)
 	if line != "" { // under the street: it never covers the hero or the vehicle
+		animNote("caption", line)
 		w := g.textW(tr(line), 1.5) + 40
 		fillRect(dst, 480-w/2, 488, w, 32, rgba(0x000000, 170))
 		g.drawTextC(dst, line, 480, 495, rgb(0xf4f0ff), 1.5)

@@ -59,7 +59,7 @@ var (
 	tauntRand = func() float64 { return rand.Float64() }
 	// tauntSkipFn: a key, a click or ENTER (a function so the tests can feed it)
 	tauntSkipFn = func() bool {
-		if actConfirm.just() || actBack.just() || inpututil.IsMouseButtonJustPressed(ebiten.MouseButtonLeft) {
+		if actConfirm.just() || actBack.just() || mouseClickFn() {
 			return true
 		}
 		return len(inpututil.AppendJustPressedKeys(nil)) > 0

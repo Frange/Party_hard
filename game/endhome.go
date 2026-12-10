@@ -53,6 +53,11 @@ func homeHeroPos(t float64, i int) (x, y, s float64) {
 	return
 }
 
+// homeCaptionShown: the caption of the scene at home once the balloon of the neighbour is taken out (animCap).
+func homeCaptionShown(t float64) string {
+	return animCap(t, homeLen, twoClock{base: rateEndHome}, homeCaption, func(x float64) bool { return x >= homeShh0+0.3 && x < homeShh1 })
+}
+
 func homeCaption(t float64) string {
 	switch {
 	case t < homeAtBed:
@@ -128,7 +133,7 @@ func (g *Game) drawHome(dst *ebiten.Image, e *endState) {
 	if t > homeFadeStart {
 		fillRect(dst, 0, 0, screenW, screenH, rgba(0x000008, uint8(255*introEase((t-homeFadeStart)/(homeLen-homeFadeStart-0.2)))))
 	}
-	g.endCaption(dst, homeCaption(t))
+	g.endCaption(dst, homeCaptionShown(t))
 }
 
 // homeDoorDraw: the door of the intro, without the bass shaking it.

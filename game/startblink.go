@@ -21,7 +21,6 @@ type startBlink struct {
 	t     float64
 	off   float64 // second at which a player moved (after sbMin), -1 while nobody has
 	start [2]Vec
-	moved bool
 }
 
 func (s *startBlink) reset(g *Game) {

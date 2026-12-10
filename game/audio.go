@@ -76,7 +76,7 @@ func newSounds(muted bool) *Sounds {
 }
 
 func (s *Sounds) Play(name string) {
-	if s.muted {
+	if s.muted || sfxGain() == 0 { // M, or EFECTOS at 0 % (audio_volume.go)
 		return
 	}
 	b, ok := s.sfx[name]
@@ -84,7 +84,7 @@ func (s *Sounds) Play(name string) {
 		return
 	}
 	p := s.ctx.NewPlayerFromBytes(b)
-	p.SetVolume(s.volume)
+	p.SetVolume(s.sfxVolume())
 	p.Play()
 }
 
@@ -114,7 +114,7 @@ func (s *Sounds) SetTrack(key string, build func() []byte) {
 	if err != nil {
 		return
 	}
-	p.SetVolume(0.5)
+	p.SetVolume(trackVolume())
 	s.music = p
 	s.paused = s.muted
 	if !s.muted {
@@ -411,7 +411,7 @@ func (s *Sounds) SetThumpVolume(v float64) {
 	if s.muted {
 		v = 0
 	}
-	s.thump.SetVolume(math.Max(0, math.Min(1, v)) * thumpGain)
+	s.thump.SetVolume(thumpVolume(v))
 }
 
 func (s *Sounds) StopThump() {

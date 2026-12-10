@@ -158,7 +158,6 @@ func trainJump(g *Game) {
 	l.bossDropWalls(func(w Wall) bool { return w.Style == WallFence && (w.R.Y == 256 || w.R.Y == 326) })
 	l.Def.Tracks = nil
 	g.trains, g.trainTs = nil, nil
-	g.mm.reset()
 	g.boss.fx = nil
 	g.boss.train()
 }

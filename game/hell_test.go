@@ -220,7 +220,7 @@ func TestHellTelegraphIsDodgeable(t *testing.T) {
 		t.Fatal("wind-up already running")
 	}
 	g.p.pos = Vec{480 + 90, 322} // he walks away during the telegraph
-	hellStep(g, int((hellWindT+0.1)*60))
+	hellStep(g, int((hellWindOf(atkClaw)+0.1)*60))
 	if h.hits != 0 {
 		t.Fatal("the blow hit a player who left the ring")
 	}

@@ -56,7 +56,6 @@ var (
 	dbRed     = hx(0xd02828)
 	dbBrown   = hx(0x6a3a1a)
 	dbBrownL  = hx(0x8a5228)
-	dbGreen   = hx(0x5cb848)
 	dbGreenD  = hx(0x3a8a30)
 	dbPink    = hx(0xe87890)
 	dbYellow  = hx(0xe8c040)
@@ -79,19 +78,6 @@ func dbStamp(b *pixBuf, x0, y0 int, rows []string, pal map[byte]color.RGBA) {
 			}
 		}
 	}
-}
-
-// dbMirror flips the rows of a map (side view facing -x is never used: the game flips the picture).
-func dbMirror(rows []string) []string {
-	out := make([]string, len(rows))
-	for i, r := range rows {
-		bs := []byte(r)
-		for a, z := 0, len(bs)-1; a < z; a, z = a+1, z-1 {
-			bs[a], bs[z] = bs[z], bs[a]
-		}
-		out[i] = string(bs)
-	}
-	return out
 }
 
 func dbDk(c color.RGBA, dark bool) color.RGBA {

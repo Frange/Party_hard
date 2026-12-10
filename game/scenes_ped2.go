@@ -69,23 +69,22 @@ func (g *Game) pedPlayerNear(p Vec, d float64) bool {
 // ---- 49: the skater ------------------------------------------------------------------------------------------------
 
 type skaterPlay struct {
-	w       pedWay
-	dir     float64
-	strip   float64 // the asphalt by the kerb
-	pf      *pevPerf
-	csRide  *CharSet
-	csWalk  *CharSet
-	trickX  float64
-	coneX   float64
-	cone    bool // the cone stands (false: knocked over)
-	board   Vec  // the board on its own (after the fall)
-	boardV  float64
-	hasBrd  bool
-	phase   int // 0 riding, 1 the trick, 2 the tumble, 3 lying, 4 to his board, 5 walking off, 6 fleeing, 7 over
-	t0      float64
-	jumpH   float64
-	r       *rand.Rand
-	fledOut bool
+	w      pedWay
+	dir    float64
+	strip  float64 // the asphalt by the kerb
+	pf     *pevPerf
+	csRide *CharSet
+	csWalk *CharSet
+	trickX float64
+	coneX  float64
+	cone   bool // the cone stands (false: knocked over)
+	board  Vec  // the board on its own (after the fall)
+	boardV float64
+	hasBrd bool
+	phase  int // 0 riding, 1 the trick, 2 the tumble, 3 lying, 4 to his board, 5 walking off, 6 fleeing, 7 over
+	t0     float64
+	jumpH  float64
+	r      *rand.Rand
 }
 
 const (
@@ -305,23 +304,21 @@ type pinturaFeet struct {
 }
 
 type pinturaPlay struct {
-	w        pedWay
-	v        *sscnVeh
-	lineY    float64
-	lo, hi   float64 // painted from lo to hi
-	painting bool
-	col      color.RGBA
-	feet     map[any]*pinturaFeet
-	prints   []pinturaPrint
-	passer   *pevPerf
-	passPh   int // 0 not yet, 1 walking to the line, 2 stepping on it, 3 walking off, 4 gone
-	passX    float64
-	passDir  float64
-	dryAt    float64 // the line is dry and goes (the end of the scene)
-	phase    int     // 0 truck painting, 1 truck gone, 2 over
-	t0       float64
-	r        *rand.Rand
-	saidWet  bool
+	w       pedWay
+	v       *sscnVeh
+	lineY   float64
+	lo, hi  float64 // painted from lo to hi
+	col     color.RGBA
+	feet    map[any]*pinturaFeet
+	prints  []pinturaPrint
+	passer  *pevPerf
+	passPh  int // 0 not yet, 1 walking to the line, 2 stepping on it, 3 walking off, 4 gone
+	passX   float64
+	passDir float64
+	dryAt   float64 // the line is dry and goes (the end of the scene)
+	phase   int     // 0 truck painting, 1 truck gone, 2 over
+	r       *rand.Rand
+	saidWet bool
 }
 
 const (
@@ -778,7 +775,6 @@ type carteroPlay struct {
 	letters []carteroLetter
 	nextSay float64
 	nextDrp float64
-	dogOut  bool
 	r       *rand.Rand
 }
 

@@ -16,7 +16,7 @@ func TestRocketInterludeAfterParty23(t *testing.T) {
 	if k, ok := g.interludeAfter(disco); !ok || k != interRocket || campaignSlotOf(disco) != campaignShown()-2 {
 		t.Fatal("after the COMISARÍA (row 24, the last before the space station) there must be the rocket interlude")
 	}
-	for _, i := range []int{campaignIdx("pirate"), campaignIdx("grave"), campaignIdx("disco70"), campaignIdx("roof"), campaignIdx("train"), campaignIdx("station")} {
+	for _, i := range []int{campaignIdx("pirate"), campaignIdx("grave"), campaignIdx("disco70"), campaignIdx("roof"), campaignIdx("cake"), campaignIdx("station")} { // (the train station has the boat since v1.9.207)
 		if _, ok := g.interludeAfter(i); ok {
 			t.Errorf("level %d should not have an interlude", i)
 		}
@@ -26,7 +26,7 @@ func TestRocketInterludeAfterParty23(t *testing.T) {
 		t.Error("the rocket interlude shows again after being seen")
 	}
 	// the other two are not affected
-	if _, ok := g.interludeAfter(campaignAtSlot(4)); !ok {
+	if _, ok := g.interludeAfter(campaignAtSlot(interCarRow)); !ok {
 		t.Error("seeing the rocket marked the car interlude as seen")
 	}
 }

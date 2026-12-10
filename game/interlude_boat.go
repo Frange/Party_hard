@@ -641,8 +641,9 @@ func (g *Game) boatCaption(dst, c *ebiten.Image, in *interState) {
 	op := &ebiten.DrawImageOptions{}
 	op.GeoM.Translate(ox, oy)
 	dst.DrawImage(c, op)
-	line := boatCaptionAt(t)
+	line := boatCaptionShown(t, in.two)
 	if line != "" {
+		animNote("caption", line)
 		w := g.textW(tr(line), 1.5) + 40
 		fillRect(dst, 480-w/2, 488, w, 32, rgba(0x000000, 170))
 		g.drawTextC(dst, line, 480, 495, rgb(0xf4f0ff), 1.5)
@@ -708,6 +709,15 @@ func saySlotAt(tab []saySlot, t float64) (saySlot, bool) {
 func boatCaptionAt(t float64) string {
 	sl, _ := saySlotAt(boatCaps, t)
 	return sl.text
+}
+
+// boatCaptionShown: the caption of the bar once the balloons are taken out (animCap: one text at a time).
+func boatCaptionShown(t float64, two bool) string {
+	tab, clk := boatSay1P, twoClock{base: rateInterBoat}
+	if two {
+		tab, clk = boatSay2P, boatTwoClock
+	}
+	return animCap(t, boatLen, clk, boatCaptionAt, func(x float64) bool { return slotOn(tab, x) })
 }
 
 // boatSay: one bubble at a time. 1P: only the blue one talks; 2P: the blue one is calm, the red one is not.

@@ -81,20 +81,19 @@ func TestReadTimeAnimations(t *testing.T) {
 
 	// intro (1 player): captions, the two bubbles, the sheep counter and the title card
 	c.runs("intro caption", rateIntro, inCard, introCaptionAt)
-	c.slot("intro bubble", rateIntro, inGlassLand+0.35, inSheepStart-0.2, "-_-  Mi vaso...")
-	c.slot("intro bubble", rateIntro, inStandUp, inKnife, "¡¡YA ESTÁ BIEN!!")
+	c.slot("intro bubble", rateIntro, inShout0, inShout1, "¡¡YA ESTÁ BIEN!!")
 	c.slot("intro sheep", rateIntro, 0, 2.0, "3 ovejitas...")
 	c.slot("intro card", rateIntro, 0, introLen-inCard-2.2, "AHORA NADIE SALDRÁ DE LA FIESTA.")
 
 	// interludes (1 player; the bubbles of two players follow the same clock)
-	c.runs("car caption", rateInterCar, interLen, interCaptionAt)
+	c.runs("car caption", rateInterCar, interLen, func(t float64) string { return interCaptionShown(t, false) })
 	c.runs("car mutter", rateInterCar, itIn, interMutterAt)
-	c.runs("boat caption", rateInterBoat, boatLen, boatCaptionAt)
+	c.runs("boat caption", rateInterBoat, boatLen, func(t float64) string { return boatCaptionShown(t, false) })
 	c.slots("boat 1P", rateInterBoat, boatSay1P)
 	c.slots("boat 2P", rateInterBoat, boatSay2P)
-	c.runs("balloon caption", rateInterBal, balloonLen, balloonCaptionAt)
+	c.runs("balloon caption", rateInterBal, balloonLen, func(t float64) string { return balloonCaptionShown(t, false) })
 	c.slots("balloon 1P", rateInterBal, balloonSay1P)
-	c.runs("rocket caption", rateInterRkt, rkSpace, rocketCaptionLine)
+	c.runs("rocket caption", rateInterRkt, rkSpace, func(t float64) string { return rocketCaptionShown(t, false) })
 	c.runs("rocket flight", rateInterRkt, rocketLen, func(t float64) string {
 		if t < rkSpace {
 			return ""
@@ -113,46 +112,58 @@ func TestReadTimeAnimations(t *testing.T) {
 			f := func(tt float64) string {
 				e.t = tt
 				if st == endBed {
-					return g.bedCaption(e)
+					return g.endCapShown(e, g.bedCaption)
 				}
-				return g.walkCaption(e)
+				return g.endCapShown(e, g.walkCaption)
 			}
 			c.runs(name, rate, endLenFor(st, secret), f)
 		}
 	}
-	c.runs("home caption", rateEndHome, homeLen, homeCaption)
+	c.runs("home caption", rateEndHome, homeLen, homeCaptionShown)
 	c.slot("stinger card", 1, 0.4, stingCardLen-0.4+0.4, "Tras los créditos...")
 
 	// the letter and the two preludes
 	for _, pre := range []struct {
 		name  string
 		lines []preLine
-		cap   func(float64) string
+		kind  int
 		n     float64
 	}{
-		{"prelude letter", preLetterLines, preLetterCaption, preLetterLen},
-		{"prelude bad", preBadLines, preBadCaption, preBadLen},
-		{"prelude island", preIslandLines, preIslandCaption, preIslandLen},
+		{"prelude letter", preLetterLines, preLetter, preLetterLen},
+		{"prelude bad", preBadLines, preBad, preBadLen},
+		{"prelude island", preIslandLines, preIsland, preIslandLen},
 	} {
 		for _, l := range pre.lines {
 			c.slot(pre.name, ratePrelude, l.a, l.b, l.s)
 		}
-		c.runs(pre.name+" caption", ratePrelude, pre.n, pre.cap)
+		for _, two := range []bool{false, true} {
+			kind, two := pre.kind, two
+			c.runs(fmt.Sprintf("%s caption 2P=%v", pre.name, two), ratePrelude, pre.n, func(t float64) string { return preCaptionShown(kind, t, two) })
+		}
 	}
-	c.runs("prelude alarm", ratePrelude, preBadLen, preAlarm)
+	for _, two := range []bool{false, true} {
+		two := two
+		c.runs("prelude alarm", ratePrelude, preBadLen, func(t float64) string { return preAlarmShown(t, two) })
+	}
 
 	// the helicopter ride
 	for n := 1; n <= 2; n++ {
 		for _, l := range arrLines(n) {
 			c.slot(fmt.Sprintf("arrival %dP", n), rateArrival, l.from, l.to, l.text)
 		}
+		n := n
+		c.runs(fmt.Sprintf("arrival %dP title", n), rateArrival, arrTotal, func(t float64) string { return arrChyronShown(t, n) })
 	}
 
 	// the party of the island
 	for _, l := range append(append([]partyLine{}, partyLines...), djLines...) {
 		c.slot("party bubble", rateParty, l.a, l.b, l.s)
 	}
-	c.runs("party caption", rateParty, partyFlashAt+0.5, partyCaption)
+	for _, two := range []bool{false, true} {
+		two := two
+		c.runs("party balloons", rateParty, partyFlashAt+0.5, func(t float64) string { l, _ := partyBalloonAt(t, two); return l.s })
+		c.runs("party caption", rateParty, partyFlashAt+0.5, func(t float64) string { return partyCaptionShown(t, two) })
+	}
 	c.slot("party photo", rateParty, 0, partyLen-(partyFlashAt+3.3), "*Casi nadie.")
 
 	// the fall into hell and its last animation
@@ -211,7 +222,7 @@ func oneVoice(int) int { return 0 }
 // stretches included) and nobody talks over himself or over the other.
 func (c *readCheck) twoPlayers() {
 	// intro: the two of them may talk at once, each one says one thing at a time
-	c.runsC("intro 2P caption", introTwoClock, inCard, introTwoCaptionAt)
+	c.runsC("intro 2P caption", introTwoClock, inCard, introTwoCaptionShown)
 	c.slotsC("intro 2P bubble", introTwoClock, introTwoSays, func(w int) int {
 		if w == isHead0 || w == isActor0 {
 			return 0
@@ -219,13 +230,13 @@ func (c *readCheck) twoPlayers() {
 		return 1
 	})
 	// interludes
-	c.runsC("car 2P caption", interTwoClock, interLen, interCaptionAt)
+	c.runsC("car 2P caption", interTwoClock, interLen, func(t float64) string { return interCaptionShown(t, true) })
 	c.slotsC("car 2P bubble", interTwoClock, carTwoSays(), oneVoice)
-	c.runsC("boat 2P caption", boatTwoClock, boatLen, boatCaptionAt)
+	c.runsC("boat 2P caption", boatTwoClock, boatLen, func(t float64) string { return boatCaptionShown(t, true) })
 	c.slotsC("boat 2P bubble", boatTwoClock, boatSay2P, oneVoice)
-	c.runsC("balloon 2P caption", balTwoClock, balloonLen, balloonCaptionAt)
+	c.runsC("balloon 2P caption", balTwoClock, balloonLen, func(t float64) string { return balloonCaptionShown(t, true) })
 	c.slotsC("balloon 2P bubble", balTwoClock, balloonSay2P, oneVoice)
-	c.runsC("rocket 2P caption", rktTwoClock, rkSpace, rocketCaptionLine)
+	c.runsC("rocket 2P caption", rktTwoClock, rkSpace, func(t float64) string { return rocketCaptionShown(t, true) })
 	c.runsC("rocket 2P flight", rktTwoClock, rocketLen, func(t float64) string {
 		if t < rkSpace {
 			return ""
@@ -248,9 +259,9 @@ func (c *readCheck) twoPlayers() {
 			c.runsC(name, clk, endLenFor(st, secret), func(tt float64) string {
 				e.t = tt
 				if st == endBed {
-					return g.bedCaption(e)
+					return g.endCapShown(e, g.bedCaption)
 				}
-				return g.walkCaption(e)
+				return g.endCapShown(e, g.walkCaption)
 			})
 			c.slotsC(name+" bubble", clk, endTwoSays(st, secret), oneVoice)
 		}

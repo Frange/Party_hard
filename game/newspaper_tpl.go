@@ -200,15 +200,6 @@ func paperTplIDs(f paperFacts) []string {
 	return append(out, paperFrontIDs(f)...) // the front page of the party (newspaper_front.go)
 }
 
-// paperTplBriefs: the picks as small news (es and en already filled; newPaperData shows the one of the language).
-func paperTplBriefs(f paperFacts) []paperBrief {
-	var out []paperBrief
-	for _, p := range paperTplPicks(f) {
-		out = append(out, paperBrief{p.head, p.es, p.en})
-	}
-	return out
-}
-
 // paperIsTplBrief: a brief whose text is already written in both languages (a filled template), not a translation key.
 func paperIsTplBrief(b paperBrief) bool {
 	if b.en == "" {

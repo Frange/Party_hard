@@ -96,7 +96,6 @@ type vipDef struct {
 	lines          [][2]string // ES, EN: talk, talk, alarm (the third one)
 	spec           func() CharSpec
 	tipES, tipEN   string
-	elimES, elimEN string
 }
 
 func vipBase() CharSpec {
@@ -667,43 +666,6 @@ type vipPiece struct {
 	x, y float64
 }
 
-// vipCordon: the rope segments around a carpet of nS segments wide (a gap in the middle of the south side).
-func vipCordon(in Rect, nS int) []vipPiece {
-	var out []vipPiece
-	gap := nS / 2
-	by := in.Y + in.H + 2
-	for i := 0; i < nS; i++ {
-		x := in.X + vipSeg*(float64(i)+0.5)
-		out = append(out, vipPiece{"viprope_h", x, in.Y})
-		if i != gap {
-			out = append(out, vipPiece{"viprope_h", x, by})
-		}
-	}
-	for j := 1; j <= int(in.H/32); j++ {
-		y := in.Y + 32*float64(j)
-		out = append(out, vipPiece{"viprope_v", in.X - 2, y}, vipPiece{"viprope_v", in.X + in.W + 2, y})
-	}
-	return out
-}
-
-// vipSiteOK: can a carpet of nS segments go here? Free ground, away from props, doors, performers, the start,
-// dance floors, and the gate must be reachable.
-func (l *Level) vipSiteOK(in Rect, nS int, reach []bool) bool {
-	return l.vipSiteWhy(in, nS, reach) == ""
-}
-
-func (l *Level) vipSiteWhy(in Rect, nS int, reach []bool) string {
-	return l.vipSiteWhyP(in, in.X+vipSeg*(float64(nS/2)+0.5), vipCordon(in, nS), Vec{in.X + in.W/2 - 8, in.Y + 0.4*in.H}, reach)
-}
-
-// vipSiteWhyP: the checks of vipSiteWhy for any shape (its gate x, its cordon pieces and where its suit lies).
-func (l *Level) vipSiteWhyP(in Rect, gx float64, pieces []vipPiece, loot Vec, reach []bool) string {
-	if why := l.vipAreaWhy(in); why != "" {
-		return why
-	}
-	return l.vipSiteRestWhy(in, gx, pieces, loot, reach)
-}
-
 // vipAreaWhy: the checks of vipSiteWhyP that depend only on the carpet rectangle (r1..r9). vipPlaceStyle asks it
 // first, before it lays out the cordon and the suit of a site, so the thousands of rejected sites cost little.
 func (l *Level) vipAreaWhy(in Rect) string {
@@ -1245,7 +1207,9 @@ func (g *Game) drawVIPOverlay(dst *ebiten.Image) {
 		for _, gd := range g.guards {
 			if gd.vip == vipBoss && !gd.dead && !gd.vipUsed && dist(p.pos, gd.pos) < 30 {
 				if d := vipByID(gd.vipID); d != nil && d.behaviour == vbTip {
-					g.drawTextC(dst, "["+actionHintFor(actInteract, p.idx)+"] Ayudar al VIP", math.Round(g.wx(gd.pos.X)), math.Round(g.wy(gd.pos.Y))-58, rgb(0xffd860), 1)
+					if l, ok := g.overPos(ovVIPHelp, p, gd); ok { // (overhead.go)
+						g.drawTextC(dst, l.txt, l.x, l.y, rgb(0xffd860), 1)
+					}
 				}
 			}
 		}

@@ -48,17 +48,16 @@ type tiroShot struct {
 }
 
 type tiroState struct {
-	a, b    *pevMem
-	phase   int
-	t0      float64
-	next    float64
-	who     int
-	shots   []tiroShot
-	length  float64
-	called  bool
-	dead    bool
-	center  Vec
-	running []*Guest
+	a, b   *pevMem
+	phase  int
+	t0     float64
+	next   float64
+	who    int
+	shots  []tiroShot
+	length float64
+	called bool
+	dead   bool
+	center Vec
 }
 
 func (s *tiroState) pevHas(gu *Guest) bool {

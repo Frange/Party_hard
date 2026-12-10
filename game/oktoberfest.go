@@ -168,11 +168,6 @@ func oktoberStale(la *LevelAsset, icon string) bool {
 	return icon == oktoIcon && la != nil && la.Meta.Title != "" && la.Meta.Title != oktoberTitle
 }
 
-// oktoberLevel: is def the OKTOBERFEZT?
-func oktoberLevel(def *LevelDef) bool {
-	return def != nil && (def.Title == oktoberTitle || def.Icon == oktoIcon)
-}
-
 // ---- drinking and dancing on the long tables ------------------------------------------------------------------
 
 const (

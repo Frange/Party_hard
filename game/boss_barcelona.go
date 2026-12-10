@@ -26,10 +26,10 @@ var bcnBossHome = Vec{480, 282} // the DJ plays in the middle of the booth
 var bossBarcelona = &bossDef{
 	id: bossBcnID, row: 3, live: true, name: "DJ TRENCADÍS", hp: 10, hp2: bossTwoPlayerHP, cuts: []int{7, 4},
 	phases: []bossPhaseDef{
-		{name: "FASE 1: CALENTAMIENTO", attacks: []bossAtk{baDiscs, baDancers, baFan, baDiscs}, idle: 1.1, discs: 3, dancers: 2, lanes: 7, waves: 1},
-		{name: "FASE 2: HORA PUNTA", attacks: []bossAtk{baDiscs, baWoofer, baLasers, baFan, baSpeakers, baDancers}, idle: 0.9, discs: 4, dancers: 3,
+		{name: "FASE 1: CALENTAMIENTO", attacks: []bossAtk{baDiscs, baDancers, baFan, baMosaic}, idle: 1.1, discs: 3, dancers: 2, lanes: 7, waves: 1},
+		{name: "FASE 2: HORA PUNTA", attacks: []bossAtk{baDiscs, baWoofer, baLasers, baFan, baSpeakers, baDancers, baMosaic, baEqualizer}, idle: 0.9, discs: 4, dancers: 3,
 			sweeps: 1, gaps: 2, lanes: 7, waves: 1, spk: 2},
-		{name: "FASE 3: EL DROP", attacks: []bossAtk{baWoofer, baLasers, baDrop, baSpin, baFan, baSpeakers, baDancers, baDrop}, idle: 0.7, discs: 5,
+		{name: "FASE 3: EL DROP", attacks: []bossAtk{baWoofer, baLasers, baDrop, baSpin, baFan, baSpeakers, baDancers, baDrop, baMosaic, baEqualizer}, idle: 0.7, discs: 5,
 			dancers: 3, sweeps: 2, gaps: 3, lanes: 9, waves: 2, spk: 3, beams: 2},
 	},
 	songs:    []string{bossBcnStyle(0), bossBcnStyle(1), bossBcnStyle(2)},

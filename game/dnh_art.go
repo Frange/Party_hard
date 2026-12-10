@@ -68,7 +68,6 @@ var (
 	dnTongue  = hx(0xf08070)
 	dnSkin    = hx(0xf8d0a8)
 	dnSkinD   = hx(0xd8a07a)
-	dnSkinL   = hx(0xffe4c8)
 	dnHairK   = hx(0x16141c)
 	dnHairKL  = hx(0x34323e)
 	dnYellow  = hx(0xf4d020)

@@ -273,7 +273,7 @@ func TestStreakLabelLayout(t *testing.T) {
 		img := ebiten.NewImage(screenW, screenH)
 		g.drawStreaks(img)
 		img.Deallocate()
-		x0, y0, x1, y1 := g.hudHideRect()
+		x0, y0, x1, y1 := hudX, hudY, hudX+hudW, g.hud.bottom-3
 		for _, tx := range textRec.texts {
 			if tx.x < x1 && tx.x+tx.w > x0 && tx.y < y1 && tx.y+tx.h > y0 {
 				t.Fatalf("streak label %q over the HUD panel", tx.s)

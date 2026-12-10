@@ -11,7 +11,7 @@ import (
 // "erase everything?" popup). It never shows on the main menu (nothing before it), in a level or in the editor
 // (which has its own "Volver al juego" button). Pressing it does exactly what Esc / B does on that screen:
 // for one frame actBack reads as pressed (backInject), so every screen keeps its own back logic.
-// Keyboard / pad focus: Backspace or LB moves the focus to the button, Enter / A presses it, any direction
+// Keyboard / pad focus: Backspace (or L1 on the screens without tabs) moves the focus to the button, Enter / A presses it, any direction
 // gives the focus back to the screen.
 // ---------------------------------------------------------------------------
 
@@ -21,12 +21,14 @@ const (
 )
 
 var (
-	backCursorFn = ebiten.CursorPosition
-	backClickFn  = func() bool { return inpututil.IsMouseButtonJustPressed(ebiten.MouseButtonLeft) }
+	backCursorFn = func() (int, int) { return mouseCursorFn() }
+	backClickFn  = func() bool { return mouseClickFn() }
 	backFocusFn  = func() bool {
 		return inpututil.IsKeyJustPressed(ebiten.KeyBackspace) || padJustPressed(ebiten.StandardGamepadButtonFrontTopLeft)
 	}
 	backInject bool // this frame the button was pressed: actBack.just() and escJust() answer true
+	backMX     int  // where the pointer was last frame
+	backMY     int
 	backFocus  bool // the button has the keyboard / pad focus: Enter / A presses it and not the screen's row
 )
 
@@ -57,6 +59,12 @@ func (g *Game) backUpdate() {
 	if g.capturing { // the settings are waiting for a key: nothing else may take it
 		backFocus = false
 	}
+	// the mouse takes the focus away from the button (a focus left by a pad swallowed clicks of the screen's rows)
+	mx0, my0 := backCursorFn()
+	if backFocus && (backClickFn() || mx0 != backMX || my0 != backMY) {
+		backFocus = false
+	}
+	backMX, backMY = mx0, my0
 	pressed := false
 	if backClickFn() {
 		mx, my := backCursorFn()
@@ -72,7 +80,7 @@ func (g *Game) backUpdate() {
 		if actUp.just() || actDown.just() || actLeft.just() || actRight.just() {
 			backFocus = false
 		}
-	} else if !g.capturing && backFocusFn() {
+	} else if !g.capturing && backFocusFn() && !(g.screenHasTabs() && padJustPressed(ebiten.StandardGamepadButtonFrontTopLeft)) {
 		backFocus = true
 	}
 	if pressed {

@@ -46,8 +46,8 @@ func (g *Game) updateTrophyHud() bool {
 			return true
 		}
 		g.updateTrophyList()
-		if inpututil.IsMouseButtonJustPressed(ebiten.MouseButtonLeft) {
-			mx, my := ebiten.CursorPosition()
+		if mouseClickFn() {
+			mx, my := mouseCursorFn()
 			fx, fy := float64(mx), float64(my)
 			outside := fx < 230 || fx > 930 || fy < 56 || fy > 496
 			onX := fx >= trophyCloseX && fx <= trophyCloseX+22 && fy >= trophyCloseY-4 && fy <= trophyCloseY+18
@@ -72,8 +72,8 @@ func (g *Game) updateTrophyHud() bool {
 		}
 	}
 	g.trophyHudA += (tgt - g.trophyHudA) * 0.2
-	if inpututil.IsMouseButtonJustPressed(ebiten.MouseButtonLeft) {
-		mx, my := ebiten.CursorPosition()
+	if mouseClickFn() {
+		mx, my := mouseCursorFn()
 		fx, fy := float64(mx), float64(my)
 		if fx >= trophyHudX && fx <= trophyHudX+trophyHudW && fy >= trophyHudY && fy <= trophyHudY+trophyHudH {
 			g.trophyOv = true
@@ -90,7 +90,7 @@ func (g *Game) drawTrophyHud(dst *ebiten.Image) {
 			g.trophyHudA = 1
 		}
 		a := g.trophyHudA
-		mx, my := ebiten.CursorPosition()
+		mx, my := mouseCursorFn()
 		hot := float64(mx) >= trophyHudX && float64(mx) <= trophyHudX+trophyHudW && float64(my) >= trophyHudY && float64(my) <= trophyHudY+trophyHudH
 		bg := rgba(0x05070e, uint8(190*a))
 		edge := rgba(0x6a4ab0, uint8(200*a))

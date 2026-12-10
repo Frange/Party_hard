@@ -26,7 +26,6 @@ var (
 	toonLens     = hx(0x2a4ee0)
 	toonBrow     = hx(0x8a1c10)
 	toonLapel    = hx(0xf4c830)
-	toonRedSuit  = hx(0xd81c18)
 	toonNoseRed  = hx(0xe03030)
 	toonBlackBag = hx(0x101014)
 )

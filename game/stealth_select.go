@@ -5,16 +5,16 @@ import (
 	"math"
 
 	"github.com/hajimehoshi/ebiten/v2"
-	"github.com/hajimehoshi/ebiten/v2/inpututil"
 )
 
 // ---------------------------------------------------------------------------
 // STEALTH mode in the LEVEL SELECTOR (v1.9.204).
 //   - It is offered only in the parties listed in sthLevels (by icon, like campaignOrder: small, easy to extend) and
-//     only once EVERY party of the campaign has been won (sthUnlocked). The LABERINTONTO is a bonus party (the same
-//     rule as the trophies "Veterano" / "Imbatible", levelRowsWon) and does not have to be won.
+//     only once the SECOND BOSS of the campaign is beaten (sthUnlocked; v1.9.207: it used to ask for every party of the
+//     campaign, so hardly anybody saw the mode). From then on it is open in the parties of the list that the player has
+//     already won (sthOpenFor): a party reached but not won yet keeps its padlock.
 //   - On those two cards a "SIGILO" button (the key S, or a click) starts the party in the mode: locked (padlock and
-//     the reason) until the campaign is complete.
+//     the reason) until then.
 //   - While the mode runs from the selector the progress is FROZEN and given back when it ends (sthFrozen): nothing
 //     is saved, no stat, trophy or unlock can come from it. The end goes back to the selector.
 // ---------------------------------------------------------------------------
@@ -37,23 +37,21 @@ func sthOffered(idx int) bool {
 	return false
 }
 
-// dbgSthUnlock: -sthunlock (debug): the selector counts every party as won.
+// dbgSthUnlock: -sthunlock (debug): the selector counts the boss and every party as won.
 var dbgSthUnlock bool
 
-// sthUnlocked: has the player won every party of the campaign (the bonus maze apart)?
+// sthGateIcon: the party whose win opens the mode: the second boss of the campaign (row 12, the ski resort: DJ VENTISCA + DJ CELLISCA).
+const sthGateIcon = "snow"
+
+// sthUnlocked: has the player beaten the second boss?
 func (g *Game) sthUnlocked() bool {
-	if dbgSthUnlock {
-		return true
-	}
-	for _, i := range campaignSlots() {
-		if isBonusIdx(i) || i >= campaignN {
-			continue
-		}
-		if !g.levelWon(i) {
-			return false
-		}
-	}
-	return true
+	return dbgSthUnlock || g.levelWon(campaignIdx(sthGateIcon))
+}
+
+// sthOpenFor: is the mode open in party idx? It offers it, the second boss is beaten and the player has won this party (a party that
+// Murrey passed for him is not won, murrey_skip.go).
+func (g *Game) sthOpenFor(idx int) bool {
+	return sthOffered(idx) && g.sthUnlocked() && (dbgSthUnlock || g.levelWon(idx))
 }
 
 // sthFreeze: the progress as it was before a stealth party started from the selector.
@@ -65,7 +63,7 @@ type sthFreeze struct {
 // startStealthFromSelector: the stealth party of campaign party idx, from the selector. One player or two, as the
 // 2 players switch of the menu says.
 func (g *Game) startStealthFromSelector(idx int) bool {
-	if !sthOffered(idx) || !g.sthUnlocked() || !g.partyReached(idx) {
+	if !g.sthOpenFor(idx) || !g.partyReached(idx) {
 		return false
 	}
 	if g.sthFrozen == nil {
@@ -124,9 +122,13 @@ func sthBtnRect() (x, y, w, h float64) {
 	return divX, divY - selCardGap - sthBtnH, divW, sthBtnH
 }
 
-func (g *Game) sthBtnLabel() string {
-	if !g.sthUnlocked() {
-		return "SIGILO: gana todas las fiestas"
+// sthBtnLabel: what the button of party idx says: the reason of its padlock, or the key that starts the mode.
+func (g *Game) sthBtnLabel(idx int) string {
+	switch {
+	case !g.sthUnlocked():
+		return sthLockBoss
+	case !g.sthOpenFor(idx):
+		return sthLockParty
 	}
 	if twoPlayerMode {
 		return fmt.Sprintf("%s: MODO SIGILO (2J)", actKeyName(0, actDance))
@@ -138,7 +140,7 @@ func sthCursorIn(x, y, w, h float64) bool {
 	if mouseMenuOff {
 		return false
 	}
-	cx, cy := ebiten.CursorPosition()
+	cx, cy := mouseCursorFn()
 	return float64(cx) >= x && float64(cx) < x+w && float64(cy) >= y && float64(cy) < y+h
 }
 
@@ -149,7 +151,8 @@ func (g *Game) drawStealthButton(dst *ebiten.Image, sel, shown int) {
 		return
 	}
 	x, y, w, h := sthBtnRect()
-	open := g.sthUnlocked()
+	idx := g.sthCardIdx(sel, shown)
+	open := g.sthOpenFor(idx)
 	edge, bg, ink := rgb(0x46503a), rgb(0x16181a), rgb(0x8a8e80)
 	if open {
 		edge, bg, ink = rgb(0x8ab04a), rgb(0x1c2a14), rgb(0xe4f0c8)
@@ -159,7 +162,7 @@ func (g *Game) drawStealthButton(dst *ebiten.Image, sel, shown int) {
 	}
 	fillRect(dst, x, y, w, h, edge)
 	fillRect(dst, x+1, y+1, w-2, h-2, bg)
-	label := tr(g.sthBtnLabel())
+	label := tr(g.sthBtnLabel(idx))
 	iw := 12.0
 	tw, _ := g.textInk(label, 1, false)
 	left := math.Round(x + (w-tw-iw-6)/2)
@@ -168,7 +171,7 @@ func (g *Game) drawStealthButton(dst *ebiten.Image, sel, shown int) {
 	} else {
 		g.drawLock(dst, left, y+math.Round((h-11)/2))
 	}
-	g.textInBox(dst, g.sthBtnLabel(), left+iw+6, y, tw+2, h, ink, 1, false)
+	g.textInBox(dst, g.sthBtnLabel(idx), left+iw+6, y, tw+2, h, ink, 1, false)
 }
 
 // sthHelmetIcon: a tiny helmet (12 x 10), the badge of the soldiers.
@@ -190,23 +193,37 @@ func (g *Game) sthSelectorInput(shown int) bool {
 		return false
 	}
 	x, y, w, h := sthBtnRect()
-	click := inpututil.IsMouseButtonJustPressed(ebiten.MouseButtonLeft) && sthCursorIn(x, y, w, h)
+	click := mouseClickFn() && sthCursorIn(x, y, w, h)
 	if !actDance.just() && !click {
 		return false
 	}
-	if !g.sthUnlocked() {
-		g.say("El modo sigilo se abre al ganar todas las fiestas")
+	switch {
+	case !g.sthUnlocked():
+		g.say(sthSayBoss)
+		return false
+	case !g.sthOpenFor(idx):
+		g.say(sthSayParty)
 		return false
 	}
 	return g.startStealthFromSelector(idx)
 }
 
+// the reasons of the padlock (the button) and what the game says when the locked button is pressed
+const (
+	sthLockBoss  = "SIGILO: vence al segundo jefe"
+	sthLockParty = "SIGILO: gana antes esta fiesta"
+	sthSayBoss   = "El modo sigilo se abre al vencer al segundo jefe"
+	sthSayParty  = "El modo sigilo de una fiesta se abre al ganarla"
+)
+
 func init() {
 	for es, en := range map[string]string{
-		"SIGILO: gana todas las fiestas":                    "STEALTH: win every party",
-		"%s: MODO SIGILO":                                   "%s: STEALTH MODE",
-		"%s: MODO SIGILO (2J)":                              "%s: STEALTH MODE (2P)",
-		"El modo sigilo se abre al ganar todas las fiestas": "The stealth mode opens when you win every party",
+		sthLockBoss:            "STEALTH: beat the second boss",
+		sthLockParty:           "STEALTH: win this party first",
+		"%s: MODO SIGILO":      "%s: STEALTH MODE",
+		"%s: MODO SIGILO (2J)": "%s: STEALTH MODE (2P)",
+		sthSayBoss:             "The stealth mode opens when you beat the second boss",
+		sthSayParty:            "The stealth mode of a party opens when you win it",
 	} {
 		if _, ok := langDataEN[es]; !ok {
 			langDataEN[es] = en

@@ -7,12 +7,14 @@ import "math"
 // its name in a small sign over the head, but few points (5-20), a combo of at most x3 and a cap of skateTrickCap (100)
 // points of tricks per rider and party (skate_core.go). THE CONTROLS (shown in the help screen and in a hint on mounting):
 //
-//   - E on the ground: ollie. Next to a bench, a rail or a curb while moving: a grind (they come round in turn:
+//   - E on the ground: ollie, pop shove-it, impossible (they come round in turn: never the same twice in a row). Next to a bench, a rail or a curb while moving: a grind (they come round in turn:
 //     grind, 50-50, boardslide, tail slide, nosegrind).
-//   - RUN + E on the ground: manual (moving) or nose manual (standing still): a wheelie on the back / front wheels.
-//   - E in the air, one after the other: 360 spin, grab, 540 spin, 720 spin.
-//   - RUN + E in the air, one after the other: kickflip, heelflip, backflip, frontflip.
-//     (scooter: the same slots are tailwhip, barspin, backflip, frontflip; the grab is "no hands".)
+//   - RUN + E on the ground: manual (moving) or nose manual (standing still): a wheelie on the back / front wheels; every
+//     other time it is a pogo (bouncing on the tail).
+//   - E in the air, one after the other (up to skateAirTricks per jump): 360 spin, airplane, grab, 540 spin, sky stroll, 720.
+//   - RUN + E in the air, likewise: kickflip, tabletop, heelflip, backflip, barrel roll, frontflip.
+//     Each list goes on where the last jump left it, so every press is a different trick.
+//     (scooter: tailwhip, barspin, "no hands", bus driver and fingerwhip in the same slots.)
 //   - Each trick of the air stretches the jump (skateAirMore x its length) up to skateAirMax and must end before the next one starts.
 //   - Attack: swing the board (kills like the knife, without getting off). Dance key (F): get off the board.
 // ---------------------------------------------------------------------------
@@ -36,15 +38,23 @@ const (
 	stBoardslide
 	stTailslide
 	stNosegrind
+	stShoveIt    // scooter: bus driver (the handlebar turns like a wheel)
+	stImpossible // scooter: fingerwhip (the deck loops the loop)
+	stAirplane   // the board held out to one side, upright
+	stSkyStroll  // the board drops far below and swings
+	stTabletop   // he lies flat in the air
+	stBarrel     // a barrel roll: upside down and back
+	stPogo       // bouncing on the tail
 	stCount
 )
 
 const (
-	skateAirMore = 0.9 // each trick of the air stretches the jump by this x its length (so it fits in it)
-	skateAirMax  = 2.6
-	skateManualT = 0.9
-	skateHitT    = 0.24
-	skateHintT   = 7.0
+	skateAirMore   = 0.9 // each trick of the air stretches the jump by this x its length (so it fits in it)
+	skateAirMax    = 3.0
+	skateManualT   = 0.9
+	skateHitT      = 0.24
+	skateHintT     = 7.0
+	skateAirTricks = 4 // tricks in one jump
 )
 
 type skTrickDef struct {
@@ -71,16 +81,28 @@ var skTricks = [stCount]skTrickDef{
 	stBoardslide: {"¡BOARDSLIDE!", "", 15, skateGrindT},
 	stTailslide:  {"¡TAIL SLIDE!", "", 15, skateGrindT},
 	stNosegrind:  {"¡NOSEGRIND!", "", 15, skateGrindT},
+	stShoveIt:    {"¡SHOVE-IT!", "¡VOLANTE LOCO!", 8, 0.45},
+	stImpossible: {"¡IMPOSIBLE!", "¡FINGERWHIP!", 10, 0.5},
+	stAirplane:   {"¡AVIÓN!", "", 12, 0.55},
+	stSkyStroll:  {"¡PASEO AÉREO!", "", 12, 0.55},
+	stTabletop:   {"¡TABLETOP!", "", 12, 0.5},
+	stBarrel:     {"¡TONEL!", "", 15, 0.55},
+	stPogo:       {"¡POGO!", "", 6, skateManualT},
 }
 
 // skateGrindCycle: the grinds in the order they come.
 var skateGrindCycle = [5]int{stGrind, st5050, stBoardslide, stTailslide, stNosegrind}
 
-// skateAirChain / skateAirChainRun: the tricks of the air, in order (E / RUN + E).
+// skateGroundCycle / skateAirChain / skateAirChainRun: the jumps from the ground and the tricks of the air (E / RUN + E),
+// in the order they come.
 var (
-	skateAirChain    = [4]int{stSpin360, stGrab, stSpin540, stSpin720}
-	skateAirChainRun = [4]int{stKickflip, stHeelflip, stBackflip, stFrontflip}
+	skateGroundCycle = [3]int{stOllie, stShoveIt, stImpossible}
+	skateAirChain    = [6]int{stSpin360, stAirplane, stGrab, stSpin540, stSkyStroll, stSpin720}
+	skateAirChainRun = [6]int{stKickflip, stTabletop, stHeelflip, stBackflip, stBarrel, stFrontflip}
 )
+
+// skRot: where each list of tricks is (kept when he gets off and on again).
+type skRot struct{ ground, air, run, manual int }
 
 // skateTrickName: the Spanish name of a trick on a kind of board (1 scooter, 2 skateboard).
 func skateTrickName(kind, id int) string {
@@ -104,12 +126,16 @@ func (g *Game) skateTrickPick(p *Player, r *skRider, run bool) {
 	case r.grindT > 0:
 		return
 	case r.airT > 0:
-		if r.airN >= len(skateAirChain) || r.trickT > 0 || r.airDur >= skateAirMax {
+		if r.airN >= skateAirTricks || r.trickT > 0 || r.airDur >= skateAirMax {
 			return
 		}
-		id := skateAirChain[r.airN]
+		var id int
 		if run {
-			id = skateAirChainRun[r.airN]
+			id = skateAirChainRun[r.rot.run%len(skateAirChainRun)]
+			r.rot.run++
+		} else {
+			id = skateAirChain[r.rot.air%len(skateAirChain)]
+			r.rot.air++
 		}
 		r.airN++
 		g.skateDoTrick(p, r, id)
@@ -134,11 +160,22 @@ func (g *Game) skateTrickPick(p *Player, r *skRider, run bool) {
 		if !p.moving {
 			r.manualK = stNoseManual
 		}
+		if r.rot.manual%2 == 1 {
+			r.manualK = stPogo
+		}
+		r.rot.manual++
 		r.manualT = skateManualT
 		g.skateDoTrick(p, r, r.manualK)
 	default:
+		id := skateGroundCycle[r.rot.ground%len(skateGroundCycle)]
+		r.rot.ground++
 		r.airT, r.airE, r.airDur, r.airN = skateAirT, 0, skateAirT, 0
-		g.skateDoTrick(p, r, stOllie)
-		r.trickT = 0 // the ollie is the jump itself
+		g.skateDoTrick(p, r, id)
+		if id == stOllie {
+			r.trickT = 0 // the ollie is the jump itself
+		} else {
+			r.airDur = skateAirT + skTricks[id].dur*skateAirMore
+			r.airT = r.airDur
+		}
 	}
 }

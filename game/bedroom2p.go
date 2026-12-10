@@ -123,47 +123,6 @@ func sleeperPlacement(i int, long, top, sc float64) (cx, rot float64) {
 	return bedHead2X + headC - long*sc/2, math.Pi / 2
 }
 
-// spriteHeadMargin: how many empty rows (standing sprite: from the top) or columns (lying sprite: from the
-// left, where the head is) there are before the character starts (cached).
-var headMarginCache = map[*ebiten.Image]int{}
-
-func spriteHeadMargin(im *ebiten.Image) int {
-	if v, ok := headMarginCache[im]; ok {
-		return v
-	}
-	w, h := im.Bounds().Dx(), im.Bounds().Dy()
-	pix := make([]byte, 4*w*h)
-	m := -1
-	func() {
-		defer func() { recover() }() // no pixels to read (not in a running game): assume a usual margin
-		im.ReadPixels(pix)
-		if h > w {
-			for y := 0; y < h && m < 0; y++ {
-				for x := 0; x < w; x++ {
-					if pix[(y*w+x)*4+3] > 0 {
-						m = y
-						break
-					}
-				}
-			}
-			return
-		}
-		for x := 0; x < w && m < 0; x++ {
-			for y := 0; y < h; y++ {
-				if pix[(y*w+x)*4+3] > 0 {
-					m = x
-					break
-				}
-			}
-		}
-	}()
-	if m < 0 {
-		m = 8
-	}
-	headMarginCache[im] = m
-	return m
-}
-
 // sceneHeroBed is the look used lying in bed: the player's own, or a red wash over the first one's for the second.
 func (g *Game) sceneHeroBed(i int) *CharSet {
 	return g.sceneHero(i, false)

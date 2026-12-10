@@ -141,7 +141,7 @@ func TestHellV2ShieldBlocksBoltsHitAfterWarning(t *testing.T) {
 	v2Near(g)
 	g.hellStartAttack(atkShield)
 	hp := h.hp
-	hellStep(g, int((hellV2WindDur[1]+0.5)*60))
+	hellStep(g, int((hellWindOf(atkShield)+0.5)*60))
 	if h.sb != sbStrike {
 		t.Fatalf("shield not up (state %d)", h.sb)
 	}
@@ -170,7 +170,7 @@ func TestHellV2ShieldBlocksBoltsHitAfterWarning(t *testing.T) {
 		}
 	}
 	g.p.pos = b0.pos
-	hellStep(g, int((hellBoltWarn+0.1)*60))
+	hellStep(g, int((hellWarn(hellBoltWarn)+0.1)*60))
 	if h.hits != 1 || !g.hellSkeleton() || g.p.dead {
 		t.Fatalf("a bolt must give the skeleton hit, not more: hits %d dead %v", h.hits, g.p.dead)
 	}
@@ -199,7 +199,7 @@ func TestHellV2ScreamPushesSafelyAndStuns(t *testing.T) {
 	g.p.pos = Vec{480 + 40, 300}
 	start := g.p.pos
 	g.hellStartAttack(atkScream)
-	hellStep(g, int(hellV2WindDur[0]*60)-3)
+	hellStep(g, int(hellWindOf(atkScream)*60)-3)
 	if g.p.pos != start || h.hits != 0 {
 		t.Fatal("the push began during the wind-up")
 	}
@@ -304,7 +304,7 @@ func TestHellV2ImpsDieInOneBlowAndDoNotCount(t *testing.T) {
 	h.immT = 100
 	h.pos, g.p.pos = Vec{480, 300}, Vec{480 + 80, 300}
 	g.hellStartAttack(atkSummon)
-	hellStep(g, int((hellV2WindDur[2]+0.5)*60))
+	hellStep(g, int((hellWindOf(atkSummon)+0.5)*60))
 	n := len(h.v2.imps)
 	if n < 2 || n > 3 {
 		t.Fatalf("%d imps, want 2 or 3", n)
@@ -323,7 +323,7 @@ func TestHellV2ImpsDieInOneBlowAndDoNotCount(t *testing.T) {
 	im = h.v2.imps[0]
 	im.st, im.t, im.born, im.lock = imWind, 0, 0, g.p.pos
 	h.immT = 0
-	hellStep(g, int((hellImpWindT+0.1)*60))
+	hellStep(g, int((hellWarn(hellImpWindT)+0.1)*60))
 	if h.hits != 1 || g.p.dead {
 		t.Fatalf("an imp's blow: hits %d dead %v", h.hits, g.p.dead)
 	}
@@ -362,7 +362,7 @@ func TestHellV2DeathRulesAndGentleAfterFive(t *testing.T) {
 	h2 := g2.hell
 	h2.pos, g2.p.pos, h2.immT = Vec{480, 300}, Vec{480 + 22, 300}, 0
 	g2.hellStartAttack(atkClaw)
-	hellStep(g2, int((hellWindT+0.1)*60))
+	hellStep(g2, int((hellWindOf(atkClaw)+0.1)*60))
 	if h2.sb != sbWind {
 		t.Fatal("the claw came at the old time")
 	}

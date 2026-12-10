@@ -29,8 +29,8 @@ import (
 //     drops his board. Each guest can be rammed again after skateHitCD.
 //   - TRICKS (v1.9.205, skate_tricks.go): "more curiosity than score". E on the ground = ollie (next to a bench, a rail or a
 //     curb = a grind of the cycle grind / 50-50 / boardslide / tail slide / nosegrind); RUN + E on the ground = manual
-//     (moving) or nose manual (standing). In the air, E chains spin 360 > grab > 540 > 720 and RUN + E chains
-//     kickflip > heelflip > backflip > frontflip (scooter: tailwhip, barspin, no hands). Every trick gives few points
+//     (moving) or nose manual (standing). The list of the tricks of the air and of the ground (v1.9.210: more of them, in
+//     turn, never the same twice in a row) is in skate_tricks.go. Every trick gives few points
 //     (5-20) x a combo of at most x3, and a rider can earn skateTrickCap = 100 points of tricks per party (per rider):
 //     the name of the trick still shows after it, with no points. No trophy: nothing is saved.
 //   - POLICE (skate_police.go). While a player is on a board, the officers who CHASE him ride electric scooters:
@@ -100,6 +100,7 @@ type skRider struct {
 	grindT  float64
 	grindK  int     // which grind
 	grindN  int     // grinds done (the cycle)
+	rot     skRot   // the next trick of each list (skate_tricks.go)
 	hitT    float64 // the swing of the board (the blow)
 	hitDir  Dir
 	hintT   float64 // seconds the controls hint shows
@@ -165,7 +166,7 @@ func (g *Game) skateMount(p *Player, kind int, col color.RGBA) {
 		col = hx(0x3a8ae0)
 	}
 	*r = skRider{on: true, forced: r.forced, kind: kind, col: col, v: skateMinSpeed, last: p.pos, lastDir: p.dir,
-		tricks: r.tricks, pts: r.pts, rams: r.rams, crashes: r.crashes, grindN: r.grindN, hintT: skateHintT}
+		tricks: r.tricks, pts: r.pts, rams: r.rams, crashes: r.crashes, grindN: r.grindN, rot: r.rot, hintT: skateHintT}
 }
 
 // skateDrop: the board stays on the floor.
@@ -188,7 +189,7 @@ func (g *Game) skateDismount(p *Player) {
 		return
 	}
 	g.skateDropAt(p.pos, r.kind, r.col)
-	*r = skRider{tricks: r.tricks, pts: r.pts, rams: r.rams, crashes: r.crashes, forced: r.forced, grindN: r.grindN, last: p.pos}
+	*r = skRider{tricks: r.tricks, pts: r.pts, rams: r.rams, crashes: r.crashes, forced: r.forced, grindN: r.grindN, rot: r.rot, last: p.pos}
 }
 
 // skateDismountKey: the DANCE key on a board gets you off it (v1.9.205). True when he was riding (the key is used up).

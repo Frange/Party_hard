@@ -299,7 +299,6 @@ func (l *Level) bullMoveItems(p Vec) {
 
 // The places around a bull (world points).
 func bullMount(pr *Prop) Vec { return Vec{pr.X, pr.Y - 2} }
-func bullSeat(pr *Prop) Vec  { return Vec{pr.X, pr.Y - bullPedY - 3} }
 func bullLand(pr *Prop, side float64) Vec {
 	return Vec{pr.X + side*24, pr.Y - 6}
 }

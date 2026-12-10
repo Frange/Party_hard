@@ -204,7 +204,7 @@ func TestMenuCaseMargins(t *testing.T) {
 	if x-696 < 12 { // right edge of the window frame (bedroom.go: 552-212+356)
 		t.Errorf("case %.0f px from the window", x-696)
 	}
-	complBottom := complY - 3 + 4*complPitch + 4
+	complBottom := complY - 3 + complPitch + 4 // (one line since v1.9.207)
 	if y-complBottom < 12 {
 		t.Errorf("case %.0f px under the COMPLETADO box", y-complBottom)
 	}

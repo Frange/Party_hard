@@ -637,14 +637,6 @@ func loadAssetStore() *AssetStore {
 	return st
 }
 
-func (st *AssetStore) pickChar(cat string, rnd func(int) int) *CharAsset {
-	l := st.Chars[cat]
-	if len(l) == 0 {
-		return nil
-	}
-	return l[rnd(len(l))]
-}
-
 func clampI(v, lo, hi int) int {
 	if v < lo {
 		return lo

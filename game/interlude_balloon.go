@@ -562,8 +562,9 @@ func (g *Game) balloonFront(c *ebiten.Image, in *interState, alt float64) {
 
 func (g *Game) balloonCaption(dst *ebiten.Image, in *interState) {
 	t := in.t
-	line := balloonCaptionAt(t)
+	line := balloonCaptionShown(t, in.two)
 	if line != "" {
+		animNote("caption", line)
 		w := g.textW(tr(line), 1.5) + 40
 		fillRect(dst, 480-w/2, 488, w, 32, rgba(0x000000, 170))
 		g.drawTextC(dst, line, 480, 495, rgb(0xf4f0ff), 1.5)
@@ -611,6 +612,15 @@ var balloonSay2P = []saySlot{
 func balloonCaptionAt(t float64) string {
 	sl, _ := saySlotAt(balloonCaps, t)
 	return sl.text
+}
+
+// balloonCaptionShown: the caption of the bar once the balloons are taken out (animCap: one text at a time).
+func balloonCaptionShown(t float64, two bool) string {
+	tab, clk := balloonSay1P, twoClock{base: rateInterBal}
+	if two {
+		tab, clk = balloonSay2P, balTwoClock
+	}
+	return animCap(t, balloonLen, clk, balloonCaptionAt, func(x float64) bool { return x < bnZip && slotOn(tab, x) })
 }
 
 // balloonSay: one bubble at a time, over the head of whoever talks (until it flies off).

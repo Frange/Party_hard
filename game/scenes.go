@@ -49,17 +49,17 @@ var sceneList = [sceneCount]sceneInfo{
 	sceneArrival: {"seen_arrival", "LLEGADA A ISLA NUBLADA", "Una nave desde la estación, un helicóptero alquilado en la Tierra, un mareo y más fuego del que dice el contrato.",
 		"¿VUELO SIN RETORNO?", "Tras la carta, alguien te lleva volando. Y no vuelve."},
 	sceneInter1: {"seen_interlude5", "INTERLUDIO: OTRA FIESTA MÁS", "Cabreado y con humo en las orejas, repasa las fiestas ya vencidas y se va en coche a por la siguiente.",
-		"¿QUIÉN CONDUCE?", "El viaje continúa... tras la fiesta número 5."},
-	sceneInter2: {"seen_interlude10", "INTERLUDIO: A TODA VELA", "Cinco fiestas más a la espalda, mala cara y una lancha que no hace preguntas.",
-		"¿PUEDO IR EN BARCO?", "Pasada la discoteca hay agua. Y mal humor."},
+		"¿QUIÉN CONDUCE?", "El viaje continúa... tras el primer jefe."},
+	sceneInter2: {"seen_interlude10", "INTERLUDIO: A TODA VELA", "Más fiestas a la espalda, mala cara y una lancha que no hace preguntas.",
+		"¿PUEDO IR EN BARCO?", "Tras el tercer jefe hay agua. Y mal humor."},
 	sceneInter15: {"seen_interlude15", "INTERLUDIO: GLOBO A LA DERIVA", "Un globo aerostático con cesta, sacos de lastre y un pinchazo muy mal momento. Baja más rápido de lo que sube.",
-		"¿ESO FLOTA?", "Más allá de la fiesta número 15 hay cielo. Y poco aire."},
+		"¿ESO FLOTA?", "Tras el segundo jefe hay cielo. Y poco aire."},
 	sceneHellFall: {"seen_hellfall", "CAÍDA AL INFIERNO", "La sangre del menú, un tobogán de roca al rojo vivo, lenguas de fuego y un aterrizaje justo encima del pentagrama. Sin paracaídas.",
 		"¿A DÓNDE VA ESTA SANGRE?", "Se ve al bajar al Infierno desde el menú dorado."},
 	sceneHellEnd: {"seen_hellend", "EL NUEVO SATÁN", "El trono vacío, un inquilino nuevo con alas, cuernos, espada y fuego, y dos trajes de diablo para el vestuario. El jefe cambió de dueño.",
 		"EL TRONO ESTÁ VACÍO", "Derrota a Satán en el Infierno."},
 	sceneInter3: {"seen_interlude20", "INTERLUDIO: CORREOS ESPACIALES", "Un cohete casero con váter, petardos, un guardia, un billete de 1987 y un parking espacial muy completo.",
-		"¿ESTO ES UN BARRIL?", "La última fiesta queda muy lejos... tras la fiesta número 20."},
+		"¿ESTO ES UN BARRIL?", "La última fiesta queda muy lejos... tras la penúltima."},
 }
 
 // keepSeen copies the "seen" marks of an old progress into a fresh one (a new game keeps the cinematics seen).

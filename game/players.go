@@ -79,6 +79,15 @@ func loadPlayerSettings() {
 			bloodNoticeSeen = b
 		}
 	}
+	hudSmall = false // "hud_small": the size of the HUD panel (hudsize.go); a file without it: big
+	if m, ok := raw["hud_small"]; ok {
+		var b bool
+		if json.Unmarshal(m, &b) == nil {
+			hudSmall = b
+		}
+	}
+	bloodSettingsLoad(raw) // "blood": the general blood switch (blood_switch.go); a file without it: YES
+	volSettingsLoad(raw)   // "music_volume" / "sfx_volume" (audio_volume.go); a file without them: 100
 	twoPlayerMode, devPref = false, [2]int{devAutoPref, devAutoPref}
 	sp := savedPlayers{Dev1: devAutoPref, Dev2: devAutoPref}
 	if m, ok := raw["players"]; ok && json.Unmarshal(m, &sp) == nil {
@@ -196,7 +205,7 @@ const controlsHelpTime = 5.0
 
 // drawControlsHelp: the controls of both players, in blue and red, at the start of a two-player party.
 func (g *Game) drawControlsHelp(dst *ebiten.Image) {
-	if !twoPlayerMode || g.mode != ModePlay || g.time > controlsHelpTime {
+	if !twoPlayerMode || g.mode != ModePlay || g.time > controlsHelpTime || !g.keyStripOn() { // only for the first parties (keystrip.go)
 		return
 	}
 	a := 1.0

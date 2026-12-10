@@ -153,11 +153,10 @@ func partyByID(id string) *partyEvent {
 
 // partyAct: one running event.
 type partyAct struct {
-	ev    *partyEvent
-	t0    float64
-	runs  int
-	D     any // the event's own state
-	tries int
+	ev   *partyEvent
+	t0   float64
+	runs int
+	D    any // the event's own state
 }
 
 type partyPlanned struct {

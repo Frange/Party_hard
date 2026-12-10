@@ -1027,6 +1027,9 @@ func (g *Game) Draw(screen *ebiten.Image) {
 	g.festDrawBack(screen)   // the festival (festival.go)
 
 	for _, d := range g.decals {
+		if bloodSkipDecal(d.kind) { // SANGRE: NO (blood_switch.go): the pool stays in the party, it is only not painted
+			continue
+		}
 		x, y := g.wx(d.pos.X), g.wy(d.pos.Y)
 		col := color.RGBA{110, 14, 14, 200}
 		if d.kind == 1 {
@@ -1360,6 +1363,9 @@ func (g *Game) Draw(screen *ebiten.Image) {
 		g.flushBubbles(screen)
 	}
 	for _, pt := range g.parts {
+		if bloodSkipPart(pt.col, pt.grav) { // SANGRE: NO (blood_switch.go)
+			continue
+		}
 		a := pt.life / pt.max
 		c := pt.col
 		c = color.RGBA{uint8(float64(c.R) * a), uint8(float64(c.G) * a), uint8(float64(c.B) * a), uint8(255 * a)}
@@ -1370,6 +1376,8 @@ func (g *Game) Draw(screen *ebiten.Image) {
 	g.drawBlackout(screen) // power cut (blackout.go)
 	g.drawWeather(screen)  // rain, lightning, dawn sky (weather.go)
 	g.partyOver(screen)    // emergency lights over the dark (partyevents.go)
+	// night or blackout: a soft glow and a ring of his colour on each player, over the darkness (playerhalo.go)
+	g.drawPlayerHalos(screen)
 	g.drawDiscoGlints(screen)
 	g.drawFlashlights(screen) // the torch guard's beam (pe_flashlight.go)
 	g.drawCrossingLights(screen)
@@ -1396,7 +1404,9 @@ func (g *Game) Draw(screen *ebiten.Image) {
 	g.royaleCounter(screen)
 	g.royaleDuelDraw(screen)
 	g.royaleIntroDraw(screen)
+	g.drawNightmareLine(screen) // his line under the objective card of a bonus party: it is a nightmare (nightmare.go)
 	g.bonusHearts(screen)       // ALL AGAINST YOU: the hearts (bonus_play.go)
+	g.wallyFatDraw(screen)      // WALLY: the fatigue bars of the knife (wally_tired.go)
 	g.mazeHearts(screen)        // LABERINTONTO: the hearts of the players, top right (maze_fog.go)
 	g.drawGoreToast(screen)     // the message every 10 kills, over the HUD in its own free place (gorefx.go)
 	g.drawHellUI(screen)        // EL INFIERNO: the bar of Satan, the banners, the final animation's fade (hell_draw.go)
@@ -1404,7 +1414,8 @@ func (g *Game) Draw(screen *ebiten.Image) {
 	g.drawBossUI(screen)        // JEFE DJ (test): the bar of the boss and the banners (boss_draw.go)
 	switch g.mode {
 	case ModeMenu:
-		g.drawMenuFx(screen) // the menu, Murrey's talk or the blood (menu_murray.go, menu_blood.go)
+		g.drawMenuFx(screen)      // the menu, Murrey's talk or the blood (menu_murray.go, menu_blood.go)
+		g.drawUpdatePopup(screen) // update_ui.go
 	case ModeLevelSelect:
 		g.drawLevelSelect(screen)
 	case ModeTrophies:
@@ -1453,6 +1464,7 @@ func (g *Game) Draw(screen *ebiten.Image) {
 		g.drawAllTrophiesFx(screen)
 		g.drawBloodNotice(screen) // the one-time notice that the ambient blood is unlocked (blood_ambient.go)
 		g.drawTaunt(screen)       // Murrey's laugh: full screen every 3 deaths, a short bubble when a party is abandoned (taunt_murrey.go)
+		g.drawSkipOffer(screen)   // his offer to pass the party after 10 defeats in it (murrey_skip.go)
 	}
 	if g.shot != "" && g.tick == g.shotTick {
 		g.saveShot(screen)
@@ -1604,7 +1616,7 @@ func (g *Game) saveShot(screen *ebiten.Image) {
 		png.Encode(f, out)
 		f.Close()
 	}
-	os.Exit(0)
+	exitClean(0) // os.Exit after taking back the session line of crash.txt (crashlog.go)
 }
 
 func (g *Game) drawHeli(dst *ebiten.Image, v *Vehicle) {
@@ -2185,7 +2197,7 @@ func (g *Game) drawHUD(dst *ebiten.Image) {
 	g.festDrawBanner(dst) // the message of the festival under it (festival.go)
 	if g.mode == ModePlay && twoPlayerMode {
 		g.drawControlsHelp(dst) // both players, in blue and red (players.go)
-	} else if g.mode == ModePlay && g.time < keyStripT {
+	} else if g.mode == ModePlay && g.time < keyStripT && g.keyStripOn() { // only for the first parties (keystrip.go)
 		s := fmt.Sprintf("%s/%s/%s/%s mover · %s apuñalar · %s interactuar · %s bailar · %s correr", actionHint(actUp), actionHint(actLeft), actionHint(actDown), actionHint(actRight), actionHint(actAttack), actionHint(actInteract), actionHint(actDance), actionHint(actRun))
 		if g.eventPower() && g.evManual < manualEvents {
 			s += fmt.Sprintf(" · %s suceso", actionHint(actEvent))
@@ -2195,7 +2207,6 @@ func (g *Game) drawHUD(dst *ebiten.Image) {
 	}
 	if g.mode == ModePlay {
 		g.drawMsgBar(dst)  // ONE message at the bottom: the hint of the start, a card or a news line (msgbar.go)
-		g.drawMinimap(dst) // see-through map, TAB (minimap.go)
 		g.drawHUDInfo(dst) // the detail box of the RETO / OBJ chip, on top (hudinfo.go)
 	}
 }
@@ -2304,10 +2315,10 @@ func (g *Game) drawMenu(dst *ebiten.Image) {
 			col, hot = rgb(0xff9020), rgb(0xffd060)
 		}
 		if id == menuPlayers {
-			g.drawPlayersRow(dst, s, y, i == g.mainSel && !g.murray.iconSel && !g.kofi.sel, col, hot)
+			g.drawPlayersRow(dst, s, y, i == g.mainSel && !g.murray.iconSel, col, hot)
 			continue
 		}
-		if i == g.mainSel && !g.murray.iconSel && !g.kofi.sel { // (the focus may be on Murrey's icon, menu_murray.go)
+		if i == g.mainSel && !g.murray.iconSel { // (the focus may be on Murrey's icon, menu_murray.go)
 			g.drawText(dst, s+" ◄", 110, y, hot, 2.2)
 			continue
 		}
@@ -2322,14 +2333,14 @@ func (g *Game) drawMenu(dst *ebiten.Image) {
 	if tier == tierNormal { // the slogan is gone once the story is finished
 		g.drawTextC(dst, "Nadie te dejó dormir. Ahora nadie saldrá de la fiesta.", menuModeAxis(twoPlayerMode), menuSloganY, rgba(0xe0d8f0, 200), 1)
 	}
-	_, modeHot := menuTierColors(tier)
-	g.drawTextC(dst, menuModeName(tier), menuModeAxis(twoPlayerMode), menuModeNameY, modeHot, 1.5) // the name of the mode, in its colour
+	if g.menuModeNameShown(tier) { // (not while the basic mode is the only one, menutier.go)
+		_, modeHot := menuTierColors(tier)
+		g.drawTextC(dst, menuModeName(tier), menuModeAxis(twoPlayerMode), menuModeNameY, modeHot, 1.5) // the name of the mode, in its colour
+	}
 	g.drawCompletion(dst)
 	g.drawMenuCorner(dst)
 	g.drawMurrayIcon(dst) // Murrey's icon, once he has spoken (menu_murray.go)
-	g.drawKofi(dst)       // the Ko-fi cup, bottom right (kofi.go)
-	g.drawTribute(dst)    // the tribute line, bottom centre (kofi.go)
-	g.drawKofiAsk(dst)    // its question, when open
+	g.drawTribute(dst)    // the tribute line, bottom centre (menu_tribute.go)
 }
 
 // the level list: three columns of ten rows (24 parties played + ALEATORIO + ISLA = 26 slots of the 30; the 2 retired
@@ -2384,9 +2395,13 @@ func (g *Game) drawLevelSelect(dst *ebiten.Image) {
 		g.drawTextC(dst, l, 580, retoMenuY, rgb(0xff9030), 1)
 	}
 	g.drawLevelCard(dst, shown)
-	for i := 0; i < rows; i++ {
-		cx := levelColX[i/levelRowsPerCol]
-		y := levelRowY0 + float64(i%levelRowsPerCol)*levelRowDY
+	view, more := g.levelListView(shown, rows) // the rows in view: the locked ones past the third are one line "+N más" (levellist_fold.go)
+	for place, i := range view {
+		if i == levelFoldRow {
+			g.drawLevelFoldLine(dst, place, more)
+			continue
+		}
+		cx, y := levelPlaceXY(place)
 		col := rgb(0x3fb59a)
 		pre := "  "
 		if i == g.menuSel {
@@ -2856,14 +2871,12 @@ func (g *Game) drawPlayerOne(screen *ebiten.Image, p *Player, l *Level) {
 	}
 	anim, phase, pdir := g.playerGait(p, anim, phase) // the gait of the character he wears (wardrobe_char.go)
 	anim, phase, pdir = g.skatePose(p, anim, phase, pdir)
-	g.bossAfroDraw(screen, p, pos, false)      // JEFE DJ (test): the afro behind the head (boss_draw.go)
 	skT := g.skateFlipTarget(screen, p)        // a loop (backflip / frontflip) is drawn in a buffer and turned (skate_draw.go)
 	skY := g.skateDrawUnder(skT, p, pos, pdir) // a stolen board under his feet (skate_draw.go)
 	g.drawActor(skT, p.cs, anim, phase, pos, pdir, skY, l.InPool(p.pos) && p.carrying == nil)
 	g.skateDrawOver(skT, p, pos, pdir, skY)
 	g.skateFlipFlush(screen, skT, p, pos, pdir, skY)
-	g.skateDrawMsg(screen, p, pos, skY)  // the name of the trick over his head
-	g.bossAfroDraw(screen, p, pos, true) // ...and over the hair
+	g.skateDrawMsg(screen, p, pos, skY) // the name of the trick over his head
 	g.drawBallChain(screen, p)
 	g.drawHalo(screen)
 	g.drawSuitFX(screen, p) // gold glow of the VIP suit (vip.go)
@@ -2886,10 +2899,7 @@ func (g *Game) drawPlayerTag(screen *ebiten.Image, p *Player) {
 	}
 	c := ringColor(p)
 	col := color.RGBA{c[0], c[1], c[2], 255}
-	x, y := math.Round(g.wx(p.pos.X)), math.Round(g.wy(p.pos.Y))-40*g.charSc-6-g.sprintLift(p)
-	if p.dead || p.knockT > 0 {
-		y = math.Round(g.wy(p.pos.Y)) - 20
-	}
+	x, y := math.Round(g.wx(p.pos.X)), g.playerTagY(p) // (overhead.go)
 	g.drawTextC(screen, g.playerName(p), x, y, col, 1)
 	if p.msgT > 0 && p.msg != "" {
 		g.drawTextC(screen, p.msg, x, y-11, rgb(0xffffff), 1)

@@ -14,6 +14,7 @@ import (
 // lines, the trophy / RETO / objective pills, the hint plate...). Now, in a party, there is ONE message on screen at a
 // time, at the very bottom (over the road / the foot of the map), in a small bar of one or two lines:
 //
+//   - (v1.9.207) the one-time tips of the first parties (tips.go) are shown here too, after the cards and before the news.
 //   - what it shows, by priority: the hint plate of the start (the goal of the party and the objective of the level,
 //     levelhint.go: it has the bar for its seconds, and the news wait for it even while the start marker blinks), then
 //     the cards (objective met / failed, RETO, secret guest, trophies: g.toasts), then the news of g.say (bubbles.go).
@@ -24,14 +25,14 @@ import (
 //     clock of what it shows waits up to barHideHold seconds (barHintHold for the objectives of the start, as many
 //     parties start right over the road) so it is not lost.
 //   - margins: >= barEdge px to the bottom edge, >= barGap px over the key strips of the first seconds (1 and 2
-//     players) and never wider than the room left of the minimap (barRoom), the text barPadX/barPadY inside.
+//     players) and never wider than the screen minus its margins (barRoom), the text barPadX/barPadY inside.
 //
 // Out of a party (menus, newspaper) the trophy pill keeps its old place at the top (drawToast).
 // ---------------------------------------------------------------------------
 
 const (
 	barEdge     = 16.0 // to the bottom edge of the screen
-	barGap      = 12.0 // to the key strips of the first seconds and to the minimap
+	barGap      = 16.0 // to the key strips of the first seconds (v1.9.207: 16, it was 12)
 	barPadX     = 8.0  // text inside the bar, left and right
 	barPadY     = 6.0  // ... and top and bottom
 	barLineH    = 12.0 // the step of the two lines
@@ -54,6 +55,7 @@ const (
 	barHint
 	barToast
 	barMsg
+	barTip // a one-time tip of the first parties (tips.go)
 )
 
 type barLine struct {
@@ -83,18 +85,15 @@ type msgBarState struct {
 // walks the players away from the bar (to see the hint of the start).
 var msgBarDemo = flag.Int("msgbar", 0, "in the party: queue news (1), and walk under the bar (2), the objective card (3), the hint with the players away (4), a trophy from the top (5) (debug)")
 
-// barRoom: the widest the bar may be: centred, clear of the minimap (bottom right) by barGap px, and of both edges.
-func barRoom() float64 {
-	mx, _, _, _ := mmRect()
-	return math.Min(2*(mx-barGap-screenW/2), screenW-2*barEdge)
-}
+// barRoom: the widest the bar may be: centred, barEdge clear of both edges.
+func barRoom() float64 { return screenW - 2*barEdge }
 
 // barBottom: the lowest y of the bar: barEdge over the edge, or barGap over the key strips of the first seconds.
 func (g *Game) barBottom() float64 {
-	if g.mode == ModePlay && twoPlayerMode && g.time <= controlsHelpTime {
+	if g.mode == ModePlay && twoPlayerMode && g.time <= controlsHelpTime && g.keyStripOn() {
 		return screenH - 64 - barGap // drawControlsHelp (players.go): its box starts at screenH-64
 	}
-	if g.mode == ModePlay && !twoPlayerMode && g.time < keyStripT {
+	if g.mode == ModePlay && !twoPlayerMode && g.time < keyStripT && g.keyStripOn() {
 		return screenH - 26 - barGap // the key strip of drawHUD starts at screenH-26
 	}
 	return screenH - barEdge
@@ -108,7 +107,7 @@ func (g *Game) levelHintPending() bool {
 
 // barBusy: the news may not take the bar now (the hint of the start, or a card, goes first).
 func (g *Game) barBusy() bool {
-	return g.mode == ModePlay && (g.levelHintPending() || len(g.toasts) > 0)
+	return g.mode == ModePlay && (g.levelHintPending() || len(g.toasts) > 0 || g.tipActive()) // (a one-time tip too: tips.go)
 }
 
 // barToastLines: the two lines of a card in the bar and the colour of the first one.
@@ -167,6 +166,9 @@ func (g *Game) barItemNow() barItem {
 		}
 		a, b, c := g.barToastLines(g.toasts[0])
 		return barItem{kind: barToast, accent: c, lines: g.barFit([]barLine{{a, c}, {b, rgb(0xf4f6ff)}})}
+	}
+	if it, ok := g.tipBarItem(); ok { // a one-time tip of the first parties (tips.go): after the cards, before the news
+		return it
 	}
 	if len(g.msgs) > 0 {
 		return barItem{kind: barMsg, accent: rgb(0x6a5a9a), lines: g.barFit([]barLine{{g.msgs[0].text, rgb(0xffffff)}})}
@@ -248,7 +250,7 @@ func (g *Game) barPlayerNear(x, y, w, h, m float64) bool {
 // barPaused: the clock of the shown item waits (hidden under a player, for barHideHold seconds at most).
 func (g *Game) barPaused() bool {
 	hold := barHideHold
-	if g.bar.kind == barHint {
+	if g.bar.kind == barHint || g.bar.kind == barTip { // (a one-time tip waits as long as the hint: tips.go)
 		hold = barHintHold
 	}
 	return g.bar.hidden && g.bar.hold < hold

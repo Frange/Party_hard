@@ -845,10 +845,6 @@ func (g *Game) lifeMascot(dt float64) {
 	}
 }
 
-var mascotName = map[string]string{
-	"cat": "gato", "crab": "cangrejo", "penguin": "pingüino", "duck": "pato",
-}
-
 var mascotPetLine = map[string]string{
 	"cat":     "Acaricias al gato de la fiesta",
 	"crab":    "Saludas al cangrejo de la fiesta",

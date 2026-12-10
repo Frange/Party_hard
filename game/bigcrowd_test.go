@@ -177,7 +177,7 @@ func TestBigCrowdNotInDailyNorStealth(t *testing.T) {
 		t.Fatal("no big-crowd party")
 	}
 	g := bigPlay(t, 0, 1, false)
-	g.dcArm = &dailyChallenge{date: "2026-11-10", level: lv, mods: []dailyMod{dmNoMap, dmSight}}
+	g.dcArm = &dailyChallenge{date: "2026-11-10", level: lv, mods: []dailyMod{dmTime, dmSight}}
 	g.loadLevel(lv)
 	if g.dc == nil || g.crowdExtra != 0 || g.goalMax() != goalCap || g.total > goalCap-goalStartRoom {
 		t.Errorf("daily: extra %d, cap %d, start %d", g.crowdExtra, g.goalMax(), g.total)

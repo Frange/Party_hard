@@ -1,7 +1,6 @@
 package game
 
 import (
-	"hash/fnv"
 	"image/color"
 
 	"github.com/hajimehoshi/ebiten/v2"
@@ -1267,12 +1266,6 @@ var trophyDigits = map[rune][5]string{
 	'6': {"###", "#..", "###", "#.#", "###"}, '7': {"###", "..#", ".#.", ".#.", ".#."},
 	'8': {"###", "#.#", "###", "#.#", "###"}, '9': {"###", "#.#", "###", "..#", "###"},
 	'K': {"#.#", "#.#", "##.", "#.#", "#.#"},
-}
-
-func trophyHash(id string) uint32 {
-	h := fnv.New32a()
-	h.Write([]byte(id))
-	return h.Sum32()
 }
 
 // trophyScene draws the scene of ic on a transparent 24x24 buffer, outlined in dark.

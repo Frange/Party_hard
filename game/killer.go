@@ -50,7 +50,6 @@ type Slasher struct {
 	tgtP     bool
 	name     string
 	stabT    float64
-	copRoll  float64
 	gasT     float64    // seconds spent in a gas cloud (trapany.go)
 	term     *termState // the endoskeleton's own state (terminator_killer.go), nil for the others
 	// the beak doctor's own state (plague_killer.go), nil for the others
@@ -60,16 +59,6 @@ type Slasher struct {
 // Witnesses should look frightened, not like cartoon sprinters. This is still
 // quicker than walking, but slower than a sustained player sprint.
 const guestRunSpeed = 64.0
-
-// copOnScene: is there a police officer around (not a paramedic, not leaving)?
-func (g *Game) copOnScene() bool {
-	for _, c := range g.cops {
-		if !c.medic && c.state != cLeave {
-			return true
-		}
-	}
-	return false
-}
 
 func (v *Vehicle) isHeli() bool { return v.kind == 2 || v.kind == 3 || v.kind == 5 }
 
@@ -130,6 +119,9 @@ func (g *Game) pickKiller1() (*CharSet, bool, string) {
 // spawnSlasher sends a special enemy to the party on whatever the level uses
 // (hearse, helicopter, boat or ship). It reports false when no pad is free.
 func (g *Game) spawnSlasher() bool {
+	if g.noSlashers() { // WALLY, the maze, ALL AGAINST YOU, the BATTLE ROYAL and EL INFIERNO take none (nokillers.go)
+		return false
+	}
 	def := g.lvl.Def
 	cs, saw, name := g.pickKiller()
 	var v *Vehicle

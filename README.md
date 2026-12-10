@@ -14,7 +14,7 @@ Made by **Frange**. Credits and the full homage notice are in the in-game *Setti
 You are a killer at a party. Kill everybody (guests, guards, DJ and band) without getting caught.
 
 - **Move** WASD / arrows, **run** Shift, **stab** Space, **dance** F, **use** E (carry bodies, hide, traps, drinks, phones, items). All keys and pad buttons can be rebound in Settings; the mouse works in every menu.
-- **Gamepad** (PlayStation-style by default): left stick / D-pad move, **R1** run, **X** stab / accept, **O** use / back, **Triangle** dance, **R2** immunity, **L1** event, **START** pause (O or START close it), **SELECT** help, **Square** minimap; in the wardrobe and GOALS, Square switches P1/P2 and opens a card.
+- **Gamepad** (PlayStation-style by default): left stick / D-pad move, **R1** run, **X** stab / accept, **O** use / back, **Triangle** dance, **R2** immunity, **L1** event, **START** pause (O or START close it), **SELECT** help, **Square** big/small top-left panel (Tab on the keyboard); in the wardrobe and GOALS, Square switches P1/P2 and opens a card.
 - Everybody only sees in front of them: sneak up from behind. A stab in the back of the special killer cannot be answered at once.
 - Witnesses phone the police from the **red booths** (at least two per party). Cutting a booth's cable (once each) stops that phone; a guest who sees it cut goes to the **yellow technician phone** and a yellow van brings technicians to repair the line.
 - Police escalate with your criminality stars: police > FBI > military > SWAT > Pawer Rangers. They bag bodies, an ambulance comes for many bodies, and if you are hunted you will see handcuffs over your head (it means the police were called on you, not that you are arrested). Places without a road (cruise ship, space station) get boats or ships in each vehicle's colour.
@@ -80,6 +80,6 @@ pulled out. Settings > PLAYERS and > PLAYER 2 CONTROLS rebind everything.
 
 ## Free game / project page
 
-Party Rock! is totally free. No money is asked for and nothing depends on any payment. The parodies are parodies: they are not affiliated with, or endorsed by, the owners of the brands, characters or works they poke fun at. Project page: https://ko-fi.com/frange_tips (external link, also a small cup icon in the main menu; the game is free and nothing is asked). See `LICENSE`.
+Party Rock! is totally free. No money is asked for and nothing depends on any payment. The parodies are parodies: they are not affiliated with, or endorsed by, the owners of the brands, characters or works they poke fun at. Project page: https://ko-fi.com/frange_tips (external link; the game itself links nowhere, it is free and nothing is asked). See `LICENSE`.
 
 *This is not the best game in the World, this is just a tribute.*

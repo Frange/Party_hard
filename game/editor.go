@@ -10,7 +10,6 @@ import (
 	"math/rand"
 	"os"
 	"path/filepath"
-	"sort"
 	"strings"
 	"time"
 
@@ -156,7 +155,7 @@ func (g *Game) updateEditor() error {
 				if benchStop != nil {
 					benchStop()
 				}
-				os.Exit(0)
+				exitClean(0)
 			}
 		}()
 	}
@@ -270,12 +269,6 @@ func (g *Game) drawEditor(screen *ebiten.Image) {
 // ---------------------------------------------------------------------------
 // helpers shared by the editors
 // ---------------------------------------------------------------------------
-
-func listAssetNames(dir string) []string {
-	names := listDirs(dir)
-	sort.Strings(names)
-	return names
-}
 
 func cycleStr(cur string, opts []string) string {
 	for i, o := range opts {

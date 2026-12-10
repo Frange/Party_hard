@@ -38,9 +38,6 @@ type cruSeaT struct {
 
 var cruCur *cruSeaT
 
-// cruSeaCount: what the last frame drew (tests read it).
-var cruSeaCount int
-
 func cruiseParty(def *LevelDef) bool {
 	return def != nil && strings.HasPrefix(def.Title, "CRUCERO NOCTURNO") && seaShape(def) != nil
 }
@@ -121,7 +118,6 @@ func (g *Game) drawCruiseSea(dst *ebiten.Image) {
 	if !cruiseParty(def) {
 		return
 	}
-	cruSeaCount = 0
 	c := cruSeaFor(def)
 	t := g.time
 	ox, oy := g.camI.X, g.camI.Y
@@ -136,7 +132,6 @@ func (g *Game) drawCruiseSea(dst *ebiten.Image) {
 		bgRect(dst, x+ox, y+oy, w, 2, bgCol(0xe8, 0x90, 0xb0, 70))
 		bgRect(dst, x+8+ox, y-2+oy, w-26, 2, bgCol(0xf4, 0xa8, 0xb8, 62))
 		bgRect(dst, x+4+ox, y+2+oy, w-10, 1, bgCol(0x60, 0x30, 0x70, 55))
-		cruSeaCount++
 	}
 	// --- the far island with its lighthouse (left of the sun, over the horizon) and the sailing boat
 	cruIsland(dst, t, ox, oy)
@@ -150,7 +145,6 @@ func (g *Game) drawCruiseSea(dst *ebiten.Image) {
 			continue
 		}
 		bgRect(dst, p[0]+sx+ox, p[1]+oy, p[2], 1, rc)
-		cruSeaCount++
 	}
 
 	// --- the foam: a wake behind the stern (a V that opens and fades) and streaks along both sides, flowing to the stern
@@ -166,7 +160,6 @@ func (g *Game) drawCruiseSea(dst *ebiten.Image) {
 			a := 200 * (1 - s/52)
 			bgRect(dst, math.Round(x)+ox, math.Round(y)+oy, 6+s*0.14, 1, bgWhite(math.Min(255, a*1.25)))
 			bgRect(dst, math.Round(x)+3+ox, math.Round(y)+1+oy, 4+s*0.1, 1, bgWhite(a*0.5))
-			cruSeaCount++
 		}
 	}
 	for _, d := range c.foam {
@@ -177,7 +170,6 @@ func (g *Game) drawCruiseSea(dst *ebiten.Image) {
 		k := 0.5 + 0.5*math.Sin(t*0.8+d.ph)
 		bgRect(dst, x+ox, d.y+oy, d.w, 1, bgWhite(110+130*k))
 		bgRect(dst, x+2+ox, d.y-1+oy, d.w-4, 1, bgWhite(50+60*k))
-		cruSeaCount += 2
 	}
 
 	// --- buoys: a red/white one and a green one, bobbing, with a light that blinks
@@ -197,9 +189,7 @@ func (g *Game) drawCruiseSea(dst *ebiten.Image) {
 		if math.Mod(t+b.ph, 2.4) < 1.0 {
 			bgRect(dst, x-1+ox, y-6+oy, 2, 2, lamp)
 			bgRect(dst, x-3+ox, y-8+oy, 6, 6, bgCol(lamp.R, lamp.G, lamp.B, 55)) // the glow
-			cruSeaCount++
 		}
-		cruSeaCount += 5
 	}
 
 	// --- gulls: two over the sky and two over the water below the ship
@@ -216,7 +206,6 @@ func (g *Game) drawCruiseSea(dst *ebiten.Image) {
 		k := 0.5 + 0.5*math.Sin(t*1.7+float64(i)*1.9)
 		jx := float64(phHash(i, 77)%9) - 4
 		bgRect(dst, p[0]+jx+math.Round(2*math.Sin(t*0.9+float64(i)))+ox, p[1]+oy, 2+float64(i%3), 1, bgCol(0xff, 0xd0, 0x70, 10+55*k))
-		cruSeaCount++
 	}
 }
 
@@ -240,7 +229,6 @@ func cruGull(dst *ebiten.Image, t float64, i int, y0, amp, sp, dir float64, ox, 
 		bgRect(dst, x-4+ox, y+oy, 9, 1, c)
 		bgRect(dst, x-1+ox, y+1+oy, 3, 1, bgCol(0xb8, 0xb0, 0xc0, 235))
 	}
-	cruSeaCount += 3
 }
 
 // cruLights: a string of fairy lights along a rail (y), sagging between posts every 112 px, bulbs every 14 px that twinkle.
@@ -256,7 +244,6 @@ func cruLights(dst *ebiten.Image, t, y float64, sag float64, ox, oy float64) {
 		c := cols[i%4]
 		bgRect(dst, x-2+ox, yy-2+oy, 6, 6, bgCol(c[0], c[1], c[2], 24+44*k))
 		bgRect(dst, x-1+ox, yy-1+oy, 3, 3, bgCol(c[0], c[1], c[2], 170+85*k))
-		cruSeaCount += 3
 	}
 }
 
@@ -285,7 +272,6 @@ func cruIsland(dst *ebiten.Image, t, ox, oy float64) {
 		bgRect(dst, ix-26+ox, base-21+oy, 24, 1, bgCol(0xff, 0xe8, 0xb0, 90*a))
 		bgRect(dst, ix+4+ox, base-21+oy, 24, 1, bgCol(0xff, 0xe8, 0xb0, 90*a))
 	}
-	cruSeaCount += 14
 	// the sailing boat: crosses the horizon right to left, slowly (3 px/s), a hull, a lit mainsail and a jib
 	loop := float64(screenW) + 60
 	bx := math.Round(math.Mod(540+loop-t*3, loop)) - 30
@@ -299,5 +285,4 @@ func cruIsland(dst *ebiten.Image, t, ox, oy float64) {
 	for r := 0.0; r < 6; r++ {
 		bgRect(dst, bx-1-math.Floor(r*0.5)+ox, by-8+r+oy, 1+math.Floor(r*0.5), 1, bgCol(0xe8, 0xa8, 0xc0, 220))
 	}
-	cruSeaCount += 20
 }

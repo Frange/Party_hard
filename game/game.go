@@ -573,8 +573,6 @@ type Game struct {
 	murreyJustTold         bool          // the code card of the end of hell was shown: the menu says "MODO DEBUG DESBLOQUEADO" (hell_end.go)
 	murChat                murreyChatSt  // what the fixed Murrey of the menu says (menu_murray.go)
 	murray                 murrayOffer   // Murray's offer in the gold menu (menu_murray.go)
-	kofi                   kofiState     // the Ko-fi icon of the main menu and its question (kofi.go)
-	kofiMX, kofiMY         int           // the pointer as the Ko-fi icon saw it last
 	blood                  bloodFx       // the blood transition to the hell (menu_blood.go)
 	done100T               int           // frames counter of the 100 % check inside a party (debugprize.go)
 	done100Res             float64       // seconds the 100 % notification has been on the result screen / newspaper (0 = not shown, <0 = already shown)
@@ -651,7 +649,7 @@ type Game struct {
 	hud                    hudState      // animated counters of the HUD panel (hud.go)
 	hudBuf                 *ebiten.Image // buffer of the HUD fade (hudhide.go)
 	lh                     levelHint     // plate with the goal and a tip at the start of a party (levelhint.go)
-	mm                     miniMap       // see-through map of the level, bottom right (minimap.go)
+	tips                   tipState      // one-time tips of the first parties (tips.go)
 	emo                    emoteState    // icons over the guests' heads (emote.go)
 	slow                   slowState     // slow motion of the last kill (slowmo.go)
 	lastMarks              []lastMark    // what the last-guests marker drew in the last frame (lastguests.go)
@@ -725,7 +723,7 @@ type Game struct {
 	bonus                                       *bonusState  // WALLY / ALL AGAINST YOU (bonus_play.go); nil elsewhere
 	maze                                        *mazeState   // LABERINTONTO: the waves, the hearts, the DJ, the gates (maze_play.go); nil elsewhere
 	boss                                        *bossState   // JEFE DJ (test): the fight of this try (boss_core.go); nil elsewhere
-	bossRun                                     bossRun      // JEFE DJ: what lives across the retries of one fight (afro, defeats)
+	bossRun                                     bossRun      // JEFE DJ: what lives across the retries of one fight (defeats)
 	bossBack                                    bool         // a boss launched from DEBUG > JEFES: the main menu goes back to DEBUG (boss_debug.go)
 	bossArena                                   bool         // the DJ is down in the arena: clean floor, nobody new may come (boss_arena.go)
 	gibs                                        []Gib
@@ -754,13 +752,11 @@ type Game struct {
 	iconMode                                    bool
 	perkSpeed, perkStamina, perkCool, perkMoney float64
 	shopTab, shopSel, shopScroll                int
+	buyMX, buyMY                                int // the pointer last frame on the shop lists
 	shopMsg                                     string
 	shopBuyOpen, shopBuyYes, shopBuyFocus       bool // BUY ALL: popup open, "Yes" selected, keyboard focus on the button
 	shopBuyN, shopBuyCost                       int  // what the popup shows (shop.go)
 	shopCache                                   map[string]*CharSet
-	danceSpot                                   Vec
-	danceLast                                   float64
-	danceCount                                  int
 	confirmT                                    float64
 	confirmSel                                  int
 	band                                        *Band
@@ -793,6 +789,7 @@ type Game struct {
 	sec                                         secretState
 	pause                                       pauseState
 	taunt                                       tauntState
+	skip                                        skipOffer
 	trophyOv                                    bool    // the in-game trophies window is open (the game is paused)
 	helpOv                                      bool    // the controls window (help.go) is open (the game is paused)
 	trophyHudA                                  float64 // 1 = solid, lower while the player walks under the counter
@@ -946,6 +943,7 @@ func (g *Game) loadLevel(i int) {
 	g.applyShop()
 	g.dailyApplyStats()
 	g.levelIdx = i
+	g.rowRulesSet() // by row of the campaign: the police groups it may get, the guest ramp of the first rows (campaignrow.go)
 	g.charSc, g.visK, paceK, g.vehSc = 1, 1, 0.86, 1
 	var def *LevelDef
 	if i == specialJurassic {
@@ -1149,7 +1147,6 @@ func (g *Game) loadLevel(i int) {
 	g.total = len(g.guests) + len(g.guards) - g.vipStaffN()
 	g.hud.reset(g) // HUD panel counters start from the real numbers (hud.go)
 	g.lh.reset(g)  // level hint (levelhint.go)
-	g.mm.reset()   // the minimap rebuilds its walls for this level (minimap.go)
 	g.emo.reset()  // guest emotes (emote.go)
 	g.cam = g.camTarget()
 	g.cdLevelReset() // some parties have a closing time, own dice (countdown.go)
@@ -1299,6 +1296,9 @@ func (g *Game) Update() error {
 	if g.updateTaunt() { // Murrey's full-screen laugh every 3 deaths holds the game while it shows (taunt_murrey.go)
 		return nil
 	}
+	if g.updateSkipOffer() { // his offer to pass the party, with its SÍ / NO (murrey_skip.go)
+		return nil
+	}
 	// Esc / START in a party: the PAUSE window, the party frozen (pause.go)
 	g.pauseDbgWatch() // the DEBUG list of the pause: the real progress comes back when the party is left (pause_debug.go)
 	if g.updatePause() {
@@ -1328,6 +1328,12 @@ func (g *Game) Update() error {
 		if g.updateMurray() { // Murrey's talk and the blood transition freeze the menu (menu_murray.go)
 			return nil
 		}
+		if g.updatePopup() { // "there is a new version" (update_ui.go)
+			if updRestartWanted && updRestart() {
+				return ebiten.Termination
+			}
+			return nil
+		}
 		list := g.menuList()
 		rows := len(list)
 		click := g.mouseMenu(func(mx, my float64) int {
@@ -1339,10 +1345,8 @@ func (g *Game) Update() error {
 			return -1
 		}, &g.mainSel)
 		g.mainSel = clampI(g.mainSel, 0, rows-1)
-		kon := g.konamiStep()   // the secret code: the DEBUG row (debugprize.go); the frame goes on (the players row needs its 4 toggles)
-		if g.updateKofi(rows) { // the Ko-fi icon and its question take the keys while they have the focus (kofi.go)
-			break
-		}
+		// the secret code: the DEBUG row (debugprize.go); the frame goes on (the players row needs its 4 toggles)
+		kon := g.konamiStep()
 		if g.updateMurrayIcon(rows, kon, list[g.mainSel] == menuPlayers) { // the icon of Murrey takes the keys while it has the focus (menu_murray.go)
 			break
 		}
@@ -1375,6 +1379,7 @@ func (g *Game) Update() error {
 				}
 			case menuShop:
 				g.shopTab, g.shopSel, g.shopScroll, g.shopMsg = shopFlat[0], 0, 0, "" // the first list that is sold (the characters are goals now)
+				g.shopBuyFocus = true                                                 // on COMPRAR TODO (shop.go)
 				g.mode = ModeShop
 			case menuTrophies:
 				g.trophySel, g.trophyScroll = 0, 0
@@ -1431,31 +1436,9 @@ func (g *Game) Update() error {
 		// campaignAtSlot gives its party) + the fixed "ALEATORIO" row
 		shown := campaignShown()
 		rows := minI(g.listRows(shown), levelMaxRows) // ...the island once it has been unlocked, and EL INFIERNO after it (hell_draw.go)
-		click := g.mouseMenu(func(mx, my float64) int {
-			for i := 0; i < rows; i++ {
-				cx, y := levelColX[i/levelRowsPerCol], levelRowY0+float64(i%levelRowsPerCol)*levelRowDY
-				if mx >= cx-112 && mx <= cx+112 && my >= y-4 && my <= y+levelRowDY-4 {
-					return i
-				}
-			}
-			return -1
-		}, &g.menuSel)
-		if g.menuSel >= rows { // v1.4.1: the RETO DE HOY button on top is gone (reto.go); daily.go stays inert
-			g.menuSel = 0
-		}
-		if actDown.just() {
-			g.menuSel = (g.menuSel + 1) % rows
-		}
-		if actUp.just() {
-			g.menuSel = (g.menuSel - 1 + rows) % rows
-		}
-		if actRight.just() || actLeft.just() {
-			step := levelRowsPerCol
-			if actLeft.just() {
-				step = rows - levelRowsPerCol%rows
-			}
-			g.menuSel = (g.menuSel + step) % rows // jump between the columns
-		}
+		// the pointer and the arrows walk the rows in view: the locked rows folded into "+N más" are never selected (levellist_fold.go)
+		click := g.mouseMenu(func(mx, my float64) int { return g.levelListPick(shown, rows, mx, my) }, &g.menuSel)
+		g.levelListNav(shown, rows)
 		for i, k := range []ebiten.Key{ebiten.Key1, ebiten.Key2, ebiten.Key3, ebiten.Key4, ebiten.Key5, ebiten.Key6, ebiten.Key7, ebiten.Key8, ebiten.Key9} {
 			if idx := campaignAtSlot(i); g.partyReached(idx) && inpututil.IsKeyJustPressed(k) {
 				g.startLevel(idx)
@@ -1503,12 +1486,12 @@ func (g *Game) Update() error {
 		if g.fireworksUpdate(1.0 / 60) { // the fireworks (a press skips them) go before the paper
 			break
 		}
-		if actConfirm.just() || actBack.just() || inpututil.IsMouseButtonJustPressed(ebiten.MouseButtonLeft) {
+		if actConfirm.just() || actBack.just() || mouseClickFn() {
 			g.levelDoneContinue()
 		}
 	case ModeFinal:
 		g.time += 1.0 / 60
-		if actConfirm.just() || actBack.just() || inpututil.IsMouseButtonJustPressed(ebiten.MouseButtonLeft) {
+		if actConfirm.just() || actBack.just() || mouseClickFn() {
 			g.loadLevel(0)
 			g.mode = ModeMenu
 		}
@@ -1523,7 +1506,7 @@ func (g *Game) Update() error {
 			gd.anim += 1.0 / 60 * 10
 		}
 		if g.time-g.endAt > 1.0 {
-			if inpututil.IsKeyJustPressed(ebiten.KeyR) || actConfirm.just() || inpututil.IsMouseButtonJustPressed(ebiten.MouseButtonLeft) {
+			if inpututil.IsKeyJustPressed(ebiten.KeyR) || actConfirm.just() || mouseClickFn() {
 				retry := func() {
 					if g.bossFightRetry() { // the boss killed you: only the fight starts again (boss_arena.go)
 						g.bossRestartFight()
@@ -1531,7 +1514,8 @@ func (g *Game) Update() error {
 					}
 					g.startLevel(g.levelIdx)
 				}
-				if !g.bossTauntRetry(retry) && !g.tauntRetry(retry) { // every 3rd death (every 5th against a DJ boss) Murrey laughs first
+				// every 3rd death (every 5th against a DJ boss) Murrey laughs first; every 10th defeat in the same party he offers to pass it instead (murrey_skip.go)
+				if !g.skipOfferRetry(retry) && !g.bossTauntRetry(retry) && !g.tauntRetry(retry) {
 					retry()
 				}
 			}
@@ -1599,7 +1583,7 @@ func (g *Game) runSelftest() {
 		}
 		fmt.Printf("selftest ok: level=%d time=%.1f left=%d cops=%v kinds=%v cars=%d guards=%v wanted=%.1f stars=%d respKind=%d pendingUnit=%d called=%v mode=%d bodies=%d states=%v msg=%q\n",
 			g.levelIdx, g.time, g.aliveCount(), cs, kinds, len(g.veh), gs, g.wanted, g.stars, g.respKind, g.pendingUnit, g.policeCalled, g.mode, len(g.bodies), st, lastMsg)
-		os.Exit(0)
+		exitClean(0)
 	}
 	if g.mode == ModePlay && g.tick%260 == 0 && g.aliveCount() > 8 {
 		for _, gu := range g.guests {
@@ -1658,6 +1642,7 @@ func (g *Game) updatePlay(dt float64) {
 	defer g.royaleClamp() // BATTLE ROYAL: nobody leaves the enclosure, whatever pushed him (royale_level.go)
 	// one message at a time, at the bottom: the news line and its queue (msgbar.go)
 	g.tickMsgBar(dt)
+	g.tipsTick(dt)     // the one-time tips of the first parties, in that bar (tips.go)
 	if g.dailyTick() { // RETO DE HOY: "Contrarreloj"
 		return
 	}
@@ -1702,7 +1687,7 @@ func (g *Game) updatePlay(dt float64) {
 	g.sb.update(g, dt)
 	g.updateHUD(dt)
 	g.updateLevelHint(dt)
-	g.updateMinimapInput()
+	g.updateHUDSize()
 	g.updateEmotes(dt)
 	g.seenNow = false
 	g.updateMurder(dt)
@@ -1827,7 +1812,8 @@ func (g *Game) updatePlay(dt float64) {
 	for _, gu := range g.guests {
 		restore := g.focus(gu.pos) // two players: each guest reacts to the one nearest to him
 		g.updateGuest(gu, dt)
-		g.settleIdleGuest(gu) // nobody ends the frame inside a solid (guestsettle.go)
+		g.settleIdleGuest(gu)     // nobody ends the frame inside a solid (guestsettle.go)
+		g.bonusGuestAfter(gu, dt) // WALLY: kept apart and facing front (wally_crowd.go)
 		restore()
 	}
 	g.updateSeats(dt)    // the guests resting on chairs and benches (seats.go)
@@ -2169,11 +2155,12 @@ func (g *Game) stab() {
 		g.say(fmt.Sprintf("Suelta el cuerpo primero (%s)", actionHintFor(actInteract, g.playerIndex(p))))
 		return
 	}
-	if g.coopBlockStab(p) {
+	if g.coopBlockStab(p) || g.wallyTiredBlock(p) { // WALLY: an exhausted knife does not swing (wally_tired.go)
 		return
 	}
 	p.cooldown = 0.45 * g.perkCool
 	p.stabT = 0.18
+	g.wallyFatigueHit(p) // WALLY: every blow tires (the one that fills the bar still lands)
 	if g.royaleStab(p) { // ROYALE: the duel of the last two (royale_duel.go)
 		return
 	}
@@ -2454,6 +2441,7 @@ func (g *Game) lose(reason string) {
 		g.dailyFail() // RETO DE HOY lost: locked until tomorrow (daily.go); in 2P lose() only runs when both lost
 	}
 	g.stat("deaths", 1)
+	g.skipLost() // every 10 defeats in the same party Murrey offers to pass it (murrey_skip.go)
 	g.bankPoints()
 	g.loseReason = reason
 	g.endTime = g.time
@@ -2467,8 +2455,6 @@ func (g *Game) die(reason string) {
 		return
 	}
 	g.tauntDied(reason) // counts the death and keeps its cause (taunt_murrey.go)
-	// JEFE DJ (test): his afro grows (boss_core.go)
-	g.bossPlayerDied(g.p)
 	if g.mode == ModePlay && !g.stealth && g.aliveCount() == 1 {
 		g.stat("lastone", 1) // died with ONE left to finish the party (trophies3.go)
 	}
@@ -3951,8 +3937,8 @@ func (g *Game) guardSeparate(gd *Guard, dt float64) {
 	const minDist, push = 13.0, 36.0
 	var fx, fy float64
 	for _, o := range g.guards {
-		if o == gd || o.dead {
-			continue
+		if o == gd || o.dead || (o.vip != 0 && gd.vip == 0) { // (a VIP staff member never walks: if he pushed a patrolling guard he would pin him
+			continue // for ever against his post, like the cemetery lounge at (844,116); the patrol walks past him)
 		}
 		dx, dy := gd.pos.X-o.pos.X, gd.pos.Y-o.pos.Y
 		if d := math.Hypot(dx, dy); d > 0 && d < minDist {
@@ -5350,8 +5336,6 @@ func genTank() *pixBuf {
 
 // genUFO (the flying saucer of the ambient jokes and the abduction) lives in vessels.go.
 
-func color0() color.RGBA { return color.RGBA{} }
-
 // testLevel plays a level from the editor; Escape returns to the editor.
 func (g *Game) testLevel(name string) {
 	g.store = loadAssetStore()
@@ -5668,7 +5652,7 @@ func (g *Game) mouseMenu(pick func(mx, my float64) int, sel *int) bool {
 	if mouseMenuOff { // captures: the cursor of the hidden window must not move the selection
 		return false
 	}
-	x, y := ebiten.CursorPosition()
+	x, y := mouseCursorFn()
 	moved := x != g.lastMX || y != g.lastMY
 	g.lastMX, g.lastMY = x, y
 	i := pick(float64(x), float64(y))
@@ -5678,7 +5662,7 @@ func (g *Game) mouseMenu(pick func(mx, my float64) int, sel *int) bool {
 	if moved {
 		*sel = i
 	}
-	if inpututil.IsMouseButtonJustPressed(ebiten.MouseButtonLeft) {
+	if mouseClickFn() {
 		*sel = i
 		return true
 	}

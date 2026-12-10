@@ -264,12 +264,11 @@ func paintFursuit(p *dressPen, d dressGeom, mk fursuitKind) {
 // ---- the event -----------------------------------------------------------------------------------------
 
 type fursuitGuest struct {
-	gu    *Guest
-	kind  int
-	paid  bool
-	step  int     // its own dance (an animation of the dance sheet)
-	next  float64 // next time it may start dancing
-	talkT float64
+	gu   *Guest
+	kind int
+	paid bool
+	step int     // its own dance (an animation of the dance sheet)
+	next float64 // next time it may start dancing
 }
 
 type fursuitState struct {

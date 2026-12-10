@@ -34,9 +34,6 @@ func tankDice() *rand.Rand {
 	return tankRng
 }
 
-// tankReseed: tests. Starts the dice again with that seed and clears the counters.
-func tankReseed(seed int64) { tankSeed, tankRng, tankMisses, tankLast = seed, nil, 0, false }
-
 // tankDecide: does this party get a tank? misses is the pity counter, last whether the previous party had one.
 func tankDecide(r *rand.Rand, misses *int, last *bool) bool {
 	yes := !*last && (r.Float64() < tankChance || *misses >= tankPityAfter)

@@ -603,7 +603,8 @@ func (g *Game) drawBoom(dst *ebiten.Image, e *endState, iv *inviteState, sx, sy 
 	if t < 0.35 {
 		fillRect(dst, 0, 0, screenW, screenH, rgba(0xffffff, uint8(255*(1-t/0.35))))
 	}
-	if t > invBoomTextAt {
+	if t > invBoomTextAt && !g.scene2P() { // (two players: their balloons have the whole blast, animtext.go)
+		animNote("caption", invBoomTxt[0])
 		g.drawTextC(dst, invBoomTxt[0], 480, 250, rgba(0xf8d030, uint8(255*clampF((t-invBoomTextAt)/invBoomFade, 0, 1))), 2)
 	}
 	if t > invBlackAt { // the picture goes dark: the island comes next

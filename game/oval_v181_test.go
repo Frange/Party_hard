@@ -283,22 +283,45 @@ func TestOvalGuestsCrossTheCircuit(t *testing.T) {
 
 // with no traffic and a calm party, the whole round trip works: kerb, zebra, street, back, and he is let go.
 func TestOvalCrossingRoundTrip(t *testing.T) {
+	// The session state too, like TestOvalGuestsCrossTheCircuit above (v1.9.207): the party dice and their history, the
+	// VIP style and the memory of the witnesses were whatever the tests before left (pinDice only pins the party dice
+	// when nobody made them yet), and this test failed once in a shuffled full run and never alone. NOT PROVEN to be
+	// the cause (it could not be reproduced); if it fails again the message below says what happened in the party.
+	pg := layerGame(t, false)
+	pinSession(t, pg, 7)
 	pinDice(t, 7) // the own dice were left to the clock: the round trip failed 1 run in ~5
 	g := playGame(t, campaignIdx("circuit"), 7)
 	ovalResetAfter(t, g)
 	g.ovalCars, g.ovalX = []*ovalCar{{lane: 3, col: 0, sp: 0, s: 100}}, ovalCrossing{}
 	g.ovalCars[0].place() // one parked car far from the zebra (the top straight)
 	maxY, back, lit := 0.0, false, false
+	started, taken, phaseMax := map[*Guest]bool{}, 0, 0
 	for i := 0; i < 60*200 && !back; i++ {
+		before := len(g.ovalX.list)
 		g.updatePlay(1.0 / 60)
 		lit = lit || g.ovalX.active()
 		for _, c := range g.ovalX.list {
 			maxY = math.Max(maxY, c.m.gu.pos.Y)
+			started[c.m.gu] = true
+			phaseMax = maxI(phaseMax, c.phase)
+		}
+		if len(g.ovalX.list) < before && g.ovalX.done == 0 {
+			taken++
 		}
 		back = g.ovalX.done > 0
 	}
 	if !back {
-		t.Fatalf("nobody finished a round trip (reached y=%.0f)", maxY)
+		pool, ran := 0, ""
+		for _, gu := range g.guests {
+			if g.pevFreeGuest(gu) && dist(gu.pos, Vec{(ovCrossX0 + ovCrossX1) / 2, ovCrossCurbY}) <= 300 && !gu.keep {
+				pool++
+			}
+		}
+		for id := range g.pev.ran {
+			ran += id + " "
+		}
+		t.Fatalf("nobody finished a round trip (reached y=%.0f): %d guests set out, %d crossings ended without the round trip, furthest phase %d, %d free guests near the zebra now, alive %d of %d, bodies %d, cops %d, wanted %.0f, events [%s]",
+			maxY, len(started), taken, phaseMax, pool, g.aliveCount(), len(g.guests), len(g.bodies), len(g.cops), g.wanted, ran)
 	}
 	if !lit {
 		t.Error("the beacons never lit during the crossing")

@@ -406,14 +406,9 @@ func (g *Game) objBallPrompt(dst *ebiten.Image, b *vaBall) {
 	if !b.wait || g.mode != ModePlay || g.pause.open {
 		return
 	}
-	run := g.vaActive()
-	y := math.Round(g.wy(b.y) + b.r + 8)
 	for _, pl := range g.players() {
-		if !g.objBallCanPush(run, pl) {
-			continue
+		if l, ok := g.overPos(ovBall, pl, nil); ok { // (overhead.go)
+			g.drawTextC(dst, l.txt, l.x, l.y, rgb(0xffa040), 1)
 		}
-		txt := "[" + actionHintFor(actInteract, g.playerIndex(pl)) + "] " + tr("Empujar la bola")
-		g.drawTextC(dst, txt, clampUseTextX(g.wx(b.x), g.textW(txt, 1)), y, rgb(0xffa040), 1)
-		y += 14
 	}
 }

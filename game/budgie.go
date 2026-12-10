@@ -73,8 +73,6 @@ type budgie struct {
 	noisePrev  bool
 	goSleep    bool
 	fast       bool
-	peckT      float64
-	lookT      float64
 	two        bool
 	flights    int
 }

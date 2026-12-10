@@ -57,7 +57,6 @@ type jailState struct {
 	free     float64 // progress of the handing of the picks by his partner, 0..jailRescueT
 	lastLife bool    // he escaped: no more chances
 	ball     Vec     // where the ball of the chain lies
-	chainT   float64 // time to the next clink
 	holeT    float64 // seconds the broken bars stay where he escaped
 	holePos  Vec
 }

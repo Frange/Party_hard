@@ -266,10 +266,12 @@ func TestPauseDebugListKeepsPartyAndProgress(t *testing.T) {
 	g, f := pauseGame(t, false)
 	oldM := g.debugMenu
 	oldSave := progressFrozen
-	progressFrozen = false // so that the freeze of the action is real
+	progressFrozen = false  // so that the freeze of the action is real
+	oldDbgSnap := debugSnap // a DEBUG screen snapshot left by an earlier test (-shuffle) would make pauseDbgFreeze skip the freeze
+	debugSnap = nil
 	t.Cleanup(func() {
 		g.debugMenu, g.dbg.immune, g.pauseDbgGodSet, progressFrozen = oldM, false, false, oldSave
-		pauseDbgOwn, pauseDbgSnap = false, nil
+		pauseDbgOwn, pauseDbgSnap, debugSnap = false, nil, oldDbgSnap
 	})
 	g.debugMenu = true
 	idle(g, 3)

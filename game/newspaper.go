@@ -187,13 +187,6 @@ func paperPrinted(f paperFacts) []string {
 	return out
 }
 
-// paperPick: a deterministic choice among the variants of a situation.
-func paperPick(seed int64, salt int, list []string) string {
-	h := uint64(seed)*6364136223846793005 + uint64(salt+1)*1442695040888963407
-	h ^= h >> 29
-	return list[int(h%uint64(len(list)))]
-}
-
 // dominant: the method that explains at least half of the kills ("" = a mix).
 func (f paperFacts) dominant() string {
 	tot := f.knife + f.poison + f.traps + f.blast

@@ -645,16 +645,15 @@ const (
 )
 
 type pevShow struct {
-	pf      *pevPerf
-	crowd   pevCrowd
-	phase   int
-	t0      float64
-	spot    Vec
-	tip     Vec // where the coins fall
-	coins   []pevCoin
-	tips    int
-	actLen  float64
-	started bool
+	pf     *pevPerf
+	crowd  pevCrowd
+	phase  int
+	t0     float64
+	spot   Vec
+	tip    Vec // where the coins fall
+	coins  []pevCoin
+	tips   int
+	actLen float64
 }
 
 func (s *pevShow) pevHas(gu *Guest) bool { return s.crowd.pevHas(gu) }

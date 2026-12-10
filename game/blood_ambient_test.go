@@ -327,7 +327,7 @@ func TestBloodSettingsRow(t *testing.T) {
 	if err := g.Update(); err != nil {
 		t.Fatal(err)
 	}
-	if settingsBloodNav || settingsRowAt(setRowLang, 1) != setRowTabs {
+	if settingsBloodNav || settingsRowAt(setRowGore, 1) != 0 || settingsRowAt(0, -1) != setRowGore {
 		t.Error("locked: the row is on the path")
 	}
 	g.ambBlood.demo = 0
@@ -335,8 +335,8 @@ func TestBloodSettingsRow(t *testing.T) {
 	if err := g.Update(); err != nil {
 		t.Fatal(err)
 	}
-	if !settingsBloodNav || settingsRowAt(setRowLang, 1) != setRowBlood || settingsRowAt(setRowBlood, 1) != setRowTabs {
-		t.Fatal("unlocked: the row is not between the language and the tabs")
+	if !settingsBloodNav || settingsRowAt(setRowGore, 1) != setRowBlood || settingsRowAt(setRowBlood, 1) != 0 {
+		t.Fatal("unlocked: the row is not between the general blood switch and the rows of the tab")
 	}
 	ambientBloodPref = true
 	g.setSel = setRowBlood
@@ -356,40 +356,8 @@ func TestBloodSettingsRow(t *testing.T) {
 	}
 }
 
-// the row boxes keep their air (12 px from the language box, 16 px from the screen edge, the text inside with padding), locked and
-// unlocked, in Spanish and in English
-func TestBloodSettingsRowMargins(t *testing.T) {
-	g := bloodGame(t)
-	g.dbg.goreAmb = false
-	snapshotLang(t)
-	if setBloodY-(setLangY+setLangH) < 12 || setBloodX < 16 || setBloodX+setBloodW > 230-12 || setBloodY+setBloodH > screenH-16 {
-		t.Fatalf("the box of the blood is cramped: %v %v", setBloodY-(setLangY+setLangH), setBloodX)
-	}
-	for _, lang := range []string{"es", "en"} {
-		gameLang, uiLang = lang, lang
-		for _, un := range []bool{false, true} {
-			ty, lines, ly, lh := g.settingsBloodLayout(un)
-			if ty < setBloodY+6 {
-				t.Errorf("%s unlocked=%v: the title is too high (%.0f)", lang, un, ty)
-			}
-			last := ly + lh*float64(len(lines)-1) + lh
-			if !un {
-				last = ly + lh*float64(len(lines))
-			}
-			if last > setBloodY+setBloodH-4 {
-				t.Errorf("%s unlocked=%v: the text ends at %.0f, box ends at %.0f", lang, un, last, setBloodY+setBloodH)
-			}
-			for _, l := range lines {
-				if w := g.textW(l, map[bool]float64{false: 1, true: 2}[un]); w > setBloodW-12 {
-					t.Errorf("%s unlocked=%v: %q is %.0f px wide in a %.0f px box", lang, un, l, w, setBloodW)
-				}
-			}
-			if len(lines) > 3 {
-				t.Errorf("%s: the hint takes %d lines", lang, len(lines))
-			}
-		}
-	}
-}
+// (the margins of the row, locked and unlocked, Spanish and English, are in settings_left_test.go since v1.9.207:
+// TestSettingsLeftBoxesGeometry and TestSettingsLeftTextsFit)
 
 func TestBloodNoticeFitsTheScreen(t *testing.T) {
 	g := bloodGame(t)

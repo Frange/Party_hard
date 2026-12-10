@@ -48,6 +48,16 @@ func trophyMainTotal() int {
 // trophyOptTotal: the optional 2-player trophies.
 func trophyOptTotal() int { return len(trophyList) - trophyMainTotal() }
 
+// trophyHeadCount: the counter of the header of the TROFEOS tab: the trophies that count, won / all, and how many optional ones there
+// are besides ("16 / 70 · 8 opcionales"; v1.9.207: the bare "16 / 70" above and "1/78" below looked like two totals that did not agree).
+func (g *Game) trophyHeadCount() string {
+	return tr(fmt.Sprintf("%d / %d · %d opcionales", g.trophyCount(), trophyMainTotal(), trophyOptTotal()))
+}
+
+// trophyPosLabel: where the selection is in the grid, counting every trophy of the list, the optional ones too ("Trofeo 1/78": short,
+// because the longest "how to win it" lines end under it).
+func trophyPosLabel(pos, all int) string { return tr(fmt.Sprintf("Trofeo %d/%d", pos, all)) }
+
 // trophyOptCount: the optional trophies already won.
 func (g *Game) trophyOptCount() int {
 	n := 0

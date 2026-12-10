@@ -304,6 +304,7 @@ func TestMurreyIconNavigation(t *testing.T) {
 	// the secret code still works with the icon around (it reaches the icon on its way: the sequence ends on the DEBUG row)
 	debugFlagForce = -1
 	t.Cleanup(func() { debugFlagForce = 0 })
+	t.Cleanup(func() { g.konamiOn, g.konami = false, 0 })
 	g.progress.HellDone, g.progress.HellTold = true, true // (the code only works once the hell was won)
 	g.mainSel, g.murray.iconSel = 0, false
 	pressSeq(t, g, konamiSeq)

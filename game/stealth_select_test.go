@@ -43,40 +43,77 @@ func TestStealthOfferedInExactlyTwoParties(t *testing.T) {
 	}
 }
 
-func TestStealthUnlocksOnlyWithEveryPartyWon(t *testing.T) {
+// v1.9.207: the mode opens with the SECOND BOSS (row 12, the ski resort), not with the whole campaign; and then only in the parties of
+// sthLevels that the player has already won.
+func TestStealthUnlocksWithTheSecondBoss(t *testing.T) {
 	g := testGame()
 	g.progress.Stats = map[string]int{}
+	gate := campaignIdx(sthGateIcon)
+	// the gate is the second party with a live boss of the list, and it is row 12
+	var bosses []int
+	for s, i := range campaignSlots() {
+		if d := bossDefForLevel(i); d != nil && d.live {
+			bosses = append(bosses, s+1)
+			if len(bosses) == 2 && i != gate {
+				t.Fatalf("the second boss of the list is party %d (%s), the gate is %d (%s)", i, campaignLevels[i].icon, gate, sthGateIcon)
+			}
+		}
+	}
+	if len(bosses) < 2 || bosses[1] != 12 {
+		t.Fatalf("boss rows %v: the second one must be row 12", bosses)
+	}
 	if g.sthUnlocked() {
 		t.Fatal("a new game has it locked")
 	}
-	var last int
+	house, italy := campaignIdx("house"), campaignIdx("italy")
+	// every party before the boss won: still locked, and the padlock names the boss
 	for _, i := range campaignSlots() {
-		if i == mazeIdx || i >= campaignN {
-			continue
+		if i == gate {
+			break
 		}
 		g.progress.Stats[fmt.Sprintf("won_%d", i)] = 1
-		last = i
-		if i != campaignSlots()[len(campaignSlots())-1] && g.sthUnlocked() {
-			// (the maze is skipped, so the last real party decides)
+	}
+	if g.sthUnlocked() || g.sthOpenFor(house) || g.sthBtnLabel(house) != sthLockBoss {
+		t.Fatalf("11 rows won, the boss not: unlocked %v open %v label %q", g.sthUnlocked(), g.sthOpenFor(house), g.sthBtnLabel(house))
+	}
+	// the first boss alone does not open it either
+	if !g.levelWon(campaignIdx("ranch")) {
+		t.Fatal("the first boss should be among the rows won")
+	}
+	// the second boss: open in the house (won), locked in ITALY (not won yet) with its own reason
+	g.progress.Stats[fmt.Sprintf("won_%d", gate)] = 1
+	if !g.sthUnlocked() || !g.sthOpenFor(house) {
+		t.Fatal("the second boss is beaten: the house (won) opens")
+	}
+	if g.sthOpenFor(italy) || g.sthBtnLabel(italy) != sthLockParty {
+		t.Errorf("ITALY is not won: open %v label %q", g.sthOpenFor(italy), g.sthBtnLabel(italy))
+	}
+	if l := g.sthBtnLabel(house); l == sthLockBoss || l == sthLockParty {
+		t.Errorf("the open button still shows a padlock reason: %q", l)
+	}
+	g.progress.Stats[fmt.Sprintf("won_%d", italy)] = 1
+	if !g.sthOpenFor(italy) {
+		t.Error("ITALY won: open")
+	}
+	// the rest of the campaign is not needed, and a party that does not offer the mode never opens
+	if g.levelWon(campaignIdx("station")) || g.sthOpenFor(campaignIdx("stadium")) || g.sthOpenFor(-1) {
+		t.Error("the station is not won in this save / a party outside the list opened")
+	}
+	// only the boss counts: without it, everything else won is not enough
+	for _, i := range campaignSlots() {
+		g.progress.Stats[fmt.Sprintf("won_%d", i)] = 1
+	}
+	delete(g.progress.Stats, fmt.Sprintf("won_%d", gate))
+	if g.sthUnlocked() || g.sthOpenFor(house) {
+		t.Error("every party but the second boss: locked")
+	}
+	for _, s := range []string{sthLockBoss, sthLockParty, sthSayBoss, sthSayParty} {
+		if langDataEN[s] == "" {
+			t.Errorf("%q has no English", s)
 		}
 	}
-	if !g.sthUnlocked() {
-		t.Fatal("every party won (the bonus maze apart): unlocked")
-	}
-	delete(g.progress.Stats, fmt.Sprintf("won_%d", last))
-	if g.sthUnlocked() {
-		t.Error("one party missing: locked")
-	}
-	g.progress.Stats[fmt.Sprintf("won_%d", last)] = 1
-	delete(g.progress.Stats, fmt.Sprintf("won_%d", campaignIdx("house")))
-	if g.sthUnlocked() {
-		t.Error("the first party missing: locked")
-	}
-	// the bonus maze does not count either way
-	g.progress.Stats[fmt.Sprintf("won_%d", campaignIdx("house"))] = 1
-	delete(g.progress.Stats, fmt.Sprintf("won_%d", mazeIdx))
-	if !g.sthUnlocked() {
-		t.Error("the bonus maze is not needed")
+	if _, old := langDataEN["SIGILO: gana todas las fiestas"]; old {
+		t.Error("the old reason is still registered")
 	}
 }
 
@@ -96,11 +133,12 @@ func TestStealthFromSelectorFreezesAndGivesTheProgressBack(t *testing.T) {
 	if g.startStealthFromSelector(house) || g.stealth {
 		t.Fatal("locked: it must not start")
 	}
-	for _, i := range campaignSlots() {
-		if i != mazeIdx && i < campaignN {
-			g.progress.Stats[fmt.Sprintf("won_%d", i)] = 1
-		}
+	g.progress.Stats[fmt.Sprintf("won_%d", campaignIdx(sthGateIcon))] = 1 // the second boss, and nothing else of the campaign
+	if g.startStealthFromSelector(house) || g.stealth {
+		t.Fatal("the boss is beaten but the house is not won: it must not start")
 	}
+	g.progress.Stats[fmt.Sprintf("won_%d", house)] = 1
+	g.progress.Stats[fmt.Sprintf("won_%d", campaignIdx("stadium"))] = 1
 	if g.startStealthFromSelector(campaignIdx("stadium")) || g.stealth {
 		t.Fatal("a party that does not offer it must not start")
 	}
@@ -271,11 +309,14 @@ func TestStealthButtonGeometryAndDrawing(t *testing.T) {
 		if x < levelCardX+8 || x+w > levelCardX+levelCardW-8 || y+h > divY-selCardGap+0.5 || y < levelCardY+8 {
 			t.Errorf("button %.0f,%.0f %.0fx%.0f outside the card or glued to the line of records (div %.0f)", x, y, w, h, divY)
 		}
-		for _, unlocked := range []bool{false, true} {
-			dbgSthUnlock = unlocked
-			t.Cleanup(func() { dbgSthUnlock = false })
-			if tw := g.textW(tr(g.sthBtnLabel()), 1) + 12 + 6; tw > w-12 {
-				t.Errorf("%s unlocked=%v: label %.0f px in a %.0f px button", lang, unlocked, tw, w)
+		t.Cleanup(func() { dbgSthUnlock = false })
+		labels := []string{sthLockBoss, sthLockParty}
+		dbgSthUnlock = true
+		labels = append(labels, g.sthBtnLabel(campaignIdx("house")))
+		dbgSthUnlock = false
+		for _, l := range labels {
+			if tw := g.textW(tr(l), 1) + 12 + 6; tw > w-12 {
+				t.Errorf("%s: label %q is %.0f px in a %.0f px button", lang, l, tw, w)
 			}
 		}
 		shown := campaignShown()
@@ -306,10 +347,14 @@ func TestStealthButtonGeometryAndDrawing(t *testing.T) {
 			}
 			img := ebiten.NewImage(screenW, screenH)
 			g.menuSel = sel
-			for _, unlocked := range []bool{false, true} {
-				dbgSthUnlock = unlocked
+			ps := g.progress.Stats
+			for _, st := range []map[string]int{{}, {fmt.Sprintf("won_%d", campaignIdx(sthGateIcon)): 1}} { // both padlocks
+				g.progress.Stats = st
 				g.drawLevelCard(img, shown)
 			}
+			g.progress.Stats = ps
+			dbgSthUnlock = true // and the open button
+			g.drawLevelCard(img, shown)
 			dbgSthUnlock = false
 		}
 	}

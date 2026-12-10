@@ -241,12 +241,12 @@ func (g *Game) shopFirstOwned(items []shopItem) int {
 func (g *Game) shopGo(i int) {
 	n := len(shopFlat)
 	g.shopTab, g.shopSel, g.shopScroll = shopFlat[(i%n+n)%n], 0, 0
-	g.shopBuyFocus = false
+	g.shopBuyFocus = true // the cursor starts on COMPRAR TODO: it asks first, so nothing is bought by accident
 }
 
-// BUY ALL button of the lists (under the message, over the key hints; the BACK button is at the bottom left).
+// BUY ALL: the first option of a list, over its rows.
 const (
-	shopBuyX, shopBuyY = 244.0, 456.0
+	shopBuyX, shopBuyY = 244.0, 136.0
 	shopBuyW, shopBuyH = 176.0, 20.0
 )
 
@@ -280,7 +280,8 @@ const (
 	shopPanW, shopPanH = 700.0, 448.0
 	shopTabTextY       = 109.0 // the second row of tabs: 10+ px under the frame of VESTUARIO (it ends at y=99)
 	shopTabLineY       = 123.0
-	shopMsgY           = 430.0 // the message of a list (the counter above it, BUY ALL under it)
+	shopCountY         = 428.0 // the counters of a list, under its rows (they end at y=418)
+	shopMsgY           = 450.0 // the message of a list, under the counters
 	shopMsgWardY       = 456.0 // in the wardrobe there is no BUY ALL button: the bottom line
 	shopRowRight       = 594.0 // right edge of the prices: 6 px of air inside the row (it ends at x=600)
 )
@@ -311,7 +312,7 @@ func (g *Game) updateShopPopup() {
 		g.shopBuyYes = !g.shopBuyYes
 	}
 	yes, no := false, false
-	x, y := ebiten.CursorPosition()
+	x, y := mouseCursorFn()
 	fx, fy := float64(x), float64(y)
 	moved := x != g.lastMX || y != g.lastMY
 	g.lastMX, g.lastMY = x, y
@@ -322,7 +323,7 @@ func (g *Game) updateShopPopup() {
 			g.shopBuyYes = false
 		}
 	}
-	if inpututil.IsMouseButtonJustPressed(ebiten.MouseButtonLeft) {
+	if mouseClickFn() {
 		yes = inRect(fx, fy, shopYesX, shopPopBtnY, shopPopBtnW, shopPopBtnH)
 		no = inRect(fx, fy, shopNoX, shopPopBtnY, shopPopBtnW, shopPopBtnH)
 	}
@@ -487,7 +488,7 @@ func (g *Game) shopBuyAllAsk() {
 		g.snd.Play("alert")
 		return
 	}
-	g.shopBuyOpen, g.shopBuyYes, g.shopBuyN, g.shopBuyCost = true, true, len(items), cost
+	g.shopBuyOpen, g.shopBuyYes, g.shopBuyN, g.shopBuyCost = true, false, len(items), cost
 }
 
 // shopBuyAllDo: buys the plan (recomputed now, never more than the wallet pays). Returns how many were bought.
@@ -528,7 +529,10 @@ func trimPrefixID(s, p string) string {
 	return s
 }
 
-const shopRows = 9
+const (
+	shopRows  = 9
+	shopListY = 168.0 // top of the first row: 12 px under COMPRAR TODO
+)
 
 func (g *Game) updateShop() {
 	g.time += 1.0 / 60
@@ -538,40 +542,58 @@ func (g *Game) updateShop() {
 	}
 	items := g.shopItems()
 	click := g.mouseMenu(func(mx, my float64) int {
-		for i := 0; i < shopRows; i++ {
-			if mx >= 244 && mx <= 600 && my >= 142+float64(i)*28 && my <= 142+float64(i)*28+26 {
+		for i := 0; i < shopRows && g.shopScroll+i < len(items); i++ {
+			if mx >= 244 && mx <= 600 && my >= shopListY+float64(i)*28 && my <= shopListY+float64(i)*28+26 {
 				return g.shopScroll + i
 			}
 		}
 		return -1
 	}, &g.shopSel)
-	if inpututil.IsMouseButtonJustPressed(ebiten.MouseButtonLeft) {
-		x, y := ebiten.CursorPosition()
+	if g.shopTab != shopWardrobe { // the pointer takes the focus off COMPRAR TODO (a click on a row did nothing) and onto it
+		x, y := mouseCursorFn()
+		moved := x != g.buyMX || y != g.buyMY
+		g.buyMX, g.buyMY = x, y
+		if moved || mouseClickFn() {
+			if inRect(float64(x), float64(y), shopBuyX, shopBuyY, shopBuyW, shopBuyH) {
+				g.shopBuyFocus = true
+			} else if click || (x >= 244 && x <= 600 && float64(y) >= shopListY && float64(y) < shopListY+shopRows*28) {
+				g.shopBuyFocus = false
+			}
+		}
+	}
+	if mouseClickFn() {
+		x, y := mouseCursorFn()
 		if y >= 78 && y <= 98 { // top level: the groups
 			if gi := shopGroupAt(float64(x)); gi >= 0 {
-				g.shopTab, g.shopSel, g.shopScroll, g.shopBuyFocus = shopGroups[gi].tabs[0], 0, 0, false
+				g.shopTab, g.shopSel, g.shopScroll, g.shopBuyFocus = shopGroups[gi].tabs[0], 0, 0, true
 			}
 		}
 		if y >= 100 && y <= 120 { // second level: the lists of the group
 			gr := shopGroups[shopGroupOf(g.shopTab)]
 			for i, t := range gr.tabs {
 				if x >= 244+i*104 && x < 244+(i+1)*104 {
-					g.shopTab, g.shopSel, g.shopScroll, g.shopBuyFocus = t, 0, 0, false
+					g.shopTab, g.shopSel, g.shopScroll, g.shopBuyFocus = t, 0, 0, true
 				}
 			}
 		}
 	}
 	if g.shopTab == shopWardrobe { // the wardrobe is not a list: it has its own keys
+		if d := tabStep(false); d != 0 { // L1 / R1, Q / E: the pages of the wardrobe, then the neighbour lists
+			wardPick = false
+			g.wardStep(d)
+			return
+		}
 		g.updateWardrobe()
 		return
 	}
-	if g.wardTwo() && inpututil.IsKeyJustPressed(ebiten.KeyTab) {
+	if g.wardTwo() && (inpututil.IsKeyJustPressed(ebiten.KeyTab) || menuInteractJust()) {
 		wardP = 1 - wardP // who gets what is bought and worn from the lists
 	}
 	if _, wy := ebiten.Wheel(); wy != 0 {
+		g.shopBuyFocus = false
 		g.shopSel = clampI(g.shopSel-int(wy)*3, 0, len(items)-1)
 	}
-	g.shopSel, g.shopScroll = edgeListScroll("shop", g.shopSel, g.shopScroll, shopRows, 1, len(items), [4]float64{244, 142, 356, shopRows * 28}, 6) // listscroll.go
+	g.shopSel, g.shopScroll = edgeListScroll("shop", g.shopSel, g.shopScroll, shopRows, 1, len(items), [4]float64{244, shopListY, 356, shopRows * 28}, 6) // listscroll.go
 	if inpututil.IsKeyJustPressed(ebiten.KeyPageDown) {
 		g.shopSel = clampI(g.shopSel+shopRows, 0, len(items)-1)
 	}
@@ -597,8 +619,8 @@ func (g *Game) updateShop() {
 			g.shopSel--
 		}
 	}
-	if inpututil.IsMouseButtonJustPressed(ebiten.MouseButtonLeft) {
-		x, y := ebiten.CursorPosition()
+	if mouseClickFn() {
+		x, y := mouseCursorFn()
 		if inRect(float64(x), float64(y), shopBuyX, shopBuyY, shopBuyW, shopBuyH) {
 			g.shopBuyAllAsk()
 			return
@@ -608,11 +630,8 @@ func (g *Game) updateShop() {
 		g.shopBuyAllAsk()
 		return
 	}
-	if actRight.just() {
-		g.shopGo(g.shopPos() + 1)
-	}
-	if actLeft.just() {
-		g.shopGo(g.shopPos() - 1)
+	if d := tabStep(false); d != 0 { // L1 / R1, Q / E (tabkeys.go): the arrows stay in the list
+		g.shopGo(g.shopPos() + d)
 	}
 	items = g.shopItems()
 	if g.shopSel >= len(items) {
@@ -784,6 +803,7 @@ func (g *Game) drawShop(dst *ebiten.Image) {
 	} else {
 		g.drawText(dst, shopTabNames[g.shopTab], 246, shopTabTextY, rgb(0xf0e060), 0.95)
 	}
+	g.drawShopTabChips(dst)
 	if g.shopTab == shopWardrobe {
 		g.drawWardrobe(dst)
 		if g.shopMsg != "" {
@@ -802,13 +822,13 @@ func (g *Game) drawShop(dst *ebiten.Image) {
 			break
 		}
 		it := items[idx]
-		y := 146 + float64(i)*28
+		y := shopListY + 4 + float64(i)*28
 		if idx == firstOwned && i > 0 && firstOwned > 0 { // the divider between "to get" and "got" (the 3 px gap above the row)
 			fillRect(dst, 244, y-5, 356, 2, rgb(0x3fb59a))
 		}
 		col := rgb(0x3fb59a)
 		pre := "  "
-		if idx == g.shopSel {
+		if g.shopRowCursor(idx) {
 			col, pre = rgb(0xff6a8a), "> "
 			fillRect(dst, 244, y-3, 356, 25, rgba(0x2a1a4a, 160))
 		}
@@ -832,16 +852,16 @@ func (g *Game) drawShop(dst *ebiten.Image) {
 	}
 	if len(items) > shopRows { // scroll bar: where the visible window is inside the whole list
 		th := math.Max(12, float64(shopRows*28-4)*float64(shopRows)/float64(len(items)))
-		ty := 144 + (float64(shopRows*28-4)-th)*float64(g.shopScroll)/float64(len(items)-shopRows)
-		fillRect(dst, 606, 144, 3, shopRows*28-4, rgba(0x2a2240, 200))
+		ty := shopListY + 2 + (float64(shopRows*28-4)-th)*float64(g.shopScroll)/float64(len(items)-shopRows)
+		fillRect(dst, 606, shopListY+2, 3, shopRows*28-4, rgba(0x2a2240, 200))
 		fillRect(dst, 606, ty, 3, th, rgb(0x3fb59a))
 	}
 	if len(items) > shopRows {
-		g.drawText(dst, fmt.Sprintf("%d/%d", g.shopSel+1, len(items)), 244, 408, rgb(0x6a6680), 1)
+		g.drawText(dst, fmt.Sprintf("%d/%d", g.shopSel+1, len(items)), 244, shopCountY, rgb(0x6a6680), 1)
 	}
 	if n := len(items) - firstOwned; n > 0 && firstOwned > 0 {
 		s := fmt.Sprintf("CONSEGUIDOS: %d", n)
-		g.drawText(dst, s, 600-g.textW(s, 1), 408, rgb(0x3fb59a), 1)
+		g.drawText(dst, s, 600-g.textW(s, 1), shopCountY, rgb(0x3fb59a), 1)
 	}
 	if g.shopSel >= 0 && g.shopSel < len(items) {
 		it := items[g.shopSel]
@@ -881,7 +901,7 @@ func (g *Game) drawShop(dst *ebiten.Image) {
 	if g.shopMsg != "" {
 		g.drawText(dst, g.shopMsg, 244, shopMsgY, rgb(0xf0e060), 1.3)
 	}
-	mx, my := ebiten.CursorPosition()
+	mx, my := mouseCursorFn()
 	hot := g.shopBuyFocus || inRect(float64(mx), float64(my), shopBuyX, shopBuyY, shopBuyW, shopBuyH)
 	bg, edge, tc := rgba(0x120c24, 230), rgba(0x6a4ab0, 220), rgb(0xf0e060)
 	if hot {
@@ -890,6 +910,9 @@ func (g *Game) drawShop(dst *ebiten.Image) {
 	shopFrame(dst, shopBuyX, shopBuyY, shopBuyW, shopBuyH, bg, edge)
 	g.drawTextC(dst, "COMPRAR TODO", shopBuyX+shopBuyW/2, shopBuyY+5, tc, 1)
 }
+
+// shopRowCursor: does row idx of the list wear the cursor? With the keys on COMPRAR TODO there is only that cursor.
+func (g *Game) shopRowCursor(idx int) bool { return idx == g.shopSel && !g.shopBuyFocus }
 
 func shopFrame(dst *ebiten.Image, x, y, w, h float64, bg, edge color.RGBA) {
 	fillRect(dst, x, y, w, h, bg)
@@ -993,3 +1016,24 @@ func quijoteUnlocked() bool { return ownedID("skin:don_quijote") || ownedID("ski
 // castSlugs: the special characters bought so far; they are drawn more often
 // when the guests of a party are chosen.
 var castSlugs []string
+
+// shopTabChipsX: where the L1 / R1 chips go: after the last tab of the second row.
+func (g *Game) shopTabChipsX() float64 {
+	n := len(shopGroups[shopGroupOf(g.shopTab)].tabs)
+	if g.shopTab == shopWardrobe {
+		n = wardKindN
+	}
+	if n > 1 {
+		return 244 + float64(n)*104 + 8
+	}
+	return math.Floor(246+g.textW(shopTabNames[g.shopTab], 0.95)) + 12
+}
+
+const shopTabChipY = 106.0 // 7 px under the group row (VESTUARIO's frame ends at y=99)
+
+func (g *Game) drawShopTabChips(dst *ebiten.Image) {
+	prevL, nextL := tabLabels()
+	x := g.shopTabChipsX()
+	g.drawTabChip(dst, prevL, x, shopTabChipY)
+	g.drawTabChip(dst, nextL, x+tabChipW+4, shopTabChipY)
+}

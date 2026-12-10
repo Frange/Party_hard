@@ -59,7 +59,8 @@ func policeGroupFor(k, total, n int) int {
 	return i
 }
 
-// policeGroups: the unit of every group the player can get, in order (the local police first).
+// policeGroups: the unit of every group the player can get IN THIS PARTY, in order (the local police first): the ones
+// the save has unlocked, within the ceiling of the campaign row (police_rowcap.go).
 func policeGroups() []int {
 	if dbgPoliceGroups > 0 {
 		n := minI(dbgPoliceGroups, len(groupStat))
@@ -75,7 +76,7 @@ func policeGroups() []int {
 			out = append(out, u)
 		}
 	}
-	return out
+	return copRowCapCut(out) // v1.9.207: the first rows of the campaign get fewer of them (police_rowcap.go)
 }
 
 // groupUnitNow: the group that should handle the case right now.

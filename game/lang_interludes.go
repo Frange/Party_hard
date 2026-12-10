@@ -65,8 +65,8 @@ func init() {
 		"INTERLUDIO: GLOBO A LA DERIVA": "INTERLUDE: DRIFTING BALLOON",
 		"Un globo aerostático con cesta, sacos de lastre y un pinchazo muy mal momento. Baja más rápido de lo que sube.": "A hot air balloon with basket, sandbags and a puncture at the worst moment. It goes down faster than it goes up.",
 		"¿ESO FLOTA?": "DOES THAT FLOAT?",
-		"Más allá de la fiesta número 15 hay cielo. Y poco aire.": "Past party number 15 there is sky. And little air.",
-		"Ver el interludio del globo (tras la fiesta 15)":         "Watch the balloon interlude (after party 15)",
+		"Tras el segundo jefe hay cielo. Y poco aire.":    "After the second boss there is sky. And little air.",
+		"Ver el interludio del globo (tras la fiesta 15)": "Watch the balloon interlude (after party 15)",
 	} {
 		if _, ok := langDataEN[k]; !ok {
 			langDataEN[k] = v

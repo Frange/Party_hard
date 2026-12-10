@@ -479,14 +479,14 @@ func debugPitch(np int) float64 {
 
 // debugTabRect: the tab i of the pages (x, width) over the frame.
 func debugTabRect(i int) (x, w float64) {
-	w = 660.0 / dbgPages
-	return 150 + float64(i)*w, w - 4
+	w = 612.0 / dbgPages // 24 px each side for the L1 / R1 chips
+	return 174 + float64(i)*w, w - 4
 }
 
 func (g *Game) updateDebug() {
 	d := &g.dbg
 	d.page = clampI(d.page, 0, dbgPages-1)
-	if x, y := ebiten.CursorPosition(); ebitenClick() && float64(y) >= debugTabY-2 && float64(y) < debugTabY+debugTabH+2 {
+	if x, y := mouseCursorFn(); ebitenClick() && float64(y) >= debugTabY-2 && float64(y) < debugTabY+debugTabH+2 {
 		for i := 0; i < dbgPages; i++ {
 			if tx, tw := debugTabRect(i); float64(x) >= tx && float64(x) <= tx+tw {
 				g.debugSetPage(i)
@@ -494,12 +494,15 @@ func (g *Game) updateDebug() {
 			}
 		}
 	}
-	if inpututil.IsKeyJustPressed(ebiten.KeyTab) || inpututil.IsKeyJustPressed(ebiten.KeyPageDown) {
-		g.debugSetPage(d.page + 1)
-		g.dbgSel = 0
+	step := tabStep(true) // L1 / R1, Q / E, Tab (tabkeys.go)
+	if inpututil.IsKeyJustPressed(ebiten.KeyPageDown) {
+		step = 1
 	}
 	if inpututil.IsKeyJustPressed(ebiten.KeyPageUp) {
-		g.debugSetPage(d.page - 1)
+		step = -1
+	}
+	if step != 0 {
+		g.debugSetPage(d.page + step)
 		g.dbgSel = 0
 	}
 	rows := g.debugVisible()
@@ -515,20 +518,10 @@ func (g *Game) updateDebug() {
 		return -1
 	}, &g.dbgSel)
 	switch {
-	case actDown.just():
-		if g.dbgSel == n-1 { // past the last row: the next page
-			g.debugSetPage(d.page + 1)
-			g.dbgSel = 0
-		} else {
-			g.dbgSel++
-		}
+	case actDown.just(): // the arrows stay in the page
+		g.dbgSel = (g.dbgSel + 1) % n
 	case actUp.just():
-		if g.dbgSel == 0 { // before the first: the last row of the previous page
-			g.debugSetPage(d.page - 1)
-			g.dbgSel = len(g.debugVisible()) - 1
-		} else {
-			g.dbgSel--
-		}
+		g.dbgSel = (g.dbgSel + n - 1) % n
 	}
 	rows = g.debugVisible()
 	g.dbgSel = clampI(g.dbgSel, 0, len(rows)-1)
@@ -587,6 +580,9 @@ func (g *Game) drawDebug(dst *ebiten.Image) {
 		}
 		g.drawTextC(dst, nm, x+w/2, debugTabY+3, fg, 1.1)
 	}
+	prevL, nextL := tabLabels()
+	g.drawTabChip(dst, prevL, 142, debugTabY+1)
+	g.drawTabChip(dst, nextL, 794, debugTabY+1)
 	rows := g.debugVisible()
 	np := debugPageRows(g.debugRows(), page)
 	fillRect(dst, 150, debugFoot0-10, 660, 1, rgba(0xffa030, 120)) // the rule above the footer rows

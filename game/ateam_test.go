@@ -209,6 +209,9 @@ func TestAteamAlbumCards(t *testing.T) {
 
 // the new characters come in the lists that choose famous guests (so the missing ones are favoured like the others)
 func TestAteamInFamousLists(t *testing.T) {
+	prevK := famPrioKills // (a global left by other tests: a fresh album has no kills)
+	famPrioKills = nil
+	t.Cleanup(func() { famPrioKills = prevK })
 	inPool := map[string]bool{}
 	for _, s := range specialPool {
 		inPool[s] = true

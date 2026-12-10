@@ -81,9 +81,10 @@ func (g *Game) totalCap() int {
 // goalStartRoom: places of the target kept free at the start for the late arrivals.
 const goalStartRoom = 6
 
-// goalMax is the most the total of the party (kill target) may reach, never above totalCap().
+// goalMax is the most the total of the party (kill target) may reach, never above totalCap(). The first rows of the
+// campaign get fewer people (v1.9.207, ramp.go rampGoal: about 25 / 35 / 45 at the start with one player).
 func (g *Game) goalMax() int {
-	return minI(maxI(goalCap, g.guestMax()+5)+g.twoExtra+g.crowdExtra, g.totalCap())
+	return g.rampGoal(minI(maxI(goalCap, g.guestMax()+5)+g.twoExtra+g.crowdExtra, g.totalCap()))
 }
 
 // ---------------------------------------------------------------------------
@@ -124,8 +125,14 @@ func (g *Game) crowdExtraFit(n int) int {
 	return minI(n, maxI(0, g.totalCap()-goalCap-g.twoExtra))
 }
 
-// startRoom: places of the target kept free at the start (more in a big-crowd party: more arrivals).
-func (g *Game) startRoom() int { return goalStartRoom + g.crowdExtra/5 }
+// startRoom: places of the target kept free at the start (more in a big-crowd party: more arrivals; fewer in the
+// first rows of the campaign, whose whole party is smaller: ramp.go).
+func (g *Game) startRoom() int {
+	if g.rampRow() > 0 {
+		return rampRoom
+	}
+	return goalStartRoom + g.crowdExtra/5
+}
 
 // goalReserve: places kept for the special killer(s) and the arsonist, who join the total later.
 func (g *Game) goalReserve() int {
@@ -178,6 +185,7 @@ func (g *Game) trimStartTotal() {
 			}
 		}
 		if cut < 0 {
+			g.rampTrimKept(limit) // the first rows of the campaign: the famous groups give places too (ramp.go); nothing elsewhere
 			return
 		}
 		g.guests = append(g.guests[:cut], g.guests[cut+1:]...)
@@ -203,6 +211,9 @@ func (g *Game) guestRoom() int {
 // the room (capBreaches goes up so the tests notice); players should never see it act.
 func (g *Game) enforceGuestCap() {
 	if g.royale != nil { // ROYALE: 300 people on purpose, the explicit exception of the user (royale_play.go)
+		return
+	}
+	if g.wallyOn() { // WALLY: +30 guests, the explicit exception of the user, 2026-11-30 (wally_crowd.go)
 		return
 	}
 	for g.guestLive() > g.guestCap() {

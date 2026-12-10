@@ -17,7 +17,7 @@ func init() {
 			lead: "brass", lead2: "strings", busy: 2, comp: "strings", compPat: "arp16", bass: "ebass", bassPat: "gallop", groove: "epic", seed: 3703},
 	}
 	murfxTipIcon = append(murfxTipIcon, mazeIcon) // Murrey's advice on the way in (murfx_tips.go; it is read by icon)
-	murfxTipTxt = append(murfxTipTxt, [2]string{"En el laberinto, nadie te espera. Todos sí.", "In the maze, nobody waits. They all do."})
+	murfxTipTxt = append(murfxTipTxt, [2]string{"Todos te están esperando.", "They're all waiting."})
 	partyTypeOfTitle[mazeTitle] = "Fiesta en el laberinto"
 	genreOfTitle[mazeTitle] = "orquestal"
 	genLabels["maze"] = "Laberintonto" // the editor's name of the generator

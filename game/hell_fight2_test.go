@@ -201,7 +201,7 @@ func TestHellSatanHasTwentyFiveLifeAndFourAttacks(t *testing.T) {
 			t.Fatalf("attack %d did not start with a wind-up", at)
 		}
 		// telegraph: the player can leave; nothing hits before the wind-up ends
-		hellStep(g, int(hellWindDur[at]*60)-3)
+		hellStep(g, int(hellWindOf(at)*60)-3)
 		if h.hits != 0 || h.sb != sbWind {
 			t.Fatalf("attack %d hit during its telegraph (hits %d state %d)", at, h.hits, h.sb)
 		}
@@ -212,7 +212,7 @@ func TestHellSatanHasTwentyFiveLifeAndFourAttacks(t *testing.T) {
 			if len(h.drops) == 0 && h.hits == 0 {
 				t.Fatal("the rain dropped no balls")
 			}
-			hellStep(g, 140)
+			hellStep(g, 140+60) // v1.9.210: the balls warn longer
 			if len(h.drops) != 0 {
 				t.Fatal("balls of fire never landed")
 			}
@@ -234,7 +234,7 @@ func TestHellSatanHasTwentyFiveLifeAndFourAttacks(t *testing.T) {
 			h.sb, h.sbT, h.immT, h.hits, h.drops = sbChase, 0, 0, 0, nil
 			h.pos, g.p.pos = Vec{480, 300}, Vec{480 + 60, 300}
 			g.hellStartAttack(atkRain)
-			hellStep(g, int(hellWindDur[atkRain]*60)+8)
+			hellStep(g, int(hellWindOf(atkRain)*60)+8)
 			g.p.pos = Vec{480 + 60, 300 + 200}
 			hellStep(g, 200)
 			if h.hits != 0 {
@@ -260,7 +260,7 @@ func TestHellSatanHasTwentyFiveLifeAndFourAttacks(t *testing.T) {
 		g.p.dead = false
 		g.hellStartAttack(at)
 		g.p.pos = Vec{480, 300 + 90}
-		hellStep(g, int((hellWindDur[at]+2)*60))
+		hellStep(g, int((hellWindOf(at)+2)*60))
 		if h.hits != 0 {
 			t.Fatalf("attack %d hit a player who left its mark", at)
 		}

@@ -24,7 +24,6 @@ type bldStyle struct {
 	bx0, bx1     float64
 	depth        int
 	guests       int
-	baseFloor    string
 }
 
 var genStyles = map[string]*bldStyle{

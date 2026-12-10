@@ -61,7 +61,6 @@ type chaseMem struct {
 	cool   float64 // g.time until he can be enrolled again
 	tgt    *Player
 	look   int // frames since the descent was read
-	wp     Vec // the waypoint of the descent
 	hasWp  bool
 	still  float64 // seconds without getting anywhere while running (the nudge of moveToward)
 }

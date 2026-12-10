@@ -27,20 +27,19 @@ type decorBox struct {
 
 // the places of the decor (screen px, 960x540)
 var (
-	decPosterL   = decorBox{"cuadro izq", 270, 40, 54, 70}
-	decPosterR   = decorBox{"cuadro der", 716, 24, 54, 70} // as small as the left one: COMPLETADO (completion.go) starts 16 px to its right
-	decShelf     = decorBox{"estante", 736, 230, 196, 4}
-	decConsole   = decorBox{"consola", 742, 212, 40, 18}
-	decPad       = decorBox{"mando", 788, 218, 22, 12}
-	decTV        = decorBox{"tele", 820, 202, 48, 28}
-	decLamp      = decorBox{"lampara", 886, 202, 26, 28}
-	decBookcase  = decorBox{"libreria", 836, 250, 96, 56} // 52 of body + 4 of feet: it stands on the floor (its feet at y 306)
-	decRadiator  = decorBox{"radiador", 256, 258, 60, 34}
-	decPlant     = decorBox{"planta", 20, 404, 64, 92}
-	decRug       = decorBox{"alfombra", 400, 466, 160, 56}
-	decCage      = decorBox{"jaula", 286, 118, 36, 66}
-	decPendant   = decorBox{"lampara colgante", 504, 0, 28, 18}
-	decWindowBox = decorBox{"ventana", 340, 22, 356, 190}
+	decPosterL  = decorBox{"cuadro izq", 270, 40, 54, 70}
+	decPosterR  = decorBox{"cuadro der", 716, 24, 54, 70} // as small as the left one: COMPLETADO (completion.go) starts 16 px to its right
+	decShelf    = decorBox{"estante", 736, 230, 196, 4}
+	decConsole  = decorBox{"consola", 742, 212, 40, 18}
+	decPad      = decorBox{"mando", 788, 218, 22, 12}
+	decTV       = decorBox{"tele", 820, 202, 48, 28}
+	decLamp     = decorBox{"lampara", 886, 202, 26, 28}
+	decBookcase = decorBox{"libreria", 836, 250, 96, 56} // 52 of body + 4 of feet: it stands on the floor (its feet at y 306)
+	decRadiator = decorBox{"radiador", 256, 258, 60, 34}
+	decPlant    = decorBox{"planta", 20, 404, 64, 92}
+	decRug      = decorBox{"alfombra", 400, 466, 160, 56}
+	decCage     = decorBox{"jaula", 286, 118, 36, 66}
+	decPendant  = decorBox{"lampara colgante", 504, 0, 28, 18}
 )
 
 // bedDecorBoxes: what the decor occupies, with one player or with two (two: the second bed is on the right, the first

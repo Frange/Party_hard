@@ -102,8 +102,6 @@ const (
 	picCount
 )
 
-var picNames = [picCount]string{"retrato de pan", "el grito", "la gran ola", "noche de estrellas", "estatua", "flores"}
-
 // paintPicture paints picture kind on a w x h canvas, with a frame of 2 art pixels.
 func paintPicture(kind, w, h int) *cv {
 	c := newCv(w, h)

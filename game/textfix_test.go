@@ -244,7 +244,13 @@ func TestTextCentredMenuModeBlock(t *testing.T) {
 	snapshotGlobals(t)
 	g := animGame(t)
 	slogan := "Nadie te dejó dormir. Ahora nadie saldrá de la fiesta."
-	t.Cleanup(func() { textRec = nil; g.dbg.tier, g.menuMsgT, g.menuMsg = 0, 0, ""; twoPlayerMode = false })
+	pmt := g.progress.MenuTier
+	t.Cleanup(func() {
+		textRec = nil
+		g.dbg.tier, g.menuMsgT, g.menuMsg, g.progress.MenuTier = 0, 0, "", pmt
+		twoPlayerMode = false
+	})
+	g.progress.MenuTier = tierBronze // some other mode was reached: the basic one shows its name too (menuModeNameShown)
 	scr := ebiten.NewImage(screenW, screenH)
 	for _, lang := range []string{"es", "en"} {
 		uiLang = lang

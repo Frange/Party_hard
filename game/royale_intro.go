@@ -104,10 +104,19 @@ func (g *Game) royaleCounter(dst *ebiten.Image) {
 	}
 	t := fmt.Sprintf(tr("QUEDAN %d"), s.alive)
 	sc := pxScale(2)
-	w, h := g.bubbleFor(t, sc, 8, 4, true)
-	x, y := math.Round(screenW/2-w/2), g.royaleTopY(16)
-	fillRect(dst, x, y, w, h, rgba(0x08060f, 190))
-	g.textInBox(dst, t, x, y, w, h, rgb(0xf0d85a), sc, true)
+	b := g.royaleCounterBox()
+	fillRect(dst, b.X, b.Y, b.W, b.H, rgba(0x08060f, 190))
+	g.textInBox(dst, t, b.X, b.Y, b.W, b.H, rgb(0xf0d85a), sc, true)
+}
+
+// royaleCounterBox: the box of "QUEDAN n" (the markers of the players keep clear of it, royale_marker.go).
+func (g *Game) royaleCounterBox() Rect {
+	n := 0
+	if g.royale != nil {
+		n = g.royale.alive
+	}
+	w, h := g.bubbleFor(fmt.Sprintf(tr("QUEDAN %d"), n), pxScale(2), 8, 4, true)
+	return Rect{math.Round(screenW/2 - w/2), g.royaleTopY(16), w, h}
 }
 
 // royaleTopY: the top of a box that sits at the top centre. While the big name of the party is up (titleT) the box goes

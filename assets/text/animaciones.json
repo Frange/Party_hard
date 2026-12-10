@@ -8,7 +8,7 @@
   ],
   "intro": {
     "_ayuda": "La INTRO (el piso del vecino a las 3:47): los pies de pantalla de la escena para 1 jugador.",
-    "_pies": "Los pies de pantalla de la intro, en orden (salen uno tras otro mientras pasa la escena de 1 jugador). Deja EXACTAMENTE 11 frases (una por hueco, en este orden). Longitud máxima segura por frase, en orden: 56, 56, 29, 38, 38, 35, 63, 47, 56, 47, 97 (caracteres que se leen en el tiempo que sale en pantalla; cuenta la lengua más larga, español o inglés). Si te pasas, el juego avisa en la consola pero no corta nada.",
+    "_pies": "Los pies de pantalla de la intro, en orden (salen uno tras otro mientras pasa la escena de 1 jugador). Deja EXACTAMENTE 11 frases (una por hueco, en este orden). Longitud máxima segura por frase, en orden: 56, 56, 29, 38, 38, 35, 63, 45, 56, 45, 60 (caracteres que se leen en el tiempo que sale en pantalla; cuenta la lengua más larga, español o inglés). Si te pasas, el juego avisa en la consola pero no corta nada.",
     "pies": [
       {"es": "3:47 de la madrugada. Otra noche sin pegar ojo.", "en": "3:47 a.m. Another night without a wink of sleep."},
       {"es": "El bajo del vecino hace temblar hasta el vaso de agua.", "en": "The neighbour's bass rattles even the glass of water."},
@@ -48,7 +48,7 @@
     ],
     "_pies": "Pies de pantalla del coche, en orden (abajo del todo). Deja EXACTAMENTE 4 frases (una por hueco, en este orden). Longitud máxima segura por frase, en orden: 82, 53, 43, 30 (caracteres que se leen en el tiempo que sale en pantalla; cuenta la lengua más larga, español o inglés). Si te pasas, el juego avisa en la consola pero no corta nada.",
     "pies": [
-      {"es": "Cinco fiestas menos. Cada una, un poco peor que la anterior.", "en": "Five parties down. Each one a little worse than the last."},
+      {"es": "Otra fiesta menos. Cada una, un poco peor que la anterior.", "en": "Another party down. Each one a little worse than the last."},
       {"es": "La siguiente fiesta queda lejos. Toca coche.", "en": "The next party is far away. Time for a car."},
       {"es": "Que nadie lo toque, que va con mala cara.", "en": "Nobody touch him, he's in a mood."},
       {"es": "Rumbo a la siguiente fiesta.", "en": "Heading for the next party."}

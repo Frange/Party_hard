@@ -26,9 +26,9 @@ var skiBossHome = Vec{480, 270} // the DJ plays in the middle of the chalet
 var bossSki = &bossDef{
 	id: bossSkiID, row: 12, live: true, name: "DJ VENTISCA", hp: 10, hp2: bossTwoPlayerHP, cuts: []int{7, 4},
 	phases: []bossPhaseDef{
-		{name: "FASE 1: PISTA AZUL", attacks: []bossAtk{baSnowballs, baSnowmen, baAvalanche, baSnowballs}, idle: 1.1, dancers: 2},
-		{name: "FASE 2: VENTISCA", attacks: []bossAtk{baSnowballs, baAvalanche, baIceBlast, baSnowmen, baSlalom, baAvalanche}, idle: 0.9, dancers: 3},
-		{name: "FASE 3: CERO ABSOLUTO", attacks: []bossAtk{baAvalanche, baIceBlast, baSlalom, baSnowballs, baSnowmen, baSlalom, baIceBlast}, idle: 0.7, dancers: 3},
+		{name: "FASE 1: PISTA AZUL", attacks: []bossAtk{baSnowballs, baSnowmen, baAvalanche, baSnowflake}, idle: 1.1, dancers: 2},
+		{name: "FASE 2: VENTISCA", attacks: []bossAtk{baSnowballs, baAvalanche, baIceBlast, baSnowmen, baSlalom, baSnowflake, baIcicles}, idle: 0.9, dancers: 3},
+		{name: "FASE 3: CERO ABSOLUTO", attacks: []bossAtk{baAvalanche, baIceBlast, baSlalom, baSnowballs, baSnowmen, baSlalom, baIceBlast, baSnowflake, baIcicles}, idle: 0.7, dancers: 3},
 	},
 	songs:    []string{skiSongStyle(0), skiSongStyle(1), skiSongStyle(2)},
 	levelIdx: func() int { return campaignIdx(skiIcon) },

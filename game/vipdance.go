@@ -87,6 +87,15 @@ func vipDanceable(gd *Guard) bool { return gd.vip == vipBoss && !gd.dead && gd.v
 
 // drawVIPDanceHint: a little note over every VIP the player can still dance with, when he is close: "[key] Bailar".
 func (g *Game) drawVIPDanceHint(dst *ebiten.Image, p *Player) {
+	g.vipDanceHints(p, func(gd *Guard, _ string, _, _ float64) {
+		if l, ok := g.overPos(ovVIPDance, p, gd); ok { // (overhead.go)
+			g.drawTextC(dst, l.txt, l.x, l.y, rgb(0xff90e0), 1)
+		}
+	})
+}
+
+// vipDanceHints: the notes p sees now, each with its VIP and where it would like to be.
+func (g *Game) vipDanceHints(p *Player, add func(gd *Guard, s string, x, y float64)) {
 	if !g.vipInZone(p.pos) {
 		return
 	}
@@ -99,7 +108,7 @@ func (g *Game) drawVIPDanceHint(dst *ebiten.Image, p *Player) {
 		if p.danceT > 0 && dist(p.pos, gd.pos) <= vipDanceNear {
 			s = "♪ " + tr("¡Sigue!") + " " + string(rune('0'+int(math.Min(9, gd.vipDanceT/vipDanceNeed*9)))) + "/9"
 		}
-		g.drawTextC(dst, s, x, y, rgb(0xff90e0), 1)
+		add(gd, s, x, y)
 	}
 }
 

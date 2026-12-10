@@ -68,22 +68,21 @@ var bwGateDeg = [4]float64{0, 90, 180, 270}
 var bwToril = Vec{bullCX - 90, bullCY + 10}
 
 type bullWild struct {
-	lvl      *Level
-	armT     float64
-	bull     *Animal
-	rng      *rand.Rand
-	flee     map[*Guest]*bwFlee
-	hits     map[*Player]int
-	restP    map[*Player]float64 // until when (g.time) it leaves that player alone
-	kills    int                 // guests the bull killed
-	fled     int                 // people who left through the gates
-	calmT    float64             // seconds since the last charge
-	lookT    float64
-	cool     float64 // seconds before it looks for another victim (after a charge)
-	exits    [4]Vec
-	end      bool // the guests are all out: the DJ and the guards leave
-	demo     bool // -bulldemo done
-	tgtGuest *Guest
+	lvl   *Level
+	armT  float64
+	bull  *Animal
+	rng   *rand.Rand
+	flee  map[*Guest]*bwFlee
+	hits  map[*Player]int
+	restP map[*Player]float64 // until when (g.time) it leaves that player alone
+	kills int                 // guests the bull killed
+	fled  int                 // people who left through the gates
+	calmT float64             // seconds since the last charge
+	lookT float64
+	cool  float64 // seconds before it looks for another victim (after a charge)
+	exits [4]Vec
+	end   bool // the guests are all out: the DJ and the guards leave
+	demo  bool // -bulldemo done
 }
 
 type bwFlee struct {

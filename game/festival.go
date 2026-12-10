@@ -243,7 +243,7 @@ func (g *Game) festDrawBanner(dst *ebiten.Image) {
 	a := math.Min(1, f.bannerT)
 	w, h := g.bubbleFor(f.def.msg, 2, 12, 6, true)
 	x := math.Round((screenW - w) / 2)
-	y := math.Round(g.levelTitleBottom() + 12)
+	y := math.Round(g.levelTitleBottom() + 16 + 2) // 16 px under the box of the party card (leveltitle.go); its frame is 2 px
 	if y < 16 {
 		y = 16
 	}

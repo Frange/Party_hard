@@ -63,10 +63,6 @@ func tablesSeed(d *LevelDef) int64 {
 	return h*17 + int64(d.W)*13 + int64(d.H)*7 + int64(len(d.Props))
 }
 
-type tableSet struct {
-	props []*Prop
-}
-
 // addTables puts the sets in a built level (called by buildLevel). It returns how many it placed.
 func (l *Level) addTables() int {
 	d := l.Def

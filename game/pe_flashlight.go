@@ -509,22 +509,14 @@ func (g *Game) flashLabel(dst *ebiten.Image, s *flashGuard) {
 	if g.mode != ModePlay {
 		return
 	}
-	row := 0
 	for _, pl := range g.players() {
-		if pl == nil || !g.flashBehind(s, pl) {
+		l, ok := g.overPos(ovFlash, pl, nil) // (overhead.go)
+		if !ok {
 			continue
 		}
-		txt := "[" + actionHintFor(actInteract, pl.idx) + "] " + flashPrompt
-		w := g.textW(txt, 1)
-		x := clampUseTextX(math.Round(g.wx(s.gd.pos.X)), w+map2P(g.is2P()))
-		y := math.Round(g.wy(s.gd.pos.Y)) - math.Round(58*g.lifeScale()) - float64(row*14)
+		g.drawTextC(dst, l.txt, l.x, l.y, rgb(0xffd860), 1)
 		if g.is2P() {
-			y = g.clearOfTags(x, y, w+10)
+			fillRect(dst, math.Round(l.x-g.textW(l.txt, 1)/2)-7, l.y+2, 4, 4, playerColor(pl.idx))
 		}
-		g.drawTextC(dst, txt, x, y, rgb(0xffd860), 1)
-		if g.is2P() {
-			fillRect(dst, math.Round(x-w/2)-7, y+2, 4, 4, playerColor(pl.idx))
-		}
-		row++
 	}
 }

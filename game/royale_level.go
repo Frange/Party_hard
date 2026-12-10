@@ -12,8 +12,9 @@ import (
 // royale_ai.go, the two-player duel royale_duel.go, the objective card royale_intro.go and the texts royale_text.go.
 //
 // The map (v1.9.205): an open plaza with NOTHING in it: no walls, no fence, no furniture, no props, no place to hide.
-// The enclosure is invisible: only a thin line on the floor marks it (royaleClamp, below, keeps everybody inside). The world
-// is one screen (960x540) like every other party of the game.
+// The enclosure is not solid (royaleClamp, below, keeps everybody inside). Since v1.9.207 it is drawn as a real arena:
+// a court with its lines, a striped kerb where the enclosure ends and a grandstand around it, all of it one picture
+// painted once by code (royale_arena.go). The world is one screen (960x540) like every other party of the game.
 // ---------------------------------------------------------------------------
 
 const (
@@ -56,6 +57,7 @@ func royaleDress(d *LevelDef) *LevelDef {
 	d.Walls = nil
 	d.Props = nil
 	d.Doors = nil
+	d.PaintBG, d.BGImg = royaleBG, nil // the arena, painted once by code (royale_arena.go)
 	d.Start = Vec{480, 430}
 	d.Roam = []Rect{R(royArenaX0+16, royArenaY0+16, royArenaX1-royArenaX0-32, royArenaY1-royArenaY0-32)}
 	d.Icon = royaleIcon

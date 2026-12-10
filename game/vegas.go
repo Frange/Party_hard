@@ -180,11 +180,6 @@ func genVegas(rng *rand.Rand) *LevelDef {
 	return d
 }
 
-// vegasLevel: is def the LAS VEGAS party?
-func vegasLevel(def *LevelDef) bool {
-	return def != nil && (def.Title == vegasTitle || def.Icon == "casino")
-}
-
 // ---- the painted skyline and the boulevard (draw.go renderBG) ----------------------------------------------------
 
 var (

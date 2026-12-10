@@ -2,7 +2,6 @@ package game
 
 import (
 	"fmt"
-	"os"
 	"time"
 
 	"github.com/hajimehoshi/ebiten/v2"
@@ -42,6 +41,6 @@ func (b *benchGame) Draw(screen *ebiten.Image) {
 		ms := func(d time.Duration) float64 { return float64(d.Microseconds()) / 1000 }
 		fmt.Printf("game bench: %d frames, update %.2f ms (worst %.2f), draw %.2f ms (worst %.2f) per frame, guests %d, players %d\n",
 			b.f, ms(b.upd)/float64(b.f), ms(b.updW), ms(b.drw)/float64(b.f), ms(b.drwW), len(b.Game.guests), len(b.Game.players()))
-		os.Exit(0)
+		exitClean(0)
 	}
 }

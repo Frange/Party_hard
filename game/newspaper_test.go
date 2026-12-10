@@ -512,10 +512,10 @@ func TestPaperContinueGoesStraightOn(t *testing.T) {
 	if g.mode == ModeLevelDone || g.mode != ModePlay || g.levelIdx != campaignAtSlot(2) {
 		t.Fatalf("after the newspaper: mode %v level %d, want the next party", g.mode, g.levelIdx)
 	}
-	g = flowGame(campaignAtSlot(4), false) // row 5: the car interlude comes next, not another results page
+	g = flowGame(campaignAtSlot(2), false) // row 3 (the first boss; v1.9.207): the car interlude comes next, not another results page
 	g.levelDoneContinue()
 	if g.mode != ModeInterlude {
-		t.Fatalf("after party 5: mode %v, want the interlude", g.mode)
+		t.Fatalf("after party 3: mode %v, want the interlude", g.mode)
 	}
 }
 

@@ -80,7 +80,7 @@ func barDraw(g *Game) *textRecorder {
 	return textRec
 }
 
-// barCheckLayout: the margins of the bar as drawn (rec): inside the screen (16 px), clear of the minimap and of the key
+// barCheckLayout: the margins of the bar as drawn (rec): inside the screen (16 px), clear of the key
 // strips of the first seconds (12 px), at most two lines, every text 6 px inside, on whole pixels.
 func barCheckLayout(t *testing.T, g *Game, rec *textRecorder, what string) {
 	t.Helper()
@@ -92,10 +92,6 @@ func barCheckLayout(t *testing.T, g *Game, rec *textRecorder, what string) {
 	x, y, w, h := r[0], r[1], r[2], r[3]
 	if x < 16 || x+w > screenW-16 || y < screenH/2 || y+h > screenH-16 {
 		t.Errorf("%s: the bar %v is not at the bottom with 16 px of margin", what, r)
-	}
-	mx, my, mw, mh := mmRect()
-	if rectsHit(x-barGap, y-barGap, w+2*barGap, h+2*barGap, mx, my, mw, mh) {
-		t.Errorf("%s: the bar %v is within %v px of the minimap", what, r, barGap)
 	}
 	if twoPlayerMode && g.time <= controlsHelpTime && rectsHit(x, y, w, h+barGap, 0, screenH-64, screenW, 40) {
 		t.Errorf("%s: the bar %v is within 12 px of the controls of the two players", what, r)

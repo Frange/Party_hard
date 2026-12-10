@@ -400,9 +400,13 @@ func (g *Game) slalomAim() {
 	b := g.boss
 	f := b.ski()
 	if p := g.bossNearTarget(b.pos); p != nil {
-		f.slDir = g.bossAngleTo(b.pos, p.pos)
+		f.slDir = g.bossAngleTo(b.pos, bossLow(p.pos))
 	}
-	f.slLen = g.bxRay(b.pos, f.slDir, 900, b.def.arena.Grow(-8))
+	a := b.def.arena.Grow(-8)
+	if top := bossMinY - 0.5; a.Y < top { // the rail never climbs over his limit
+		a.H, a.Y = a.Y+a.H-top, top
+	}
+	f.slLen = g.bxRay(b.pos, f.slDir, 900, a)
 }
 
 // slalomWindTick: the rail follows the player until the last 45 % of the warning, then it is fixed.

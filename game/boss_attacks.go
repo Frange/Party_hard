@@ -38,13 +38,13 @@ const (
 	bossDancersMax  = 4
 	bossDropR       = 34.0
 	bossFanStep     = 0.30 // radians between two lanes of the fan
-	bossFanSecond   = 1.5  // second of the attack when the second fan flies (its lines show from 0.8)
-	bossFanPreview  = 0.8
+	bossFanSecond   = 1.8  // second of the attack when the second fan flies (its lines show from 0.7: 1.1 s of warning)
+	bossFanPreview  = 0.7
 	bossSpkR        = 66.0 // the rings of a speaker grow to this
 	bossSpkSpeed    = 150.0
-	bossSpkFlash    = 0.5 // a speaker glows this long before every pulse
-	bossSpkPulse0   = 0.7 // seconds after it starts for the first pulse, then every bossSpkEvery
-	bossSpkEvery    = 1.0
+	bossSpkFlash    = 0.8 // a speaker glows this long before every pulse
+	bossSpkPulse0   = 1.0 // seconds after it starts for the first pulse, then every bossSpkEvery
+	bossSpkEvery    = 1.2
 	bossSpinSpeed   = 0.95 // radians per second
 	bossSpinLen     = 130.0
 	bossSpinHalf    = 6.5
@@ -79,11 +79,11 @@ func init() {
 		actTick: lasersActTick, floor: floorLasers, windPose: AnimCheer, actPose: AnimCheer}
 	bossAttacks[baDancers] = &bossAttack{name: "dancers", warn: 1.0, act: 0.3, stun: 1.2, windBegin: dancersWindBegin, actBegin: dancersActBegin,
 		floor: floorDancers, windPose: AnimPoint, actPose: AnimCheer}
-	bossAttacks[baDrop] = &bossAttack{name: "drop", warn: 1.2, act: 0.35, stun: 2.0, windBegin: dropWindBegin, windTick: dropWindTick,
+	bossAttacks[baDrop] = &bossAttack{name: "drop", warn: 1.3, act: 0.35, stun: 2.0, windBegin: dropWindBegin, windTick: dropWindTick,
 		actBegin: dropActBegin, floor: floorDrop, windPose: AnimCrouch, actPose: AnimPunch}
 	bossAttacks[baFan] = &bossAttack{name: "fan", warn: 1.3, act: 3.2, stun: 1.5, windBegin: fanWindBegin, actBegin: fanActBegin,
 		actTick: fanActTick, floor: floorFan, windPose: AnimDJ, actPose: AnimPunch}
-	bossAttacks[baSpeakers] = &bossAttack{name: "speakers", warn: 1.3, act: 3.4, stun: 1.7, windBegin: spkWindBegin, actBegin: spkActBegin,
+	bossAttacks[baSpeakers] = &bossAttack{name: "speakers", warn: 1.3, act: 4.6, stun: 1.7, windBegin: spkWindBegin, actBegin: spkActBegin,
 		floor: floorSpeakers, windPose: AnimPoint, actPose: AnimCheer}
 	bossAttacks[baSpin] = &bossAttack{name: "spin", warn: 1.6, act: 3.8, stun: 2.0, windBegin: spinWindBegin, windTick: spinWindTick,
 		actBegin: spinActBegin, floor: floorSpin, windPose: AnimCheer, actPose: AnimCheer}
@@ -171,6 +171,7 @@ func (g *Game) bossActTick(dt float64) bool {
 func (b *bossState) clearFx(all bool) {
 	b.discs, b.ring.on, b.sweeps, b.air = nil, false, nil, false
 	b.spk, b.spin.on, b.aims2, b.fanT, b.scream = nil, false, nil, 0, 0
+	b.zones = nil
 	if all {
 		b.minions, b.pushes = nil, nil
 	}
@@ -360,7 +361,7 @@ func dancersActBegin(g *Game) {
 func dropWindBegin(g *Game) {
 	b := g.boss
 	b.from = b.pos
-	b.lock = g.bossNearTarget(b.pos).pos
+	b.lock = bossLow(g.bossNearTarget(b.pos).pos)
 }
 
 // dropWindTick: the drop follows the player, then stops and he leaps towards the ring.
@@ -370,7 +371,7 @@ func dropWindTick(g *Game, dt float64) {
 	k := b.stT / warn
 	if k < 0.55 {
 		if p := g.nearestPlayer(b.pos); p != nil && !p.dead {
-			b.lock = g.lvl.NearestFree(p.pos)
+			b.lock = bossLow(g.lvl.NearestFree(p.pos))
 		}
 		return
 	}
@@ -558,6 +559,7 @@ func spinWindBegin(g *Game) {
 	if b.rng.Intn(2) == 0 {
 		dir = -1
 	}
+	best = bossLow(best)
 	b.spin = bossSpin{c: best, a0: b.rng.Float64() * 2 * math.Pi, dir: dir, n: maxI(2, b.phaseDef().beams), safeR: bossSpinSafeR, safeHW: bossSpinSafeHW, from: b.pos}
 	b.spin.ang = b.spin.a0
 }

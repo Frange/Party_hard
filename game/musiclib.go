@@ -137,7 +137,7 @@ func (s *Sounds) SetFile(path string, loop bool) bool {
 		s.file.Close()
 	}
 	s.file, s.music, s.cur, s.isFile, s.loopFile = f, p, "file:"+path, true, loop
-	p.SetVolume(0.6)
+	p.SetVolume(fileVolume())
 	s.paused = s.muted
 	if !s.muted {
 		p.Play()

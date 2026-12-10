@@ -76,7 +76,7 @@ func TestReviveNoticeBlockedDeaths(t *testing.T) {
 		if got := g.reviveHudLine(); got != "J2 no se puede reanimar" {
 			t.Errorf("%q: HUD %q", why, got)
 		}
-		if g.reviveHudH() != 14 {
+		if want := g.reviveLineBox(g.reviveHudLine(), 0).H + 4; g.reviveHudH() != want { // (the row is a boxed line since 1.9.208)
 			t.Errorf("%q: the HUD row stays one line", why)
 		}
 	}

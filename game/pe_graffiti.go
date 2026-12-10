@@ -354,7 +354,6 @@ type gfState struct {
 	t     float64
 	dur   float64
 	stand Vec // where he stands when the stroke starts
-	said  bool
 	hiss  bool
 	col   color.RGBA // the main colour of the piece (the can)
 }

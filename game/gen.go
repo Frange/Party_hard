@@ -71,11 +71,6 @@ func (pl *genPlacer) at(kind string, x, y float64, v int) {
 var genInner = WallPlaster
 var genLo, genSpan = 0.38, 0.24
 
-type genRoom struct {
-	R    Rect
-	Kind string
-}
-
 // genDoorGap: a wide, generous doorway. Rooms should feel like you can walk
 // around anything in them, not squeeze through a narrow gap in the wall.
 const genDoorGap = 120.0

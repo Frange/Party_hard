@@ -70,7 +70,8 @@ func (g *Game) medalGoalFor(def *LevelDef) int {
 	if def == nil {
 		return goalCap
 	}
-	return minI(maxI(goalCap, g.guestMax()+5)+clampI(bigCrowd[def.Icon], 0, crowdMax), totalCapOne) // the hard ceiling (cap.go totalCap)
+	full := minI(maxI(goalCap, g.guestMax()+5)+clampI(bigCrowd[def.Icon], 0, crowdMax), totalCapOne) // the hard ceiling (cap.go totalCap)
+	return rampGoalIcon(def.Icon, full)                                                              // the first rows of the campaign: fewer people (ramp.go)
 }
 
 // partyMedalOn: the party being played gives a medal.
@@ -261,18 +262,6 @@ func (g *Game) medalDemo() {
 
 // ---- texts and drawing -----------------------------------------------------------------------------------------
 
-func medalName(m int) string {
-	switch m {
-	case medalGold:
-		return "ORO"
-	case medalSilver:
-		return "PLATA"
-	case medalBronze:
-		return "BRONCE"
-	}
-	return ""
-}
-
 // medalHintLine: the objective line of the hint plate at the start of a medal party ("" otherwise).
 func (g *Game) medalHintLine() string {
 	if !g.partyMedalOn() || g.obj == nil {
@@ -290,11 +279,6 @@ func medalCols(m int) (rim, face, hi color.RGBA) {
 }
 
 const medalIconW, medalIconH = 10.0, 14.0
-
-// levelLineCX: the centre of the points line of the party list, moved in so it keeps 16 px from the panel (230-930).
-func levelLineCX(cx, w float64) float64 {
-	return float64(int(clampF(cx, 230+16+w/2+1, 930-16-w/2-1)))
-}
 
 // levelMedalX: the medal of a row of the party list sits 8 px right of its centred name (label width w).
 func levelMedalX(cx, w float64) float64 { return float64(int(cx + w/2 + 8)) }

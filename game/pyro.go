@@ -20,16 +20,13 @@ var pyroNow bool
 const maxIgnitions = 3
 
 type pyroSt struct {
-	phase    int // 0 choose a prop, 1 walk to it, 2 light it, 3 run from the firefighters, 4 leave
-	target   *Prop
-	timer    float64
-	lit      int
-	laughT   float64
-	lastPos  Vec
-	stuckT   float64
-	iconT    float64
-	leaveTo  Vec
-	flameOut float64
+	phase   int // 0 choose a prop, 1 walk to it, 2 light it, 3 run from the firefighters, 4 leave
+	target  *Prop
+	timer   float64
+	lit     int
+	lastPos Vec
+	stuckT  float64
+	leaveTo Vec
 }
 
 func pyroSpec() CharSpec {

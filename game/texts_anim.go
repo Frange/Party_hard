@@ -255,11 +255,6 @@ func sampledTabC(name, desc string, txt *[]string, f func(t float64) string, end
 	})
 }
 
-// sampleWindows: para cada texto de fac, la duración REAL (segundos de pantalla) de su tramo más corto en f(t), t en [0,end).
-func sampleWindows(f func(t float64) string, end, rate float64, fac []string) []float64 {
-	return sampleWindowsC(f, end, twoClock{base: rate}, fac)
-}
-
 // sampleWindowsC: igual con un reloj de escena (segundos reales = clk.span).
 func sampleWindowsC(f func(t float64) string, end float64, clk twoClock, fac []string) []float64 {
 	const step = 1.0 / 120
@@ -295,8 +290,6 @@ func sampleWindowsC(f func(t float64) string, end float64, clk twoClock, fac []s
 }
 
 // ---- las secciones --------------------------------------------------------------------------------------------------
-
-const fixedNote = " Un hueco = una frase: no cambies el nº de frases."
 
 func buildAnimSrcs() []*textSrc {
 	var out []*textSrc

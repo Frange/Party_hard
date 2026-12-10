@@ -248,11 +248,6 @@ func exportObjects(root string) int {
 	return n
 }
 
-func exportDefaultsExist(root string) bool {
-	st, err := os.Stat(filepath.Join(root, "sprites"))
-	return err == nil && st.IsDir()
-}
-
 // exportMissingCharacters writes the built-in characters that were added after the assets
 // folder was first created (the kids, Juancho, the newest famous faces...) so that the
 // editor lists them. They are marked shop_only: the game does not use these files as random

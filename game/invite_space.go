@@ -41,18 +41,6 @@ const (
 	invFloatSpeedY = 57.0
 )
 
-// tri is a triangle wave: it goes 0..l..0 as u grows (the bounce).
-func tri(u, l float64) float64 {
-	m := math.Mod(u, 2*l)
-	if m < 0 {
-		m += 2 * l
-	}
-	if m > l {
-		return 2*l - m
-	}
-	return m
-}
-
 // invRestX, invRestY: the fixed place of the closed envelope (v1.9.1: it does not fly any more, it rests on the floor of the cabin).
 const invRestX, invRestY = 480.0, 345.0
 
@@ -619,7 +607,8 @@ func (g *Game) drawInviteSpace(dst *ebiten.Image, e *endState, iv *inviteState) 
 				a = clampF((iv.t-invCapAt)/invCapFade, 0, 1)
 			}
 		}
-		if a > 0 { // the line under the picture, on the floor of the cabin
+		if a > 0 && !(g.scene2P() && iv.phase == invWait) { // the line under the picture, on the floor of the cabin (with two players it was read while the envelope arrived: the balloons have the floor now, animtext.go)
+			animNote("caption", invCapTxt[0])
 			by, bh, ty := 414.0, 34.0, 8.0
 			if g.scene2P() { // the hint of the two players sits right under it (invite.go): a slimmer strip, still below the hazard stripe
 				by, ty = 412, 2

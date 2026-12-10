@@ -15,8 +15,8 @@ import (
 // STEALTH mode ("modo SIGILO"), rebuilt in v1.9.204: its own mode, apart from the normal game. Only here do these rules
 // apply (g.stealth is false everywhere else and every hook starts with that check).
 //
-// ENTRY POINTS: the LEVEL SELECTOR (stealth_select.go: only once every party of the campaign has been won, and only in
-// the parties listed in sthLevels), the DEBUG menu row stealthMenuLabel and the flag -stealth [-level N] (main.go).
+// ENTRY POINTS: the LEVEL SELECTOR (stealth_select.go: only once the second boss of the campaign is beaten, and only in
+// the parties listed in sthLevels that the player has won), the DEBUG menu row stealthMenuLabel and the flag -stealth [-level N] (main.go).
 // startStealth(levelIdx) is the one place that starts it.
 //
 // RULES

@@ -264,11 +264,10 @@ func cakeCreamItems(g *Game, dst *ebiten.Image, a *partyAct, items []drawItem) [
 // ---- capture: -pevent tarta:boom ---------------------------------------------------------------------------
 
 type cakeDemo struct {
-	pr     *Prop
-	armed  bool
-	posed  bool
-	t0     float64
-	placed []*Guest
+	pr    *Prop
+	armed bool
+	posed bool
+	t0    float64
 }
 
 func cakeDemoStart(g *Game, a *partyAct) bool {

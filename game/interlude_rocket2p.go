@@ -94,20 +94,19 @@ func rocketTwoSays() []saySlot {
 		{2, 3.6, 5.0, interTwoLines[1][0]},
 		{0, 5.0, 6.6, rs[1].text},
 		{2, 6.6, 7.6, interTwoLines[1][1]},
-		{1, rs[2].a, rs[2].b, rs[2].text},
+		{1, rs[2].a, rkTicket + 0.2, rs[2].text}, // (the red one holds out the ticket: one balloon at a time)
 		{2, rkTicket + 0.2, rkLook, "¡Lo tenía por aquí!"},
 		{1, rs[3].a, rs[3].b, rs[3].text},
 		{0, rs[4].a, rs[4].b, rs[4].text},
 		{1, rs[5].a, rs[5].b, rs[5].text},
-		{2, rs[4].b, rkBoard + 0.5, "¿Vale un chicle?"},
-		{2, rkBoard + 0.9, rkBoard + 2.0, "¡Yo me pido delante!"},
+		{2, rs[5].b, rkBoard + 2.0, "¡Yo me pido delante!"},
 		{2, rkBoard + 2.0, rkCount0 + 1.8, "¡¡Más deprisa!!"},
 		{2, rkLift + 0.3, rkLift + 1.4, "¡¡LO SABÍA!!"},
 	}
 }
 
 // rktTwoClock: the clock of the two player rocket interlude.
-var rktTwoClock = twoClock{base: rateInterRkt, segs: []rateSeg{{2.00, 3.55, 0.97}, {3.60, 6.60, 0.88}, {6.60, 7.60, 0.62}, {8.80, 9.80, 0.62}, {9.80, 12.90, 0.97}, {12.90, 13.90, 0.62}, {13.90, 14.30, 0.98}, {14.30, 15.40, 0.69}, {15.40, 16.40, 0.62}, {17.50, 18.60, 0.69}, {19.21, 21.51, 0.99}, {21.51, 23.11, 0.97}}}
+var rktTwoClock = twoClock{base: rateInterRkt, segs: []rateSeg{{2.00, 3.55, 0.97}, {3.60, 6.60, 0.88}, {6.60, 7.60, 0.62}, {7.60, 8.80, 0.76}, {8.80, 9.80, 0.62}, {9.80, 12.90, 0.97}, {14.50, 15.40, 0.55}, {15.40, 16.40, 0.62}, {17.50, 18.60, 0.69}, {19.21, 21.51, 0.99}, {21.51, 23.11, 0.97}}}
 
 // the two voices: the blue one calm, the red one hot, and the guard
 func (g *Game) rocketTwoSay(dst *ebiten.Image, in *interState) {

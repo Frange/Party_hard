@@ -31,11 +31,10 @@ type Fireman struct {
 }
 
 type fireRef struct {
-	pos     Vec
-	prop    *Prop
-	wreck   Vec
-	claimed *Fireman
-	fire    *Fire // flames of the arsonist (fire.go)
+	pos   Vec
+	prop  *Prop
+	wreck Vec
+	fire  *Fire // flames of the arsonist (fire.go)
 }
 
 func (f *fireRef) out(g *Game) bool {

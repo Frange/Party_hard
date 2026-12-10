@@ -1,7 +1,6 @@
 package game
 
 import (
-	"image"
 	"image/color"
 	"math"
 
@@ -265,33 +264,6 @@ func drawShardsPix(plot plotFn, x, y, px, n int, seed int) {
 			plot(x+dx+px, y+dy+px, px, px, pevSteel)
 		}
 	}
-}
-
-// pevSubFeet draws only the lowest `rows` pixel rows of a sprite (the feet of someone under a table) at world pos.
-func (g *Game) pevDrawFeet(dst *ebiten.Image, cs *CharSet, pos Vec, rows int) {
-	if cs == nil || rows <= 0 {
-		return
-	}
-	sc := g.charSc
-	if sc <= 0 {
-		sc = 1
-	}
-	img, flip := cs.img(AnimIdle, DirDown, 0)
-	sub := img.SubImage(image.Rect(0, charBase-rows, charW, charBase)).(*ebiten.Image)
-	op := &ebiten.DrawImageOptions{}
-	if sc != 1 {
-		op.Filter = ebiten.FilterLinear
-	}
-	if flip {
-		op.GeoM.Scale(-1, 1)
-		op.GeoM.Translate(charW, 0)
-	}
-	op.GeoM.Translate(-charCX, float64(-rows))
-	if sc != 1 {
-		op.GeoM.Scale(sc, sc)
-	}
-	op.GeoM.Translate(g.wx(pos.X), g.wy(pos.Y))
-	dst.DrawImage(sub, op)
 }
 
 // pevLetGo: release a guest if he is still ours, else just forget him (see pevForget).

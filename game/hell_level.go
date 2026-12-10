@@ -198,13 +198,13 @@ func paintHellN(two bool) *pixBuf {
 			hellBoneAt(b, int(x), int(y), rng.Intn(2) == 0)
 		}
 	}
-	// blood dripping down the back wall
+	// blood dripping down the back wall (SANGRE: NO, blood_switch.go: the dice are thrown the same, nothing is painted)
 	for x := 18; x < 942; x += 3 + rng.Intn(9) {
 		l := 3 + rng.Intn(10)
 		if rng.Intn(5) == 0 {
 			l += 8
 		}
-		for y := 0; y < l; y++ {
+		for y := 0; y < l && bloodOn(); y++ {
 			c := rgb(0x7a0810)
 			if y == l-1 {
 				c = rgb(0xa8101a)
@@ -475,7 +475,9 @@ func hellLavaPaint(b *pixBuf, r Rect) {
 func hellStake(b *pixBuf, x, y, i int, rng *rand.Rand) {
 	wood, woodL := rgb(0x6a5440), rgb(0x8a7458)
 	h := 26 + (i*7)%9
-	b.ellipse(float64(x), float64(y), 5, 2, rgb(0x2a0a0c)) // blood pool
+	if bloodOn() { // SANGRE: NO (blood_switch.go): the stake without its pool
+		b.ellipse(float64(x), float64(y), 5, 2, rgb(0x2a0a0c)) // blood pool
+	}
 	b.rect(x-1, y-h, 3, h, wood)
 	b.rect(x-1, y-h, 1, h, woodL)
 	b.tri(float64(x-1), float64(y-h), float64(x+2), float64(y-h), float64(x)+0.5, float64(y-h-6), woodL)

@@ -462,17 +462,6 @@ func (g *Game) arrHead(cv *ebiten.Image, cs *CharSet, cx, topY float64, dir Dir,
 	cv.DrawImage(sub, op)
 }
 
-// arrRect draws a turned rectangle (a piece of the helicopter).
-func arrRect(cv *ebiten.Image, x, y, w, h, rot float64, col color.RGBA) {
-	op := &ebiten.DrawImageOptions{}
-	op.GeoM.Scale(w, h)
-	op.GeoM.Translate(-w/2, -h/2)
-	op.GeoM.Rotate(rot)
-	op.GeoM.Translate(math.Round(x), math.Round(y))
-	op.ColorScale.ScaleWithColor(col)
-	cv.DrawImage(px, op)
-}
-
 // ---- drawing -------------------------------------------------------------------------------------
 
 func (g *Game) arrNumPlayers() int {
@@ -615,15 +604,7 @@ func (g *Game) drawArrival(dst *ebiten.Image, e *endState) {
 	dop := &ebiten.DrawImageOptions{}
 	dop.GeoM.Translate(sx, sy)
 	dst.DrawImage(cv, dop)
-	if tl < 2.4 {
-		al := clampF(tl/0.5, 0, 1) * (1 - clampF((tl-1.8)/0.6, 0, 1))
-		// on a dark band like the other captions: the camera passes over the park's gate and its wide sign here
-		const flight = "VUELO A ISLA NUBLADA: SIN TURBULENCIAS (CASI)"
-		w := math.Round(g.textW(tr(flight), 2) + 40)
-		fillRect(dst, math.Round(480-w/2), 436, w, 44, rgba(0x000000, uint8(170*al)))
-		g.drawTextC(dst, flight, 480, 446, rgba(0xf4f0ff, uint8(255*al)), 2)
-	}
-	g.murfxArrivalTip(dst, t) // Murrey's advice about the island, at the top (murfx_tips.go)
+	g.murfxArrivalTip(dst, e) // Murrey's advice about the island, at the top (murfx_tips.go)
 	if tl < 0.5 {
 		fillRect(dst, 0, 0, screenW, screenH, rgba(0x000000, uint8(255*(1-tl/0.5))))
 	}

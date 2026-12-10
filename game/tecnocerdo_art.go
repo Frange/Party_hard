@@ -27,7 +27,6 @@ const tcSlug = "rey_cerdo"
 const tcName = "Tecnoblade"
 
 var (
-	tcPink    = hx(0xf2a0b4) // the pig skin
 	tcPinkD   = hx(0xd47890) // ears, shade
 	tcSnout   = hx(0xe27c96) // the round snout, deeper pink so it reads at 1:1
 	tcNostril = hx(0x5a1a2e)

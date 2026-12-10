@@ -41,20 +41,19 @@ var chairsLines = pevTexts("¡Juego de las sillas en la pista!", "¡STOP!", "¡H
 var _ = pevTexts("¡HE GANADO!")
 
 type chairsState struct {
-	center     Vec
-	R, Rc      float64
-	mem        []*pevMem
-	slots      []Vec
-	angs       []float64
-	alive      []bool
-	phase      int
-	t0         float64
-	musicLen   float64
-	round      int
-	rounds     int
-	loser      *pevMem
-	stopped    bool
-	flashUntil float64
+	center   Vec
+	R, Rc    float64
+	mem      []*pevMem
+	slots    []Vec
+	angs     []float64
+	alive    []bool
+	phase    int
+	t0       float64
+	musicLen float64
+	round    int
+	rounds   int
+	loser    *pevMem
+	stopped  bool
 }
 
 func (c *chairsState) pevHas(gu *Guest) bool { return pevHasIn(c.mem, gu) }

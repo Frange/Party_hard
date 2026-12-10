@@ -4,7 +4,6 @@ import (
 	"fmt"
 	"image/color"
 	"math"
-	"os"
 	"path/filepath"
 
 	"github.com/hajimehoshi/ebiten/v2"
@@ -71,17 +70,6 @@ func (g *Game) rigFor(ca *CharAsset) *CharSet {
 	cs := newRigCharSet(ca)
 	g.rigCache[ca] = cs
 	return cs
-}
-
-func (g *Game) pickAsset(cat string) *CharAsset {
-	if g.store == nil {
-		return nil
-	}
-	l := g.store.Chars[cat]
-	if len(l) == 0 {
-		return nil
-	}
-	return l[g.rng.Intn(len(l))]
 }
 
 // newGuestCS picks a guest from the asset folders, or falls back to the
@@ -561,7 +549,5 @@ func (g *Game) exportBuiltinLevels(root string) {
 		}
 	}
 }
-
-func removeAll(path string) { os.RemoveAll(path) }
 
 var _ = filepath.Join

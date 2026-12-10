@@ -173,7 +173,7 @@ func TestSpaceBossDebugPageAndFlag(t *testing.T) {
 		t.Error("DEBUG > JEFES does not list DJ SUPERNOVA by itself")
 	}
 	g.bossRun, g.boss = bossRun{}, nil
-	if !g.bossStart(bossSpaceID, 2) || g.boss == nil || g.bossRun.deaths[0] != 2 {
+	if !g.bossStart(bossSpaceID, 2) || g.boss == nil || g.bossRun.defeats != 2 {
 		t.Fatalf("-boss space -bossdeaths 2 did not start: %+v", g.bossRun)
 	}
 }
@@ -394,13 +394,12 @@ func TestSpaceBossRestartIsOnlyTheFight(t *testing.T) {
 	g := supFight(t, false, 2)
 	b := g.boss
 	b.hp = 6
-	b.killer[0] = true
 	b.immT[0] = 0
 	g.bossHurt(g.p, b.pos, baMeteors)
 	b.immT[0] = 0
 	g.bossHurt(g.p, b.pos, baMeteors)
-	if g.mode != ModeLose || g.bossRun.deaths[0] != 1 || g.bossRun.defeats != 1 {
-		t.Fatalf("he killed me: mode %d deaths %v defeats %d", g.mode, g.bossRun.deaths, g.bossRun.defeats)
+	if g.mode != ModeLose || g.bossRun.defeats != 1 {
+		t.Fatalf("he killed me: mode %d defeats %d", g.mode, g.bossRun.defeats)
 	}
 	guests := len(g.guests)
 	g.bossRestartFight()
@@ -904,26 +903,26 @@ func TestSpaceBossTwoPlayersHaveMoreLife(t *testing.T) {
 	}
 }
 
-func TestSpaceBossAfroMurreyAndGentlerAfterFiveDefeats(t *testing.T) {
+func TestSpaceBossMurreyAndGentlerAfterFiveDefeats(t *testing.T) {
 	snapshotLang(t)
 	g := supFight(t, false, 1)
 	b := g.boss
-	// only a death at HIS hands grows the afro (6 sizes at most)
+	// every death at HIS hands is a defeat
 	for n := 1; n <= 8; n++ {
 		b = g.boss
 		b.immT = [2]float64{}
 		b.hits[0] = 0
 		g.bossHurt(g.p, b.pos, baClones)
-		if n == 1 && g.bossAfro(g.p) != 1 {
-			t.Fatalf("the first blow grows the afro: %d", g.bossAfro(g.p))
+		if n == 1 && b.hits[0] != 1 {
+			t.Fatalf("the first blow must land: %d", b.hits[0])
 		}
 		b.immT = [2]float64{}
 		g.bossHurt(g.p, b.pos, baClones)
 		if g.mode != ModeLose {
 			t.Fatalf("round %d: the second blow must kill (mode %d)", n, g.mode)
 		}
-		if g.bossRun.deaths[0] != n || g.bossRun.defeats != n {
-			t.Fatalf("round %d: deaths %v defeats %d", n, g.bossRun.deaths, g.bossRun.defeats)
+		if g.bossRun.defeats != n {
+			t.Fatalf("round %d: defeats %d", n, g.bossRun.defeats)
 		}
 		if n == 5 { // Murrey on the 5th defeat, with the hint of the attack that hurt last
 			if !g.bossTauntRetry(func() {}) {
@@ -941,15 +940,9 @@ func TestSpaceBossAfroMurreyAndGentlerAfterFiveDefeats(t *testing.T) {
 		}
 		if n < 8 {
 			g.bossRestartFight()
-			if got := g.bossAfro(g.p); got != clampI(n, 0, bossAfroMax) {
-				t.Errorf("round %d: afro %d", n, got)
-			}
 			bossFightNow(g, 1)
 			g.boss.pos = bossSpace.land
 		}
-	}
-	if g.bossAfro(g.p) != bossAfroMax {
-		t.Errorf("the afro stops at %d sizes: %d", bossAfroMax, g.bossAfro(g.p))
 	}
 	// 5 defeats in a row: a little gentler (slower, more warning), never with less life
 	if !g.bossEasy() || g.bossSpeedK() >= 1 || g.bossWarn(baMeteors) <= bossAttacks[baMeteors].warn {
@@ -958,11 +951,11 @@ func TestSpaceBossAfroMurreyAndGentlerAfterFiveDefeats(t *testing.T) {
 	if g.boss.maxHP != 15 {
 		t.Errorf("never with less life: %d", g.boss.maxHP)
 	}
-	// a death from anything else than the boss does not grow it
+	// a fall in the fight, even if not by his hand, is a defeat too (Murrey and the gentler boss count it)
 	g2 := supFight(t, false, 1)
 	g2.withPlayer(g2.p, func() { g2.die("otra cosa") })
-	if g2.bossRun.deaths[0] != 0 {
-		t.Errorf("a death that is not his must not grow the afro: %v", g2.bossRun.deaths)
+	if g2.bossRun.defeats != 1 {
+		t.Errorf("a fall in the fight is one defeat: %d", g2.bossRun.defeats)
 	}
 }
 
@@ -1018,8 +1011,8 @@ func TestSpaceBossWinLeadsToTheEndingAndThenTheIsland(t *testing.T) {
 					t.Errorf("ending stages %v", order)
 				}
 			}
-			if g.bossRun.on || g.bossAfro(g.p) != 0 {
-				t.Error("the afro goes back to normal once he is beaten")
+			if g.bossRun.on || g.bossRun.defeats != 0 {
+				t.Error("the run goes back to normal once he is beaten")
 			}
 		}
 	}

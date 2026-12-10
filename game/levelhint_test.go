@@ -196,8 +196,6 @@ func TestHintLayoutNoOverlap(t *testing.T) {
 					"strip1": {200, screenH - 28, 560, 20},
 					"strip2": {200, screenH - 66, 560, 44},
 				}
-				mx, my, mw, mh := mmRect()
-				others["minimap"] = [4]float64{mx, my, mw, mh}
 				for n, o := range others {
 					if n == "strip2" && !two {
 						continue

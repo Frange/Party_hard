@@ -31,7 +31,28 @@ const (
 	hellPlayerHit = 36.0 // reach of the player's blow to Satan (his body is big)
 	hellSpeed     = 31.0 // his walk (the player walks 46)
 	hellGapMin    = 0.5  // pause between two of his attacks while he chases (plus a random 0.6 s)
+	// v1.9.210: once off his throne he never goes higher than this (feet): all his sprite (satH tall, plus the bobbing)
+	// stays below the top QUARTER of the screen, like the DJs (bossMinY). The camera does not scroll: the screen is the world.
+	hellMinY = screenH/4 + satH + 3
 )
+
+// hellLow: a point where Satan (or Satanasa) may stand in the fight: never above hellMinY.
+func hellLow(p Vec) Vec {
+	p.Y = math.Max(p.Y, hellMinY)
+	return p
+}
+
+// hellKeepLow: whatever moved him (walk, claw, charge, teleport), neither boss goes above hellMinY in the fight.
+func (g *Game) hellKeepLow() {
+	h := g.hell
+	if h == nil || h.phase != hpFight && h.phase != hpDying { // nil: the final animation has just left hell
+		return
+	}
+	h.pos = hellLow(h.pos)
+	if h.b2 != nil {
+		h.b2.pos = hellLow(h.b2.pos)
+	}
+}
 
 // the phases of the party
 const (
@@ -98,12 +119,11 @@ type hellState struct {
 	skelT    float64 // the transformation effect
 	hitsDone int     // blows of the player that landed (for the tests)
 	// banners
-	bannerT   float64
-	banner    string
-	banner2   string
-	end       hellEnd
-	mur       hellMur // Murrey's cameo (hell_murray.go)
-	dbgLocked bool    // debug: Satan forced to rise
+	bannerT float64
+	banner  string
+	banner2 string
+	end     hellEnd
+	mur     hellMur // Murrey's cameo (hell_murray.go)
 	// two players (hell_2p.go)
 	b2       *hellBoss  // Satanasa (nil with one player)
 	alt      hellPS     // the hits of the second player, swapped in by hellPS
@@ -113,8 +133,6 @@ type hellState struct {
 	revived  [2]bool    // each player is helped up once per party
 	rescue   [2]float64 // seconds the partner has stood by the fallen one
 }
-
-func (g *Game) hellRising() bool { return g.hell != nil && g.hell.phase >= hpRise }
 
 // hellSetup is called at the end of loadLevel: in hell it replaces the party with the creatures of hell and silences
 // everything a normal party adds (police, killers, events, arrivals...).
@@ -160,7 +178,6 @@ func (g *Game) hellSetup() {
 	g.hellQuiet()
 	g.hud.reset(g)
 	g.lh.reset(g)
-	g.mm.reset()
 	g.cam = g.camTarget()
 }
 
@@ -242,13 +259,20 @@ func (g *Game) updateHell(dt float64) {
 		if h.b2 != nil {
 			h.b2.face = -1
 		}
+		if k := math.Min(1, (h.t/hellRiseT-0.45)/0.55); k > 0 { // standing, he steps down out of the top quarter
+			y := hellSeat.Y + (hellMinY-hellSeat.Y)*k
+			h.pos.Y = y
+			if h.b2 != nil {
+				h.b2.pos.Y = y
+			}
+		}
 		if h.t >= hellRiseT {
 			h.phase, h.t = hpFight, 0
 			h.sb, h.sbT = sbChase, 0
-			h.pos = Vec{h.pos.X, h.pos.Y + 8}
+			h.pos = Vec{h.pos.X, hellMinY}
 			if h.b2 != nil {
 				h.b2.sb, h.b2.sbT = sbChase, 0
-				h.b2.pos = Vec{h.b2.pos.X, h.b2.pos.Y + 8}
+				h.b2.pos = Vec{h.b2.pos.X, hellMinY}
 			}
 		}
 	case hpFight:
@@ -262,6 +286,7 @@ func (g *Game) updateHell(dt float64) {
 	case hpEnd:
 		g.hellEndUpdate(dt)
 	}
+	g.hellKeepLow()
 }
 
 // hellRise: the last guest is dead: Satan stands up.
@@ -301,9 +326,6 @@ func (g *Game) hellFaceTo(p Vec) {
 	}
 }
 
-// hellBodyR: Satan blocks like a big body (he is not a ghost).
-func (h *hellState) bodyDist(p Vec) float64 { return dist(h.pos, p) }
-
 func (g *Game) hellFight(dt float64) {
 	h, p := g.hell, g.p
 	h.sbT += dt
@@ -329,7 +351,10 @@ func (g *Game) hellFight(dt float64) {
 		h.repath -= dt
 		if h.repath <= 0 || len(h.path) == 0 {
 			h.repath = 0.4
-			h.path = g.lvl.Path(h.pos, p.pos)
+			h.path = g.lvl.Path(h.pos, hellLow(p.pos))
+			for i := range h.path { // a way round that goes up stays at the limit
+				h.path[i] = hellLow(h.path[i])
+			}
 		}
 		sp := hellSpeed * h.speedMul()
 		if h.immT > 0 { // he gives the player room after a hit

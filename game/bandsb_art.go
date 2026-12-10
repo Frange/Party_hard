@@ -72,9 +72,7 @@ var (
 	bsbCapNavy = hx(0x161a28)
 	bsbInk     = hx(0x2e5a78) // tattoo ink
 	bsbBand    = hx(0x8a3ab8) // a purple rubber wristband
-	bsbBelt    = hx(0x2a1e16)
 	bsbBeard   = hx(0x3a2414) // the pink-haired singer keeps a dark beard
-	bsbPrintR  = hx(0xc83a3a)
 )
 
 // the presets of the two new Lost Profets members. A fixed random source of their own, so the

@@ -208,6 +208,18 @@ func (g *Game) endTwoSay(dst *ebiten.Image, e *endState) {
 	}
 }
 
+// endCapShown: the caption bar of the street, the door and the bed once the balloons of the two player endings are taken out
+// (animCap: one text at a time). raw is walkCaption or bedCaption.
+func (g *Game) endCapShown(e *endState, raw func(*endState) string) string {
+	if !g.scene2P() || (e.stage != endWalk && e.stage != endDoor && e.stage != endBed) {
+		return raw(e)
+	}
+	ee := *e
+	cap := func(x float64) string { ee.t = x; return raw(&ee) }
+	tab := endTwoSays(e.stage, e.trueEnd)
+	return animCap(e.t, endLenFor(e.stage, e.trueEnd), endTwoClock(e.stage, e.trueEnd), cap, func(x float64) bool { return slotOn(tab, x) })
+}
+
 func (g *Game) walkCaption2(e *endState) string {
 	if !e.trueEnd {
 		switch {
@@ -349,7 +361,7 @@ func (g *Game) drawBedEnd2(dst *ebiten.Image, e *endState) {
 			g.drawText(dst, "z", 700+f*40+float64(i)*8, 310-f*70, rgba(0xffe8e8, uint8(240*(1-f))), float64(2+i))
 		}
 	}
-	g.endCaption(dst, g.bedCaption(e))
+	g.endCaption(dst, g.endCapShown(e, g.bedCaption))
 	g.bedGags(dst, e)
 	g.endBedSay(dst, e, zoom)
 }

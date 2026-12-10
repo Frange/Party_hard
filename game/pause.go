@@ -5,7 +5,6 @@ import (
 	"strconv"
 
 	"github.com/hajimehoshi/ebiten/v2"
-	"github.com/hajimehoshi/ebiten/v2/inpututil"
 )
 
 // ---------------------------------------------------------------------------
@@ -43,9 +42,9 @@ func (g *Game) pauseList() []int {
 	return []int{pauseRowContinue, pauseRowSettings, pauseRowQuit}
 }
 
-// geometry with the DEBUG row: a taller window (rows every 50 px, 16+ px of margin to the borders and the counter)
+// geometry with the DEBUG row: a taller window (rows every 50 px, 16+ px of margin to the borders and the counter; 326 so the J1 / J2 tags of the 2P HUD underneath sit whole inside it)
 const (
-	pauseDbgPanY, pauseDbgPanH   = 113.0, 324.0
+	pauseDbgPanY, pauseDbgPanH   = 113.0, 326.0
 	pauseDbgRowY0                = 188.0
 	pauseDbgSubY0, pauseDbgSubDY = 188.0, 44.0
 	pauseDbgSubH                 = 36.0
@@ -94,14 +93,14 @@ var pauseNow bool
 var pauseDbgListNow = os.Getenv("PH_PAUSE_DBGLIST") == "1"
 
 var pauseInFn = func() pauseInput {
-	mx, my := ebiten.CursorPosition()
+	mx, my := mouseCursorFn()
 	in := pauseInput{
 		toggle: actBack.justKeysEither() || pauseStartPressed(), // Esc / P / START: the pad's ○ is interact in a party
 		back:   actBack.justEither(),
 		up:     actUp.justEither(),
 		down:   actDown.justEither(),
 		ok:     actConfirm.justEither(),
-		click:  inpututil.IsMouseButtonJustPressed(ebiten.MouseButtonLeft),
+		click:  mouseClickFn(),
 		mx:     mx, my: my,
 	}
 	return in
@@ -116,8 +115,6 @@ func pauseStartPressed() bool {
 	}
 	return false
 }
-
-func pauseRowAt(mx, my int) int { return pauseRowAtN(mx, my, pauseRows, pauseRowY0) }
 
 func pauseRowAtN(mx, my, n int, y0 float64) int {
 	fx, fy := float64(mx), float64(my)

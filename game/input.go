@@ -27,7 +27,7 @@ import (
 //   pause / menu  START (CenterRight, fixed)
 //   menus         X confirms, O goes back (actConfirm / actBack)
 //   help          SELECT (CenterLeft, fixed)
-//   minimap       Cuadrado (RightLeft, fixed, only while no action uses it)
+//   HUD size      Cuadrado (RightLeft, fixed, only while no action uses it)
 // In a party O is "interact", so it does not open the pause there (only Esc / START do, pause.go).
 // ---------------------------------------------------------------------------
 
@@ -242,7 +242,7 @@ func (a Action) just() bool {
 			return true
 		}
 	}
-	return b.Pad != noPad && padJustPressed(b.Pad)
+	return b.Pad != noPad && !mouseOverrides(a) && padJustPressed(b.Pad)
 }
 
 func keyLabel(k ebiten.Key) string {
@@ -433,9 +433,23 @@ func menuInteractJust() bool {
 	b := bindsFor(inputP)
 	p := b[actInteract].Pad
 	if p == noPad || p == b[actBack].Pad || p == b[actConfirm].Pad {
-		return actInteract.justKeys() || (!padButtonUsed(ebiten.StandardGamepadButtonRightLeft) && padJustPressed(ebiten.StandardGamepadButtonRightLeft))
+		return actInteract.justKeysNoTab() || (!padButtonUsed(ebiten.StandardGamepadButtonRightLeft) && padJustPressed(ebiten.StandardGamepadButtonRightLeft))
 	}
-	return actInteract.just()
+	return actInteract.justKeysNoTab() || padJustPressed(p)
+}
+
+// justKeysNoTab: justKeys without Q / E, which change the tab in the menus (tabkeys.go).
+func (a Action) justKeysNoTab() bool {
+	if navFake != nil && navFake[a] {
+		return true
+	}
+	b := bindsFor(inputP)[a]
+	for _, k := range b.Keys {
+		if k != noKey && !isTabKey(k) && keyAllowed(inputP, k) && inpututil.IsKeyJustPressed(k) {
+			return true
+		}
+	}
+	return false
 }
 
 // padButtonUsed: some action of either player is bound to the pad button b.
@@ -618,8 +632,13 @@ func saveBindings() {
 	put("players", savedPlayers{Two: twoPlayerMode, Dev1: devPref[0], Dev2: devPref[1]})
 	put("ambient_blood", ambientBloodPref)
 	put("blood_notice", bloodNoticeSeen)
+	put("hud_small", hudSmall)
+	bloodSettingsPut(put) // "blood" (blood_switch.go)
+	volSettingsPut(put)   // "music_volume", "sfx_volume" (audio_volume.go)
 	put("controls_rev", controlsRev)
 	if data, err := json.MarshalIndent(out, "", "  "); err == nil {
-		os.WriteFile(path, data, 0o644)
+		if os.WriteFile(path, data, 0o644) == nil && settingsFileOverride == "" {
+			mirrorSaved(path) // its copy in the user folder (userdir.go); never for a file a test pointed to
+		}
 	}
 }

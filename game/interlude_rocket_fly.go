@@ -300,6 +300,7 @@ func rocketFlightLine(t float64) string {
 
 func (g *Game) rocketFlightCaption(dst *ebiten.Image, in *interState) {
 	if line := rocketFlightLine(in.t); line != "" {
+		animNote("caption", line)
 		w := g.textW(tr(line), 1.5) + 40
 		fillRect(dst, 480-w/2, 478, w, 32, rgba(0x000000, 170))
 		g.drawTextC(dst, line, 480, 485, rgb(0xf4f0ff), 1.5)

@@ -353,6 +353,7 @@ func royaleHeartsRect(i int) Rect {
 
 // royaleHearts: the hearts of every player, bottom right (the maze box).
 func (g *Game) royaleHearts(dst *ebiten.Image) {
+	g.royaleMarkers(dst) // the big J1 / J2 marker of each player, over the crowd (royale_marker.go)
 	s := g.royale
 	if s == nil || g.mode == ModeMenu || thumbMode {
 		return

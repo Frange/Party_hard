@@ -29,7 +29,6 @@ const (
 
 var (
 	rxOrange = c(0xb8652c)
-	rxLight  = c(0xcf7d3a)
 	rxStripe = c(0x6a3420)
 	rxBelly  = c(0xe6c28c)
 	rxBellyD = c(0xc9a06a)

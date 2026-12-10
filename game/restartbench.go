@@ -2,7 +2,6 @@ package game
 
 import (
 	"fmt"
-	"os"
 	"runtime"
 	"sort"
 	"time"
@@ -82,7 +81,7 @@ func (b *restartBench) Update() error {
 		if benchStop != nil {
 			benchStop()
 		}
-		os.Exit(0)
+		exitClean(0)
 	}
 	idx := b.order[b.at]
 	switch {

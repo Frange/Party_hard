@@ -98,9 +98,23 @@ func vipDecide(r *rand.Rand, def *LevelDef, album map[string]int, misses *int, s
 	return id
 }
 
+// vipBanned: the bonus parties never have a VIP zone: its guards kill and its VIP is a different looking guest
+// ("Encuentra al distinto", "Todos contra ti", the LABERINTONTO and the BATTLE ROYAL).
+func vipBanned(def *LevelDef) bool {
+	if def == nil {
+		return false
+	}
+	switch def.Title {
+	case wallyTitle, huntedTitle, mazeTitle, royaleTitle:
+		return true
+	}
+	return false
+}
+
 // vipRoll: loadLevel asks it before building the level.
 func (g *Game) vipRoll(def *LevelDef) string {
-	if def != nil && def.Title == royaleTitle { // the ROYALE has no VIP zone (royale_level.go)
+	if vipBanned(def) { // no VIP zone and no VIP guards in the bonus parties
+		vipStyleDecision = vipStyle{}
 		return ""
 	}
 	// shape, size, security and mini party: own dice (vipshape.go); the classic carpet when there is no zone

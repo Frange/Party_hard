@@ -52,7 +52,7 @@ if [ -d assets ]; then
   for d in mac win; do
     cp -R assets $OUT/$d/assets
     # personal data stays out of the packages: your own save and editor preferences
-    rm -f $OUT/$d/assets/progress.json* $OUT/$d/assets/editor_prefs.json* $OUT/$d/assets/settings.json* $OUT/$d/assets/last_title.json* $OUT/$d/assets/.held_objects_fixed $OUT/$d/debug.flag $OUT/$d/assets/debug.flag
+    rm -f $OUT/$d/assets/progress.json* $OUT/$d/assets/editor_prefs.json* $OUT/$d/assets/settings.json* $OUT/$d/assets/last_title.json* $OUT/$d/assets/.held_objects_fixed $OUT/$d/crash.txt $OUT/$d/assets/crash.txt $OUT/$d/debug.flag $OUT/$d/assets/debug.flag
     cp LEEME.txt ASSETS.md CHANGELOG.md LICENSE NOTICE $OUT/$d/
     printf 'Party Rock! v%s\n' "$VERSION" > $OUT/$d/VERSION.txt
     # music of music/, more/ and DJ/ is shipped; intros/*.mp3 is not (only .bpm and README)
@@ -63,12 +63,16 @@ if [ -d assets ]; then
     [ -d intros ] && cp intros/*.bpm $OUT/$d/intros/ 2>/dev/null || true
     [ -f intros/README.md ] && cp intros/README.md $OUT/$d/intros/ || true
     # safety net: no personal data, imports, backups or intros mp3 in the package
-    find $OUT/$d \( -name 'progress.json*' -o -name 'settings.json*' -o -name 'last_title.json*' -o -name 'editor_prefs.json*' -o -name '.DS_Store' -o -name 'debug.flag' \) -type f -delete
+    find $OUT/$d \( -name 'progress.json*' -o -name 'settings.json*' -o -name 'last_title.json*' -o -name 'editor_prefs.json*' -o -name 'crash.txt' -o -name '.DS_Store' -o -name 'debug.flag' \) -type f -delete
     rm -f $OUT/$d/intros/*.mp3
     find $OUT/$d \( -name imports -o -name AI_with_Claude -o -name 'assets_backup_*' \) -type d -prune -exec rm -rf {} +
+    # what is installed (sha256 + path): the updater only replaces a file of assets / music that is still this one
+    (cd $OUT/$d && find . -type f ! -name FILES.sha256 | sed 's|^\./||' | LC_ALL=C sort | tr '\n' '\0' | xargs -0 shasum -a 256 > ../FILES.$d && mv ../FILES.$d FILES.sha256)
   done
   (cd $OUT/mac && ditto -c -k --keepParent . ../../PartyRock-Mac.zip 2>/dev/null || zip -qr ../../PartyRock-Mac.zip .)
   (cd $OUT/win && zip -qr ../../PartyRock-Windows.zip .)
+  # checksums to upload to the GitHub release WITH the two zips: without them the game does not update itself
+  shasum -a 256 PartyRock-Mac.zip PartyRock-Windows.zip > SHA256SUMS.txt
   # manifest of this version (path + sha256 + size of every file of each zip): dev/releases/manifest-<ver>-<mac|win>.json,
   # the base of the update patch (./scripts/mkpatch.sh: always from 1.0.0 to this version, never between versions). A different manifest of the same version is never
   # overwritten (that version was already handed out): raise the version, or PH_MANIFEST_FORCE=1 if it never was.

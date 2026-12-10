@@ -308,8 +308,8 @@ func (g *Game) updateWardrobe() {
 	if wardRow >= len(rows) {
 		wardRow = 0
 	}
-	if inpututil.IsMouseButtonJustPressed(ebiten.MouseButtonLeft) {
-		x, y := ebiten.CursorPosition()
+	if mouseClickFn() {
+		x, y := mouseCursorFn()
 		for p := 0; wardKind == wardKindPlayer && p < g.wardPlayers(); p++ {
 			if x >= 640+p*90 && x < 640+p*90+86 && y >= 126 && y <= 146 {
 				wardP = p
@@ -318,6 +318,10 @@ func (g *Game) updateWardrobe() {
 		for i := range rows {
 			if x >= 244 && x <= 600 && y >= 148+i*25 && y <= 148+i*25+23 {
 				wardRow = i
+				if rows[i].slot != "base" && x >= wardClickX { // the value side of the row: the next one (right button of the keys)
+					g.wardCycle(wardP, rows[i].slot, 1)
+					g.snd.Play("alert")
+				}
 			}
 		}
 	}
@@ -351,26 +355,20 @@ func (g *Game) updateWardrobe() {
 		wardP = 1 - wardP
 		wardFlash = 0.3
 	}
-	// RePág/AvPág walk the three pages and then leave for the neighbour lists of the shop
+	// RePág/AvPág (and L1/R1, Q/E: shop.go) walk the three pages and then leave for the neighbour lists of the shop
 	if inpututil.IsKeyJustPressed(ebiten.KeyPageDown) {
-		if wardKind < wardKindN-1 {
-			g.wardGoKind(wardKind + 1)
-		} else {
-			wardKind = 0
-			g.shopGo(g.shopPos() + 1)
-		}
+		g.wardStep(1)
 	}
 	if inpututil.IsKeyJustPressed(ebiten.KeyPageUp) {
-		if wardKind > 0 {
-			g.wardGoKind(wardKind - 1)
-		} else {
-			g.shopGo(g.shopPos() - 1)
-		}
+		g.wardStep(-1)
 	}
 	if actBack.just() {
 		g.mode = ModeMenu
 	}
 }
+
+// wardClickX: a click right of it (on the value "< x >") changes the value of the row.
+const wardClickX = 422
 
 func (g *Game) drawWardrobe(dst *ebiten.Image) {
 	rows := g.wardCurRows()
@@ -478,21 +476,13 @@ func wardDesc(slot string) string {
 
 // ---- the marker of a player --------------------------------------------------------------
 
-// drawPlayerMarker paints the ring and the tag of a player under his feet and over his head, in
-// his colour (blue the first, red the second), so that two players who dress the same are not mixed up.
-func (g *Game) drawPlayerMarker(dst *ebiten.Image, pos Vec, player int) {
-	cx, cy := g.wx(pos.X), g.wy(pos.Y)-1
-	sc := g.charSc
-	if sc <= 0 {
-		sc = 1
+// wardStep: the page after (d = 1) or before (-1) of the wardrobe; past the ends, the neighbour list of the shop.
+func (g *Game) wardStep(d int) {
+	switch k := wardKind + d; {
+	case k >= 0 && k < wardKindN:
+		g.wardGoKind(k)
+	default:
+		wardKind = 0
+		g.shopGo(g.shopPos() + d)
 	}
-	col := playerColor(player)
-	for a := 0.0; a < 2*math.Pi; a += 0.2 {
-		fillRect(dst, math.Round(cx+math.Cos(a)*14*sc), math.Round(cy+math.Sin(a)*5*sc), 1, 1, col)
-	}
-	tag := fmt.Sprintf("P%d", player+1)
-	w := math.Round(g.textW(tag, 1))
-	y := cy - 46*sc
-	fillRect(dst, math.Round(cx-w/2)-2, y-1, w+4, 10, color.RGBA{col.R / 3, col.G / 3, col.B / 3, 220})
-	g.drawText(dst, tag, math.Round(cx-w/2), y, col, 1)
 }

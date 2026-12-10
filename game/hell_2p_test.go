@@ -42,7 +42,7 @@ func TestHell2PSetupTwoBossesTwoThrones(t *testing.T) {
 	if h.kind != 0 || h.b2.kind != 1 || h.hp != hellHP2P || h.b2.hp != hellHP2P || h.hp == hellSatanHP {
 		t.Fatalf("lives: Satan %d Satanasa %d (kinds %d %d)", h.hp, h.b2.hp, h.kind, h.b2.kind)
 	}
-	if dist(h.pos, hellSeatRed()) > 12 || dist(h.b2.pos, hellSeat2) > 12 {
+	if dist(h.pos, hellLow(hellSeatRed())) > 12 || dist(h.b2.pos, hellLow(hellSeat2)) > 12 { // v1.9.210: they step down from the thrones
 		t.Fatalf("they do not stand at their thrones: %v %v", h.pos, h.b2.pos)
 	}
 	// the thrones: the pink one is solid and painted (pink cushion) and the red one stays red; the one-player hell has only the red
@@ -223,7 +223,7 @@ func TestHell2PHitsPerPlayerAndRestart(t *testing.T) {
 	g2.p2.pos = Vec{480 + 60, 300 + 8}
 	h2.immT, h2.alt.immT = 0, 0
 	g2.hellStartAttack(atkFan)
-	hellStep(g2, int((hellWindDur[atkFan]+0.3)*60))
+	hellStep(g2, int((hellWindOf(atkFan)+0.3)*60))
 	if h2.hits != 1 || h2.alt.hits != 1 {
 		t.Fatalf("the fan hit %d / %d, want both", h2.hits, h2.alt.hits)
 	}
@@ -265,6 +265,8 @@ func TestHell2PPartnerLiftsFallenOnce(t *testing.T) {
 // both bosses beaten = victory: the end puts player 1 on the red throne and player 2 on the pink one, and ends in the GOLD menu
 func TestHell2PVictoryTwoThronesGoldMenu(t *testing.T) {
 	g := hell2Game(t, false)
+	oKon, oKonSeq := g.konamiOn, g.konami // the end of hell turns DEBUG on (hell_end.go): the shared game must not keep it
+	t.Cleanup(func() { g.konamiOn, g.konami = oKon, oKonSeq })
 	g.progress.MenuTier = tierGold
 	h := g.hell
 	hell2Immune(g)
@@ -428,8 +430,8 @@ func TestHell2PThronesCentred(t *testing.T) {
 	}
 	// the seat is not inside either solid throne and the player start is clear of both
 	g := hell2Game(t, false)
-	if dist(g.hell.pos, a) > 4 || dist(g.hell.b2.pos, b) > 4 {
-		t.Fatalf("bosses not seated at their thrones: %v %v", g.hell.pos, g.hell.b2.pos)
+	if dist(g.hell.pos, hellLow(a)) > 4 || dist(g.hell.b2.pos, hellLow(b)) > 4 {
+		t.Fatalf("bosses not in front of their thrones: %v %v", g.hell.pos, g.hell.b2.pos)
 	}
 	for _, p := range g.players() {
 		for _, r := range []Rect{ra, rb} {

@@ -54,7 +54,13 @@ func letterWearImage(texts []image.Rectangle, seed uint64) *image.RGBA {
 	lw.folds()
 	lw.wrinkles()
 	lw.stains()
-	lw.blood()
+	if bloodOn() {
+		lw.blood()
+	} else { // SANGRE: NO (blood_switch.go): the same dice are thrown (the rips fall in the same places), the splashes are taken back
+		keep := append([]byte(nil), lw.c.im.Pix...)
+		lw.blood()
+		copy(lw.c.im.Pix, keep)
+	}
 	lw.rips()
 	return lw.c.im
 }

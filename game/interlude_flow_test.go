@@ -44,8 +44,8 @@ func TestInterludeFlowCampaign(t *testing.T) {
 			g := flowGame(idx, two)
 			leaveLevel(g)
 			next := campaignNext(idx) // the retired parties are skipped
-			// the interludes go by the row of the list: after the 5th, 10th and 15th party played
-			wantInter := map[int]int{campaignAtSlot(4): interCar, campaignAtSlot(9): interBoat, campaignAtSlot(14): interBalloon, rocketParty(): interRocket}
+			// the interludes go by the row of the list: after each DJ boss (rows 3, 12 and 19 since v1.9.207) and before the last party
+			wantInter := map[int]int{campaignAtSlot(interCarRow): interCar, campaignAtSlot(interBoatRow): interBoat, campaignAtSlot(interBalloonRow): interBalloon, rocketParty(): interRocket}
 			kind, isInter := wantInter[idx]
 			if isInter {
 				if g.mode != ModeInterlude || g.inter == nil || g.inter.kind != kind || g.inter.next != next || g.inter.two != two {
@@ -100,7 +100,7 @@ func TestRocketBeforeSpaceStationOnce(t *testing.T) {
 func TestRocketNeverElsewhere(t *testing.T) {
 	defer flowReset()
 	g := flowGame(0, false)
-	for _, i := range []int{campaignIdx("roof"), campaignIdx("pirate"), campaignIdx("grave"), campaignIdx("disco70"), campaignIdx("train"), campaignIdx("cake"), campaignN - 1, 1000} {
+	for _, i := range []int{campaignIdx("roof"), campaignIdx("pirate"), campaignIdx("grave"), campaignIdx("disco70"), campaignIdx("eiffel"), campaignIdx("cake"), campaignN - 1, 1000} { // (the train station has the boat since v1.9.207)
 		if _, ok := g.interludeAfter(i); ok {
 			t.Errorf("level index %d must not trigger an interlude", i)
 		}

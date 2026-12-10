@@ -31,17 +31,16 @@ const (
 )
 
 type seaEvent struct {
-	kind       int
-	t0, dur    float64
-	x0, y0     float64 // start (the waterline of the take-off); the seal's place
-	x1, y1     float64 // end (the landing)
-	arc        float64 // height of the leap
-	n          int     // fish / fins
-	k          int     // the slot
-	seed       int
-	ok         bool
-	def        *LevelDef
-	pirateOnly bool
+	kind    int
+	t0, dur float64
+	x0, y0  float64 // start (the waterline of the take-off); the seal's place
+	x1, y1  float64 // end (the landing)
+	arc     float64 // height of the leap
+	n       int     // fish / fins
+	k       int     // the slot
+	seed    int
+	ok      bool
+	def     *LevelDef
 }
 
 var slCache seaEvent

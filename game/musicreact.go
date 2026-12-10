@@ -55,9 +55,6 @@ func (s *Sounds) SetReact(k float64) {
 	if s.music == nil {
 		return
 	}
-	base := 0.5
-	if s.isFile {
-		base = 0.6
-	}
-	s.music.SetVolume(musicReactVolume(base, k) * s.fadeGain()) // fadeGain: the crossfade of the menu (menumusic.go)
+	// fadeGain: the crossfade of the menu (menumusic.go); reactVolume applies the MÚSICA setting (audio_volume.go)
+	s.music.SetVolume(reactVolume(s.isFile, k, s.fadeGain()))
 }

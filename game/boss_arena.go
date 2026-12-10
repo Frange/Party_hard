@@ -144,7 +144,6 @@ func (g *Game) bossEnterArena() {
 	if bossClearedLvl != g.lvl {
 		bossClearedLvl = g.lvl
 		g.lvl.bossClearArena(d)
-		g.mm.reset()
 	}
 	g.veh, g.amb, g.wrecks, g.animals, g.ovalCars = nil, nil, nil, nil, nil
 	g.fireTruck, g.fireCrew, g.wreckOut = nil, nil, nil
@@ -216,11 +215,11 @@ func (g *Game) bossFightRetry() bool {
 }
 
 // bossRestartFight: HE killed the players: only the fight starts again. The arena is as it was (clean, nobody in it), the boss
-// has all his life back and jumps from his booth again, the players stand at the start. The afro and the defeats stay.
+// has all his life back and jumps from his booth again, the players stand at the start. The defeats stay.
 func (g *Game) bossRestartFight() {
 	old := g.boss
 	d := old.def
-	r := rand.New(rand.NewSource(int64(2000 + g.bossRun.defeats*7 + g.bossRun.deaths[0])))
+	r := rand.New(rand.NewSource(int64(2000 + g.bossRun.defeats*7)))
 	b := g.bossNewState(d, old.dj, r)
 	g.boss = b
 	if old.dj != nil {

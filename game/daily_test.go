@@ -130,7 +130,7 @@ func TestDailyLockAndUnlock(t *testing.T) {
 	}
 	// lose inside the challenge: locked today, open tomorrow; the normal game is not affected
 	auditPlay(g, false)
-	g.dc, g.challenge = &dailyChallenge{date: today(), mods: []dailyMod{dmNoMap}}, true
+	g.dc, g.challenge = &dailyChallenge{date: today(), mods: []dailyMod{dmSight}}, true
 	g.lose("prueba")
 	if g.progress.ChallengeLock != "2026-11-08" || g.dailyState() != dailyLost {
 		t.Fatalf("not locked after losing: %+v", g.progress)
@@ -151,7 +151,7 @@ func TestDailyLockAndUnlock(t *testing.T) {
 	}
 	// completed: done today, not again until tomorrow
 	auditPlay(g, false)
-	g.dc, g.challenge = &dailyChallenge{date: today(), mods: []dailyMod{dmNoMap}}, true
+	g.dc, g.challenge = &dailyChallenge{date: today(), mods: []dailyMod{dmSight}}, true
 	g.dailyWin()
 	if g.dailyState() != dailyDone || g.progress.Stats["daily"] != 1 {
 		t.Fatalf("not done: %+v", g.progress)

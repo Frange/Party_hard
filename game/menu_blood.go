@@ -181,6 +181,9 @@ type bloodFx struct {
 	buf    *ebiten.Image
 }
 
+// bloodMenuDrawn: frames of the red menu painted (the tests cannot read pixels).
+var bloodMenuDrawn int
+
 // bloodStartHell: what the end of the transition does: g.startHell() (hell.go) when it exists. Kept as a variable so the tests can
 // check the call without starting the hell.
 var bloodStartHell = func(g *Game) { g.startHell() } // hell.go
@@ -188,6 +191,10 @@ var bloodStartHell = func(g *Game) { g.startHell() } // hell.go
 // startBlood begins the transition (demo: the DEBUG loop).
 func (g *Game) startBlood(demo bool) {
 	g.blood = bloodFx{on: true, demo: demo}
+	if !bloodOn() { // SANGRE: NO (blood_switch.go): nothing turns red; the next frame ends it as if it had run (the fall into hell, or the end of the demo)
+		g.blood.t = bloodDur + 1
+		return
+	}
 	g.snd.Play("splash")
 }
 
@@ -238,11 +245,12 @@ func (g *Game) endDemoFx() {
 // drawMenuFx draws the main menu (menu_murray.go: with Murray's offer on top) or the menu turning to blood.
 func (g *Game) drawMenuFx(dst *ebiten.Image) {
 	b := &g.blood
-	if !b.on {
+	if !b.on || !bloodOn() { // SANGRE: NO: the menu as it is, never the red one
 		g.drawMenu(dst)
 		g.drawMurray(dst)
 		return
 	}
+	bloodMenuDrawn++
 	if b.buf == nil {
 		b.buf = ebiten.NewImage(screenW, screenH)
 	}

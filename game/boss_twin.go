@@ -13,13 +13,13 @@ import (
 // parka) and DJ CELLISCA (red parka). The frame of boss_core.go keeps running ONE state machine (b: the DJ on the floor); this
 // file adds what the pair needs (a bossState.tw that is nil for every other boss).
 //
-//   PHASE 1  Each has TWICE the life of a single boss (20 blows; 34 with two players). They take turns: one is on the floor
+//   PHASE 1  Each has TWICE the life of a single boss (8 blows each, v1.9.210; 14 with two players). They take turns: one is on the floor
 //            (all the usual attacks) while the other stays in the booth playing: spotlights that sweep the floor (a pale
 //            warning first, then a bright disc that hurts like any blow of the boss), lasers with a blinking warning line and
 //            coloured lights (harmless). The one on the floor changes after twinSwapHits blows taken or twinSwapT seconds
 //            (he dissolves in smoke, like a teleport, and the other takes his place). A DJ with 0 life stays slumped in the
 //            booth; when the second one reaches 0 too, both "fall": the music stops (twinFallT s).
-//   PHASE 2  Both stand up with 40 % of the life of phase 1 each (hardstyle song) and never go back to the booth. The first
+//   PHASE 2  Both stand up with half the life of phase 1 each (hardstyle song) and never go back to the booth. The first
 //            one keeps all his attacks; the other charges at you (red line and circle first, then the charge, then he is
 //            dizzy): when the first one winds up an attack the twin charges at the same time (the combined attack). You win
 //            when both are down. Dying restarts the fight (all the life back), the rest of the rules are those of boss_core.go.
@@ -31,16 +31,18 @@ const (
 	twinSwapT    = 18.0 // ...or seconds on the floor
 	twinFallT    = 3.4  // both "dead": silence
 	twinRiseT    = 1.3  // the leap of the one that comes from the booth
-	twinP2Frac   = 0.4  // life of each one in phase 2, of the life of phase 1
-	twinFxGap    = 3.4  // seconds between two effects of the booth
+	twinLifeK    = 0.8  // life of each one in phase 1, of the life of a single boss (1P 8, 2P 14)
+	twinP2Frac   = 0.5  // life of each one in phase 2, of the life of phase 1
+	twinFxGap    = 3.8  // seconds between two effects of the booth
 	twinSpotR    = 18.0 // the spotlight hurts this close
-	twinSpotWarm = 1.5  // pale: it only shows where it comes from
+	twinSpotWarm = 2.1  // pale: it only shows where it comes from
 	twinSpotV    = 70.0 // px/s
-	twinLaserW   = 1.6  // warning of a booth laser
+	twinLaserW   = 2.2  // warning of a booth laser
 	twinLaserHit = 0.55 // the beam is on this long
 	twinLaserR   = 7.0  // half width
-	twinDashWarn = 1.2  // warning of the charge
+	twinDashWarn = 1.7  // warning of the charge
 	twinDashT    = 0.42 // the charge
+	twinDashLock = 0.5  // share of the warning when the charge stops following
 	twinDashStun = 1.8  // dizzy after it
 	twinDashR    = 16.0 // the charge hurts this close
 	twinDashSpd  = 36.0 // overshoot past the target
@@ -116,7 +118,6 @@ type twinFx struct {
 	t        float64
 	vertical bool
 	at       float64
-	hurt     [2]bool
 }
 
 type twinState struct {
@@ -164,7 +165,7 @@ func skiTwinLook(r *rand.Rand) CharSpec {
 func newTwin(g *Game, b *bossState) *twinState {
 	d := b.def
 	tw := &twinState{fase: 1}
-	h := b.maxHP * 2
+	h := maxI(1, int(math.Round(float64(b.maxHP)*twinLifeK)))
 	tw.hp, tw.max, tw.total0 = [2]int{h, h}, [2]int{h, h}, 2*h
 	s0 := d.look(rand.New(rand.NewSource(7001)))
 	s1 := d.look2(rand.New(rand.NewSource(7002)))
@@ -343,7 +344,7 @@ func (g *Game) twinRise() {
 	tw.fall, tw.rise = 0, twinRiseT
 	tw.hp, tw.max, tw.down = [2]int{h, h}, [2]int{h, h}, [2]bool{}
 	tw.fx = nil
-	tw.pt = twinPartner{from: b.def.home, face: 1, st: ptMove, gap: 1.6}
+	tw.pt = twinPartner{from: b.def.home, face: 1, st: ptMove, gap: 2.4}
 	spot := g.bossPickSpot()
 	tw.pt.to, tw.pt.pos = spot, b.def.home
 	b.hp, b.maxHP = tw.hp[tw.act], tw.max[tw.act]
@@ -434,7 +435,7 @@ func (g *Game) twinBoothTick(dt float64) {
 	if tw.fxT <= 0 && len(tw.fx) < 3 {
 		gap := twinFxGap
 		if b.ph >= 1 {
-			gap = 2.7
+			gap = 3.2
 		}
 		tw.fxT = gap
 		tw.fxN++
@@ -550,9 +551,9 @@ func (g *Game) twinPartnerTick(dt float64) {
 	case ptWind:
 		pt.stT += dt
 		w := g.twinDashWarn()
-		if pt.stT < w*0.65 {
+		if pt.stT < w*twinDashLock {
 			if p := g.bossNearTarget(pt.pos); p != nil {
-				pt.tgt = p.pos
+				pt.tgt = bossLow(p.pos)
 			}
 		}
 		if pt.stT >= w {
@@ -564,7 +565,7 @@ func (g *Game) twinPartnerTick(dt float64) {
 			to := pt.pos
 			for s := 4.0; s <= n+twinDashSpd; s += 4 {
 				q := Vec{pt.pos.X + dir.X*s, pt.pos.Y + dir.Y*s}
-				if !g.lvl.Free(q) || g.lvl.SolidP(q.X, q.Y) || !b.def.arena.Has(q.X, q.Y) {
+				if !g.lvl.Free(q) || g.lvl.SolidP(q.X, q.Y) || !b.def.arena.Has(q.X, q.Y) || q.Y < bossMinY-0.5 {
 					break
 				}
 				to = q
@@ -592,7 +593,7 @@ func (g *Game) twinPartnerTick(dt float64) {
 	case ptStun:
 		pt.stT += dt
 		if pt.stT >= twinDashStun {
-			pt.st, pt.stT, pt.gap = ptMove, 0, 1.3
+			pt.st, pt.stT, pt.gap = ptMove, 0, 2.4
 			pt.path = nil
 		}
 	}
@@ -610,7 +611,7 @@ func (g *Game) twinPartnerWind() {
 	pt.st, pt.stT = ptWind, 0
 	pt.path = nil
 	if p := g.bossNearTarget(pt.pos); p != nil {
-		pt.tgt = p.pos
+		pt.tgt = bossLow(p.pos)
 	}
 	g.snd.Play("whoosh")
 }
@@ -624,7 +625,10 @@ func (g *Game) twinChase(dt float64) {
 	pt.rep -= dt
 	if pt.rep <= 0 || len(pt.path) == 0 {
 		pt.rep = 0.4
-		pt.path = g.lvl.Path(pt.pos, p.pos)
+		pt.path = g.lvl.Path(pt.pos, bossLow(p.pos))
+		for i := range pt.path {
+			pt.path[i] = bossLow(pt.path[i])
+		}
 	}
 	if dist(pt.pos, p.pos) < 22 {
 		return
@@ -786,7 +790,7 @@ func (g *Game) twinItems(screen *ebiten.Image, items []drawItem) []drawItem {
 			case pt.moving:
 				anim, ph = AnimWalk, pt.walk
 			}
-			g.twinBody(screen, tw.cs[tw.other()], pt.pos, pt.face, anim, ph, lift, pt.flash > 0, pt.armor > 0, alpha)
+			g.twinBody(screen, tw.cs[tw.other()], pt.pos, pt.face, anim, ph, bossLift(pt.pos.Y, lift), pt.flash > 0, pt.armor > 0, alpha)
 			if pt.st == ptStun && !tw.down[tw.other()] {
 				x, y := g.wx(pt.pos.X), g.wy(pt.pos.Y)
 				for i := 0; i < 3; i++ {
@@ -802,8 +806,6 @@ func (g *Game) twinItems(screen *ebiten.Image, items []drawItem) []drawItem {
 	}
 	return items
 }
-
-func lerpCol(c color.RGBA, a uint8) color.RGBA { c.A = a; return c }
 
 // twinFloor: the warnings (spotlight entry, laser line, charge) and the coloured lights, on the floor under the people.
 func (g *Game) twinFloor(dst *ebiten.Image) {
@@ -856,7 +858,7 @@ func (g *Game) twinFloor(dst *ebiten.Image) {
 		for s := 0.0; s < n; s += 6 {
 			g.bossDot(dst, pt.pos.X+(pt.tgt.X-pt.pos.X)*s/n, pt.pos.Y+(pt.tgt.Y-pt.pos.Y)*s/n, rgba(0xff3a2a, 150))
 		}
-		g.bossRing(dst, pt.tgt, 22, k, pt.stT >= w*0.65)
+		g.bossRing(dst, pt.tgt, 22, k, pt.stT >= w*twinDashLock)
 	}
 }
 

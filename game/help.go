@@ -276,8 +276,8 @@ var helpModes = []helpModeLine{
 // helpUseNear: the other uses of E in the party: pizza boy, mascot, live DJ, waiter, magician, stashes.
 const helpUseNear = "Cerca de: pizzero, mascota, DJ (canción), camarero (copa), mago (propina), escondites"
 
-// helpMinimapText: the minimap row (minimap.go). TAB and □ are not rebindable, so they are fixed caps.
-const helpMinimapText = "Minimapa: muestra u oculta el mapa de la fiesta"
+// helpHudText: the row of the HUD size (hudsize.go). TAB and □ are not rebindable, so they are fixed caps.
+const helpHudText = "Marcador de arriba: grande o pequeño (se guarda)"
 
 // helpGeneral: the fixed keys (not rebindable).
 const helpGeneral = "Fijas: R reiniciar fiesta · M sonido · F11 pantalla completa"
@@ -339,15 +339,15 @@ func (g *Game) drawHelpWindow(dst *ebiten.Image) {
 		cx += g.helpCap(dst, cx, ly, padLabel(binds[m.act].Pad), rgb(0x70d890)) + 10
 		g.drawText(dst, m.text, cx, ly+3, rgb(0xe8e4f4), 1)
 	}
-	{ // the minimap: TAB / □ (fixed keys)
+	{ // the size of the HUD panel: TAB / □ (fixed keys)
 		ly := my0 + 28 + float64(len(modes))*helpModeRowH
 		cx := helpPanX + 20.0
 		cx += g.helpCap(dst, cx, ly, "Tab", playerColor(0)) + 3
-		if minimapPadFree() {
-			cx += g.helpCap(dst, cx, ly, padLabel(minimapPadButton), rgb(0x70d890)) + 3
+		if hudSizePadFree() {
+			cx += g.helpCap(dst, cx, ly, padLabel(hudSizePadButton), rgb(0x70d890)) + 3
 		}
 		cx += 7
-		g.drawText(dst, helpMinimapText, cx, ly+3, rgb(0xe8e4f4), 1)
+		g.drawText(dst, helpHudText, cx, ly+3, rgb(0xe8e4f4), 1)
 	}
 	g.drawText(dst, helpGeneral, helpPanX+20, helpFooterY, rgb(0xa89cd0), 1)
 	hint := tr("Cerrar con") + " Esc, F1, " + padLabel(binds[actBack].Pad) + ", Select"
@@ -380,8 +380,8 @@ func init() {
 		"Etiqueta dorada en un invitado: lleva invitación VIP; mátalo y es tuya (1 uso)":            "Golden tag on a guest: he carries a VIP invitation; kill him and it's yours (1 use)",
 		"Zona VIP: baila junto a un VIP (♪); con E ayudas al que da propina":                        "VIP zone: dance next to a VIP (♪); press E to help the one who tips",
 		"Bailar: pulsa quieto; si te mueves, paras. Junto a un VIP: ♪. En patinete robado: bajarte": "Dance: press standing still; move and you stop. Next to a VIP: ♪. On a stolen board: get off",
-		helpMinimapText: "Minimap: show or hide the map of the party",
-		helpGeneral:     "Fixed: R restart party · M sound · F11 full screen",
+		helpHudText: "Top left panel: big or small (it is saved)",
+		helpGeneral: "Fixed: R restart party · M sound · F11 full screen",
 	} {
 		if _, ok := langDataEN[es]; !ok {
 			langDataEN[es] = en
@@ -403,7 +403,7 @@ func (g *Game) drawMenuCorner(dst *ebiten.Image) {
 	g.drawText(dst, s, float64(screenW)-menuCornerMargin-g.textW(s, 1), menuVersionY, mixc(rgb(0xb8b0d0), tierText(g.menuTier()), 0.55), 1)
 }
 
-// menuVersionY: the top of the version line (the 16 px line box ends 16 px above the bottom edge; the ink ends level with the Ko-fi icon and the tribute: kofiRowBottom).
+// menuVersionY: the top of the version line (the 16 px line box ends 16 px above the bottom edge; the ink ends level with the tribute box: tributeRowBottom).
 const menuVersionY = float64(screenH) - 32
 
 // helpGlyphScale: the "?" of the button (a whole scale).

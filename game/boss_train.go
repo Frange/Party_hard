@@ -30,9 +30,9 @@ var trainBossHome = Vec{480, 202} // the DJ plays in the middle of the loudspeak
 var bossTrain = &bossDef{
 	id: bossTrainID, row: 19, live: true, name: "DJ EXPRESO", hp: 12, hp2: bossTwoPlayerHP, cuts: []int{8, 4},
 	phases: []bossPhaseDef{
-		{name: "FASE 1: PRIMER AVISO", attacks: []bossAtk{baTrain, baSuitcases, baSleepers, baSuitcases}, idle: 1.1, dancers: 2},
-		{name: "FASE 2: HORA PUNTA", attacks: []bossAtk{baTrain, baSuitcases, baSteam, baSleepers, baTurnstile, baSteam}, idle: 0.9, dancers: 3},
-		{name: "FASE 3: ÚLTIMO TREN", attacks: []bossAtk{baTrain, baSteam, baTurnstile, baSuitcases, baSleepers, baTrain, baTurnstile}, idle: 0.7, dancers: 3},
+		{name: "FASE 1: PRIMER AVISO", attacks: []bossAtk{baTrain, baSuitcases, baSleepers, baPlatforms}, idle: 1.1, dancers: 2},
+		{name: "FASE 2: HORA PUNTA", attacks: []bossAtk{baTrain, baSuitcases, baSteam, baSleepers, baTurnstile, baSteam, baPlatforms, baCrossing}, idle: 0.9, dancers: 3},
+		{name: "FASE 3: ÚLTIMO TREN", attacks: []bossAtk{baTrain, baSteam, baTurnstile, baSuitcases, baSleepers, baTrain, baTurnstile, baPlatforms, baCrossing}, idle: 0.7, dancers: 3},
 	},
 	songs:    []string{trainSongStyle(0), trainSongStyle(1), trainSongStyle(2)},
 	levelIdx: func() int { return campaignIdx(trainIcon) },
@@ -147,7 +147,7 @@ func init() {
 var (
 	trSteel, trSteelD, trSteelL = rgb(0x5a6a80), rgb(0x2e3846), rgb(0x8a9ab0)
 	trYellow, trBlack           = rgb(0xf0c030), rgb(0x15151b)
-	trBrass, trNavy             = rgb(0xd8a840), rgb(0x1a2a5a)
+	trBrass                     = rgb(0xd8a840)
 )
 
 // drawTrainBarrier: a yellow and black barrier (w px wide) with chain posts, for the gate and the openings of the hall.

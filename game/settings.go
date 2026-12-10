@@ -17,17 +17,22 @@ import (
 
 const (
 	setRowLang = int(actCount)     // language of the game (the box on the left)
-	setRowTabs = int(actCount) + 1 // the two tabs J1 / J2 (←→ switch)
+	setRowTabs = int(actCount) + 1 // the two tabs J1 / J2 (L1 / R1 switch; not a stop of the arrows)
 	setRowDev1 = int(actCount) + 2 // what player 1 plays with
 	setRowDev2 = int(actCount) + 3 // what player 2 plays with
 	setRowP2   = int(actCount) + 4 // + the player actions: the keys of player 2
 	setRows    = setRowP2 + actPlayerCount
-	// setRowBlood: the ambient blood switch (left column, under the language). Outside setRows: it is only a stop of the
-	// selection while it is unlocked (settingsBloodNav); locked it is a padlock you cannot select.
+	// setRowBlood: the ambient blood switch (left column, second row of the SANGRE box). Outside setRows: it is only a stop
+	// of the selection while it can be changed (settingsBloodNav); locked it is a padlock you cannot select.
 	setRowBlood = setRows
+	// the other rows of the left column (settings_left.go, v1.9.207): the two volumes and the general blood switch
+	setRowMusic = setRows + 1
+	setRowSfx   = setRows + 2
+	setRowGore  = setRows + 3
 )
 
-// settingsBloodNav: the blood row can be selected (kept up to date by updateSettings / the tests).
+// settingsBloodNav: the ambient blood row can be selected: unlocked and with the general blood switch on (kept up to
+// date by updateSettings / the tests).
 var settingsBloodNav bool
 
 // isBindRow: a row with the two columns (key, pad). For player 1 it is the action itself,
@@ -61,7 +66,7 @@ const (
 	setColW     = 160.0
 	// the language box, on the left under the logo
 	setLangX, setLangY = 22.0, 150.0
-	setLangW, setLangH = 196.0, 70.0
+	setLangW, setLangH = 196.0, 64.0 // (70 until v1.9.206: the SONIDO and SANGRE boxes go under it, settings_left.go)
 )
 
 var setTabX = [2]float64{470, 690} // centres of the tabs J1 / J2
@@ -79,7 +84,7 @@ type setItem struct {
 // rowTab: the tab a row belongs to (-1: the language and the tabs, shared by both).
 func rowTab(r int) int {
 	switch {
-	case r == setRowLang || r == setRowTabs || r == setRowBlood:
+	case r == setRowLang || r == setRowTabs || isLeftRow(r):
 		return -1
 	case r == setRowDev2 || r >= setRowP2:
 		return 1
@@ -132,14 +137,12 @@ func settingsSyncTab(sel int) {
 	}
 }
 
-// settingsRowAt moves from a row to the previous / next one as the screen shows them: the language, the
-// tabs and the rows of the tab shown (the rows are not numbered in the order they appear).
+// settingsRowAt moves from a row to the previous / next one as the screen shows them: the language, the rows of the
+// SONIDO and SANGRE boxes under it (settings_left.go), the tabs and the rows of the tab shown (the rows are not numbered
+// in the order they appear).
 func settingsRowAt(sel, dir int) int {
 	order := []int{setRowLang}
-	if settingsBloodNav {
-		order = append(order, setRowBlood)
-	}
-	order = append(order, setRowTabs)
+	order = append(order, setLeftNav()...)
 	for _, it := range settingsLayout() {
 		if it.row >= 0 {
 			order = append(order, it.row)
@@ -165,15 +168,23 @@ func settingsContentH(l []setItem) float64 {
 	return last.y + last.h
 }
 
-// settingsSetTab shows a tab; the selection stays on the tab row (or goes there when it was a row of the
-// other tab).
+// settingsSetTab shows a tab; a selected row of the other tab becomes the same row of the new one.
 func (g *Game) settingsSetTab(t int) {
 	if t == settingsTab {
 		return
 	}
 	settingsTab = t
 	if rt := rowTab(g.setSel); rt >= 0 && rt != t {
-		g.setSel = setRowTabs
+		switch {
+		case g.setSel == setRowDev1:
+			g.setSel = setRowDev2
+		case g.setSel == setRowDev2:
+			g.setSel = setRowDev1
+		case t == 1:
+			g.setSel += setRowP2
+		default:
+			g.setSel -= setRowP2
+		}
 	}
 	g.snd.Play("spark")
 }
@@ -206,7 +217,10 @@ func (g *Game) updateSettings() {
 		settingsNoteT--
 	}
 	if g.showCredits { // opened from the main menu: closing them goes back there
-		if actConfirm.just() || actBack.just() || escJust() || inpututil.IsMouseButtonJustPressed(ebiten.MouseButtonLeft) {
+		if g.updCreditsInput() { // the "tell me about new versions" switch (update_ui.go)
+			return
+		}
+		if actConfirm.just() || actBack.just() || escJust() || mouseClickFn() {
 			g.showCredits = false
 			g.mode = ModeMenu
 		}
@@ -217,13 +231,13 @@ func (g *Game) updateSettings() {
 		return
 	}
 	settingsSyncTab(g.setSel)
-	settingsBloodNav = g.bloodUnlocked()
+	settingsBloodNav = g.bloodUnlocked() && bloodOn()
 	if !settingsBloodNav && g.setSel == setRowBlood {
-		g.setSel = setRowLang
+		g.setSel = setRowGore
 	}
 	if g.capturing {
-		// the next key (or pad button) pressed becomes the binding; Esc cancels
-		if escJust() {
+		// the next key (or pad button) pressed becomes the binding; Esc or a click cancels
+		if escJust() || mouseClickFn() {
 			g.capturing = false
 			return
 		}
@@ -260,11 +274,11 @@ func (g *Game) updateSettings() {
 		if setLangOver(mx, my) {
 			return setRowLang
 		}
-		if settingsBloodNav && setBloodOver(mx, my) {
-			return setRowBlood
+		if r := setLeftRowAt(mx, my, g.setLeftAmbLocked()); r >= 0 && (r != setRowBlood || settingsBloodNav) {
+			return r
 		}
 		if setTabAt(mx, my) >= 0 {
-			return setRowTabs
+			return -1
 		}
 		if mx < 240 || mx > 920 {
 			return -1
@@ -279,23 +293,27 @@ func (g *Game) updateSettings() {
 		}
 		return -1
 	}, &g.setSel); click {
-		mx, my := ebiten.CursorPosition()
+		mx, _ := mouseCursorFn()
 		switch {
-		case g.setSel == setRowTabs:
-			if t := setTabAt(float64(mx), float64(my)); t >= 0 {
-				g.settingsSetTab(t)
-			}
 		case isBindRow(g.setSel):
 			for c, cx := range setColX {
 				if math.Abs(float64(mx)-cx) < setColW/2 {
 					g.setCol, mouseConfirm = c, true
 				}
 			}
+		case isLeftRow(g.setSel): // a volume or a blood switch (settings_left.go)
+			g.setLeftClick(g.setSel, float64(mx))
 		default:
 			mouseConfirm = true
 		}
 	}
-	if inpututil.IsKeyJustPressed(ebiten.KeyTab) {
+	if mouseClickFn() { // a click on a tab
+		mx, my := mouseCursorFn()
+		if t := setTabAt(float64(mx), float64(my)); t >= 0 {
+			g.settingsSetTab(t)
+		}
+	}
+	if tabStep(true) != 0 { // L1 / R1, Q / E, Tab (tabkeys.go): two tabs, either way is the other one
 		g.settingsSetTab(1 - settingsTab)
 	}
 	if actDown.just() {
@@ -307,14 +325,11 @@ func (g *Game) updateSettings() {
 	if g.setSel == setRowLang && (actRight.just() || actLeft.just()) {
 		toggleLanguage()
 	}
-	if g.setSel == setRowBlood && (actRight.just() || actLeft.just()) {
-		g.bloodToggle()
-	}
-	if g.setSel == setRowTabs {
+	if isLeftRow(g.setSel) { // ←→ on a volume or a blood switch (settings_left.go)
 		if actRight.just() {
-			g.settingsSetTab(1)
+			g.setLeftChange(g.setSel, 1)
 		} else if actLeft.just() {
-			g.settingsSetTab(0)
+			g.setLeftChange(g.setSel, -1)
 		}
 	}
 	if g.setSel == setRowDev1 || g.setSel == setRowDev2 {
@@ -357,12 +372,8 @@ func (g *Game) updateSettings() {
 			settingsJoin = 2
 		case g.setSel == setRowLang:
 			toggleLanguage()
-		case g.setSel == setRowBlood:
-			g.bloodToggle()
-		case g.setSel == setRowTabs:
-			if !mouseConfirm {
-				g.settingsSetTab(1 - settingsTab)
-			}
+		case isLeftRow(g.setSel):
+			g.setLeftChange(g.setSel, 0)
 		}
 	}
 	if actBack.just() {
@@ -372,7 +383,7 @@ func (g *Game) updateSettings() {
 
 // updateJoin: the player that is joining takes the device of the next key or pad button pressed.
 func (g *Game) updateJoin() {
-	if escJust() {
+	if escJust() || mouseClickFn() {
 		settingsJoin = 0
 		return
 	}
@@ -446,7 +457,7 @@ func (g *Game) drawSettings(dst *ebiten.Image) {
 	}
 	settingsSyncTab(g.setSel)
 	g.drawSettingsLang(dst)
-	g.drawSettingsBlood(dst)
+	g.drawSettingsLeft(dst) // SONIDO and SANGRE (settings_left.go)
 	fillRect(dst, 230, 14, 700, 512, rgba(0x05070e, 232))
 	fillRect(dst, 230, 14, 700, 1, rgba(0x6a4ab0, 160))
 	fillRect(dst, 230, 525, 700, 1, rgba(0x6a4ab0, 160))
@@ -459,9 +470,6 @@ func (g *Game) drawSettings(dst *ebiten.Image) {
 		if on {
 			bg, edge, tc = rgba(0x2a1a4a, 240), playerColor(i), rgb(0xffffff)
 		}
-		if g.setSel == setRowTabs && on {
-			edge, tc = rgb(0xff6a8a), rgb(0xff6a8a)
-		}
 		fillRect(dst, x, setTabY, setTabW, setTabH, bg)
 		fillRect(dst, x, setTabY, setTabW, 1, edge)
 		fillRect(dst, x, setTabY+setTabH-1, setTabW, 1, edge)
@@ -469,6 +477,9 @@ func (g *Game) drawSettings(dst *ebiten.Image) {
 		fillRect(dst, x+setTabW-1, setTabY, 1, setTabH, edge)
 		g.drawTextC(dst, []string{"JUGADOR 1", "JUGADOR 2"}[i], cx, setTabY+2, tc, 1)
 	}
+	prevL, nextL := tabLabels()
+	g.drawTabChip(dst, prevL, setTabX[0]-setTabW/2-12-tabChipW, setTabY+2)
+	g.drawTabChip(dst, nextL, setTabX[1]+setTabW/2+12, setTabY+2)
 	for i, h := range []string{"Tecla", "Mando"} {
 		g.drawTextC(dst, h, setColX[i], setColHeadY, rgb(0x8a86a0), 1)
 	}
@@ -534,13 +545,17 @@ func (g *Game) drawSettings(dst *ebiten.Image) {
 // creditsLegal: the technology and licence line of the credits (settings and the end credits), with the disclaimer above it.
 const creditsLegal = "Hecho con Go y Ebitengine (Apache-2.0). Los avisos completos de terceros están en el archivo NOTICE y la licencia del juego en el archivo LICENSE."
 
-// creditsFree: the free-game notice under it (v1.9.1): no money is asked, parodies are parodies, Ko-fi is only a link.
-const creditsFree = "Juego totalmente gratuito: no se pide nada. Las parodias son parodias, sin vínculo con sus titulares. El enlace a la página del proyecto (Ko-fi) es externo e independiente del juego y de las marcas parodiadas."
+// creditsFree: the free-game notice under it (v1.9.1): no money is asked, parodies are parodies; the game links nowhere (v1.9.207: the address of the project page is only in LEEME.txt).
+const creditsFree = "Juego totalmente gratuito: no se pide nada. Las parodias son parodias, sin vínculo con sus titulares. La página del proyecto (su dirección está en LEEME.txt) es externa e independiente del juego y de las marcas parodiadas."
+
+// the panel of the credits ends 16 px over the switch of the notices (updTogY, update_ui.go), which ends 16 px over the
+// bottom of the screen.
+const credBoxX, credBoxY, credBoxW, credBoxH = 240.0, 60.0, 680.0, 426.0
 
 func (g *Game) drawCredits(dst *ebiten.Image) {
-	fillRect(dst, 240, 60, 680, 430, rgb(0x05070e))
-	fillRect(dst, 240, 60, 680, 1, rgb(0xff6a8a))
-	fillRect(dst, 240, 489, 680, 1, rgb(0xff6a8a))
+	fillRect(dst, credBoxX, credBoxY, credBoxW, credBoxH, rgb(0x05070e))
+	fillRect(dst, credBoxX, credBoxY, credBoxW, 1, rgb(0xff6a8a))
+	fillRect(dst, credBoxX, credBoxY+credBoxH-1, credBoxW, 1, rgb(0xff6a8a))
 	g.drawTextC(dst, "CRÉDITOS", 580, 84, rgb(0xff6a8a), 2.2)
 	g.drawTextC(dst, "Party Rock! · Fiesta Nocturna", 580, 122, rgb(0xf4f0ff), 1.6)
 	g.drawTextC(dst, versionLabel()+" · 2026", 580, 146, rgb(0x8a86a0), 1.2)
@@ -553,7 +568,8 @@ func (g *Game) drawCredits(dst *ebiten.Image) {
 	}
 	g.drawWrapped(dst, creditsLegal, 290, 362, 580, rgb(0xb8b0d0))
 	g.drawWrapped(dst, creditsFree, 290, 362+float64(14*g.wrapCount(creditsLegal, 580)+8), 580, rgb(0xb8b0d0))
-	g.drawTextC(dst, "Gracias por jugar", 580, 464, rgb(0xff6a8a), 1.4)
+	g.drawTextC(dst, "Gracias por jugar", 580, 456, rgb(0xff6a8a), 1.4)
+	g.drawUpdToggle(dst) // update_ui.go
 }
 
 var _ = fmt.Sprint

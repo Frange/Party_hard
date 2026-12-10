@@ -9,7 +9,7 @@ import (
 // v1.9.1: "the pointer over the budgie does nothing". Cause: the greeting was taken (and its 3 s silence started) but the bubble was
 // dropped on the perches with no free band above them (the frame at the top right, the showcase): 0 of 14 phrases fitted there.
 
-// every phrase fits somewhere beside every perch, 16 px inside the screen and clear of Ko-fi, the tribute and the panels
+// every phrase fits somewhere beside every perch, 16 px inside the screen and clear of the tribute and the panels
 func TestBudgieGreetingFitsEveryPerch(t *testing.T) {
 	g := auditGame(t)
 	pl, pu := twoPlayerMode, uiLang
@@ -22,7 +22,6 @@ func TestBudgieGreetingFitsEveryPerch(t *testing.T) {
 				twoPlayerMode = two
 				g.mode = ModeMenu
 				g.murray = murrayOffer{iconForce: mur}
-				kx, ky, kw, kh := g.kofiRect()
 				tx, ty, tw, th, _ := g.tributeRect()
 				for _, sp := range budgieSpots(two) {
 					for _, p := range murfxBudHello {
@@ -34,10 +33,8 @@ func TestBudgieGreetingFitsEveryPerch(t *testing.T) {
 						if bx < 16 || by < 16 || bx+bw > float64(screenW)-16 || by+bh > float64(screenH)-16 {
 							t.Errorf("%s %s %q: bubble %v,%v %vx%v less than 16 px from the edge", lang, sp.name, p[0], bx, by, bw, bh)
 						}
-						for _, o := range [][4]float64{{kx, ky, kw, kh}, {tx, ty, tw, th}} {
-							if bx < o[0]+o[2]+8 && bx+bw+8 > o[0] && by < o[1]+o[3]+8 && by+bh+8 > o[1] {
-								t.Errorf("%s %s %q: bubble touches Ko-fi or the tribute", lang, sp.name, p[0])
-							}
+						if bx < tx+tw+8 && bx+bw+8 > tx && by < ty+th+8 && by+bh+8 > ty {
+							t.Errorf("%s %s %q: bubble touches the tribute", lang, sp.name, p[0])
 						}
 					}
 				}

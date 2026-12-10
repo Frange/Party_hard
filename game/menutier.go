@@ -108,6 +108,19 @@ func menuModeName(tier int) string {
 	return "MODO BÁSICO"
 }
 
+// menuModeNameShown: is the name of the mode drawn? (v1.9.207) Not while the basic mode is the only one the player has: a "MODO BÁSICO"
+// with nothing to tell it from only raised the question. The other modes always show theirs, and the basic one shows it once some other
+// mode was reached (it can only be seen then through the DEBUG row or -menumode, which never touch the save).
+func (g *Game) menuModeNameShown(tier int) bool {
+	if tier > tierNormal {
+		return true
+	}
+	if g.dbg.tier == 0 { // the real mode is the basic one (menuTier never goes down): there is no other
+		return false
+	}
+	return g.progress.MenuTier > tierNormal || menuTierOf(g.gameFinished(), g.allTrophies() || g.shopComplete(), g.complFull()) > tierNormal
+}
+
 // Where the name goes: centred under the window sill (the window is x 340-696, its sill ends at y 218), 8 px under it, over
 // the bed (y 250) and clear of the 2P speech bubbles (x 700+ and x < 400, y 200-300) and of the menu message (y 262).
 const menuModeNameX, menuModeNameY = 518.0, 228.0

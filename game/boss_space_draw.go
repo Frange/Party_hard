@@ -20,10 +20,7 @@ const (
 	supDoorHW, supDoorHH     = 86, 14
 )
 
-var (
-	supViolet = rgb(0x6a3ad8)
-	supIce    = rgb(0xdce8ff)
-)
+var ()
 
 func init() {
 	pk := propKinds
@@ -407,7 +404,7 @@ func supDrawBody(g *Game, dst *ebiten.Image) {
 		}
 		alpha = math.Max(0, math.Min(1, u))
 	}
-	g.supFigure(dst, b.pos, lift, alpha, false, b.face)
+	g.supFigure(dst, b.pos, bossLift(b.pos.Y, lift), alpha, false, b.face)
 }
 
 // drawSupFake: a hologram: the same figure and the same pose, but no shadow on the floor and a faint flicker.

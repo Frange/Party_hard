@@ -46,9 +46,8 @@ var (
 )
 
 type hellDrop struct {
-	pos    Vec
-	t, t0  float64 // countdown to the impact / how long it started with
-	landed bool
+	pos   Vec
+	t, t0 float64 // countdown to the impact / how long it started with
 }
 
 func (g *Game) hellRand() float64 { return hellDice().Float64() }
@@ -106,7 +105,7 @@ func (g *Game) hellStartAttack(at int) {
 		h.lock = h.pos
 		for i := 4.0; i <= hellChargeLen; i += 4 {
 			np := Vec{h.pos.X + u.X*i, h.pos.Y + u.Y*i}
-			if !g.lvl.Free(np) {
+			if !g.lvl.Free(np) || np.Y < hellMinY { // the lane ends where he will stop
 				break
 			}
 			h.lock = np
@@ -243,7 +242,7 @@ func (g *Game) hellRainSpawn() {
 				}
 			}
 		}
-		t := 1.0 + float64(i)*0.15
+		t := hellWarn(1.0 + float64(i)*0.15)
 		h.drops = append(h.drops, hellDrop{pos: pos, t: t, t0: t})
 	}
 }

@@ -70,7 +70,9 @@ func saveLanguages() {
 		return
 	}
 	data, _ := json.MarshalIndent(langFile{gameLang, editorLang}, "", "  ")
-	os.WriteFile(p, data, 0o644)
+	if os.WriteFile(p, data, 0o644) == nil {
+		mirrorSaved(p) // its copy in the user folder (userdir.go)
+	}
 }
 
 func otherLang(l string) string {

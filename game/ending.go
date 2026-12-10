@@ -6,7 +6,6 @@ import (
 	"math"
 
 	"github.com/hajimehoshi/ebiten/v2"
-	"github.com/hajimehoshi/ebiten/v2/inpututil"
 )
 
 // ---------------------------------------------------------------------------
@@ -229,7 +228,7 @@ func (g *Game) updateEnding() {
 	}
 }
 
-func ebitenClick() bool { return inpututil.IsMouseButtonJustPressed(ebiten.MouseButtonLeft) }
+func ebitenClick() bool { return mouseClickFn() }
 
 func (g *Game) drawEnding(dst *ebiten.Image) {
 	e := g.end
@@ -485,7 +484,7 @@ func (g *Game) drawWalk(dst *ebiten.Image, e *endState) {
 		g.drawText(dst, w.s, math.Round(ox+w.x*zoom), math.Round(oy+w.y*zoom), rgba(w.col, w.a), 2)
 	}
 	// captions
-	line := g.walkCaption(e)
+	line := g.endCapShown(e, g.walkCaption)
 	g.endCaption(dst, line)
 	if g.scene2P() {
 		g.endTwoSay(dst, e)
@@ -501,6 +500,10 @@ func (g *Game) drawWalk(dst *ebiten.Image, e *endState) {
 }
 
 func (g *Game) endCaption(dst *ebiten.Image, line string) {
+	if line == "" { // the balloons have the screen (animtext.go): no empty bar
+		return
+	}
+	animNote("caption", line)
 	w := g.textW(tr(line), 1.5) + 40
 	fillRect(dst, 480-w/2, 452, w, 34, rgba(0x000000, 170))
 	g.drawTextC(dst, line, 480, 460, rgb(0xf4f0ff), 1.5)
@@ -543,7 +546,7 @@ func (g *Game) drawBedEnd(dst *ebiten.Image, e *endState) {
 			g.drawText(dst, "Z", 400+f*60+float64(i)*8, 300-f*80, rgba(0xe8f0ff, uint8(240*(1-f))), float64(3+i))
 		}
 	}
-	g.endCaption(dst, g.bedCaption(e))
+	g.endCaption(dst, g.endCapShown(e, g.bedCaption))
 	g.bedGags(dst, e)
 }
 

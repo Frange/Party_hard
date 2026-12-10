@@ -71,12 +71,11 @@ const (
 )
 
 type reviveState struct {
-	spent  [2]bool    // by player index: the ambulance already came (or is coming) for him in this party
-	since  [2]float64 // seconds he has been hurt (dead and still savable)
-	lost   [2]bool    // he did not hold on revHurtT seconds: dead for good in this party
-	done   int        // revivals in this party
-	job    *reviveJob
-	retryT float64 // no free pad yet: try again
+	spent [2]bool    // by player index: the ambulance already came (or is coming) for him in this party
+	since [2]float64 // seconds he has been hurt (dead and still savable)
+	lost  [2]bool    // he did not hold on revHurtT seconds: dead for good in this party
+	done  int        // revivals in this party
+	job   *reviveJob
 }
 
 type reviveJob struct {
@@ -583,7 +582,29 @@ func (g *Game) drawReviveHud(dst *ebiten.Image) {
 		return
 	}
 	line, col := g.reviveHudLine(), g.reviveHudColor()
-	g.withHudFade(dst, func(d *ebiten.Image) { g.drawText(d, line, hudX, ry, col, 1) })
+	g.withHudFade(dst, func(d *ebiten.Image) { g.drawReviveLineBox(d, line, ry, col) })
+}
+
+// reviveLineBox: the dark box of the one-line ambulance row (v1.9.208: the bare text got lost over the map).
+func (g *Game) reviveLineBox(line string, ry float64) Rect {
+	w, h := g.bubbleFor(line, 1, reviveLinePadX, reviveLinePadY, true)
+	return R(hudX, ry, w, h)
+}
+
+const (
+	reviveLinePadX = 6.0
+	reviveLinePadY = 2.0
+)
+
+func (g *Game) drawReviveLineBox(dst *ebiten.Image, line string, ry float64, col color.RGBA) {
+	b := g.reviveLineBox(line, ry)
+	fillRect(dst, b.X, b.Y, b.W, b.H, rgba(0x08060f, 215))
+	edge := rgba(0x6a5a9a, 200)
+	fillRect(dst, b.X, b.Y, b.W, 1, edge)
+	fillRect(dst, b.X, b.Y+b.H-1, b.W, 1, edge)
+	fillRect(dst, b.X, b.Y, 1, b.H, edge)
+	fillRect(dst, b.X+b.W-1, b.Y, 1, b.H, edge)
+	g.textInBox(dst, line, b.X, b.Y, b.W, b.H, col, 1, true)
 }
 
 // reviveHudLine: the one-line text of the ambulance row of the HUD (no notice box on screen).
@@ -636,7 +657,11 @@ func (g *Game) reviveHudH() float64 {
 	if b, ok := g.reviveNoticeBox(0); ok {
 		return b.h + hudSideGap
 	}
-	return 14
+	if g.face == nil {
+		return 14
+	}
+	_, h := g.bubbleFor(g.reviveHudLine(), 1, reviveLinePadX, reviveLinePadY, true)
+	return h + 4
 }
 
 // reviveNoticeWho: the dead partner who can still be saved and the living one who must call (nil, nil when
@@ -703,7 +728,7 @@ func (g *Game) reviveNoticeBox(y float64) (b reviveNote, ok bool) {
 // reviveNoteClear: the notice, moved to the first free place when a player stands under it (v1.8.0): the HUD column
 // first, then the bottom-left, the bottom-right and the top-right corner (v1.8.0: and the sides under the top-right
 // pills), 12 px clear of every player and of what the party draws there (the big title with its music line, the
-// message bar, the minimap, the key strips of the start, the "?" and the trophy counter) and 16 px of the edges.
+// message bar, the key strips of the start, the "?" and the trophy counter) and 16 px of the edges.
 // When nothing is free it stays in the HUD column.
 func (g *Game) reviveNoteClear(b reviveNote) reviveNote {
 	box := func(x, y float64) Rect { return Rect{x, y, b.w, b.h} }
@@ -762,17 +787,13 @@ func (g *Game) reviveNoteBlocked(r Rect, moved bool) bool {
 func (g *Game) reviveNoteReserved() []Rect {
 	out := []Rect{{screenW - 16 - 150, 16, 150, 28}} // the "?" and the trophy counter, top right
 	if g.titleT > 0 && g.lvl != nil {                // the big title and its music line, top centre
-		room := levelTitleRoom()
-		out = append(out, Rect{(screenW - room) / 2, levelTitleY, room, g.levelTitleBottom() - levelTitleY})
+		x, y, w, h := g.startCardRect() // the box of the party card (leveltitle.go)
+		out = append(out, Rect{x, y, w, h})
 	}
 	if g.bar.drawn { // the message bar, bottom centre
 		out = append(out, Rect{g.bar.rect[0], g.bar.rect[1], g.bar.rect[2], g.bar.rect[3]})
 	}
-	if g.minimapShown() {
-		x, y, w, h := mmRect()
-		out = append(out, Rect{x, y, w, h})
-	}
-	if g.mode == ModePlay && g.time <= controlsHelpTime {
+	if g.mode == ModePlay && g.time <= controlsHelpTime && g.keyStripOn() {
 		out = append(out, Rect{0, screenH - 64, screenW, 64})
 	}
 	return out

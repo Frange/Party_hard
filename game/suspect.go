@@ -212,7 +212,7 @@ func (g *Game) drawAlertMarks(dst *ebiten.Image) {
 		if sc <= 0 {
 			sc = 1
 		}
-		top := math.Round(g.wy(p.pos.Y)) - 40*sc - 6 - g.sprintLift(p) // where the J1/J2 tag sits (over the stamina bar)
+		top := math.Round(g.wy(p.pos.Y)) - 40*sc - 6 - g.tagLift(p) // where the J1/J2 tag sits (over the stamina bar)
 		if g.is2P() {
 			top -= 12
 			if p.msgT > 0 && p.msg != "" {

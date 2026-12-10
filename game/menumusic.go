@@ -436,7 +436,7 @@ func (s *Sounds) startMenuMusicAt(tier int, pcm []byte, at float64) {
 		s.music.Play()
 	}
 	s.fadeDip = 1
-	s.music.SetVolume(0.5 * s.fadeGain())
+	s.music.SetVolume(reactVolume(false, 0, s.fadeGain()))
 }
 
 // FadeToTrack switches the background song with a crossfade: the one playing fades out over menuFadeSecs,

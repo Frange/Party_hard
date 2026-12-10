@@ -242,18 +242,6 @@ func (g *Game) hitPlayer(att, vic *Player) bool {
 
 var hitCries = []string{"¡AUCH!", "¡EH!", "¡ZAS!", "¡MI CABEZA!", "¡TÚ!", "¡PERO...!"}
 
-// playerReach: is the other player within a stab of p, in front of him?
-func (g *Game) playerInReach(p *Player, reach float64) *Player {
-	o := g.otherPlayer(p)
-	if o == nil || o.dead || o.hidden {
-		return nil
-	}
-	if dist(p.pos, o.pos) < reach {
-		return o
-	}
-	return nil
-}
-
 // playerName is how the messages call a player.
 func (g *Game) playerName(p *Player) string {
 	if p != nil && p.idx == 1 {
