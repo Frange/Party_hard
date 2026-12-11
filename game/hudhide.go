@@ -72,7 +72,7 @@ func (h *hudState) stepHide(dt float64) {
 
 // hudAlpha: 1 shown ... 0 hidden. Outside the party itself (results, lose screen, pause window) it is always shown.
 func (g *Game) hudAlpha() float64 {
-	if g.mode != ModePlay || g.pause.open {
+	if g.mode != ModePlay || g.pause.open || g.bandOn() { // the band never hides: nobody walks under it
 		return 1
 	}
 	return 1 - g.hud.hide

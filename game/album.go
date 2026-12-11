@@ -467,7 +467,7 @@ func (g *Game) updateAlbumTabs() bool {
 		}
 		return -1
 	}, &g.albumSel)
-	if _, wy := ebiten.Wheel(); wy != 0 {
+	if _, wy := menuWheel(); wy != 0 {
 		g.albumSel = clampI(g.albumSel-int(wy)*albumCols, 0, n-1)
 	}
 	// the mouse resting on the top or bottom strip of the grid scrolls it (listscroll.go)

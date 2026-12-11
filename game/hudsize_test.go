@@ -125,7 +125,7 @@ func TestHUDNearPlayerShowsOnlyKills(t *testing.T) {
 				hudSmall = small
 				img := ebiten.NewImage(screenW, screenH)
 				defer img.Deallocate()
-				hudLoad(g, 0)
+				hudLoad(g, 1)
 				hudFrames(g, img, 5)
 				right, bottom := hudX+hudCurW(), g.hud.bottom-3
 				who := g.players()[len(g.players())-1]

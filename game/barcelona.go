@@ -145,6 +145,12 @@ func drawBarcelonaFloor(bg *ebiten.Image, r Rect) {
 	if bcnBackImg == nil {
 		bcnBackImg = barcelonaBackdrop().img()
 	}
+	down := math.Max(0, r.Y+r.H-bcnBackH) // the picture lowered under the band of the top (bandlower.go): its sky fills the gap
+	if down > 0 {
+		sky := barcelonaBackdrop().p // the colour of the top of its sky
+		fillRect(bg, r.X, 0, r.W, down, color.RGBA{sky[0], sky[1], sky[2], 255})
+		r.Y -= down
+	}
 	x0, y0 := int(math.Max(0, r.X)), int(math.Max(0, r.Y))
 	x1, y1 := int(math.Min(960, r.X+r.W)), int(math.Min(bcnBackH, r.Y+r.H))
 	if x1 <= x0 || y1 <= y0 {
@@ -152,7 +158,7 @@ func drawBarcelonaFloor(bg *ebiten.Image, r Rect) {
 	}
 	sub := bcnBackImg.SubImage(image.Rect(x0, y0, x1, y1)).(*ebiten.Image)
 	op := &ebiten.DrawImageOptions{}
-	op.GeoM.Translate(float64(x0), float64(y0))
+	op.GeoM.Translate(float64(x0), float64(y0)+down)
 	bg.DrawImage(sub, op)
 }
 

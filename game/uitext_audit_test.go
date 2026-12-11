@@ -365,9 +365,14 @@ func auditArmObj(g *Game) {
 }
 
 func auditPlay(g *Game, two bool) {
+	auditPlayAt(g, two, 0)
+}
+
+// auditPlayAt: a party of the campaign being played.
+func auditPlayAt(g *Game, two bool, level int) {
 	auditReset(g)
 	twoPlayerMode, dbgTwoPlayers = two, two
-	g.loadLevel(0)
+	g.loadLevel(level)
 	g.lvl.graded = true
 	g.titleT = 0 // the title card of the party is audited apart (level start)
 	if g.p2 != nil {
@@ -379,6 +384,20 @@ func auditPlay(g *Game, two bool) {
 func auditShots() []auditShot {
 	var s []auditShot
 	add := func(name string, panels bool, f func(g *Game)) { s = append(s, auditShot{name, f, panels}) }
+
+	// the band across the top with everything on it (topband.go), one and two players
+	for _, two := range []bool{false, true} {
+		two := two
+		add(fmt.Sprintf("party with the band, full scoreboard 2p=%v", two), false, func(g *Game) {
+			auditPlayAt(g, two, 0)
+			g.challenge, g.time, g.points, g.hud.pts, g.total = true, 6249, 99999, 99999, 95
+			g.p.item, g.p.suitT = "poison", 30
+			for _, k := range []int{unitPolice, unitFBI, unitMilitary, unitSWAT, unitRangers} {
+				g.cops = append(g.cops, &Cop{kind: k, state: cChase, pos: Vec{300 + 40*float64(k), 300}})
+			}
+			g.stars, g.starFloor = 5, 5
+		})
+	}
 
 	for _, two := range []bool{false, true} {
 		for _, dbg := range []bool{false, true} {

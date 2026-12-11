@@ -49,12 +49,14 @@ func TestObjT2LevelsHaveWhatTheyNeed(t *testing.T) {
 			switch key {
 			case "snow":
 				g.updateVenueActs(0.05)
-				b := va.ball
-				if !b.wait || b.on || b.y != objBallY || b.x < objBallMinX || b.x > objBallMaxX {
-					t.Fatalf("snow: the ball does not wait up the slope: %+v", b)
+				n := 0
+				for gu := range va.skiers {
+					if !gu.out() {
+						n++
+					}
 				}
-				if !t1Reachable(g, Vec{b.x, b.y + 14}) {
-					t.Errorf("snow: nobody can reach the ball at x %.0f", b.x)
+				if n < 3 || va.ball.on {
+					t.Fatalf("snow: %d skiers, ball %+v", n, va.ball)
 				}
 			case "roof":
 				fb := t2Props(g, "fusebox")
@@ -139,21 +141,27 @@ func TestObjT2LevelsHaveWhatTheyNeed(t *testing.T) {
 			}
 		}
 	}
-	// without the objective nothing is forced: no exploding cake in the OKTOBERFEZT, the ball keeps its old dice
+	// without the objective nothing is forced: no exploding cake in the OKTOBERFEZT
 	g.obj = nil
 	g.loadLevel(campaignIdx("cake"))
 	if n := len(t2Props(g, "bombcake")); n != 0 {
 		t.Errorf("cake without the objective: %d cakes at the start", n)
 	}
-	g.loadLevel(campaignIdx("snow"))
-	g.mode = ModePlay
-	g.updateVenueActs(0.05)
-	if va != nil && va.ball.wait {
-		t.Error("snow without the objective: the ball waits for the player")
+}
+
+// ESQUÍ: the medal asks for 3 skiers, so there are always at least 3, also when the cast leaves nobody to dress.
+func TestObjT2AlwaysEnoughSkiers(t *testing.T) {
+	g := medalGame(t)
+	for i := 0; i < 80; i++ {
+		objArm(t, g, "snow")
+		g.updateVenueActs(0.05)
+		if len(va.skiers) < 3 || g.guestLive() > g.guestCap() {
+			t.Fatalf("load %d: %d skiers, %d guests (cap %d)", i, len(va.skiers), g.guestLive(), g.guestCap())
+		}
 	}
 }
 
-// The real hooks: traps, kills, dancing, the arena, zero gravity, the tracks, the stars and the snowball.
+// The real hooks: traps, kills, dancing, the arena, zero gravity, the tracks, the stars and the skiers.
 func TestObjT2Hooks(t *testing.T) {
 	g := medalGame(t)
 
@@ -297,38 +305,29 @@ func TestObjT2Hooks(t *testing.T) {
 	}
 	g.locatedN, g.stars, g.starFloor, g.policeCalled = 0, 0, 0, false
 
-	// ESTACIÓN DE ESQUÍ: the ball waits, the player pushes it, its dead are his; then the next one waits
+	// ESTACIÓN DE ESQUÍ: only the players' kills of skiers count
 	objArm(t, g, "snow")
 	g.updateVenueActs(0.05)
-	b := &va.ball
-	g.p.pos = Vec{b.x + 12, b.y + 10}
-	if !g.objBallCanPush(va, g.p) {
-		t.Fatal("snow: the player next to the ball cannot push it")
+	var skier *Guest
+	for gu := range va.skiers {
+		skier = gu
+		break
 	}
-	g.p.pos = Vec{b.x + 200, b.y + 200}
-	if g.objBallInteract(g.p) {
-		t.Fatal("snow: pushed from far away")
+	var all []*Guest
+	for gu := range va.skiers {
+		all = append(all, gu)
 	}
-	g.p.pos = Vec{b.x + 12, b.y + 10}
-	x := b.x
-	victims := []*Guest{t2Guest(t, g, Vec{x, 200})}
-	victims = append(victims, t2Guest(t, g, Vec{x + 4, 320}, victims...))
-	traps := g.run.total(kcTrap)
-	if !g.objBallInteract(g.p) || !b.on || b.wait {
-		t.Fatalf("snow: push failed %+v", *b)
+	plain := t2Guest(t, g, Vec{400, 300}, all...)
+	g.objVictim(plain)
+	g.objDeath(plain.pos, true)
+	g.objVictim(skier)
+	g.objDeath(skier.pos, false)
+	if g.objCount(objSkiK) != 0 {
+		t.Fatalf("snow: counted %d", g.objCount(objSkiK))
 	}
-	g.p.pos = Vec{x + 300, 400}
-	for i := 0; i < 400 && !b.done; i++ {
-		g.vaBallStep(va, 0.05)
-	}
-	if !victims[0].dead || !victims[1].dead || g.objCount(objBallK) < 2 || g.run.total(kcTrap)-traps < 2 {
-		t.Fatalf("snow: victims %v %v, ball kills %d, trap kills %d", victims[0].dead, victims[1].dead, g.objCount(objBallK), g.run.total(kcTrap)-traps)
-	}
-	for i := 0; i < int(objBallNext/0.05)+4; i++ {
-		g.time += 0.05
-		g.vaBallStep(va, 0.05)
-	}
-	if !b.wait {
-		t.Error("snow: no next ball up the slope")
+	g.objVictim(skier)
+	g.objDeath(skier.pos, true)
+	if g.objCount(objSkiK) != 1 {
+		t.Fatalf("snow: skier not counted")
 	}
 }

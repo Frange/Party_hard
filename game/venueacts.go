@@ -113,9 +113,6 @@ type vaBall struct {
 	x, y     float64
 	r        float64
 	killed   int
-	wait     bool // the level objective: it waits up the slope for a player to push it (levelobjectives_t2.go)
-	mine     bool // pushed by a player: its dead are his, like a trap's
-	owner    int  // 2P: the player who pushed it (-1 = whoever)
 }
 
 type vaRun struct {
@@ -214,11 +211,13 @@ func (g *Game) vaStart(run *vaRun) {
 	case "hockey":
 		g.vaDress(run, 7, hockeyPlayerSpec)
 	case "snow":
-		n := g.vaDress(run, 5, skierSpec)
+		if n := g.vaDress(run, 5, skierSpec); n < 5 { // (the objective of the level needs its skiers: levelobjectives.go)
+			g.vaDressMore(run, 5-n, skierSpec)
+		}
+		g.vaJoinTroupe(run, 5-len(run.roles), skierSpec) // a cast of special guests (keep) leaves nobody to dress
 		for i, gu := range run.roles {
 			run.skiers[gu] = i % 2 // 0 skis, 1 snowboard
 		}
-		_ = n
 		// the giant snowball: once per party at most, two parties in three, somewhere between 1 and 3 minutes in
 		if r.Float64() < 0.67 || fastEv {
 			run.ball.at = g.time + 60 + r.Float64()*120
@@ -226,7 +225,6 @@ func (g *Game) vaStart(run *vaRun) {
 				run.ball.at = g.time + 6
 			}
 		}
-		g.objBallArm(run) // the objective of the level: the ball always, pushed by the player (levelobjectives_t2.go)
 	}
 }
 
@@ -248,6 +246,42 @@ func (g *Game) vaDress(run *vaRun, n int, spec func(*rand.Rand, int) CharSpec) i
 		got++
 	}
 	return got
+}
+
+// vaDressMore: when there are not enough plain guests, ordinary members of the cast change into the troupe's clothes
+// too (never a goal character, a VIP, somebody of a group or with a quirk of his own).
+func (g *Game) vaDressMore(run *vaRun, n int, spec func(*rand.Rand, int) CharSpec) {
+	r := vaDice()
+	for _, gu := range g.guests {
+		if n <= 0 {
+			return
+		}
+		if !lifeFree(gu) || gu.keep || gu.quirk != "" || gu.armed || gu.leader != nil || gu.partner != nil || gu.famousOK ||
+			gu.vipCard || gu.cs == nil || g.pevTaken(gu) || starSlugs[guestSlug(gu)] {
+			continue
+		}
+		if sp := gu.cs.Spec; sp != nil && sp.Name != "" && (quirkOf(sp.Name) != "" || isKidSlug(sp.Name)) {
+			continue
+		}
+		sp := spec(r, len(run.roles))
+		gu.cs, gu.name = newCharSet(&sp), ""
+		gu.quirk, gu.quirkInit = vaQuirk, true
+		run.roles = append(run.roles, gu)
+		n--
+	}
+}
+
+// vaJoinTroupe: n new guests arrive already dressed when the party had too few to dress (never over the cap of people).
+func (g *Game) vaJoinTroupe(run *vaRun, n int, spec func(*rand.Rand, int) CharSpec) {
+	r := vaDice()
+	for n = minI(n, g.guestRoom()); n > 0; n-- {
+		sp := spec(r, len(run.roles))
+		gu := &Guest{pos: g.lvl.RandomRoam(r), dir: Dir(r.Intn(4)), cs: newCharSet(&sp), style: r.Intn(4), off: r.Float64() * 6,
+			state: gIdle, timer: r.Float64() * 2, role: len(run.roles) % 2, keep: true, quirk: vaQuirk, quirkInit: true}
+		g.guests = append(g.guests, gu)
+		g.total++ // one more to count (BAJAS x/N), like every guest who comes in later
+		run.roles = append(run.roles, gu)
+	}
 }
 
 // clownSpec: a clown of the birthday party: a red or orange afro, white face, a red nose (the mask colour), polka
@@ -866,9 +900,6 @@ func (run *vaRun) carAt(t float64) (Vec, float64) {
 
 func (g *Game) vaBallStep(run *vaRun, dt float64) {
 	b := &run.ball
-	if g.objBallWait(run, dt) { // the objective's ball: waiting up the slope or the next one coming (levelobjectives_t2.go)
-		return
-	}
 	if run.kind != "snow" || b.at == 0 || b.done {
 		return
 	}
@@ -904,11 +935,7 @@ func (g *Game) vaBallStep(run *vaRun, dt float64) {
 			continue
 		}
 		if math.Abs(gu.pos.X-b.x) < b.r+3 && math.Abs(gu.pos.Y-b.y) < b.r*0.6+3 {
-			if b.mine {
-				g.objBallKill(b, gu) // pushed by a player: his kill, like a trap's (levelobjectives_t2.go)
-			} else {
-				g.killGuest(gu, false)
-			}
+			g.killGuest(gu, false)
 			b.killed++
 		}
 	}
@@ -954,7 +981,7 @@ func (g *Game) venueItems(dst *ebiten.Image, items []drawItem) []drawItem {
 		p, _ := run.carAt(g.time)
 		items = append(items, drawItem{p.Y, func() { g.vaDrawCar(dst, run) }})
 	}
-	if run.ball.on || run.ball.wait { // waiting up the slope: the level objective's ball (levelobjectives_t2.go)
+	if run.ball.on {
 		items = append(items, drawItem{run.ball.y + run.ball.r, func() { g.vaDrawBall(dst, &run.ball) }})
 	}
 	return items
@@ -1096,10 +1123,6 @@ func (g *Game) vaDrawBall(dst *ebiten.Image, b *vaBall) {
 		fillRect(dst, math.Round(x+math.Cos(an)*r*0.6), math.Round(y+math.Sin(an)*r*0.6), 3, 2, rgb(0xc8d4e8))
 	}
 	for i := 0; i < 6; i++ { // the powder it throws up behind
-		if b.wait {
-			break // still: no powder
-		}
 		fillRect(dst, math.Round(x-r+float64(i)*r/3), math.Round(y-r-2-float64((i*7+int(b.y))%5)), 2, 2, rgba(0xf4f8ff, 160))
 	}
-	g.objBallPrompt(dst, b) // "[E] Empujar la bola" while it waits (levelobjectives_t2.go)
 }

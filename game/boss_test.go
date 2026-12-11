@@ -75,8 +75,8 @@ func bossFightNow(g *Game, ph int) {
 func TestBossProtectedUntilNoGuestsThenLeaps(t *testing.T) {
 	g := bossGame(t, false, 0)
 	b := g.boss
-	if b.phase != bpSeated || b.hp != bossBarcelona.hp || b.hp != 10 || b.maxHP != 10 {
-		t.Fatalf("it must start seated with 10 life: phase %d hp %d", b.phase, b.hp)
+	if b.phase != bpSeated || b.hp != bossBarcelona.hp || b.hp != 18 || b.maxHP != 18 {
+		t.Fatalf("it must start seated with 18 life: phase %d hp %d", b.phase, b.hp)
 	}
 	if b.dj == nil || b.dj.perf != "dj" || dist(b.dj.pos, bossBarcelona.home) > 1 {
 		t.Fatalf("the DJ is not in the middle of his booth: %+v", b.dj)
@@ -92,7 +92,7 @@ func TestBossProtectedUntilNoGuestsThenLeaps(t *testing.T) {
 		g.p.cooldown = 0
 		g.stab()
 	}
-	if b.dj.out() || g.djDead || b.hp != 10 {
+	if b.dj.out() || g.djDead || b.hp != 18 {
 		t.Fatalf("the protected DJ was hurt: dead %v djDead %v hp %d", b.dj.dead, g.djDead, b.hp)
 	}
 	if b.shld <= 0 {
@@ -160,20 +160,22 @@ func TestBossTenBlowsThreePhasesAndTheStunWindow(t *testing.T) {
 		b.prot, b.shieldT = 0, 0 // (the chains of blows have their own test)
 		return g.bossStab(g.p)
 	}
-	// armoured while he winds up and attacks: a blow does nothing
+	// v1.9.213 (like Satan): a blow lands while he winds up too, and the attack goes on
 	b.atk, b.st, b.stT = baDiscs, bsWind, 0
 	g.bossWindBegin()
-	if !hit() || b.hp != 10 || b.vulnerable() {
-		t.Fatalf("a blow while he winds up must only spark: hp %d", b.hp)
+	if !b.vulnerable() || !hit() || b.hp != b.maxHP-1 || b.st != bsWind {
+		t.Fatalf("a blow while he winds up must land and not stop him: hp %d st %d", b.hp, b.st)
 	}
-	// the stun after an attack is the window: it lands
+	b.hp++
+	b.hitsDone, b.taken, b.prot = 0, 0, 0
+	// ...and when he is dizzy
 	b.clearFx(true)
 	b.st, b.stT, b.stDur = bsStun, 0, 1.5
-	if !b.vulnerable() || !hit() || b.hp != 9 {
+	if !b.vulnerable() || !hit() || b.hp != b.maxHP-1 {
 		t.Fatalf("in the stun a blow must land: hp %d", b.hp)
 	}
 	phaseAt := map[int]int{}
-	for i := 0; i < 20 && b.phase == bpFight; i++ {
+	for i := 0; i < 40 && b.phase == bpFight; i++ {
 		b.st, b.stT, b.stDur = bsStun, 0, 5
 		b.clearFx(true)
 		before := b.ph
@@ -189,11 +191,11 @@ func TestBossTenBlowsThreePhasesAndTheStunWindow(t *testing.T) {
 			bossStep(g, int(bossPhaseT*60)+2)
 		}
 	}
-	if phaseAt[7] != 1 || phaseAt[4] != 2 || len(phaseAt) != 2 {
-		t.Fatalf("the phases must change at 7 and 4 life: %v", phaseAt)
+	if phaseAt[13] != 1 || phaseAt[7] != 2 || len(phaseAt) != 2 {
+		t.Fatalf("the phases must change at 13 and 7 life: %v", phaseAt)
 	}
-	if b.hp != 0 || b.phase != bpDying || b.hitsDone != 10 {
-		t.Fatalf("10 blows must bring him down: hp %d phase %d blows %d", b.hp, b.phase, b.hitsDone)
+	if b.hp != 0 || b.phase != bpDying || b.hitsDone != 18 {
+		t.Fatalf("18 blows must bring him down: hp %d phase %d blows %d", b.hp, b.phase, b.hitsDone)
 	}
 	// every phase has its own song, all different
 	seen := map[string]bool{}
@@ -246,7 +248,7 @@ func TestBossDeathRestartsOnlyTheFight(t *testing.T) {
 			g.p.pos = Vec{b.pos.X + 14, b.pos.Y}
 			g.bossStab(g.p)
 		}
-		if b.hp != 6 {
+		if b.hp != 14 {
 			t.Fatalf("try %d: hp %d after 4 blows", try, b.hp)
 		}
 		g.p.dead = false
@@ -469,7 +471,7 @@ func TestBossGentlerAfterFiveDefeats(t *testing.T) {
 	if math.Abs(g.bossSpeedK()-0.85*speed) > 1e-9 || math.Abs(g.bossWarn(baDiscs)-(warn+0.2)) > 1e-9 {
 		t.Fatalf("after 5 defeats: speed %.2f (want 0.85) warn %.2f (want %.2f)", g.bossSpeedK(), g.bossWarn(baDiscs), warn+0.2)
 	}
-	if b.hp != hp || bossBarcelona.hp != 10 {
+	if b.hp != hp || bossBarcelona.hp != 18 {
 		t.Fatal("the boss never gets less life")
 	}
 	// the discs really fly slower
@@ -649,8 +651,8 @@ func TestBossDancersDieInOneBlowAndDoNotCount(t *testing.T) {
 		t.Fatal("one blow must kill a dancer")
 	}
 	// they run at the player and grab him: a blow of the boss
-	g.p.pos = Vec{500, 330}
-	b.minions[1].pos = Vec{520, 330}
+	g.p.pos = Vec{500, 380}
+	b.minions[1].pos = Vec{520, 380}
 	b.immT = [2]float64{}
 	for i := 0; i < 200 && b.hits[0] == 0; i++ {
 		g.bossMinionsUpdate(1.0 / 60)
@@ -714,7 +716,7 @@ func TestBossAttacksWarnAndStun(t *testing.T) {
 			t.Errorf("attack %d: warning %.1f stun %.1f", a, sp.warn, sp.stun)
 		}
 	}
-	// a whole cycle: move -> wind (armoured) -> act (armoured) -> stun (open) -> move
+	// a whole cycle: move -> wind -> act -> stun -> move, open all along (v1.9.213) but for a leap or a vanishing
 	b := g.boss
 	bossFightNow(g, 0)
 	g.p.pos = Vec{600, 360}
@@ -725,15 +727,8 @@ func TestBossAttacksWarnAndStun(t *testing.T) {
 		g.updateBoss(1.0 / 60)
 		b.immT = [2]float64{1, 1} // (he cannot hurt: only the order is watched)
 		seen[b.st] = true
-		switch b.st {
-		case bsWind, bsAct:
-			if b.vulnerable() {
-				t.Fatal("armoured while he winds up and attacks")
-			}
-		case bsStun, bsMove:
-			if !b.vulnerable() {
-				t.Fatal("open while he is dizzy or walking")
-			}
+		if !b.air && !b.gone() && !b.vulnerable() {
+			t.Fatalf("open all the time on the floor (state %d)", b.st)
 		}
 	}
 	for _, st := range []int{bsMove, bsWind, bsAct, bsStun} {
@@ -774,7 +769,7 @@ func TestBossTwoPlayers(t *testing.T) {
 		t.Fatalf("p2 falls and p1 goes on: p1 dead %v p2 dead %v mode %d", p1.dead, p2.dead, g.mode)
 	}
 	b.st, b.stT, b.stDur = bsStun, 0, 9
-	b.prot, b.shieldT, b.streak = 0, 0, 0
+	b.prot, b.shieldT, b.taken = 0, 0, 0
 	p1.pos = Vec{b.pos.X + 12, b.pos.Y}
 	g.withPlayer(p1, func() { g.bossStab(p1) })
 	if b.hp != b.maxHP-3 {
@@ -929,7 +924,7 @@ func TestBossBarcelonaLevelGeometry(t *testing.T) {
 	// the whole square is walkable from the start and the arena is big
 	cs := d.CellSize
 	free, all := 0, 0
-	for y := bcnBackH + cs/2; y < 440; y += cs {
+	for y := d.lowY(bcnBackH) + cs/2; y < 440; y += cs {
 		for x := cs / 2; x < 960; x += cs {
 			all++
 			if p := (Vec{x, y}); l.Free(p) {
@@ -956,7 +951,7 @@ func TestBossTextsInBothLanguages(t *testing.T) {
 	snapshotLang(t)
 	g := bossGame(t, false, 0)
 	b := g.boss
-	strs := []string{"¡TE HA DADO!", "Otro golpe y te quedas fuera", "Golpéale cuando se quede mareado", bossRowPrefix + bossBarcelona.name,
+	strs := []string{"¡TE HA DADO!", "Otro golpe y te quedas fuera", "Dale siempre que puedas y persíguele", bossRowPrefix + bossBarcelona.name,
 		"El DJ está protegido: elimina primero a todos los invitados", "El DJ te ha mandado a la cola del guardarropa",
 		b.def.name + " SALTA DE LA CABINA", b.def.name + " HA CAÍDO", g.lvl.Def.Intro}
 	for _, ph := range b.def.phases {
@@ -1022,18 +1017,18 @@ func TestBossDebugRowAndFlag(t *testing.T) {
 func TestBossTwoPlayersHaveMoreLife(t *testing.T) {
 	g1 := bossGame(t, false, 0)
 	one, cuts1 := g1.boss.maxHP, g1.boss.cuts
-	if one != 10 || len(cuts1) != 2 || cuts1[0] != 7 || cuts1[1] != 4 || g1.boss.hp != 10 {
+	if one != 18 || len(cuts1) != 2 || cuts1[0] != 13 || cuts1[1] != 7 || g1.boss.hp != 18 {
 		t.Fatalf("one player: life %d cuts %v", one, cuts1)
 	}
 	g2 := bossGame(t, true, 0)
 	b := g2.boss
-	if bossTwoPlayerHP != 1.7 || bossBarcelona.hp2 != bossTwoPlayerHP {
+	if bossTwoPlayerHP != 1.9 || bossBarcelona.hp2 != bossTwoPlayerHP {
 		t.Fatalf("the factor of two players is %v", bossBarcelona.hp2)
 	}
-	if b.maxHP != 17 || b.hp != 17 || b.cuts[0] != 12 || b.cuts[1] != 7 || b.maxHP <= one {
+	if b.maxHP != 34 || b.hp != 34 || b.cuts[0] != 25 || b.cuts[1] != 13 || b.maxHP <= one {
 		t.Fatalf("two players: life %d/%d cuts %v", b.hp, b.maxHP, b.cuts)
 	}
-	// every blow still counts one: 17 blows and the phases come at 12 and 7
+	// every blow still counts one: 34 blows and the phases come at 25 and 13
 	bossFightNow(g2, 0)
 	p1 := g2.players()[0]
 	phases := map[int]int{}
@@ -1049,15 +1044,13 @@ func TestBossTwoPlayersHaveMoreLife(t *testing.T) {
 			bossStep(g2, int(bossPhaseT*60)+2)
 		}
 	}
-	if b.hitsDone != 17 || phases[12] != 1 || phases[7] != 2 {
-		t.Fatalf("17 blows with phases at 12 and 7: blows %d phases %v", b.hitsDone, phases)
+	if b.hitsDone != 34 || phases[25] != 1 || phases[13] != 2 {
+		t.Fatalf("34 blows with phases at 25 and 13: blows %d phases %v", b.hitsDone, phases)
 	}
-	// the bar: 17 segments inside the same width, nothing wider than with one player, centred
-	for _, n := range []int{10, 17, 25} {
-		segW := math.Floor((bossBarW - bossBarSegG*float64(n-1)) / float64(n))
-		segW = math.Min(segW, bossBarSegW)
-		w := segW*float64(n) + bossBarSegG*float64(n-1)
-		if segW < 8 || w > bossBarW {
+	// the bar: segments inside the same width, or one long bar when there is too much life for them
+	for _, n := range []int{10, 18, 25, 34, 44, 84} {
+		segW, w := bossBarSegs(n)
+		if segW != 0 && segW < 8 || w > bossBarW || w < 200 {
 			t.Errorf("%d segments: width %.0f of %.0f, segment %.0f", n, w, bossBarW, segW)
 		}
 	}

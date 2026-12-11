@@ -36,7 +36,11 @@ func (g *Game) floorMarkShows(p *Player) bool {
 // floorMarkBox: the screen box of the whole sign of p.
 func (g *Game) floorMarkBox(p *Player) Rect {
 	cx, cy := math.Round(g.wx(p.pos.X)), math.Round(g.wy(p.pos.Y))
-	return Rect{cx - floorMarkRX - 1, cy - floorMarkRY - 1, 2*floorMarkRX + 3, 2*floorMarkRY + 5*floorMarkPx + 4}
+	ex, ey := 0.0, 0.0
+	if p.guardWarned {
+		ex, ey = floorWarnGap, floorWarnGapY
+	}
+	return Rect{cx - floorMarkRX - ex - 1, cy - floorMarkRY - ey - 1, 2*(floorMarkRX+ex) + 3, 2*(floorMarkRY+ey) + 5*floorMarkPx + 4}
 }
 
 func (g *Game) drawFloorMarks(dst *ebiten.Image) {
@@ -46,23 +50,52 @@ func (g *Game) drawFloorMarks(dst *ebiten.Image) {
 			continue
 		}
 		col := playerColor(p.idx)
-		cx, cy := math.Round(g.wx(p.pos.X)), math.Round(g.wy(p.pos.Y))
-		prev := 0.0
-		for dy := -floorMarkRY; dy <= floorMarkRY; dy++ {
-			k := dy / floorMarkRY
-			w := math.Round(floorMarkRX * math.Sqrt(math.Max(0, 1-k*k)))
-			n := math.Round(floorMarkRX * math.Sqrt(math.Max(0, 1-math.Pow((math.Abs(dy)+1)/floorMarkRY, 2))))
-			if math.Abs(dy) == floorMarkRY {
-				w, n = math.Max(prev, 6), 0
-			}
-			prev = w
-			seg := math.Max(2, w-n+1)
-			fillRect(dst, cx-w, cy+dy+1, seg, 1, dark)
-			fillRect(dst, cx+w-seg+1, cy+dy+1, seg, 1, dark)
-			fillRect(dst, cx-w, cy+dy, seg, 1, col)
-			fillRect(dst, cx+w-seg+1, cy+dy, seg, 1, col)
+		ring, ringCol, label := 1, col, col
+		if p.guardWarned { // warned by a guard: a red DOUBLE ring and a white label (player 2 is red already)
+			ring, ringCol, label = 2, g.floorWarnCol(p), hx(0xffffff)
 		}
-		g.drawFloorGlyphs(dst, tr(g.playerName(p)), cx, cy+floorMarkRY+3, col)
+		cx, cy := math.Round(g.wx(p.pos.X)), math.Round(g.wy(p.pos.Y))
+		for k := 0; k < ring; k++ { // the second ring, outside the first with a dark gap
+			drawFloorRing(dst, cx, cy, floorMarkRX+float64(k)*floorWarnGap, floorMarkRY+float64(k)*floorWarnGapY, ringCol, dark)
+		}
+		g.drawFloorGlyphs(dst, tr(g.playerName(p)), cx, cy+floorMarkRY+float64(ring-1)*floorWarnGapY+3, label)
+	}
+}
+
+// the warned sign (guard_warn.go)
+const (
+	floorWarnGap    = 4.0 // the second ring, wider...
+	floorWarnGapY   = 3.0 // ...and taller
+	floorWarnBlinkT = 4.0 // seconds it blinks after the warning
+)
+
+// floorWarnCol: the red of a warned player's ring; the first seconds it swings softly to a pale pink and back.
+func (g *Game) floorWarnCol(p *Player) color.RGBA {
+	t := g.time - p.guardWarnAt
+	k := 0.0
+	if t >= 0 && t < floorWarnBlinkT {
+		k = 0.5 - 0.5*math.Cos(2*math.Pi*1.5*t)
+	}
+	mix := func(a, b float64) uint8 { return uint8(math.Round(a + (b-a)*k)) }
+	return color.RGBA{255, mix(8, 200), mix(8, 200), 255}
+}
+
+// drawFloorRing: a ring on the floor, with its dark shadow.
+func drawFloorRing(dst *ebiten.Image, cx, cy, rx, ry float64, col, dark color.RGBA) {
+	prev := 0.0
+	for dy := -ry; dy <= ry; dy++ {
+		k := dy / ry
+		w := math.Round(rx * math.Sqrt(math.Max(0, 1-k*k)))
+		n := math.Round(rx * math.Sqrt(math.Max(0, 1-math.Pow((math.Abs(dy)+1)/ry, 2))))
+		if math.Abs(dy) == ry {
+			w, n = math.Max(prev, 6), 0
+		}
+		prev = w
+		seg := math.Max(2, w-n+1)
+		fillRect(dst, cx-w, cy+dy+1, seg, 1, dark)
+		fillRect(dst, cx+w-seg+1, cy+dy+1, seg, 1, dark)
+		fillRect(dst, cx-w, cy+dy, seg, 1, col)
+		fillRect(dst, cx+w-seg+1, cy+dy, seg, 1, col)
 	}
 }
 

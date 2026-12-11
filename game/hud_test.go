@@ -20,7 +20,11 @@ func hudPlay(t *testing.T, two bool) *Game {
 		g.challenge = false
 		g.cops = nil
 	})
-	auditPlay(g, two)
+	auditPlayAt(g, two, campaignIdx("beach")) // a party with the HUD panel (the first five have the band: topband.go)
+	g.lvl.graded, g.titleT, g.mode = true, 0, ModePlay
+	if g.p2 != nil {
+		g.p2.pos.X += 90
+	}
 	return g
 }
 

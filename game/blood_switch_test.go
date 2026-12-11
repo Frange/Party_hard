@@ -24,7 +24,7 @@ func bloodSwitchFor(t *testing.T, on bool) {
 func bloodParty(t *testing.T) *Game {
 	t.Helper()
 	g := bloodGame(t)
-	g.dbg.goreAmb = false
+	ambientBloodPref = false // only the pools and drops of the party matter here
 	pd, pp, pb, pr, prev := g.decals, g.parts, g.bodies, g.rng, bloodPref
 	t.Cleanup(func() {
 		g.decals, g.parts, g.bodies, g.rng = pd, pp, pb, pr
@@ -141,13 +141,13 @@ func TestBloodSwitchDoesNotChangeTheParty(t *testing.T) {
 	}
 }
 
-// NO forces the ambient blood off (even the DEBUG switch and -blooddemo), and SÍ leaves it as it was.
+// NO forces the ambient blood off (even -blooddemo), and SÍ leaves it as it was.
 func TestBloodSwitchForcesAmbientOff(t *testing.T) {
 	g := bloodGame(t)
 	bloodSwitchFor(t, true)
 	bloodDie(g, 30)
 	if !g.bloodActive() {
-		t.Fatal("blood on and the DEBUG switch on: the ambient blood is not active")
+		t.Fatal("blood on: the ambient blood is not active")
 	}
 	bloodPrefSet(false)
 	if g.bloodActive() {

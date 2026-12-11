@@ -41,8 +41,8 @@ const (
 
 // hardware access for the tests
 var (
-	helpCursorFn = ebiten.CursorPosition
-	helpClickFn  = func() bool { return inpututil.IsMouseButtonJustPressed(ebiten.MouseButtonLeft) }
+	helpCursorFn = vpCursor
+	helpClickFn  = vpClick
 	helpKeyFn    = inpututil.IsKeyJustPressed
 )
 
@@ -111,7 +111,8 @@ func (g *Game) updateHelp() bool {
 func (g *Game) drawHelp(dst *ebiten.Image) {
 	if g.helpShown() && !g.trophyOv {
 		mx, my := helpCursorFn()
-		hot := helpOverBtn(mx, my) && !g.helpOv
+		focus := g.mode == ModeMenu && g.cornerSel == cornerHelp
+		hot := (helpOverBtn(mx, my) || focus) && !g.helpOv
 		bg := rgba(0x05070e, 190)
 		if hot {
 			bg = rgba(0x2a1a4a, 230)
@@ -119,6 +120,9 @@ func (g *Game) drawHelp(dst *ebiten.Image) {
 		fillRect(dst, helpBtnX, helpBtnY, helpBtnW, helpBtnH, bg)
 		fillRect(dst, helpBtnX, helpBtnY, helpBtnW, 1, rgba(0x6a4ab0, 200))
 		fillRect(dst, helpBtnX, helpBtnY+helpBtnH-1, helpBtnW, 1, rgba(0x6a4ab0, 200))
+		if focus {
+			drawCornerRing(dst, helpBtnX, helpBtnY, helpBtnW, helpBtnH)
+		}
 		qx, qy := helpGlyphPos()
 		g.drawText(dst, "?", qx, qy, rgb(0xf0e060), helpGlyphScale)
 		if hot { // tooltip under the button, right aligned to the screen edge
@@ -126,6 +130,9 @@ func (g *Game) drawHelp(dst *ebiten.Image) {
 			w := g.textW(s, 1) + 12
 			x := float64(screenW) - w - 16
 			y := helpBtnY + helpBtnH + 4
+			if g.mode == ModeMenu { // beside the "?": under it sits the COMPLETED block
+				x, y = math.Round(helpBtnX-12-w), helpBtnY+3
+			}
 			fillRect(dst, x, y, w, 18, rgba(0x05070e, 235))
 			fillRect(dst, x, y, w, 1, rgb(0x6a4ab0))
 			fillRect(dst, x, y+17, w, 1, rgb(0x6a4ab0))

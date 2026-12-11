@@ -286,7 +286,7 @@ func TestLayoutLoadLevelPlaysVariant(t *testing.T) {
 	}
 	bed := false
 	for _, p := range g.lvl.Props {
-		if p.Name == "bed" && p.X == 660 && p.Y == 346 {
+		if p.Name == "bed" && p.X == 660 && p.Y == levelDefs[i].lowY(352) {
 			bed = true
 		}
 	}

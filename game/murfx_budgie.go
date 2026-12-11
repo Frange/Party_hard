@@ -47,7 +47,7 @@ const budHoverPad = 10.0
 var budHoverShot bool
 
 // budCursor: the pointer (a variable so the tests can put it over the bird).
-var budCursor = ebiten.CursorPosition
+var budCursor = vpCursor
 
 // murfxBudHover: is the pointer over the bird that stands at (x, y)? (its feet when perched, its middle when flying)
 func murfxBudHover(x, y float64) bool {

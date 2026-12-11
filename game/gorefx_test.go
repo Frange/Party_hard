@@ -14,7 +14,7 @@ func goreGame(t *testing.T) *Game {
 	prevDbg, prevGore, prevTotal, prevTitle := g.dbg, g.gore, g.total, g.titleT
 	prevRun := g.run
 	t.Cleanup(func() { g.dbg, g.gore, g.total, g.titleT, g.run = prevDbg, prevGore, prevTotal, prevTitle, prevRun })
-	g.dbg.goreAmb, g.dbg.goreMsg = false, false
+	g.dbg.goreMsg = false
 	g.gore = goreState{}
 	g.titleT = 0
 	g.total = 40
@@ -95,7 +95,7 @@ func TestGoreMessageFitsTheScreenClearOfTheHUD(t *testing.T) {
 			g := goreGame(t)
 			if two {
 				g = hudPlay(t, true)
-				g.dbg.goreAmb, g.dbg.goreMsg = false, false
+				g.dbg.goreMsg = false
 				g.gore = goreState{}
 				g.titleT = 0
 			}

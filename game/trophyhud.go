@@ -92,6 +92,8 @@ func (g *Game) drawTrophyHud(dst *ebiten.Image) {
 		a := g.trophyHudA
 		mx, my := mouseCursorFn()
 		hot := float64(mx) >= trophyHudX && float64(mx) <= trophyHudX+trophyHudW && float64(my) >= trophyHudY && float64(my) <= trophyHudY+trophyHudH
+		focus := g.mode == ModeMenu && g.cornerSel == cornerTrophy
+		hot = hot || focus
 		bg := rgba(0x05070e, uint8(190*a))
 		edge := rgba(0x6a4ab0, uint8(200*a))
 		numCol := rgba(0xf0e060, uint8(255*a))
@@ -104,6 +106,9 @@ func (g *Game) drawTrophyHud(dst *ebiten.Image) {
 		fillRect(dst, trophyHudX, trophyHudY, trophyHudW, trophyHudH, bg)
 		fillRect(dst, trophyHudX, trophyHudY, trophyHudW, 1, edge)
 		fillRect(dst, trophyHudX, trophyHudY+trophyHudH-1, trophyHudW, 1, edge)
+		if focus {
+			drawCornerRing(dst, trophyHudX, trophyHudY, trophyHudW, trophyHudH)
+		}
 		cup := rgba(0xe8c040, uint8(255*a))
 		x, y := trophyHudX+8, trophyHudY+5
 		filledEllipse(dst, x+7, y+5, 6, 5, cup)

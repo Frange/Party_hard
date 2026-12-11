@@ -113,6 +113,7 @@ func (g *Game) bossFlag(id string, deaths int) {
 //	murrey               the card of Murrey (as on the 5th defeat)
 //	tele                 the teleport: held while the mark shows where he will appear
 //	shield               the shield of the reaction on, he stands (stun)
+//	shove[:P]            the wave that pushes the player away, held
 //	dead                 the boss kills player 1 and the fight restarts at once (what R does on the defeat screen)
 //	hurt                 the boss' first blow on player 1 (knocked back, immune for 2 s)
 var (
@@ -146,7 +147,7 @@ func (g *Game) bossDemoTick() {
 		}
 		return def
 	}
-	hold := parts[0] == "wind" || parts[0] == "stun" || parts[0] == "tele"
+	hold := parts[0] == "wind" || parts[0] == "stun" || parts[0] == "tele" || parts[0] == "shove"
 	if bossDemoDone {
 		if hold && b.phase == bpFight {
 			switch parts[0] {
@@ -154,6 +155,8 @@ func (g *Game) bossDemoTick() {
 				b.stT = 0.75 * g.bossWarn(b.atk)
 			case "tele":
 				b.stT = 0.9
+			case "shove":
+				b.shoveT = bossShoveT / 2
 			default:
 				b.stT = 0
 			}
@@ -220,6 +223,13 @@ func (g *Game) bossDemoTick() {
 		toFight(num(1, 0))
 		b.banner, b.bannerT = "", 0
 		g.bossStartTele()
+	case "shove":
+		toFight(num(1, 0))
+		b.banner, b.bannerT = "", 0
+		b.gap = 99
+		g.bossShove(b.pos)
+		b.pushes = nil
+		b.shoveT = bossShoveT / 2
 	case "shield":
 		toFight(num(1, 0))
 		b.banner, b.bannerT = "", 0

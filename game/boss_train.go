@@ -28,7 +28,7 @@ const (
 var trainBossHome = Vec{480, 202} // the DJ plays in the middle of the loudspeaker post
 
 var bossTrain = &bossDef{
-	id: bossTrainID, row: 19, live: true, name: "DJ EXPRESO", hp: 12, hp2: bossTwoPlayerHP, cuts: []int{8, 4},
+	id: bossTrainID, row: 19, live: true, name: "DJ EXPRESO", hp: 22, pts: 33, hp2: bossTwoPlayerHP, cuts: []int{15, 8},
 	phases: []bossPhaseDef{
 		{name: "FASE 1: PRIMER AVISO", attacks: []bossAtk{baTrain, baSuitcases, baSleepers, baPlatforms}, idle: 1.1, dancers: 2},
 		{name: "FASE 2: HORA PUNTA", attacks: []bossAtk{baTrain, baSuitcases, baSteam, baSleepers, baTurnstile, baSteam, baPlatforms, baCrossing}, idle: 0.9, dancers: 3},
@@ -59,7 +59,7 @@ var bossTrain = &bossDef{
 		baSleepers:  {"Los pasajeros caen de un golpe, y no cuentan para ganar.", "Passengers fall in one blow, and they do not count towards winning."},
 		baScream:    {"El grito no hace daño: aprovecha que se queda mareado.", "The scream does no harm: use it, he is left dizzy."},
 	},
-	hint: [2]string{"Tras cada ataque se queda mareado: ese es tu momento.", "After every attack he gets dizzy: that is your moment."},
+	hint: [2]string{"Se le puede dar en todo momento: cuando huya, ve a por él.", "You can hit him at any moment: when he runs off, go after him."},
 }
 
 func init() {

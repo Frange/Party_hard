@@ -290,6 +290,7 @@ func builtinLevels() []*LevelDef {
 				d.edited = true // the user's correction wins: this party keeps its layout (layout.go)
 				addMurray(d)    // an edited level may have moved things next to him: re-check his spot
 			}
+			lowerForBand(d, e.icon)  // the band across the top and the scenery under it (bandlower.go)
 			addMirrorBall(d, e.icon) // the dance parties under a roof hang a mirror ball (discoball.go)
 			out = append(out, d)
 		}
@@ -308,6 +309,7 @@ func builtinLevels() []*LevelDef {
 			continue
 		}
 		if d := genNamed(e.kind, e.seed+1013, e.title); d != nil {
+			lowerForBand(d, e.icon)
 			addMirrorBall(d, e.icon)
 			out = append(out, d)
 		}

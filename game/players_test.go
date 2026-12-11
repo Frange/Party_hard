@@ -221,14 +221,14 @@ func TestPlayersSettingsRows(t *testing.T) {
 			t.Fatalf("tab %d: the rows are not a loop", tab)
 		}
 	}
-	// the rows of the table + the three left stops that are outside it (MUSIC, EFFECTS and the blood switch of v1.9.207);
-	// the ambient blood row is a stop only once it is unlocked
-	for _, r := range []int{setRowMusic, setRowSfx, setRowGore} {
+	// the rows of the table + the five left stops that are outside it (MUSIC, EFFECTS, FULL SCREEN and the two blood
+	// switches)
+	for _, r := range []int{setRowMusic, setRowSfx, setRowFull, setRowGore, setRowBlood} {
 		if !seen[r] {
 			t.Errorf("the left stop %d is not reachable", r)
 		}
 	}
-	if want := setRows + 2; len(seen) != want { // setRowTabs is not a stop any more: L1 / R1 change the tab (tabkeys.go)
+	if want := setRows + 4; len(seen) != want { // setRowTabs is not a stop any more: L1 / R1 change the tab (tabkeys.go)
 		t.Fatalf("the two tabs show %d of %d rows", len(seen), want)
 	}
 	settingsTab = 0

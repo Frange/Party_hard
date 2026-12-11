@@ -128,7 +128,7 @@ func Main() {
 	sthDemoF := flag.Int("sthdemo", 0, "with -stealth: 1 = detected at 1 s (alert, radio), 2 = box on with the suspicion \"?\" half full (debug)")
 	sthUnlockF := flag.Bool("sthunlock", false, "the stealth button of the level selector counts the second boss and every party as won (debug)")
 	stealthBoxF := flag.Bool("stealthbox", false, "with -stealth: start with the cardboard box already on (debug)")
-	bloodDemoF := flag.Int("blooddemo", 0, "ambient blood: pretend N deaths in the party (N<0: pretend the mode is locked) (blood_ambient.go) (debug)")
+	bloodDemoF := flag.Int("blooddemo", 0, "ambient blood: pretend N deaths in the party (blood_ambient.go) (debug)")
 	goreToastF := flag.Int("goretoast", 0, "EXPERIMENT: the little message of N kills (10, 20...) shown at the start (gorefx.go) (debug)")
 	copMemF := flag.Bool("copmemory", false, "DEBUG option on: a scared witness who meets an officer or a guard tells on you (suspect.go) (debug)")
 	stealthF := flag.Bool("stealth", false, "play the STEALTH mode (win a party unseen, cardboard box on E), with -level N for the party (debug)")
@@ -297,6 +297,10 @@ func Main() {
 		gameLang, editorLang = *langF, *langF
 	}
 	g := newGame(*mute)
+	fullscreenLive = !quiet && *shot == "" // fullscreen.go: a quiet or capture run never touches the window
+	if fullscreenLive && fullscreenPref {
+		fsSetFn(true)
+	}
 	if *noBloodF { // after the settings are read (newGame), before any party: SANGRE: NO for this run
 		bloodPrefSet(false)
 	}

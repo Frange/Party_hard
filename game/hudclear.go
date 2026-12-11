@@ -62,7 +62,7 @@ func (g *Game) bandSignClear(x, y, w, h, poles float64) (dx, dy float64) {
 		return 0, 0
 	}
 	need := hr.Y + hr.H + hudClearGap - y
-	if need <= poles {
+	if need <= poles || g.bandOn() { // the band is as wide as the screen: the banner only hangs lower
 		return 0, math.Ceil(need)
 	}
 	dy = math.Floor(poles)

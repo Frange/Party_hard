@@ -5,7 +5,7 @@ package game
 // are never translated.
 func init() {
 	for k, v := range map[string]string{
-		"Golpéale cuando se quede mareado":                                 "Hit him when he gets dizzy",
+		"Dale siempre que puedas y persíguele":                             "Hit him whenever you can and chase him",
 		"¡TE HA DADO!":                                                     "HE HIT YOU!",
 		"Otro golpe y te quedas fuera":                                     "One more blow and you are out",
 		"El DJ está protegido: elimina primero a todos los invitados":      "The DJ is protected: take out every guest first",

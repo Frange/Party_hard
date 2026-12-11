@@ -398,6 +398,7 @@ func (g *Game) flushBubbles(dst *ebiten.Image) {
 		bubbleMgr.extra = append(bubbleMgr.extra, bubRect{hr.X - 4, hr.Y - 4, hr.X + hr.W + 4, hr.Y + hr.H + 4})
 	}
 	pos := bubbleMgr.pick(reqs, now, avoid, screenW)
+	bloodHolesSet(pos)     // the frame of blood leaves the bubbles clear (blood_ambient.go)
 	g.drawEmotes(dst, pos) // icons over the guests' heads, never over a bubble (emote.go)
 	for _, r := range pos {
 		g.drawBubbleBox(dst, r)

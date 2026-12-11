@@ -27,7 +27,7 @@ import (
 // ---------------------------------------------------------------------------
 
 const (
-	twinSwapHits = 3    // blows taken by the one on the floor before they swap
+	twinSwapHits = 4    // blows taken by the one on the floor before they swap
 	twinSwapT    = 18.0 // ...or seconds on the floor
 	twinFallT    = 3.4  // both "dead": silence
 	twinRiseT    = 1.3  // the leap of the one that comes from the booth
@@ -94,6 +94,7 @@ const (
 	ptWind
 	ptDash
 	ptStun
+	ptFlee // he runs to another place (a reaction)
 )
 
 type twinPartner struct {
@@ -104,11 +105,14 @@ type twinPartner struct {
 	walk               float64
 	moving             bool
 	path               []Vec
+	vel                Vec // momentum on ice (followIce)
 	rep                float64
 	flash, prot, armor float64
 	hurt               [2]bool
 	deadT              float64
 	hits               int // blows it took (tests)
+	taken              int // blows since his last reaction
+	owe                bool
 }
 
 // twinFx: one effect of the booth. kind 0: spotlight sweeping the floor; 1: laser.
@@ -187,7 +191,7 @@ func (g *Game) twinHitFx(at Vec) {
 	g.burst(Vec{at.X, at.Y - 36}, 14, 90, rgb(0xf0e040), 0.6, 2, 220)
 	g.burst(Vec{at.X, at.Y - 36}, 6, 60, rgb(0xe040a0), 0.6, 2, 220)
 	g.shake = math.Max(g.shake, 0.12)
-	g.points += g.killVal(60)
+	g.points += g.killVal(g.boss.def.pts)
 }
 
 // twinHit: a blow of a player lands on the DJ the machine drives (replaces bossHit).
@@ -207,7 +211,7 @@ func (g *Game) twinHit(p *Player) {
 		b.ph = 1
 		b.st, b.stT = bsPhase, 0
 		b.clearFx(true)
-		b.streak, b.shieldT, b.prot = 0, 0, 0
+		b.taken, b.owe, b.shieldT, b.prot = 0, false, 0, 0
 		g.bossBanner(twinPhaseNames[1], "", 2.4)
 		g.bossSong(1)
 		g.shake = math.Max(g.shake, 0.3)
@@ -225,28 +229,17 @@ func (g *Game) twinHit(p *Player) {
 	g.twinAfterHit()
 }
 
-// twinAfterHit: the counters of boss_core.go's bossAfterHit, but in phase 1 the teleport is the swap with the twin.
+// twinAfterHit: the reactions of boss_react.go, but in phase 1 his teleport is the swap with the twin (never in the middle
+// of an attack: it waits for it to end).
 func (g *Game) twinAfterHit() {
 	b := g.boss
 	tw := b.tw
-	if b.t-b.lastHitT > bossChainReset {
-		b.streak = 0
-	}
-	b.lastHitT = b.t
-	b.streak++
-	b.sinceTp++
 	tw.hitsSwap++
-	if tw.fase == 1 && tw.hitsSwap >= twinSwapHits && !tw.down[tw.other()] {
+	if tw.fase == 1 && tw.hitsSwap >= twinSwapHits && !tw.down[tw.other()] && (b.st == bsMove || b.st == bsStun || b.st == bsFlee) {
 		g.twinSwap()
 		return
 	}
-	if b.sinceTp >= bossTeleEvery && !(tw.fase == 1 && !tw.down[tw.other()]) {
-		g.bossStartTele()
-		return
-	}
-	if b.streak >= bossChain {
-		g.bossReact()
-	}
+	g.bossAfterHit()
 }
 
 // twinSwap: the one on the floor dissolves, the other takes his place (the teleport machinery; the identity changes while he
@@ -255,6 +248,7 @@ func (g *Game) twinSwap() {
 	b := g.boss
 	tw := b.tw
 	g.bossStartTele()
+	b.owe, b.prevKind, b.lastKind = false, b.lastKind, rkTele
 	tw.swapping, tw.flipped = true, false
 	tw.hitsSwap, tw.actT = 0, 0
 	tw.fx = nil
@@ -351,7 +345,7 @@ func (g *Game) twinRise() {
 	b.ph = 2
 	b.st, b.stT, b.gap = bsMove, 0, 1.4
 	b.path = nil
-	b.streak, b.sinceTp = 0, 0
+	b.taken, b.owe = 0, false
 	g.bossSong(2)
 	g.bossBanner(twinPhaseNames[2], "Ahora atacan juntos", 3)
 	g.snd.Play("boom")
@@ -408,7 +402,8 @@ func (g *Game) twinTick(dt float64) bool {
 	}
 	tw.actT += dt
 	if tw.fase == 1 {
-		if b.st == bsMove && tw.actT >= twinSwapT && !tw.down[tw.other()] && !tw.swapping {
+		// the swap is due (time, or the blows taken in the middle of an attack): as soon as he is free
+		if b.st == bsMove && (tw.actT >= twinSwapT || tw.hitsSwap >= twinSwapHits) && !tw.down[tw.other()] && !tw.swapping {
 			g.twinSwap()
 			return true
 		}
@@ -595,6 +590,23 @@ func (g *Game) twinPartnerTick(dt float64) {
 		if pt.stT >= twinDashStun {
 			pt.st, pt.stT, pt.gap = ptMove, 0, 2.4
 			pt.path = nil
+			if pt.owe {
+				g.twinPartnerRun()
+			}
+		}
+	case ptFlee:
+		pt.stT += dt
+		moved := false
+		if len(pt.path) > 0 {
+			moved, _ = follow(&pt.pos, new(Dir), &pt.path, bossFleeSpeed, dt)
+		}
+		if moved {
+			pt.walk += dt * 9
+			pt.moving = true
+		}
+		if !moved || pt.stT >= bossFleeMax || dist(pt.pos, pt.to) < 6 {
+			pt.st, pt.stT, pt.gap = ptMove, 0, math.Max(pt.gap, 1.2)
+			pt.path = nil
 		}
 	}
 }
@@ -622,6 +634,9 @@ func (g *Game) twinChase(dt float64) {
 	if p == nil || p.dead {
 		return
 	}
+	if len(pt.path) == 0 {
+		pt.vel = Vec{}
+	}
 	pt.rep -= dt
 	if pt.rep <= 0 || len(pt.path) == 0 {
 		pt.rep = 0.4
@@ -633,7 +648,7 @@ func (g *Game) twinChase(dt float64) {
 	if dist(pt.pos, p.pos) < 22 {
 		return
 	}
-	if m, _ := followIce(&pt.pos, &Vec{}, new(Dir), &pt.path, bossSpeed, dt); m {
+	if m, _ := followIce(&pt.pos, &pt.vel, new(Dir), &pt.path, bossSpeed, dt); m {
 		pt.walk += dt * 5
 		pt.moving = true
 	}
@@ -641,7 +656,33 @@ func (g *Game) twinChase(dt float64) {
 
 // twinVulnerable: the twin on the floor can be hit now.
 func (t *twinState) partnerVulnerable() bool {
-	return t.fase == 2 && t.canHit() && !t.down[t.other()] && (t.pt.st == ptMove || t.pt.st == ptStun) && t.pt.prot <= 0
+	return t.fase == 2 && t.canHit() && !t.down[t.other()] && t.pt.prot <= 0
+}
+
+// twinPartnerRun: the twin of phase 2 runs to another place (he never teleports: one of the two can always be reached).
+func (g *Game) twinPartnerRun() {
+	pt := &g.boss.tw.pt
+	pt.owe = false
+	pt.to = g.bossFleeSpot(pt.pos)
+	pt.path = g.lvl.Path(pt.pos, pt.to)
+	for i := range pt.path {
+		pt.path[i] = bossLow(pt.path[i])
+	}
+	pt.st, pt.stT = ptFlee, 0
+}
+
+// twinPartnerReact: every few blows the twin shoves and runs (in the middle of his charge he shoves and runs later).
+func (g *Game) twinPartnerReact() {
+	pt := &g.boss.tw.pt
+	pt.taken = 0
+	g.bossShove(pt.pos)
+	switch pt.st {
+	case ptWind, ptDash:
+		pt.owe, pt.prot = true, bossShoveProt
+	case ptFlee:
+	default:
+		g.twinPartnerRun()
+	}
 }
 
 // twinStab: a blow on the twin on the floor (called by bossStab); true when it landed on him (or sparked on his armour).
@@ -688,6 +729,14 @@ func (g *Game) twinStab(p *Player) bool {
 		pt.path = nil
 	}
 	pt.prot = bossProtHit
+	pt.taken++
+	need := bossNeedMin
+	if g.is2P() {
+		need++
+	}
+	if pt.taken >= need && pt.st != ptFlee {
+		g.twinPartnerReact()
+	}
 	return true
 }
 
@@ -787,7 +836,7 @@ func (g *Game) twinItems(screen *ebiten.Image, items []drawItem) []drawItem {
 				anim, ph = AnimPunch, g.time*9
 			case pt.st == ptStun:
 				anim, ph = AnimTired, g.time*2
-			case pt.moving:
+			case pt.st == ptFlee || pt.moving:
 				anim, ph = AnimWalk, pt.walk
 			}
 			g.twinBody(screen, tw.cs[tw.other()], pt.pos, pt.face, anim, ph, bossLift(pt.pos.Y, lift), pt.flash > 0, pt.armor > 0, alpha)

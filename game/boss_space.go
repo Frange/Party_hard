@@ -28,7 +28,7 @@ const bossSpaceID = "space"
 var supHome = Vec{480, 270} // the DJ plays in the middle of his console
 
 var bossSpace = &bossDef{
-	id: bossSpaceID, row: 29, live: true, name: "DJ SUPERNOVA", hp: 20, hp2: bossTwoPlayerHP, cuts: []int{15, 10, 5},
+	id: bossSpaceID, row: 29, live: true, name: "DJ SUPERNOVA", hp: 44, pts: 27, hp2: bossTwoPlayerHP, cuts: []int{33, 22, 11},
 	phases: []bossPhaseDef{
 		{name: "FASE 1: ÓRBITA", attacks: []bossAtk{baMeteors, baClones, baTeleBehind, baPulsar}, idle: 0.9,
 			discs: 3, dancers: 2, sweeps: 1, gaps: 2, lanes: 7, waves: 1, spk: 2, beams: 2},
@@ -60,7 +60,7 @@ var bossSpace = &bossDef{
 		baTeleBehind: {"Si aparece un anillo rojo a tu espalda, muévete: va a caer ahí.", "If a red ring appears behind you, move: he is about to land there."},
 		baScream:     {"El grito no hace daño: aprovecha que se queda mareado.", "The scream does no harm: use it, he is left dizzy."},
 	},
-	hint:     [2]string{"Tras cada ataque se queda mareado: ese es tu momento.", "After every attack he gets dizzy: that is your moment."},
+	hint:     [2]string{"Se le puede dar en todo momento: cuando huya, ve a por él.", "You can hit him at any moment: when he runs off, go after him."},
 	drawBody: supDrawBody, drawShield: supDrawShield, items: supItems, tick: supTick, stab: supStab, clear: supClear,
 }
 

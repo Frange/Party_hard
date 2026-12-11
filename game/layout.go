@@ -36,7 +36,7 @@ var layoutPlans = map[string][][]layoutMove{
 	// Bathroom, bar, punch, DJ, speakers and the doors stay.
 	"house": {
 		{{"tv", 0, Vec{550, 250}}, {"table", 0, Vec{240, 262}}, {"table", 1, Vec{190, 318}}},
-		{{"bed", 0, Vec{660, 346}}, {"table", 3, Vec{790, 343}}, {"table", 2, Vec{710, 140}}},
+		{{"bed", 0, Vec{660, 352}}, {"table", 3, Vec{790, 343}}, {"table", 2, Vec{710, 140}}},
 		{{"bbq", 1, Vec{70, 190}}, {"bench", 0, Vec{250, 395}}, {"tv", 0, Vec{470, 262}}},
 	},
 	// ROOFTOP PARTY (level2): sunbeds, the lounge table, a sofa and the dumpster. Pool, minibar, DJ, buffet stay.
@@ -101,6 +101,9 @@ func layoutApply(d *LevelDef, v int) *LevelDef {
 			}
 			if n == m.Nth {
 				c.Props[i].X, c.Props[i].Y = m.To.X, m.To.Y
+				if d.lowY != nil { // the plans are written for the scenario before it goes under the band
+					c.Props[i].Y = d.lowY(m.To.Y)
+				}
 				found = true
 				break
 			}

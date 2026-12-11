@@ -2,14 +2,12 @@ package game
 
 import (
 	"math"
-
-	"github.com/hajimehoshi/ebiten/v2"
 )
 
 // ---------------------------------------------------------------------------
 // 1.9.212: the FIRST touch of a security guard only PUSHES the player and warns him; the SECOND one is the beating of
 // always. The warning is per player and lasts the whole party (Player.guardWarned: the players are made again by every
-// loadLevel), shown by a red "!" over his head. After the push he has guardSafeTime seconds in which no guard can see
+// loadLevel), shown by his J1 / J2 sign on the floor turning red (floormark.go; over his head the handcuffs need the room). After the push he has guardSafeTime seconds in which no guard can see
 // or touch him, and the guards around him go back to their post. The push is a short slide made of small steps with the
 // walls and solids of the player, so it never goes through them. The VIP staff keep their own ladder (vipwarn.go).
 // ---------------------------------------------------------------------------
@@ -36,7 +34,7 @@ func (g *Game) guardTouch(gd *Guard) {
 		g.die("Los guardias de seguridad te han dado una paliza")
 		return
 	}
-	p.guardWarned, p.guardSafeT = true, guardSafeTime
+	p.guardWarned, p.guardSafeT, p.guardWarnAt = true, guardSafeTime, g.time
 	dx, dy := p.pos.X-gd.pos.X, p.pos.Y-gd.pos.Y
 	d := math.Hypot(dx, dy)
 	if d < 0.01 {
@@ -83,23 +81,4 @@ func (g *Game) guardShoveTick(p *Player, dt float64) bool {
 	}
 	p.moving = false
 	return true
-}
-
-// drawGuardWarns: the red "!" over every player who has had his warning.
-func (g *Game) drawGuardWarns(dst *ebiten.Image) {
-	if g.mode != ModePlay || g.lvl == nil {
-		return
-	}
-	sc := g.charSc
-	if sc <= 0 {
-		sc = 1
-	}
-	for _, p := range g.players() {
-		if p == nil || !p.guardWarned || p.dead || p.hidden {
-			continue
-		}
-		x := math.Round(g.wx(p.pos.X))
-		y := math.Round(g.wy(p.pos.Y) - 46*sc - 32) // above the sprint bar and the use labels' feet
-		g.bigText(dst, "!", x, math.Max(16, y), rgb(0xff2a1a), rgb(0x20100a), 2)
-	}
 }

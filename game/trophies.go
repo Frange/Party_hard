@@ -519,7 +519,7 @@ func (g *Game) updateTrophyList() {
 			g.openGoalDetail()
 		}
 	}()
-	if _, wy := ebiten.Wheel(); wy != 0 {
+	if _, wy := menuWheel(); wy != 0 {
 		g.trophySel = trophyRowMove(g.trophySel, nMain, n, -int(wy), false)
 	}
 	if inpututil.IsKeyJustPressed(ebiten.KeyPageDown) {

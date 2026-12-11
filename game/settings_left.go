@@ -7,15 +7,17 @@ import (
 )
 
 // ---------------------------------------------------------------------------
-// THE LEFT COLUMN OF SETTINGS (v1.9.207): under the logo, three boxes one under the other, 16 px apart, that end 16 px
+// THE LEFT COLUMN OF SETTINGS (v1.9.207): under the logo, three boxes one under the other, 12 px apart, that end 12 px
 // above the plant of the bedroom (the ATRÁS button is under the plant):
 //
 //	IDIOMA   the language (settings.go: drawSettingsLang), as before, 6 px shorter
-//	SONIDO   Música   ◄ 100 % ►      row setRowMusic   (audio_volume.go)
+//	SONIDO Y PANTALLA
+//	         Música   ◄ 100 % ►      row setRowMusic   (audio_volume.go)
 //	         Efectos  ◄ 100 % ►      row setRowSfx
+//	         Pantalla completa ◄ NO ► row setRowFull   (fullscreen.go)
 //	SANGRE   Mostrar sangre   ◄ SÍ ►  row setRowGore   the general switch (blood_switch.go)
-//	         Sangre ambiental ◄ SÍ ►  row setRowBlood  (blood_ambient.go): while it is locked, a padlock and the hint in
-//	         two lines; with "Mostrar sangre: NO" it reads NO, greyed, and cannot be selected.
+//	         Sangre ambiental ◄ SÍ ►  row setRowBlood  (blood_ambient.go): with "Mostrar sangre: NO" it reads NO, greyed,
+//	         and cannot be selected.
 //
 // ↑↓ walk them between the language and the tabs (settingsRowAt), ←→ change the value, the confirm button raises the
 // volume a step (100 -> 0) or flips a switch, the mouse picks the row under it and a click on the left / right half of a
@@ -24,37 +26,34 @@ import (
 
 const (
 	setLeftX, setLeftW = setLangX, setLangW
-	setLeftGap         = 16.0 // between two boxes
+	setLeftGap         = 12.0 // between two boxes
 	setLeftPad         = 6.0  // paper above the title and under the last row
 	setLeftTitleH      = 16.0 // the title line (the cell of the font)
 	setLeftRowH        = 18.0
-	setLeftHintH       = 16.0 // a line of the padlock hint
 	setLeftLabelX      = setLeftX + 10
 	setLeftValueR      = setLeftX + setLeftW - 10 // the values end here
-	setLeftHintX       = setLeftX + 24            // the hint lines are centred between this and the right padding
 
 	setSoundY = setLangY + setLangH + setLeftGap
-	setSoundH = setLeftPad + setLeftTitleH + 2*setLeftRowH + setLeftPad
+	setSoundH = setLeftPad + setLeftTitleH + 3*setLeftRowH + setLeftPad
 	setGoreY  = setSoundY + setSoundH + setLeftGap
+	setGoreH  = setLeftPad + setLeftTitleH + 2*setLeftRowH + setLeftPad
 	// setLeftBottom: the boxes never go under this (the plant of the bedroom starts at decPlant.y, bedroom_decor.go)
-	setLeftBottom = 404.0 - setLeftGap
+	setLeftBottom = 404.0 - setLeftGap // 12 px over the plant
 )
 
 const (
-	setLeftSoundTitle = "SONIDO"
+	setLeftSoundTitle = "SONIDO Y PANTALLA"
 	setLeftGoreTitle  = "SANGRE"
-	setLeftLockHint   = "Ambiental: se desbloquea ganando TODOS CONTRA TI"
 )
 
 var setLeftLabels = map[int]string{
-	setRowMusic: "Música", setRowSfx: "Efectos", setRowGore: "Mostrar sangre", setRowBlood: "Sangre ambiental",
+	setRowMusic: "Música", setRowSfx: "Efectos", setRowFull: "Pantalla completa", setRowGore: "Mostrar sangre", setRowBlood: "Sangre ambiental",
 }
 
 func init() {
 	for es, en := range map[string]string{
-		setLeftSoundTitle: "SOUND", setLeftGoreTitle: "BLOOD",
-		"Música": "Music", "Efectos": "Effects", "Mostrar sangre": "Show blood",
-		setLeftLockHint: "Ambient: unlocks by winning ALL AGAINST YOU",
+		setLeftSoundTitle: "SOUND AND SCREEN", setLeftGoreTitle: "BLOOD",
+		"Música": "Music", "Efectos": "Effects", "Pantalla completa": "Full screen", "Mostrar sangre": "Show blood",
 	} {
 		if _, ok := langDataEN[es]; !ok {
 			langDataEN[es] = en
@@ -63,27 +62,15 @@ func init() {
 }
 
 // setLeftRows: the rows of the two boxes, top to bottom.
-var setLeftRows = [...]int{setRowMusic, setRowSfx, setRowGore, setRowBlood}
+var setLeftRows = [...]int{setRowMusic, setRowSfx, setRowFull, setRowGore, setRowBlood}
 
 // isLeftRow: a row of the SONIDO / SANGRE boxes.
 func isLeftRow(r int) bool {
-	return r == setRowMusic || r == setRowSfx || r == setRowGore || r == setRowBlood
-}
-
-// setLeftAmbLocked: the ambient blood row shows the padlock and its hint (two lines) instead of a value.
-func (g *Game) setLeftAmbLocked() bool { return !g.bloodUnlocked() }
-
-// setGoreH: the height of the SANGRE box (taller while the ambient blood is locked: the hint takes two lines).
-func setGoreH(locked bool) float64 {
-	h := setLeftPad + setLeftTitleH + 2*setLeftRowH + setLeftPad
-	if locked {
-		h += 2*setLeftHintH - setLeftRowH
-	}
-	return h
+	return r == setRowMusic || r == setRowSfx || r == setRowFull || r == setRowGore || r == setRowBlood
 }
 
 // setLeftRowRect: where a row of the left boxes is (the whole width of its box).
-func setLeftRowRect(row int, locked bool) (x, y, w, h float64) {
+func setLeftRowRect(row int) (x, y, w, h float64) {
 	x, w, h = setLeftX, setLeftW, setLeftRowH
 	top := setLeftPad + setLeftTitleH
 	switch row {
@@ -91,21 +78,20 @@ func setLeftRowRect(row int, locked bool) (x, y, w, h float64) {
 		y = setSoundY + top
 	case setRowSfx:
 		y = setSoundY + top + setLeftRowH
+	case setRowFull:
+		y = setSoundY + top + 2*setLeftRowH
 	case setRowGore:
 		y = setGoreY + top
 	default:
 		y = setGoreY + top + setLeftRowH
-		if locked {
-			h = 2 * setLeftHintH
-		}
 	}
 	return
 }
 
 // setLeftRowAt: the row of the left boxes under the mouse, or -1.
-func setLeftRowAt(mx, my float64, locked bool) int {
+func setLeftRowAt(mx, my float64) int {
 	for _, r := range setLeftRows {
-		if x, y, w, h := setLeftRowRect(r, locked); mx >= x && mx < x+w && my >= y && my < y+h {
+		if x, y, w, h := setLeftRowRect(r); mx >= x && mx < x+w && my >= y && my < y+h {
 			return r
 		}
 	}
@@ -114,14 +100,14 @@ func setLeftRowAt(mx, my float64, locked bool) int {
 
 // setLeftNav: the rows of the left boxes ↑↓ stop at (the ambient blood only when it can be changed).
 func setLeftNav() []int {
-	out := []int{setRowMusic, setRowSfx, setRowGore}
+	out := []int{setRowMusic, setRowSfx, setRowFull, setRowGore}
 	if settingsBloodNav {
 		out = append(out, setRowBlood)
 	}
 	return out
 }
 
-// setLeftValue: what a row shows on the right ("" for the locked ambient blood).
+// setLeftValue: what a row shows on the right.
 func (g *Game) setLeftValue(row int) string {
 	yes := func(b bool) string {
 		if b {
@@ -134,11 +120,10 @@ func (g *Game) setLeftValue(row int) string {
 		return "◄ " + volText(musicVolPct) + " ►"
 	case setRowSfx:
 		return "◄ " + volText(sfxVolPct) + " ►"
+	case setRowFull:
+		return yes(fullscreenPref)
 	case setRowGore:
 		return yes(bloodPref)
-	}
-	if g.setLeftAmbLocked() {
-		return ""
 	}
 	return yes(ambientBloodPref && bloodOn()) // SANGRE: NO forces it off
 }
@@ -160,11 +145,15 @@ func (g *Game) setLeftChange(row, dir int) {
 			sfxVolPct = volStepped(sfxVolPct, dir)
 		}
 		g.snd.Play("spark") // the new level, heard
+	case setRowFull:
+		setFullscreen(!fullscreenPref) // saves by itself
+		g.snd.Play("spark")
+		return
 	case setRowGore:
 		bloodPrefSet(!bloodPref)
 		g.snd.Play("spark")
 	case setRowBlood:
-		g.bloodToggle() // saves by itself; nothing while locked or with the blood off
+		g.bloodToggle() // saves by itself; nothing with the blood off
 		return
 	default:
 		return
@@ -200,15 +189,8 @@ func setLeftBox(dst *ebiten.Image, y, h float64, sel bool) {
 	fillRect(dst, setLeftX+setLeftW-1, y, 1, h, edge)
 }
 
-// setLeftHintLines: the lines of the padlock hint (already translated) and the y of the first one.
-func (g *Game) setLeftHintLines() (lines []string, y float64) {
-	_, y, _, _ = setLeftRowRect(setRowBlood, true)
-	return g.bloodWrap(setLeftLockHint, setLeftX+setLeftW-setLeftPad-2-setLeftHintX), y
-}
-
 // drawSettingsLeft: the SONIDO and SANGRE boxes.
 func (g *Game) drawSettingsLeft(dst *ebiten.Image) {
-	locked := g.setLeftAmbLocked()
 	cx := setLeftX + setLeftW/2
 	title := func(s string, y float64, sel bool) {
 		c := rgb(0xffa030)
@@ -218,7 +200,7 @@ func (g *Game) drawSettingsLeft(dst *ebiten.Image) {
 		g.drawTextC(dst, s, cx, y+setLeftPad, c, 1)
 	}
 	row := func(r int, enabled bool) {
-		x, y, w, h := setLeftRowRect(r, locked)
+		x, y, w, h := setLeftRowRect(r)
 		sel := g.setSel == r && enabled
 		lc, vc := rgb(0x3fb59a), rgb(0xffe060)
 		if sel {
@@ -233,31 +215,16 @@ func (g *Game) drawSettingsLeft(dst *ebiten.Image) {
 		g.drawText(dst, v, math.Round(setLeftValueR-g.textW(v, 1)), y+1, vc, 1)
 	}
 	// SONIDO
-	selSound := g.setSel == setRowMusic || g.setSel == setRowSfx
+	selSound := g.setSel == setRowMusic || g.setSel == setRowSfx || g.setSel == setRowFull
 	setLeftBox(dst, setSoundY, setSoundH, selSound)
 	title(setLeftSoundTitle, setSoundY, selSound)
 	row(setRowMusic, true)
 	row(setRowSfx, true)
+	row(setRowFull, true)
 	// SANGRE
 	selGore := g.setSel == setRowGore || (g.setSel == setRowBlood && settingsBloodNav)
-	setLeftBox(dst, setGoreY, setGoreH(locked), selGore)
+	setLeftBox(dst, setGoreY, setGoreH, selGore)
 	title(setLeftGoreTitle, setGoreY, selGore)
 	row(setRowGore, true)
-	if !locked {
-		row(setRowBlood, bloodOn())
-		return
-	}
-	// the ambient blood, locked: a padlock (pixel art, 9 x 12) and the hint in two lines, greyed
-	lines, y := g.setLeftHintLines()
-	lx, ly := setLeftLabelX, math.Round(y+(float64(len(lines))*setLeftHintH-12)/2)
-	lc := rgb(0xb0a070)
-	fillRect(dst, lx+2, ly, 5, 1, lc)
-	fillRect(dst, lx+1, ly+1, 1, 4, lc)
-	fillRect(dst, lx+7, ly+1, 1, 4, lc)
-	fillRect(dst, lx, ly+5, 9, 7, lc)
-	fillRect(dst, lx+4, ly+7, 1, 3, rgb(0x2a2030))
-	hcx := math.Round((setLeftHintX + setLeftX + setLeftW - setLeftPad - 2) / 2)
-	for i, l := range lines {
-		g.drawTextC(dst, l, hcx, y+float64(i)*setLeftHintH, rgb(0x8a86a0), 1)
-	}
+	row(setRowBlood, bloodOn())
 }

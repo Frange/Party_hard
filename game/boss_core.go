@@ -25,12 +25,10 @@ import (
 // The fight (boss_core.go the states, boss_attacks.go the five attacks, boss_draw.go the drawing):
 //   - seated: the booth is protected (the shield shows, a blow does nothing) while anybody else is alive;
 //   - jump: the last one dies, the DJ leaps from the booth into the square;
-//   - fight, in 3 phases by life (each with its own song and attacks). Between attacks he walks to the player (a blow
-//     lands); every attack is announced by a clear WARNING (marks on the floor, he raises his arms), he is armoured
-//     while he winds up and while he attacks, and after it he is STUNNED for 1-2 s (the window to hit him);
-//   - like Satan (hell_v2.go) he TELEPORTS every 4 blows (a mark 0.6 s before), no blow chains (a short shield after each
-//     blow; the 3rd blow in a row makes him scream (a bass wave that pushes, no damage, and leaves him dizzy) or raise
-//     his shield 1.8 s);
+//   - fight, in 3 phases by life (each with its own song and attacks). Every attack is announced by a clear WARNING
+//     (marks on the floor, he raises his arms) and after it he is STUNNED for 1-2 s;
+//   - like Satan (hell_v2.go) he can be hit all the time (walking, warning, attacking, dizzy), and every 2-3 blows he
+//     reacts so you have to go after him: teleport, shove and run, or a short shield now and then (boss_react.go);
 //   - his blows: the first one knocks the player back (like the skeleton of Satan), the second kills; 2 s of
 //     immunity after the first. No checkpoints: when HE kills you only the FIGHT restarts (clean arena, no guests, no
 //     objects, he has ALL his life back, you at the start); the party is not loaded again;
@@ -54,12 +52,9 @@ const (
 	bossStunHit     = 0.35 // a blow staggers him this long
 	bossSpeed       = 30.0 // his walk (the player walks 46)
 	bossBodyR       = 10.0 // a projectile hits a player this close to his chest
-	bossTwoPlayerHP = 1.7  // the life of a boss with two players, times the life with one (rule of the owner: more life with 2)
-	bossTeleEvery   = 4    // blows between two teleports
-	bossChain       = 3    // blows in a row (bossChainReset s apart at most) before he reacts: scream or shield
-	bossChainReset  = 3.0
+	bossTwoPlayerHP = 1.9  // the life of a boss with two players, times the life with one (rule of the owner: more life with 2)
 	bossProtHit     = 0.45 // after every blow he is armoured this long (no chains of blows)
-	bossShieldT     = 1.8  // the shield of the reaction
+	bossShieldT     = 1.4  // the shield of the reaction (boss_react.go)
 	bossTeleDis     = 0.5  // the smoke eats him
 	bossTeleMark    = 0.6  // the mark of where he will appear (the warning)
 	bossTeleT       = bossTeleDis + bossTeleMark + 0.15
@@ -88,6 +83,7 @@ const (
 	bsStun         // dizzy after the attack: the window to hit him
 	bsPhase        // change of phase
 	bsTele         // the teleport: he dissolves, the mark shows where he will be, he appears
+	bsFlee         // he runs to another place (boss_react.go)
 )
 
 // the attacks: the id is the index in the table bossAttacks (boss_attacks.go); a new boss adds its ids BEFORE baN
@@ -155,6 +151,7 @@ type bossDef struct {
 	live   bool    // part of the normal campaign (false: DEBUG only)
 	name   string  // the boss' name on the bar (a proper name: not translated)
 	hp     int     // blows that kill him (one player)
+	pts    int     // points of every blow (more life, less per blow: the fight pays what it paid)
 	hp2    float64 // factor of his life with two players (0: bossTwoPlayerHP)
 	cuts   []int   // life at which the next phase begins
 	phases []bossPhaseDef
@@ -337,6 +334,7 @@ type bossState struct {
 	walk   float64
 	moving bool
 	path   []Vec
+	vel    Vec // the momentum of his walk on ice and snow (followIce)
 	rep    float64
 	gap    float64
 	atk    bossAtk
@@ -363,17 +361,23 @@ type bossState struct {
 	pushes  []bossPush
 	scream  float64 // seconds of the shock wave of the scream on show
 	// the reactions (hell_v2.go style)
-	shieldT  float64 // the shield of the reaction: nothing hurts him
-	prot     float64 // a short armour after every blow
-	streak   int     // blows in a row
-	lastHitT float64 // b.t of the last blow
-	sinceTp  int     // blows since the last teleport
-	tpFrom   Vec
-	tpTo     Vec
-	teleN    int        // teleports done (tests)
-	zones    []bossZone // the floor patterns (boss_zones.go)
-	freshN   int        // DEBUG "new attacks": which one comes next
-	react    int        // the last reaction: 0 none, 1 shield, 2 scream
+	shieldT     float64 // the shield of the reaction: nothing hurts him
+	prot        float64 // a short armour after every blow
+	taken       int     // blows since the last reaction
+	need        int     // ...and how many make him react
+	owe         bool    // he shoved in the middle of an attack: he leaves when it is over
+	lastKind    int     // the last reaction (rkTele...)
+	prevKind    int     // ...and the one before
+	sinceShield int     // reactions since the last shield
+	reacts      [5]int  // reactions done of each kind (tests)
+	shoveT      float64 // the wave of the shove on show
+	shoveAt     Vec
+	fleeTo      Vec
+	tpFrom      Vec
+	tpTo        Vec
+	teleN       int        // teleports done (tests)
+	zones       []bossZone // the floor patterns (boss_zones.go)
+	freshN      int        // DEBUG "new attacks": which one comes next
 	// words
 	banner, banner2 string
 	bannerT         float64
@@ -454,12 +458,13 @@ func (g *Game) bossSetup() {
 	dj.pos = d.home
 	dj.keep = true
 	g.boss = g.bossNewState(d, dj, r)
+	g.total = maxI(0, g.total-1) // the boss is not part of BAJAS x/N (aliveCount leaves him out too)
 	g.say("El DJ está protegido: elimina primero a todos los invitados")
 }
 
 // bossNewState: the fight of a new try: all his life, seated in his booth.
 func (g *Game) bossNewState(d *bossDef, dj *Guest, r *rand.Rand) *bossState {
-	b := &bossState{def: d, dj: dj, rng: r, pos: d.home, face: 1, phase: bpSeated, last: -1, songPhase: -1}
+	b := &bossState{def: d, dj: dj, rng: r, pos: d.home, face: 1, phase: bpSeated, last: -1, songPhase: -1, need: bossNeedMin}
 	// the dancers: three glittering outfits
 	for k := 0; k < 3; k++ {
 		ds := bossDancerSpec(r, k)
@@ -472,6 +477,15 @@ func (g *Game) bossNewState(d *bossDef, dj *Guest, r *rand.Rand) *bossState {
 		b.tw = newTwin(g, b)
 	}
 	return b
+}
+
+// bossIsDJ: the guest that carries the boss DJ. He is never counted: not in the total, the kills, the HUD nor the marker
+// of the last guests (1.9.213). The pair of the ski station is one guest too: the twin is not a guest.
+func (g *Game) bossIsDJ(gu *Guest) bool { return g.boss != nil && g.boss.dj == gu }
+
+// bossStands: a boss that has not been beaten: the party is not over even with nobody else left.
+func (g *Game) bossStands() bool {
+	return g.boss != nil && g.boss.dj != nil && !g.boss.won && !g.boss.dj.out()
 }
 
 // bossProtects: is this guest the DJ of the boss while he cannot be hurt?
@@ -488,12 +502,7 @@ func (g *Game) bossHidesGuest(gu *Guest) bool {
 
 // bossCrowdLeft: how many are still alive besides the DJ (guests, guards and killers on the hunt).
 func (g *Game) bossCrowdLeft() int {
-	b := g.boss
-	n := g.aliveCount()
-	if b != nil && b.dj != nil && !b.dj.out() {
-		n--
-	}
-	return n
+	return g.aliveCount() // the DJ is not in it
 }
 
 // bossDJHurt: somebody tried to hurt the protected DJ: the shield flashes.
@@ -584,7 +593,7 @@ func (g *Game) updateBoss(dt float64) {
 		g.bossQuiet()
 		g.bossArenaTick()
 	}
-	for _, f := range []*float64{&b.shieldT, &b.prot} {
+	for _, f := range []*float64{&b.shieldT, &b.prot, &b.shoveT} {
 		if *f > 0 {
 			*f -= dt
 		}
@@ -650,7 +659,7 @@ func (g *Game) bossLeap() {
 	g.snd.Play("boom")
 	g.shake = math.Max(g.shake, 0.5)
 	g.flash = math.Max(g.flash, 0.3)
-	g.bossBanner(b.def.name+" SALTA DE LA CABINA", "Golpéale cuando se quede mareado", 3.6)
+	g.bossBanner(b.def.name+" SALTA DE LA CABINA", "Dale siempre que puedas y persíguele", 3.6)
 	g.bossSong(0)
 	g.bossFace()
 }
@@ -727,7 +736,7 @@ func (g *Game) bossPick() bossAtk {
 
 // bossVulnerable: a blow reaches him now.
 func (b *bossState) vulnerable() bool {
-	return b.phase == bpFight && (b.st == bsMove || b.st == bsStun) && !b.air && b.shieldT <= 0 && b.prot <= 0 && (b.tw == nil || b.tw.canHit() && !b.tw.mainDead())
+	return b.phase == bpFight && b.st != bsPhase && !b.gone() && !b.air && b.shieldT <= 0 && b.prot <= 0 && (b.tw == nil || b.tw.canHit() && !b.tw.mainDead())
 }
 
 // bossFight: the states of the fight.
@@ -761,20 +770,23 @@ func (g *Game) bossFight(dt float64) {
 		}
 	case bsAct:
 		if g.bossActTick(dt) {
-			if b.atk != baScream { // the reaction does not make him repeat the attack of before
-				b.last = b.atk
-			}
+			b.last = b.atk
 			b.st, b.stT = bsStun, 0
 			b.stDur = bossAttacks[b.atk].stun
 			b.clearFx(false)
 		}
 	case bsTele:
 		g.bossTeleTick(dt)
+	case bsFlee:
+		g.bossFleeTick(dt)
 	case bsStun:
 		if b.stT >= b.stDur {
 			b.st, b.stT = bsMove, 0
 			b.gap = b.phaseDef().idle
 			b.path = nil
+			if b.owe { // he shoved in the middle of the attack: now he goes
+				g.bossLeave()
+			}
 		}
 	case bsPhase:
 		if b.stT >= bossPhaseT {
@@ -792,6 +804,9 @@ func (g *Game) bossChase(dt float64) {
 	if p == nil || p.dead {
 		return
 	}
+	if len(b.path) == 0 { // a new walk (after a blow, an attack, a phase): from standing
+		b.vel = Vec{}
+	}
 	b.rep -= dt
 	if b.rep <= 0 || len(b.path) == 0 {
 		b.rep = 0.4
@@ -803,7 +818,7 @@ func (g *Game) bossChase(dt float64) {
 	if dist(b.pos, p.pos) < 22 {
 		return
 	}
-	m, _ := followIce(&b.pos, &Vec{}, new(Dir), &b.path, bossSpeed, dt)
+	m, _ := followIce(&b.pos, &b.vel, new(Dir), &b.path, bossSpeed, dt)
 	if m {
 		b.walk += dt * 5
 		b.moving = true
@@ -825,7 +840,7 @@ func (g *Game) bossHit(p *Player) {
 	g.burst(Vec{b.pos.X, b.pos.Y - 36}, 14, 90, rgb(0xf0e040), 0.6, 2, 220)
 	g.burst(Vec{b.pos.X, b.pos.Y - 36}, 6, 60, rgb(0xe040a0), 0.6, 2, 220)
 	g.shake = math.Max(g.shake, 0.12)
-	g.points += g.killVal(60)
+	g.points += g.killVal(b.def.pts)
 	if b.hp <= 0 {
 		g.bossDown()
 		return
@@ -834,7 +849,7 @@ func (g *Game) bossHit(p *Player) {
 		b.ph++
 		b.st, b.stT = bsPhase, 0
 		b.clearFx(true)
-		b.streak, b.shieldT, b.prot = 0, 0, 0
+		b.taken, b.owe, b.shieldT, b.prot = 0, false, 0, 0
 		g.bossBanner(b.def.phases[b.ph].name, "", 2.4)
 		g.bossSong(b.ph)
 		g.shake = math.Max(g.shake, 0.3)
@@ -852,52 +867,7 @@ func (g *Game) bossHit(p *Player) {
 	g.bossAfterHit()
 }
 
-// bossAfterHit: a blow landed (and he is still up): count it; at the 4th since the last teleport he vanishes, at the 3rd in
-// a row he reacts at once (the scream or the shield, never the same twice): hell_v2.go v2AfterHit.
-func (g *Game) bossAfterHit() {
-	b := g.boss
-	if b.t-b.lastHitT > bossChainReset {
-		b.streak = 0
-	}
-	b.lastHitT = b.t
-	b.streak++
-	b.sinceTp++
-	if b.sinceTp >= bossTeleEvery {
-		g.bossStartTele()
-		return
-	}
-	if b.streak >= bossChain {
-		g.bossReact()
-	}
-}
-
-// bossReact: the third blow in a row: the scream (a push and he is left dizzy) or the shield.
-func (g *Game) bossReact() {
-	b := g.boss
-	b.streak = 0
-	scream := b.rng.Intn(2) == 0
-	if b.react == 1 { // not the same one twice
-		scream = true
-	} else if b.react == 2 {
-		scream = false
-	}
-	if scream {
-		b.react = 2
-		g.bossStartAttack(baScream)
-		return
-	}
-	b.react = 1
-	b.shieldT = bossShieldT
-	b.prot = 0
-	if b.st == bsStun { // he recovers while the shield is up
-		b.st, b.stT, b.gap = bsMove, 0, 0.9
-		b.path = nil
-	}
-	g.snd.Play("zap")
-	g.burst(Vec{b.pos.X, b.pos.Y - 36}, 12, 80, rgb(0xa8e0ff), 0.5, 2, 0)
-}
-
-// bossStartAttack: the attack a starts now (a reaction; the normal ones are picked by bossFight).
+// bossStartAttack: the attack a starts now (debug and tests; the normal ones are picked by bossFight).
 func (g *Game) bossStartAttack(a bossAtk) {
 	b := g.boss
 	b.clearFx(false)
@@ -913,7 +883,7 @@ func (g *Game) bossStab(p *Player) bool {
 	if b == nil || p.dead {
 		return false
 	}
-	if b.st == bsTele && b.phase == bpFight { // dissolved: there is nobody to hit
+	if b.gone() && b.phase == bpFight { // dissolved: there is nobody to hit
 		return false
 	}
 	for _, m := range b.minions { // the dancers die with one blow
@@ -1042,7 +1012,7 @@ func (g *Game) bossLost() {
 // bossStartTele: smoke and a mark: he will be somewhere else in a moment (nothing hurts him meanwhile, he hurts nobody).
 func (g *Game) bossStartTele() {
 	b := g.boss
-	b.streak, b.sinceTp = 0, 0
+	b.taken = 0
 	b.tpFrom = b.pos
 	b.tpTo = g.bossPickSpot()
 	b.teleN++
@@ -1072,7 +1042,7 @@ func (g *Game) bossTeleTick(dt float64) {
 	if b.stT >= bossTeleT {
 		b.pos = b.tpTo
 		b.st, b.stT = bsMove, 0
-		b.gap = 0.9
+		b.gap = math.Max(b.gap, 0.9)
 		b.path = nil
 		g.bossFace()
 		g.snd.Play("boom")
@@ -1098,7 +1068,7 @@ func (g *Game) bossPickSpot() Vec {
 	best, bd := b.def.land, -1.0
 	for i := 0; i < 120; i++ {
 		q := Vec{a.X + b.rng.Float64()*a.W, a.Y + b.rng.Float64()*a.H}
-		if q.Y < bossMinY || !g.lvl.Free(q) || g.lvl.SolidP(q.X, q.Y) || zone.Has(q.X, q.Y) {
+		if q.Y < bossMinY || !g.lvl.Free(q) || g.lvl.SolidP(q.X, q.Y) || zone.Has(q.X, q.Y) || bossCorner(b.def.arena, q) {
 			continue
 		}
 		dp, dh := near(q), dist(q, b.pos)

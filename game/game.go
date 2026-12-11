@@ -477,6 +477,7 @@ type Player struct {
 	stunT      float64   // seconds left of being stunned, stars over his head (vip.go)
 
 	guardWarned bool    // 1.9.212: a security guard has already pushed him in this party (guard_warn.go)
+	guardWarnAt float64 // ...and when (g.time): his floor sign blinks at first (floormark.go)
 	guardSafeT  float64 // seconds in which no guard sees or touches him after the push
 	shoveT      float64 // seconds left of the push
 	shove       Vec     // its speed
@@ -582,7 +583,8 @@ type Game struct {
 	ambBlood               bloodState // the ambient blood: drops per death and the frame of the edges (blood_ambient.go)
 	debugMenu              bool
 	konami                 int           // progress in the secret code of the main menu (debugprize.go)
-	konamiOn               bool          // the code was entered: the DEBUG row is offered until the game is closed
+	konamiOn               bool          // the code was entered: the DEBUG row is offered until the game is closed (or left)
+	debugOff               bool          // "Salir del DEBUG" was chosen: debug.flag no longer offers the row (debugExit)
 	allFx                  allTrophiesFx // the "every trophy" celebration (alltrophiesfx.go)
 	hellFromTwo            bool          // hell was started from the 2-player menu: the switch comes back in the menu (hell.go)
 	murreyJustTold         bool          // the code card of the end of hell was shown: the menu says "MODO DEBUG DESBLOQUEADO" (hell_end.go)
@@ -829,8 +831,11 @@ type Game struct {
 	caseKillBase  int  // deaths of the party when the last case closed: a new case escalates from police again (police_groups.go)
 	caseLocBase   int  // located kills when the last case closed: the stars of a new case start from there (killer.go)
 	killByPlayer  bool // set while a body is spawned by a player kill
-	menuSel       int  // row in the level grid (ModeLevelSelect)
-	mainSel       int  // row in the main menu (ModeMenu)
+	cornerSel     int  // focus on the "?" / trophy counter of the main menu (menucorner.go)
+	cornerMX      int  // the pointer last frame, for that focus
+	cornerMY      int
+	menuSel       int // row in the level grid (ModeLevelSelect)
+	mainSel       int // row in the main menu (ModeMenu)
 	selftest      int
 	god           bool
 	shot          string
@@ -1234,7 +1239,7 @@ func (g *Game) say(s string) { g.sayOffer(s) }
 func (g *Game) aliveCount() int {
 	n := 0
 	for _, gu := range g.guests {
-		if (!gu.out() || g.objTecnoDown(gu)) && gu.py == nil { // the arsonist does not have to die for the party to end; the pig king about to get up still counts (levelobjectives_sp2.go)
+		if (!gu.out() || g.objTecnoDown(gu)) && gu.py == nil && !g.bossIsDJ(gu) { // the boss DJ is not one of the guests (boss_core.go); the arsonist does not have to die for the party to end; the pig king about to get up still counts (levelobjectives_sp2.go)
 			n++
 		}
 	}
@@ -1259,6 +1264,7 @@ func (g *Game) Update() error {
 	g.pickLanguage()
 	g.pickLanguage()
 	g.tick++
+	g.pointerUpdate(1.0 / 60) // the pointer of the stick, before anything reads the mouse (vpointer.go)
 	// a boss fight launched from DEBUG > JEFES: leaving it comes back to that list (boss_debug.go)
 	g.bossDebugReturn()
 	g.stealthFreezeWatch()                               // a stealth party from the selector gives the progress back when it ends (stealth_select.go)
@@ -1268,7 +1274,7 @@ func (g *Game) Update() error {
 	g.updateToasts(1.0 / 60)
 	g.recordsTick(1.0 / 60) // the record pop-up on screen ages (records_toast.go)
 	g.goreTick(1.0 / 60)    // experimental message every 10 kills, only when DEBUG switched it on (gorefx.go)
-	g.bloodTick(1.0 / 60)   // ambient blood: a drop per death (blood_ambient.go; nothing while locked or off)
+	g.bloodTick(1.0 / 60)   // ambient blood: a drop per death (blood_ambient.go; nothing while off)
 	g.allFx.update(1.0 / 60)
 	if g.allFx.on && actBack.just() { // ESC closes the celebration of the last trophy (the progress was saved when it was won)
 		g.allFx.on = false
@@ -1276,10 +1282,8 @@ func (g *Game) Update() error {
 	}
 	g.syncMusic()
 	g.updateMusicReact(1.0 / 60)
-	g.updateAmbientSound() // quiet level ambience, off by default (ambient_sound.go)
-	if inpututil.IsKeyJustPressed(ebiten.KeyF11) {
-		ebiten.SetFullscreen(!ebiten.IsFullscreen())
-	}
+	g.updateAmbientSound()                                     // quiet level ambience, off by default (ambient_sound.go)
+	fullscreenWatch(inpututil.IsKeyJustPressed(ebiten.KeyF11)) // saved (fullscreen.go)
 	if inpututil.IsKeyJustPressed(ebiten.KeyM) {
 		g.snd.muted = !g.snd.muted
 		if g.snd.muted {
@@ -1363,6 +1367,9 @@ func (g *Game) Update() error {
 		g.mainSel = clampI(g.mainSel, 0, rows-1)
 		// the secret code: the DEBUG row (debugprize.go); the frame goes on (the players row needs its 4 toggles)
 		kon := g.konamiStep()
+		if g.updateMenuCorner(rows, list[g.mainSel] == menuPlayers, kon) { // the "?" and the trophy counter (menucorner.go)
+			break
+		}
 		if g.updateMurrayIcon(rows, kon, list[g.mainSel] == menuPlayers) { // the icon of Murrey takes the keys while it has the focus (menu_murray.go)
 			break
 		}
@@ -2386,7 +2393,7 @@ func (g *Game) checkDone() {
 		g.stealthWin() // STEALTH mode: its own ending, nothing is banked or unlocked
 		return
 	}
-	if g.aliveCount() == 0 && g.mode == ModePlay {
+	if g.aliveCount() == 0 && g.mode == ModePlay && !g.bossStands() {
 		if !g.slowBegin() { // the very last kill of the party: a moment of slow motion first (slowmo.go)
 			g.completeLevel()
 		}
@@ -2735,9 +2742,6 @@ func (g *Game) interact() {
 		return
 	}
 	if g.craneInteract(p) { // drop the load of the roadworks crane (crane.go)
-		return
-	}
-	if g.objBallInteract(p) { // ESTACIÓN DE ESQUÍ: push the giant snowball of the objective (levelobjectives_t2.go)
 		return
 	}
 	if g.pirInteract(p) { // BARCO PIRATA: spin the treasure wheel, throw a body off the plank (pirate_acts.go)

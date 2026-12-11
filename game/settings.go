@@ -23,17 +23,18 @@ const (
 	setRowP2   = int(actCount) + 4 // + the player actions: the keys of player 2
 	setRows    = setRowP2 + actPlayerCount
 	// setRowBlood: the ambient blood switch (left column, second row of the SANGRE box). Outside setRows: it is only a stop
-	// of the selection while it can be changed (settingsBloodNav); locked it is a padlock you cannot select.
+	// of the selection while it can be changed (settingsBloodNav).
 	setRowBlood = setRows
 	// the other rows of the left column (settings_left.go, v1.9.207): the two volumes and the general blood switch
 	setRowMusic = setRows + 1
 	setRowSfx   = setRows + 2
 	setRowGore  = setRows + 3
+	setRowFull  = setRows + 4 // full screen (fullscreen.go)
 )
 
-// settingsBloodNav: the ambient blood row can be selected: unlocked and with the general blood switch on (kept up to
+// settingsBloodNav: the ambient blood row can be selected: with the general blood switch on (kept up to
 // date by updateSettings / the tests).
-var settingsBloodNav bool
+var settingsBloodNav = true // the blood is on by default
 
 // isBindRow: a row with the two columns (key, pad). For player 1 it is the action itself,
 // for player 2 the row is setRowP2 + action.
@@ -65,7 +66,7 @@ const (
 	setPadX     = 790.0 // centre of the pad column
 	setColW     = 160.0
 	// the language box, on the left under the logo
-	setLangX, setLangY = 22.0, 150.0
+	setLangX, setLangY = 22.0, 144.0
 	setLangW, setLangH = 196.0, 64.0 // (70 until v1.9.206: the SONIDO and SANGRE boxes go under it, settings_left.go)
 )
 
@@ -231,7 +232,7 @@ func (g *Game) updateSettings() {
 		return
 	}
 	settingsSyncTab(g.setSel)
-	settingsBloodNav = g.bloodUnlocked() && bloodOn()
+	settingsBloodNav = bloodOn()
 	if !settingsBloodNav && g.setSel == setRowBlood {
 		g.setSel = setRowGore
 	}
@@ -274,7 +275,7 @@ func (g *Game) updateSettings() {
 		if setLangOver(mx, my) {
 			return setRowLang
 		}
-		if r := setLeftRowAt(mx, my, g.setLeftAmbLocked()); r >= 0 && (r != setRowBlood || settingsBloodNav) {
+		if r := setLeftRowAt(mx, my); r >= 0 && (r != setRowBlood || settingsBloodNav) {
 			return r
 		}
 		if setTabAt(mx, my) >= 0 {

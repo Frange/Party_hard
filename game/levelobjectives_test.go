@@ -99,7 +99,7 @@ var objCases = []objCase{
 	{key: "circuit", met: func(g *Game) { g.time, g.endTime = 420, 420 }, fail: func(g *Game) { g.time, g.endTime = 481, 0 }, failsNow: true},
 	// ---- end of TANDA 1 ----
 	// ---- TANDA 2 (the real hooks in levelobjectives_t2_test.go) ----
-	{key: "snow", met: func(g *Game) { g.objBump(objBallK, 3) }, fail: func(g *Game) { g.objBump(objBallK, 2) }},
+	{key: "snow", met: func(g *Game) { g.objBump(objSkiK, 3) }, fail: func(g *Game) { g.objBump(objSkiK, 2) }},
 	{key: "roof", met: func(g *Game) { g.objBump(objZapK, 3) }, fail: func(g *Game) { g.objBump(objZapK, 2) }},
 	{key: "highway", met: func(g *Game) { g.locatedN = objHeatMax - 1 }, fail: func(g *Game) { g.locatedN = objHeatMax }, failsNow: true},
 	{key: "italy", met: func(g *Game) { g.objBump(objArenaK, 4) }, fail: func(g *Game) { g.objBump(objArenaK, 3) }},

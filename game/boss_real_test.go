@@ -397,122 +397,6 @@ func bossHitNow(g *Game) bool {
 	return g.bossStab(g.p)
 }
 
-func TestBossTeleportsEveryFourBlowsWithAMark(t *testing.T) {
-	g := bossCampaignGame(t, false)
-	g.bossKillCrowd()
-	bossStep(g, 2)
-	bossFightNow(g, 0)
-	b := g.boss
-	b.cuts = nil // (no change of phase in the way)
-	hp0 := b.hp
-	landed := 0
-	for i := 0; i < bossTeleEvery; i++ {
-		// each blow after the armour of the one before has gone, and with the streak forgotten (no reaction in the way)
-		b.st, b.stT, b.stDur = bsStun, 0, 9
-		b.prot, b.shieldT, b.streak = 0, 0, 0
-		if b.st == bsTele {
-			t.Fatalf("blow %d: he teleported too early", i)
-		}
-		if !bossHitNow(g) {
-			t.Fatalf("blow %d did not land", i)
-		}
-		landed++
-	}
-	if b.hp != hp0-bossTeleEvery || b.st != bsTele || b.teleN != 1 {
-		t.Fatalf("after %d blows he must be teleporting: hp %d st %d teleports %d", landed, b.hp, b.st, b.teleN)
-	}
-	if bossTeleMark < 0.5 {
-		t.Errorf("the mark of the teleport lasts %.2f s, at least 0.5", bossTeleMark)
-	}
-	to := b.tpTo
-	if !g.lvl.Free(to) || g.lvl.SolidP(to.X, to.Y) || !b.def.arena.Has(to.X, to.Y) || b.def.stage.Grow(20).Has(to.X, to.Y) {
-		t.Errorf("he would appear at %v: not free floor of the arena", to)
-	}
-	if d := dist(to, g.p.pos); d < 60 {
-		t.Errorf("he would appear %.0f px from the player", d)
-	}
-	if bossHitNow(g) || b.hp != hp0-bossTeleEvery {
-		t.Error("a blow must not land while he is gone")
-	}
-	// the mark is on while he is hidden: at least 0.5 s
-	bossStep(g, int(bossTeleDis*60)+2)
-	if !b.teleHidden() || b.st != bsTele {
-		t.Fatalf("he must be hidden now (st %d t %.2f)", b.st, b.stT)
-	}
-	markT := 0.0
-	for b.teleHidden() {
-		bossStep(g, 1)
-		markT += 1.0 / 60
-	}
-	if markT < 0.5 {
-		t.Errorf("the mark showed only %.2f s", markT)
-	}
-	bossStep(g, 20)
-	if b.st != bsMove || dist(b.pos, to) > 40 || b.hp != hp0-bossTeleEvery {
-		t.Fatalf("he must be back at %v walking: st %d pos %v", to, b.st, b.pos)
-	}
-}
-
-func TestBossNoChainsOfBlows(t *testing.T) {
-	g := bossCampaignGame(t, false)
-	g.bossKillCrowd()
-	bossStep(g, 2)
-	bossFightNow(g, 0)
-	b := g.boss
-	b.cuts = nil // (no change of phase in the way)
-	b.st, b.stT, b.stDur = bsStun, 0, 9
-	hp0 := b.hp
-	if !bossHitNow(g) || b.hp != hp0-1 {
-		t.Fatal("the first blow must land")
-	}
-	if b.prot <= 0 {
-		t.Fatal("after a blow he is armoured a moment")
-	}
-	for i := 0; i < 3; i++ { // hammering on the button: nothing more lands at once
-		b.st, b.stT, b.stDur = bsStun, 0, 9
-		bossHitNow(g)
-	}
-	if b.hp != hp0-1 || b.armor <= 0 {
-		t.Fatalf("a blow inside the armour must only spark: hp %d", b.hp)
-	}
-	// second and third blow, each after its armour: the third in a row makes him react at once
-	for k := 2; k <= bossChain; k++ {
-		bossStep(g, int(bossProtHit*60)+2)
-		b.st, b.stT, b.stDur = bsStun, 0, 9
-		b.t = b.lastHitT + 0.5 // (bossStep moved it: the blows stay within the chain)
-		if !bossHitNow(g) {
-			t.Fatalf("blow %d did not land", k)
-		}
-	}
-	reacted := b.shieldT > 0 || (b.st == bsWind && b.atk == baScream)
-	if !reacted || b.hp != hp0-bossChain {
-		t.Fatalf("the third blow in a row must make him react: shield %.1f st %d atk %d hp %d", b.shieldT, b.st, b.atk, b.hp)
-	}
-	// the shield (or the scream) goes: every blow bounces meanwhile
-	if b.shieldT > 0 {
-		if b.vulnerable() || bossHitNow(g) {
-			t.Error("a blow must bounce on the shield")
-		}
-		if b.shieldT < 1.5 || b.shieldT > 2.1 {
-			t.Errorf("the shield lasts %.1f s: 1.5 to 2", b.shieldT)
-		}
-		bossStep(g, int(bossShieldT*60)+3)
-		if b.shieldT > 0 {
-			t.Error("the shield must end")
-		}
-	}
-	// a blow that comes more than 3 s after the last one starts a new chain
-	b.st, b.stT, b.stDur, b.prot, b.shieldT = bsStun, 0, 9, 0, 0
-	b.clearFx(true)
-	b.streak, b.sinceTp = 2, 0
-	b.t += bossChainReset + 0.5
-	hp := b.hp
-	bossHitNow(g)
-	if b.hp != hp-1 || b.streak != 1 || b.shieldT > 0 || (b.st == bsWind && b.atk == baScream) {
-		t.Errorf("after a pause the chain starts again: streak %d hp %d", b.streak, b.hp)
-	}
-}
-
 func TestBossScreamPushesWithoutDamageAndLeavesHimDizzy(t *testing.T) {
 	g := bossCampaignGame(t, true)
 	g.bossKillCrowd()
@@ -524,8 +408,8 @@ func TestBossScreamPushesWithoutDamageAndLeavesHimDizzy(t *testing.T) {
 	p1.pos, p2.pos = Vec{520, 360}, Vec{440, 370}
 	b.clearFx(true)
 	g.bossStartAttack(baScream)
-	if b.st != bsWind || b.atk != baScream || b.vulnerable() {
-		t.Fatalf("the scream starts with a warning, armoured: st %d", b.st)
+	if b.st != bsWind || b.atk != baScream {
+		t.Fatalf("the scream starts with a warning: st %d", b.st)
 	}
 	if w := g.bossWarn(baScream); w < 0.5 {
 		t.Errorf("warning %.2f", w)

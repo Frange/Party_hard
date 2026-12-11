@@ -122,13 +122,13 @@ func TestSettingsNoExtraRows(t *testing.T) {
 func TestSettingsTabsAndLanguage(t *testing.T) {
 	pg, pu := gameLang, uiLang
 	t.Cleanup(func() { gameLang, uiLang = pg, pu; settingsTab = 0 })
-	settingsTab = 0
+	settingsTab, settingsBloodNav = 0, true
 	// under the language come the rows of the SONIDO and SANGRE boxes (settings_left.go), then the rows of the tab
-	if settingsRowAt(setRowLang, 1) != setRowMusic || settingsRowAt(setRowGore, 1) != 0 || settingsRowAt(0, -1) != setRowGore || settingsRowAt(setRowLang, -1) != setRowDev1 {
+	if settingsRowAt(setRowLang, 1) != setRowMusic || settingsRowAt(setRowGore, 1) != setRowBlood || settingsRowAt(setRowBlood, 1) != 0 || settingsRowAt(0, -1) != setRowBlood || settingsRowAt(setRowLang, -1) != setRowDev1 {
 		t.Fatalf("J1 order: lang->%d gore->%d up from lang->%d", settingsRowAt(setRowLang, 1), settingsRowAt(setRowGore, 1), settingsRowAt(setRowLang, -1))
 	}
 	settingsTab = 1
-	if settingsRowAt(setRowGore, 1) != setRowP2 || settingsRowAt(setRowLang, -1) != setRowDev2 {
+	if settingsRowAt(setRowBlood, 1) != setRowP2 || settingsRowAt(setRowLang, -1) != setRowDev2 {
 		t.Fatalf("J2 order: gore->%d up from lang->%d", settingsRowAt(setRowGore, 1), settingsRowAt(setRowLang, -1))
 	}
 	// the arrows go round the language, the tabs and every row of the tab, once each

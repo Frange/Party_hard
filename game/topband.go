@@ -1,35 +1,34 @@
 package game
 
 import (
-	"flag"
 	"fmt"
+	"image/color"
 	"math"
+	"strings"
 
 	"github.com/hajimehoshi/ebiten/v2"
 )
 
-// PROTOTYPE (v1.9.212, UI212): a band across the top of the screen with the scoreboard, the news of the party and the
-// bar of the boss. Off unless the switch of DEBUG (page FIESTAS) or the flag -topband turns it on, and only in the three
-// parties of bandParties. The map keeps its size: what changes is that nobody walks where the band would cover him.
-
-var topBandOn bool
-
-func init() {
-	flag.BoolVar(&topBandOn, "topband", false, "prototype: the band across the top, in house, Barcelona and the ski station (topband.go, debug)")
-}
+// THE BAND ACROSS THE TOP (v1.9.213): the scoreboard, the news of the party and the bar of the boss, for good in the
+// first five parties of the list (bandMaps, bandlower.go). Their scenario is lowered so that nothing of it is under the
+// band, and nobody walks where the band would cover him.
 
 const (
-	bandH    = 52.0
-	bandFoot = bandH + 46 // no feet above this line: a head and its J1/J2 tag stand 46 px over them
-	bandMidX = 300.0      // the middle part: news or boss
-	bandMidW = 360.0
-	bandMaxL = 3 // lines of news
+	bandH      = 52.0
+	bandFoot   = bandH + 46 // no feet above this line: a head and its J1/J2 tag stand 46 px over them
+	bandLeftW  = 284.0      // the scoreboard, from x 16
+	bandMidX   = 312.0      // the middle part: news or boss
+	bandMidW   = 312.0
+	bandMaxL   = 3     // lines of news
+	bandSideX  = 640.0 // the right part: the police stars, the time and the kills of J1 / J2; under them the chips
+	bandSideW  = helpBtnX - 12 - bandSideX
+	bandStarsW = 76.0 // room of the police stars
+	bandChipY  = 17.0
+	bandChipDY = 17.0
 )
 
-var bandParties = map[string]bool{"house": true, bcnIcon: true, "snow": true}
-
-// bandLevel: does this party have the band (the switch on and one of the three)?
-func bandLevel(def *LevelDef) bool { return topBandOn && def != nil && bandParties[def.Icon] }
+// bandLevel: does this scenario have the band?
+func bandLevel(def *LevelDef) bool { return def != nil && def.Band }
 
 func (g *Game) bandOn() bool { return g.lvl != nil && bandLevel(g.lvl.Def) }
 
@@ -105,28 +104,65 @@ func (g *Game) bandBoss() bool {
 	return g.boss != nil && g.boss.phase >= bpJump && g.boss.phase < bpDone
 }
 
+// bandForces: the forces on the scene as one line that fits the left part: the full names, or short ones when there are
+// many (never cut).
+func (g *Game) bandForces(forces []string) string {
+	full := strings.Join(forces, " ")
+	if g.textW(full, 1) <= bandLeftW {
+		return full
+	}
+	short := strings.NewReplacer("PAWER RANGERS", "RANGERS", "MILITAR", "MIL", "POLICIA", "POL", "ASESINO", "ASES")
+	var out []string
+	for _, f := range forces {
+		out = append(out, short.Replace(tr(f)))
+	}
+	return strings.Join(out, " ")
+}
+
+// bandChipLines: the chips (RETO, OBJ, CADENA) packed into the rows of the right part.
+func (g *Game) bandChipLines() [][]hudChip {
+	var out [][]hudChip
+	var cur []hudChip
+	for _, c := range g.hudChips() {
+		if len(cur) > 0 && g.hudChipsW(append(append([]hudChip(nil), cur...), c)) > bandSideW {
+			out = append(out, cur)
+			cur = nil
+		}
+		cur = append(cur, c)
+	}
+	if len(cur) > 0 {
+		out = append(out, cur)
+	}
+	return out
+}
+
 // drawTopBand: the band itself, in the place of the HUD panel (drawHUD).
 func (g *Game) drawTopBand(dst *ebiten.Image) {
 	fillRect(dst, 0, 0, screenW, bandH, rgb(0x0a0c14))
 	fillRect(dst, 0, bandH-2, screenW, 2, rgb(0x6a4ab0))
 	cnt := g.hudCounts()
-	// the scoreboard
-	drawPersonIcon(dst, 16, 10, g.hudPeopleColor(cnt.people))
-	g.drawText(dst, itoa(cnt.people), 34, 3, g.hudPeopleColor(cnt.people), 2)
-	drawGuardIcon(dst, 76, 11)
-	g.drawText(dst, itoa(cnt.guards), 90, 9, rgb(0xd8d4c0), 1)
-	g.drawText(dst, "BAJAS", 112, 9, rgb(0xc0607a), 1)
-	g.drawText(dst, g.hudKillText(), 152, 3, rgb(0xff6a8a), 2)
-	pts := fmt.Sprintf("%05d", int(g.hud.pts))
-	g.drawText(dst, pts, 288-g.textW(pts, 2), 3, rgb(0xa890f0), 2)
-	g.paintHUDBar(dst, 16, 38, 112, 5)
-	g.drawText(dst, fmt.Sprintf("%d:%02d", int(g.time)/60, int(g.time)%60), 136, 33, rgb(0x60e090), 1)
+	// the scoreboard: people, guards, kills and points
+	col := g.hudPeopleColor(cnt.people)
+	drawPersonIcon(dst, 16, 8, col)
+	ns := itoa(cnt.people)
+	g.drawText(dst, ns, 31, 0, col, 2)
+	x := 31 + math.Max(g.textW(ns, 2), 24) + 8
+	drawGuardIcon(dst, x, 11)
+	g.drawText(dst, itoa(cnt.guards), x+10, 8, rgb(0xff9a60), 1)
+	x += 10 + math.Max(g.textW(itoa(cnt.guards), 1), 12) + 8
+	g.drawText(dst, "BAJAS", x, 8, rgb(0xff6aa8), 1)
+	g.drawText(dst, g.hudKillText(), x+g.textW("BAJAS ", 1), 0, rgb(0xff6aa8), 2)
+	pts := g.points
+	if g.mode == ModePlay {
+		pts = int(math.Round(g.hud.pts))
+	}
+	ps := fmt.Sprintf("%04d", pts)
+	g.drawText(dst, ps, 16+bandLeftW-g.textW(ps, 2), 0, rgb(0xb88cff), 2)
+	// the progress bar, with the status icons after it, and the forces on the scene under them
+	g.paintHUDBar(dst, 16, 28, 140, 4)
+	g.drawHUDStatus(dst, 166, 25)
 	if len(cnt.forces) > 0 {
-		s := ""
-		for _, f := range cnt.forces {
-			s += f + " "
-		}
-		g.drawText(dst, g.barCut(s, 112), 176, 33, rgb(0xffa060), 1)
+		g.drawText(dst, g.bandForces(cnt.forces), 16, 34, rgb(0x90c8ff), 1)
 	}
 	// the middle: the boss or the news
 	if g.bandBoss() {
@@ -134,8 +170,24 @@ func (g *Game) drawTopBand(dst *ebiten.Image) {
 	} else if ls := g.bandNews(); len(ls) > 0 {
 		y := math.Round((bandH - float64(len(ls))*15) / 2)
 		for i, l := range ls {
-			g.drawTextC(dst, l.s, screenW/2, y+float64(i)*15-1, l.c, 1)
+			g.drawTextC(dst, l.s, bandMidX+bandMidW/2, y+float64(i)*15-1, l.c, 1)
 		}
+	}
+	// the right part: the time, the kills of each player and the chips (the stars: drawStars)
+	g.drawHUDClockAt(dst, bandSideX+bandStarsW, 4, 0)
+	if g.is2P() {
+		x := bandSideX + bandSideW
+		pl := g.players()
+		for i := len(pl) - 1; i >= 0; i-- {
+			c := ringColor(pl[i])
+			s := itoa(g.run.killsOf(i))
+			x -= g.textW(s, 1)
+			g.drawText(dst, s, x, 0, color.RGBA{c[0], c[1], c[2], 255}, 1)
+			x -= 8
+		}
+	}
+	for k, cl := range g.bandChipLines() {
+		g.drawChipList(dst, cl, bandSideX, bandChipY+bandChipDY*float64(k), false)
 	}
 }
 
@@ -184,6 +236,6 @@ func (g *Game) drawBandBoss(dst *ebiten.Image) {
 		if i < lit {
 			c = bossGold
 		}
-		fillRect(dst, math.Round(screenW/2-float64(pips*16-2)/2)+float64(i)*16, 45, 14, 3, c)
+		fillRect(dst, math.Round(bandMidX+bandMidW/2-float64(pips*16-2)/2)+float64(i)*16, 45, 14, 3, c)
 	}
 }

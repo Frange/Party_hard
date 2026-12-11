@@ -100,6 +100,13 @@ func (g *Game) chipListBoxes(chips []hudChip, x, y float64, alignRight bool) []h
 
 // hudChipBoxes: every chip of the panel now, where paintHUDPanel draws it.
 func (g *Game) hudChipBoxes() []hudChipBox {
+	if g.bandOn() { // in the column of the band (topband.go)
+		var out []hudChipBox
+		for k, cl := range g.bandChipLines() {
+			out = append(out, g.chipListBoxes(cl, bandSideX, bandChipY+bandChipDY*float64(k), false)...)
+		}
+		return out
+	}
 	if lines := g.hudChipLines(); len(lines) > 0 {
 		var out []hudChipBox
 		for k, cl := range lines {
@@ -320,6 +327,9 @@ func (g *Game) hudInfoRect(lines []hudInfoLine) (x, y, w, h float64) {
 	n := float64(len(lines))
 	h = (n-1)*g.hudInfoStep() + g.hudInfoTextH() + 2*hudInfoPad + 4 // +4: a little air above the footer
 	x, y = hudX+hudCurW()+hudInfoSideGap, hudY
+	if g.bandOn() { // under the band, by its chips
+		return math.Min(bandSideX, screenW-16-w), bandH + 12, w, h
+	}
 	if sx, sy, sw, sh, ok := g.starsRect(); ok && x < sx+sw+hudInfoGap && x+w > sx-hudInfoGap && y < sy+sh+hudInfoGap {
 		y = sy + sh + hudInfoGap
 	}

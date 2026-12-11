@@ -21,10 +21,10 @@ import (
 
 const bossBcnID = "barcelona"
 
-var bcnBossHome = Vec{480, 282} // the DJ plays in the middle of the booth
+var bcnBossHome = Vec{480, 300} // the DJ plays in the middle of the booth (v1.9.213: the square went down under the band, bandlower.go)
 
 var bossBarcelona = &bossDef{
-	id: bossBcnID, row: 3, live: true, name: "DJ TRENCADÍS", hp: 10, hp2: bossTwoPlayerHP, cuts: []int{7, 4},
+	id: bossBcnID, row: 3, live: true, name: "DJ TRENCADÍS", hp: 18, pts: 33, hp2: bossTwoPlayerHP, cuts: []int{13, 7},
 	phases: []bossPhaseDef{
 		{name: "FASE 1: CALENTAMIENTO", attacks: []bossAtk{baDiscs, baDancers, baFan, baMosaic}, idle: 1.1, discs: 3, dancers: 2, lanes: 7, waves: 1},
 		{name: "FASE 2: HORA PUNTA", attacks: []bossAtk{baDiscs, baWoofer, baLasers, baFan, baSpeakers, baDancers, baMosaic, baEqualizer}, idle: 0.9, discs: 4, dancers: 3,
@@ -35,11 +35,11 @@ var bossBarcelona = &bossDef{
 	songs:    []string{bossBcnStyle(0), bossBcnStyle(1), bossBcnStyle(2)},
 	levelIdx: func() int { return campaignIdx(bcnIcon) },
 	home:     bcnBossHome,
-	land:     Vec{480, 334},
-	arena:    Rect{24, 176, 912, 258},
-	stage:    Rect{420, 248, 120, 64},
-	start:    Vec{330, 392},
-	spots:    []Vec{{300, 324}, {660, 324}},
+	land:     Vec{480, 352},
+	arena:    Rect{24, 198, 912, 236},
+	stage:    Rect{420, 266, 120, 64},
+	start:    Vec{330, 404},
+	spots:    []Vec{{300, 342}, {660, 342}},
 	keep:     []string{"bcn_mosaic"},
 	seals:    []bossSeal{{"boss_fence", 539, 454}}, // the gate of the south fence (x 454..624): closed during the fight
 	level:    bcnBossLevel,
@@ -55,7 +55,7 @@ var bossBarcelona = &bossDef{
 		baSpin:     {"En el láser giratorio, quédate en el anillo verde.", "In the turning laser, stay on the green ring."},
 		baScream:   {"El grito no hace daño: aprovecha que se queda mareado.", "The scream does no harm: use it, he is left dizzy."},
 	},
-	hint: [2]string{"Tras cada ataque se queda mareado: ese es tu momento.", "After every attack he gets dizzy: that is your moment."},
+	hint: [2]string{"Se le puede dar en todo momento: cuando huya, ve a por él.", "You can hit him at any moment: when he runs off, go after him."},
 }
 
 // bcnBossLook: DJ Trencadís.
@@ -97,14 +97,14 @@ func bcnBossLevel(base *LevelDef) *LevelDef {
 	d := *base
 	d.Props = nil
 	for _, p := range base.Props {
-		if p.Kind == "dj" || p.Kind == "speaker" || (p.Kind == "punch" && p.Y > 380) {
+		if p.Kind == "dj" || p.Kind == "speaker" || (p.Kind == "punch" && p.Y > 390) {
 			continue
 		}
 		d.Props = append(d.Props, p)
 	}
-	d.Props = append(d.Props, PropInst{Kind: "boss_stage", X: 480, Y: 312}, PropInst{Kind: "boss_booth", X: 480, Y: 312})
+	d.Props = append(d.Props, PropInst{Kind: "boss_stage", X: 480, Y: 330}, PropInst{Kind: "boss_booth", X: 480, Y: 330})
 	d.Performers = []Perf{{bcnBossHome, "dj", DirDown}}
-	d.Dance = []Rect{R(410, 322, 140, 40)}
+	d.Dance = []Rect{R(410, 340, 140, 40)}
 	d.Intro = "Su cabina está protegida: acaba con todos los invitados primero."
 	return &d
 }

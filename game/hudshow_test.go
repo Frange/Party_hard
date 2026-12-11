@@ -68,7 +68,7 @@ func TestHUDOnlyPlayersHideIt(t *testing.T) {
 			g := hudPlay(t, two)
 			img := ebiten.NewImage(screenW, screenH)
 			defer img.Deallocate()
-			hudLoad(g, 0)
+			hudLoad(g, 1)
 			if len(g.guests) == 0 {
 				t.Fatal("no guests in the party")
 			}
@@ -99,7 +99,7 @@ func TestHUDShownAfterLoadPauseAndModes(t *testing.T) {
 	img := ebiten.NewImage(screenW, screenH)
 	defer img.Deallocate()
 	hide := func() {
-		hudLoad(g, 0)
+		hudLoad(g, 1)
 		g.p.pos = Vec{100 / wk, 60 / wk}
 		hudFrames(g, img, 30)
 		if g.hudAlpha() != 0 {
@@ -107,7 +107,7 @@ func TestHUDShownAfterLoadPauseAndModes(t *testing.T) {
 		}
 	}
 	hide()
-	hudLoad(g, 1)
+	hudLoad(g, 2)
 	if a := g.hudAlpha(); a != 1 {
 		t.Errorf("after loadLevel: alpha %.2f", a)
 	}

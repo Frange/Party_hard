@@ -1651,7 +1651,7 @@ var langDataEN = map[string]string{
 	"Nicanor Notario":   "Nick Notary-Public",
 	"Nicolás Followers": "Nick Follow-Ers",
 	"Nieto":             "Grandson",
-	"Nieve, un chalet con chimenea y una pista de hielo para hacer el tonto.": "Snow, a chalet with a fireplace and an ice rink to mess around on.",
+	"Nieve, un chalet con chimenea y un montón de esquiadores sin frenos.": "Snow, a chalet with a fireplace and a bunch of skiers with no brakes.",
 	"Nigromante Nacho": "Necro-Nancy Nacho",
 	"Ninguna":          "None",
 	"Ninja asesino":    "Assassin ninja",

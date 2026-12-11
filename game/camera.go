@@ -216,6 +216,9 @@ func camMountOK(l *Level, c *secCam) (float64, bool) {
 			return 0, false
 		}
 	}
+	if bandLevel(l.Def) && !l.Free(Vec{c.mount.X, c.mount.Y + 14}) { // under the top band nobody can reach it (topband.go)
+		return 0, false
+	}
 	for _, d := range l.Def.Doors {
 		if body.Grow(6).Hits(d.R) {
 			return 0, false

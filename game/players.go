@@ -86,6 +86,13 @@ func loadPlayerSettings() {
 			hudSmall = b
 		}
 	}
+	fullscreenPref = false // "fullscreen" (fullscreen.go); a file without it: windowed
+	if m, ok := raw["fullscreen"]; ok {
+		var b bool
+		if json.Unmarshal(m, &b) == nil {
+			fullscreenPref = b
+		}
+	}
 	bloodSettingsLoad(raw) // "blood": the general blood switch (blood_switch.go); a file without it: YES
 	volSettingsLoad(raw)   // "music_volume" / "sfx_volume" (audio_volume.go); a file without them: 100
 	twoPlayerMode, devPref = false, [2]int{devAutoPref, devAutoPref}

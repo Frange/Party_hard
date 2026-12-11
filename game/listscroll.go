@@ -74,6 +74,9 @@ func edgeInputKeys() bool {
 		if len(padButtonsFn(id, nil)) > 0 {
 			used = true
 		}
+		if vptr.own { // the left stick IS the mouse then (vpointer.go)
+			continue
+		}
 		for k, a := range [2]ebiten.StandardGamepadAxis{ebiten.StandardGamepadAxisLeftStickHorizontal, ebiten.StandardGamepadAxisLeftStickVertical} {
 			v, key := padAxisFn(id, a), [2]int{int(id), k}
 			if math.Abs(v) > 0.5 && math.Abs(v-edgeAxis[key]) > 0.25 {

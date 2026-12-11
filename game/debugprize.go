@@ -33,7 +33,7 @@ var konamiSeq = []Action{actUp, actUp, actDown, actDown, actLeft, actRight, actL
 // debugAvail: is the DEBUG row of the main menu offered? (the secret code, which konamiStep accepts on any save, a
 // command line flag or the developer file)
 func (g *Game) debugAvail() bool {
-	return g.debugMenu || g.konamiOn || debugFlagFile()
+	return g.debugMenu || g.konamiOn || (!g.debugOff && debugFlagFile())
 }
 
 // konamiStep watches the main menu for the secret sequence; true when it has just been completed.
@@ -57,7 +57,7 @@ func (g *Game) konamiStep() bool {
 	}
 	g.konami = 0
 	if !g.konamiOn {
-		g.konamiOn = true
+		g.konamiOn, g.debugOff = true, false
 		g.mainSel = 0 // the DEBUG row is the first
 		g.menuMsg, g.menuMsgT = "MODO DEBUG DESBLOQUEADO", 3
 		g.snd.Play("win")

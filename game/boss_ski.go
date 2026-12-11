@@ -24,7 +24,7 @@ const bossSkiID = "ventisca"
 var skiBossHome = Vec{480, 270} // the DJ plays in the middle of the chalet
 
 var bossSki = &bossDef{
-	id: bossSkiID, row: 12, live: true, name: "DJ VENTISCA", hp: 10, hp2: bossTwoPlayerHP, cuts: []int{7, 4},
+	id: bossSkiID, row: 12, live: true, name: "DJ VENTISCA", hp: 15, pts: 40, hp2: bossTwoPlayerHP, cuts: []int{11, 6},
 	phases: []bossPhaseDef{
 		{name: "FASE 1: PISTA AZUL", attacks: []bossAtk{baSnowballs, baSnowmen, baAvalanche, baSnowflake}, idle: 1.1, dancers: 2},
 		{name: "FASE 2: VENTISCA", attacks: []bossAtk{baSnowballs, baAvalanche, baIceBlast, baSnowmen, baSlalom, baSnowflake, baIcicles}, idle: 0.9, dancers: 3},
@@ -54,7 +54,7 @@ var bossSki = &bossDef{
 		baSlalom:    {"Apártate del raíl rojo: se lanza esquiando y acaba estrellado.", "Get off the red rail: he skis down it and ends up crashed."},
 		baScream:    {"El grito no hace daño: aprovecha que se queda mareado.", "The scream does no harm: use it, he is left dizzy."},
 	},
-	hint: [2]string{"Tras cada ataque se queda mareado: ese es tu momento.", "After every attack he gets dizzy: that is your moment."},
+	hint: [2]string{"Se le puede dar en todo momento: cuando huya, ve a por él.", "You can hit him at any moment: when he runs off, go after him."},
 	twin: true, look2: skiTwinLook, // v1.9.204: a pair of twins (boss_twin.go)
 }
 

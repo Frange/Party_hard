@@ -172,13 +172,13 @@ var levelObjectives = []levelObjective{
 	// CUMPLEAÑOS, DISCO SETENTERA, BARCO PIRATA, ESTACIÓN ESPACIAL. Counters, forced events and reloading traps in
 	// levelobjectives_t2.go (objT2Begin, objT2Death, objT2Tick, the snowball). ----
 	{
-		key: "snow", id: "snow_avalanche",
-		name:    [2]string{"Avalancha", "Avalanche"},
-		goal:    [2]string{"Suelta la bola de nieve: atrapa a 3", "Roll the giant snowball: catch 3"},
-		special: [2]string{"Una bola gigante espera en lo alto", "A giant snowball waits up the slope"},
-		tip:     [2]string{"Empuja la bola cuando haya gente debajo", "Push the ball when people are below it"},
+		key: "snow", id: "snow_skiers",
+		name:    [2]string{"Fuera de pista", "Off piste"},
+		goal:    [2]string{"Acaba con 3 esquiadores", "Take out 3 skiers"},
+		special: [2]string{"Esquiadores deslizándose por la nieve", "Skiers gliding across the snow"},
+		tip:     [2]string{"Espera a que paren y que nadie mire", "Wait until they stop and nobody looks"},
 		kind:    rkCount, need: 3,
-		progress: func(g *Game) int { return g.objCount(objBallK) },
+		progress: func(g *Game) int { return g.objCount(objSkiK) },
 	},
 	{
 		key: "roof", id: "roof_poolzap",

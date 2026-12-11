@@ -589,7 +589,7 @@ func (g *Game) updateShop() {
 	if g.wardTwo() && (inpututil.IsKeyJustPressed(ebiten.KeyTab) || menuInteractJust()) {
 		wardP = 1 - wardP // who gets what is bought and worn from the lists
 	}
-	if _, wy := ebiten.Wheel(); wy != 0 {
+	if _, wy := menuWheel(); wy != 0 {
 		g.shopBuyFocus = false
 		g.shopSel = clampI(g.shopSel-int(wy)*3, 0, len(items)-1)
 	}

@@ -70,7 +70,7 @@ type hudCounts struct {
 func (g *Game) hudCounts() hudCounts {
 	var c hudCounts
 	for _, gu := range g.guests {
-		if !gu.out() {
+		if !gu.out() && !g.bossIsDJ(gu) {
 			c.people++
 		}
 	}

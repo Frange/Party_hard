@@ -12,8 +12,8 @@ import (
 // ---------------------------------------------------------------------------
 
 var (
-	mouseCursorFn = ebiten.CursorPosition
-	mouseClickFn  = func() bool { return inpututil.IsMouseButtonJustPressed(ebiten.MouseButtonLeft) }
+	mouseCursorFn = vpCursor // the real mouse, or the pointer of the stick (vpointer.go)
+	mouseClickFn  = vpClick
 	tabKeyFn      = inpututil.IsKeyJustPressed
 	tabShiftFn    = func() bool { return ebiten.IsKeyPressed(ebiten.KeyShift) }
 )
@@ -24,6 +24,8 @@ func mouseOverrides(a Action) bool {
 	switch a {
 	case actUp, actDown, actLeft, actRight, actBack:
 		return mouseClickFn()
+	case actConfirm: // X / A with the pointer out is a click where it points, not "press the focused row"
+		return vptr.click
 	}
 	return false
 }

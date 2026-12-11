@@ -18,7 +18,6 @@ const (
 	ovPoison
 	ovVendor
 	ovFlash
-	ovBall
 	ovVIPHelp
 	ovVIPDance
 	ovBoard
@@ -190,8 +189,7 @@ func (g *Game) ovWanted() []ovLabel {
 	if a := g.partyRunning("flashlight"); a != nil {
 		fl, _ = a.D.(*flashGuard)
 	}
-	run := g.vaActive()
-	vendorRow, flashRow, ballRow := 0, 0, 0.0
+	vendorRow, flashRow := 0, 0
 	for _, pl := range g.players() {
 		if pl == nil || g.pause.open {
 			continue
@@ -231,11 +229,6 @@ func (g *Game) ovWanted() []ovLabel {
 			}
 			text(ovFlash, pl, nil, txt, x, y)
 			flashRow++
-		}
-		if run != nil && run.ball.wait && g.objBallCanPush(run, pl) {
-			txt := "[" + actionHintFor(actInteract, g.playerIndex(pl)) + "] " + tr("Empujar la bola")
-			text(ovBall, pl, nil, txt, clampUseTextX(g.wx(run.ball.x), g.textW(txt, 1)+map2P(g.is2P())), math.Round(g.wy(run.ball.y)+run.ball.r+8)+ballRow)
-			ballRow += 14
 		}
 		if g.lvl.vip != nil && !pl.dead && !pl.hidden {
 			for _, gd := range g.guards {

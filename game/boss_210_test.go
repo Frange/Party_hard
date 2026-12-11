@@ -27,7 +27,7 @@ func TestBoss210PairLifeIsLower(t *testing.T) {
 	for _, c := range []struct {
 		two    bool
 		p1, p2 int
-	}{{false, 8, 4}, {true, 14, 7}} {
+	}{{false, 12, 6}, {true, 23, 12}} {
 		g := game210(t, bossSki, c.two, 0)
 		tw := g.boss.tw
 		if tw.max != [2]int{c.p1, c.p1} {
@@ -37,13 +37,13 @@ func TestBoss210PairLifeIsLower(t *testing.T) {
 		if tw.max != [2]int{c.p2, c.p2} {
 			t.Errorf("2P %v: phase 2 %v want %d each", c.two, tw.max, c.p2)
 		}
-		if total := 2 * (c.p1 + c.p2); !c.two && total != 24 {
-			t.Errorf("one player: %d blows in all, want 24", total)
+		if total := 2 * (c.p1 + c.p2); !c.two && total != 36 {
+			t.Errorf("one player: %d blows in all, want 36", total)
 		}
 	}
-	for d, hp := range map[*bossDef]int{bossBarcelona: 10, bossTrain: 12, bossSpace: 20} {
+	for d, hp := range map[*bossDef]int{bossBarcelona: 18, bossTrain: 22, bossSpace: 44} {
 		if d.hp != hp {
-			t.Errorf("%s: life %d changed (was %d)", d.id, d.hp, hp)
+			t.Errorf("%s: life %d, want %d (v1.9.213)", d.id, d.hp, hp)
 		}
 	}
 }

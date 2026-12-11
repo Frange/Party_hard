@@ -19,11 +19,11 @@ func leftGame(t *testing.T) *Game {
 	g := auditGame(t)
 	snapshotGlobals(t)
 	mv, sv, bp, ab, ov, nav, tab := musicVolPct, sfxVolPct, bloodPref, ambientBloodPref, settingsFileOverride, settingsBloodNav, settingsTab
-	demo, mode, sel := g.ambBlood.demo, g.mode, g.setSel
+	mode, sel := g.mode, g.setSel
 	t.Cleanup(func() {
 		musicVolPct, sfxVolPct, ambientBloodPref, settingsFileOverride, settingsBloodNav, settingsTab = mv, sv, ab, ov, nav, tab
 		bloodPrefSet(bp)
-		g.ambBlood.demo, g.mode, g.setSel = demo, mode, sel
+		g.mode, g.setSel = mode, sel
 		auditReset(g)
 		textRec = nil
 	})
@@ -31,7 +31,6 @@ func leftGame(t *testing.T) *Game {
 	settingsFileOverride = filepath.Join(t.TempDir(), "settings.json")
 	musicVolPct, sfxVolPct, ambientBloodPref, settingsTab = 100, 100, true, 0
 	bloodPrefSet(true)
-	g.ambBlood.demo = -1 // the ambient blood locked, as in a new game
 	g.mode, g.setSel = ModeSettings, setRowLang
 	return g
 }
@@ -46,7 +45,7 @@ func leftTexts(t *testing.T, g *Game) []textRect {
 	img.Deallocate()
 	var out []textRect
 	for _, r := range textRec.texts {
-		if r.x < 230 && r.y >= setLangY && r.kind != "gradText" {
+		if r.x < 230 && r.y >= setLangY && r.kind != "gradText" && !strings.HasPrefix(r.s, "+") { // "+50": a score popup another test left in the world
 			out = append(out, r)
 		}
 	}
@@ -54,59 +53,57 @@ func leftTexts(t *testing.T, g *Game) []textRect {
 	return out
 }
 
-// The three boxes: 16 px between them, 16 px over the plant, clear of the ATRÁS button, the logo and the panel, whole
-// pixels; with the ambient blood locked (taller box) and unlocked.
+// The three boxes: 12 px between them, 12 px over the plant, clear of the ATRÁS button, the logo and the panel, whole
+// pixels.
 func TestSettingsLeftBoxesGeometry(t *testing.T) {
-	if setSoundY-(setLangY+setLangH) != 16 || setGoreY-(setSoundY+setSoundH) != 16 {
-		t.Errorf("the boxes are %.0f and %.0f px apart, want 16", setSoundY-(setLangY+setLangH), setGoreY-(setSoundY+setSoundH))
+	if setSoundY-(setLangY+setLangH) != 12 || setGoreY-(setSoundY+setSoundH) != 12 {
+		t.Errorf("the boxes are %.0f and %.0f px apart, want 12", setSoundY-(setLangY+setLangH), setGoreY-(setSoundY+setSoundH))
 	}
-	for _, locked := range []bool{true, false} {
-		bottom := setGoreY + setGoreH(locked)
-		if bottom > setLeftBottom || decPlant.y-bottom < 16 {
-			t.Errorf("locked=%v: the SANGRE box ends at %.0f, %.0f px over the plant (%.0f): want 16", locked, bottom, decPlant.y-bottom, decPlant.y)
+	bottom := float64(setGoreY + setGoreH)
+	if bottom > setLeftBottom || decPlant.y-bottom < 12 {
+		t.Errorf("the SANGRE box ends at %.0f, %.0f px over the plant (%.0f): want 12", bottom, decPlant.y-bottom, decPlant.y)
+	}
+	if backBtnY-bottom < 16 {
+		t.Errorf("the SANGRE box is %.0f px from the ATRÁS button", backBtnY-bottom)
+	}
+	for _, r := range setLeftRows { // every row inside its box with the padding under the last one
+		_, y, _, h := setLeftRowRect(r)
+		top, end := float64(setSoundY), float64(setSoundY+setSoundH)
+		if r == setRowGore || r == setRowBlood {
+			top, end = setGoreY, bottom
 		}
-		if backBtnY-bottom < 16 {
-			t.Errorf("locked=%v: the SANGRE box is %.0f px from the ATRÁS button", locked, backBtnY-bottom)
+		if y < top+setLeftPad+setLeftTitleH || y+h > end-setLeftPad {
+			t.Errorf("row %d (%.0f..%.0f) leaves its box (%.0f..%.0f) or its title", r, y, y+h, top, end)
 		}
-		for _, r := range setLeftRows { // every row inside its box with the padding under the last one
-			_, y, _, h := setLeftRowRect(r, locked)
-			top, end := setSoundY, setSoundY+setSoundH
-			if r == setRowGore || r == setRowBlood {
-				top, end = setGoreY, bottom
-			}
-			if y < top+setLeftPad+setLeftTitleH || y+h > end-setLeftPad {
-				t.Errorf("locked=%v: row %d (%.0f..%.0f) leaves its box (%.0f..%.0f) or its title", locked, r, y, y+h, top, end)
-			}
-			if y != math.Round(y) || h != math.Round(h) {
-				t.Errorf("row %d at a fractional position", r)
-			}
+		if y != math.Round(y) || h != math.Round(h) {
+			t.Errorf("row %d at a fractional position", r)
 		}
 	}
 	if setLeftX < 16 || setLeftX+setLeftW > 230-12 {
 		t.Errorf("the left column (%.0f..%.0f) is too close to the screen edge or the panel", setLeftX, setLeftX+setLeftW)
 	}
 	// the rows of one box follow each other without a gap or an overlap
-	_, y1, _, h1 := setLeftRowRect(setRowMusic, true)
-	_, y2, _, _ := setLeftRowRect(setRowSfx, true)
-	_, y3, _, h3 := setLeftRowRect(setRowGore, true)
-	_, y4, _, _ := setLeftRowRect(setRowBlood, true)
+	_, y1, _, h1 := setLeftRowRect(setRowMusic)
+	_, y2, _, _ := setLeftRowRect(setRowSfx)
+	_, y3, _, h3 := setLeftRowRect(setRowGore)
+	_, y4, _, _ := setLeftRowRect(setRowBlood)
 	if y1+h1 != y2 || y3+h3 != y4 {
 		t.Errorf("rows: %.0f+%.0f / %.0f and %.0f+%.0f / %.0f", y1, h1, y2, y3, h3, y4)
 	}
 	// the mouse finds each row and nothing between the boxes
 	for _, r := range setLeftRows {
-		x, y, w, h := setLeftRowRect(r, false)
-		if got := setLeftRowAt(x+w/2, y+h/2, false); got != r {
+		x, y, w, h := setLeftRowRect(r)
+		if got := setLeftRowAt(x+w/2, y+h/2); got != r {
 			t.Errorf("the mouse over row %d finds %d", r, got)
 		}
 	}
-	if setLeftRowAt(setLeftX+20, setSoundY+setSoundH+8, false) != -1 || setLeftRowAt(setLeftX+20, setLangY+10, false) != -1 || setLeftRowAt(setLeftX+setLeftW+4, setSoundY+30, false) != -1 {
+	if setLeftRowAt(setLeftX+20, setSoundY+setSoundH+8) != -1 || setLeftRowAt(setLeftX+20, setLangY+10) != -1 || setLeftRowAt(setLeftX+setLeftW+4, setSoundY+30) != -1 {
 		t.Error("the mouse finds a row outside the rows")
 	}
 }
 
 // Every text of the two boxes is inside its box with 6 px of paper, the label and the value of a row do not touch, in
-// Spanish and English, locked and unlocked, with the widest values; nothing is drawn under the boxes (the plant).
+// Spanish and English, with the widest values; nothing is drawn under the boxes (the plant).
 func TestSettingsLeftTextsFit(t *testing.T) {
 	snapshotLang(t)
 	g := leftGame(t)
@@ -114,12 +111,11 @@ func TestSettingsLeftTextsFit(t *testing.T) {
 		gameLang, uiLang = lang, lang
 		for _, c := range []struct {
 			name         string
-			demo, vol    int
+			vol          int
 			blood, ambOn bool
-		}{{"locked", -1, 100, true, true}, {"unlocked", 1, 100, true, true}, {"unlocked quiet", 1, 0, true, false}, {"no blood", 1, 50, false, true}, {"no blood locked", -1, 100, false, true}} {
-			g.ambBlood.demo, musicVolPct, sfxVolPct, ambientBloodPref = c.demo, c.vol, c.vol, c.ambOn
+		}{{"loud", 100, true, true}, {"quiet", 0, true, false}, {"no blood", 50, false, true}} {
+			musicVolPct, sfxVolPct, ambientBloodPref = c.vol, c.vol, c.ambOn
 			bloodPrefSet(c.blood)
-			locked := g.setLeftAmbLocked()
 			texts := leftTexts(t, g)
 			find := func(es string) (textRect, bool) {
 				for _, r := range texts {
@@ -130,7 +126,7 @@ func TestSettingsLeftTextsFit(t *testing.T) {
 				return textRect{}, false
 			}
 			type box struct{ y, h float64 }
-			sound, gore := box{setSoundY, setSoundH}, box{setGoreY, setGoreH(locked)}
+			sound, gore := box{setSoundY, setSoundH}, box{setGoreY, setGoreH}
 			inside := func(what string, r textRect, b box) {
 				if r.x < setLeftX+6 || r.x+r.w > setLeftX+setLeftW-6 || r.y < b.y+6 || r.y+r.h > b.y+b.h-4 {
 					t.Errorf("%s %s: %s %q (%.0f,%.0f %.0fx%.0f) is not inside its box (y %.0f..%.0f) with its padding", lang, c.name, what, r.s, r.x, r.y, r.w, r.h, b.y, b.y+b.h)
@@ -153,9 +149,6 @@ func TestSettingsLeftTextsFit(t *testing.T) {
 				}
 			}
 			for _, row := range setLeftRows {
-				if row == setRowBlood && locked {
-					continue
-				}
 				b := sound
 				if row == setRowGore || row == setRowBlood {
 					b = gore
@@ -165,7 +158,7 @@ func TestSettingsLeftTextsFit(t *testing.T) {
 					t.Fatalf("%s %s: the label %q is not drawn", lang, c.name, setLeftLabels[row])
 				}
 				inside("label", lab, b)
-				_, ry, _, rh := setLeftRowRect(row, locked)
+				_, ry, _, rh := setLeftRowRect(row)
 				var val textRect
 				n := 0
 				for _, r := range texts {
@@ -188,28 +181,9 @@ func TestSettingsLeftTextsFit(t *testing.T) {
 					t.Errorf("%s %s: the value %q does not end at the value column", lang, c.name, val.s)
 				}
 			}
-			if locked { // the hint: two lines at most, inside, clear of the padlock
-				lines, _ := g.setLeftHintLines()
-				if len(lines) == 0 || len(lines) > 2 {
-					t.Fatalf("%s: the hint takes %d lines: %q", lang, len(lines), lines)
-				}
-				for _, l := range lines {
-					r, ok := find(l)
-					if !ok {
-						t.Fatalf("%s %s: the hint line %q is not drawn", lang, c.name, l)
-					}
-					inside("hint", r, gore)
-					if r.x < setLeftLabelX+9+4 {
-						t.Errorf("%s: the hint line %q touches the padlock (x %.0f)", lang, l, r.x)
-					}
-				}
-				if _, ok := find(setLeftLabels[setRowBlood]); ok {
-					t.Errorf("%s %s: the locked row also draws its label", lang, c.name)
-				}
-			}
 			// no two texts of the column overlap, and none is under the boxes
 			for i, a := range texts {
-				if a.y+a.h > setGoreY+setGoreH(locked) && a.y < backBtnY {
+				if a.y+a.h > setGoreY+setGoreH && a.y < backBtnY {
 					t.Errorf("%s %s: %q is drawn under the boxes (y %.0f)", lang, c.name, a.s, a.y)
 				}
 				for _, b := range texts[i+1:] {
@@ -220,7 +194,7 @@ func TestSettingsLeftTextsFit(t *testing.T) {
 			}
 		}
 	}
-	for _, k := range []string{setLeftSoundTitle, setLeftGoreTitle, "Música", "Efectos", "Mostrar sangre", "Sangre ambiental", setLeftLockHint, "◄ SÍ ►", "◄ NO ►"} {
+	for _, k := range []string{setLeftSoundTitle, setLeftGoreTitle, "Música", "Efectos", "Mostrar sangre", "Sangre ambiental", "◄ SÍ ►", "◄ NO ►"} {
 		if en, ok := langDataEN[k]; !ok || en == "" {
 			t.Errorf("no English for %q", k)
 		}
@@ -235,14 +209,14 @@ func TestSettingsLeftTextsFit(t *testing.T) {
 	}
 }
 
-// ↑↓ walk language -> música -> efectos -> sangre -> (ambient blood when it can be changed) -> tabs; ←→ and the
-// confirm button change the values within their limits; the ambient row is off the path while locked or without blood.
+// ↑↓ walk language -> música -> efectos -> sangre -> (ambient blood when the blood is on) -> tabs; ←→ and the
+// confirm button change the values within their limits; the ambient row is off the path without blood.
 func TestSettingsLeftNavigationAndValues(t *testing.T) {
 	g := leftGame(t)
 	walk := func() []int {
 		var out []int
 		r := setRowLang
-		for i := 0; i < 8; i++ {
+		for i := 0; i < 9; i++ {
 			r = settingsRowAt(r, 1)
 			out = append(out, r)
 			if r == 0 { // the first row of the tab shown (the tabs are not a stop of the arrows)
@@ -251,19 +225,14 @@ func TestSettingsLeftNavigationAndValues(t *testing.T) {
 		}
 		return out
 	}
-	if err := g.Update(); err != nil { // locked
+	if err := g.Update(); err != nil {
 		t.Fatal(err)
 	}
-	if got := fmt.Sprint(walk()); got != fmt.Sprint([]int{setRowMusic, setRowSfx, setRowGore, 0}) {
-		t.Errorf("locked: ↓ from the language goes %v", got)
+	if got := fmt.Sprint(walk()); got != fmt.Sprint([]int{setRowMusic, setRowSfx, setRowFull, setRowGore, setRowBlood, 0}) {
+		t.Errorf("↓ from the language goes %v", got)
 	}
-	if settingsRowAt(0, -1) != setRowGore || settingsRowAt(setRowMusic, -1) != setRowLang {
-		t.Error("locked: ↑ does not walk the same rows backwards")
-	}
-	g.ambBlood.demo = 1 // unlocked
-	g.Update()
-	if got := fmt.Sprint(walk()); got != fmt.Sprint([]int{setRowMusic, setRowSfx, setRowGore, setRowBlood, 0}) {
-		t.Errorf("unlocked: ↓ from the language goes %v", got)
+	if settingsRowAt(0, -1) != setRowBlood || settingsRowAt(setRowGore, -1) != setRowFull || settingsRowAt(setRowMusic, -1) != setRowLang {
+		t.Error("↑ does not walk the same rows backwards")
 	}
 	// the general switch off: the ambient row leaves the path and the selection that was on it moves to the switch
 	g.setSel = setRowBlood
@@ -272,7 +241,7 @@ func TestSettingsLeftNavigationAndValues(t *testing.T) {
 		t.Fatal("the switch did not turn the blood off")
 	}
 	g.Update()
-	if settingsBloodNav || g.setSel != setRowGore || fmt.Sprint(walk()) != fmt.Sprint([]int{setRowMusic, setRowSfx, setRowGore, 0}) {
+	if settingsBloodNav || g.setSel != setRowGore || fmt.Sprint(walk()) != fmt.Sprint([]int{setRowMusic, setRowSfx, setRowFull, setRowGore, 0}) {
 		t.Errorf("blood off: nav %v sel %d walk %v", settingsBloodNav, g.setSel, walk())
 	}
 	amb := ambientBloodPref
@@ -325,7 +294,7 @@ func TestSettingsLeftNavigationAndValues(t *testing.T) {
 			t.Errorf("row %d: confirm from 100 gives %d, want 0", c.row, *c.v)
 		}
 		*c.v = 50
-		x, _, _, _ := setLeftRowRect(c.row, false)
+		x, _, _, _ := setLeftRowRect(c.row)
 		vw := g.textW(g.setLeftValue(c.row), 1)
 		g.setLeftClick(c.row, setLeftValueR-vw+2) // the left arrow
 		if *c.v != 40 {
@@ -399,7 +368,7 @@ func TestSettingsLeftSaveAndOldFiles(t *testing.T) {
 
 // The rows -setsel asks for exist (the captures of the report use them).
 func TestSettingsLeftRowNumbers(t *testing.T) {
-	t.Logf("-setsel: language %d, music %d, effects %d, blood %d, ambient blood %d, tabs %d", setRowLang, setRowMusic, setRowSfx, setRowGore, setRowBlood, setRowTabs)
+	t.Logf("-setsel: full screen %d, language %d, music %d, effects %d, blood %d, ambient blood %d, tabs %d", setRowFull, setRowLang, setRowMusic, setRowSfx, setRowGore, setRowBlood, setRowTabs)
 	seen := map[int]bool{}
 	for _, r := range []int{setRowLang, setRowTabs, setRowDev1, setRowDev2, setRowBlood, setRowMusic, setRowSfx, setRowGore} {
 		if seen[r] || r < int(actCount) || (r >= setRowP2 && r < setRows) {

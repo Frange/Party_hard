@@ -62,7 +62,7 @@ func (g *Game) bossItems(screen *ebiten.Image, items []drawItem) []drawItem {
 		s := s
 		items = append(items, drawItem{s.pos.Y, func() { g.drawBossSpeaker(screen, s) }})
 	}
-	if b.phase == bpFight && (b.shieldT > 0 || b.st == bsTele) {
+	if b.phase == bpFight && (b.shieldT > 0 || b.st == bsTele || b.st == bsPhase || b.shoveT > 0) {
 		items = append(items, drawItem{b.pos.Y + 0.2, func() { g.drawBossShieldFx(screen) }})
 	}
 	if b.def.items != nil {
@@ -108,6 +108,8 @@ func (g *Game) bossPose() (anim int, phase float64) {
 		return AnimTired, t * 2
 	case bsTele:
 		return AnimCheer, t * 8
+	case bsFlee:
+		return AnimWalk, b.walk
 	}
 	return AnimCheer, t * 6
 }
@@ -689,19 +691,39 @@ func (g *Game) drawBossUI(dst *ebiten.Image) {
 	}
 }
 
+// bossBarSegs: the width of a segment of the bar of n points of life (0: one continuous bar) and the width of the bar.
+func bossBarSegs(n int) (segW, w float64) {
+	segW = math.Floor((bossBarW - bossBarSegG*float64(n-1)) / float64(n)) // the bar keeps its width: more life, thinner segments
+	if segW < 8 {
+		return 0, bossBarW
+	}
+	return segW, segW*float64(n) + bossBarSegG*float64(n-1)
+}
+
 func (g *Game) drawBossBar(dst *ebiten.Image) {
 	b := g.boss
 	n := b.maxHP
-	segW := math.Floor((bossBarW - bossBarSegG*float64(n-1)) / float64(n)) // the bar keeps its width: more life, thinner segments
-	segW = math.Min(segW, segW)
-	w := segW*float64(n) + bossBarSegG*float64(n-1)
+	segW, w := bossBarSegs(n)
 	bx := math.Round((screenW - w) / 2)
 	fillRect(dst, bx-12, bossBarY, w+24, 52, rgba(0x05070e, 215))
 	fillRect(dst, bx-12, bossBarY, w+24, 1, rgba(0xe83aa8, 220))
 	g.drawText(dst, b.def.name, bx, bossBarY+6, rgb(0xf8c8f0), 1)
 	cnt := itoa(maxI(b.hp, 0)) + "/" + itoa(n)
 	g.drawText(dst, cnt, bx+w-g.textW(cnt, 1), bossBarY+6, rgb(0xf0e0a0), 1)
-	for i := 0; i < n; i++ {
+	if segW == 0 { // too much life for segments: one long bar with a mark where each phase begins
+		fill := math.Round(w * float64(maxI(b.hp, 0)) / float64(n))
+		fillRect(dst, bx, bossBarY+22, w, 12, rgb(0x2a1238))
+		col := rgb(0xc82a98)
+		if b.flash > 0 {
+			col = rgb(0xfff0c0)
+		}
+		fillRect(dst, bx, bossBarY+22, fill, 12, col)
+		fillRect(dst, bx, bossBarY+22, fill, 3, rgb(0xf06ac8))
+		for _, c := range b.cuts {
+			fillRect(dst, bx+math.Round(w*float64(c)/float64(n))-1, bossBarY+20, 2, 16, bossGold)
+		}
+	}
+	for i := 0; i < n && segW > 0; i++ {
 		x := bx + float64(i)*(segW+bossBarSegG)
 		col := rgb(0x2a1238)
 		if i < b.hp {
@@ -783,7 +805,15 @@ func (g *Game) drawBossSpinBeams(dst *ebiten.Image) {
 func (g *Game) drawBossShieldFx(dst *ebiten.Image) {
 	b := g.boss
 	x, y := g.wx(b.pos.X), g.wy(b.pos.Y)-34
-	if b.shieldT > 0 && b.st != bsTele {
+	if b.shoveT > 0 { // the wave of the shove: a ring that grows from where he stood
+		r := 12 + (bossShoveR-12)*(1-b.shoveT/bossShoveT)
+		al := uint8(255 * math.Min(1, b.shoveT/bossShoveT+0.3))
+		for ang := 0.0; ang < 2*math.Pi; ang += 0.07 {
+			g.bossDot(dst, b.shoveAt.X+math.Cos(ang)*r, b.shoveAt.Y+math.Sin(ang)*r*0.75, rgba(0xffffff, al))
+			g.bossDot(dst, b.shoveAt.X+math.Cos(ang)*(r-5), b.shoveAt.Y+math.Sin(ang)*(r-5)*0.75, rgba(0x58e8ff, al))
+		}
+	}
+	if (b.shieldT > 0 && b.st != bsTele) || b.st == bsPhase { // the only armour: very clear
 		a := uint8(90 + 90*math.Abs(math.Sin(g.time*9)))
 		for ang := 0.0; ang < 2*math.Pi; ang += 0.09 {
 			fillRect(dst, math.Round(x+math.Cos(ang)*30)-1, math.Round(y+math.Sin(ang)*40)-1, 3, 3, rgba(0x58e8ff, a))

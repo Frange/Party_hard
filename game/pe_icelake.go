@@ -40,7 +40,7 @@ const (
 	iceSkJumpH   = 11.0
 )
 
-var iceSkIcons = map[string]bool{"snow": true, "hockey": true}
+var iceSkIcons = map[string]bool{"hockey": true} // (v1.9.213: the ski station lost its rink)
 
 var (
 	iceSkGo    = pevTexts("¡Abrid paso a la estrella!", "Mi momento sobre hielo", "¡Hoy toca exhibición!")
@@ -86,13 +86,6 @@ func iceSkZone(l *Level) Rect {
 	for _, f := range l.Def.Floors {
 		if iceKind(f.Kind) && f.R.W > 160 && f.R.H > 90 {
 			return Rect{f.R.X + 50, f.R.Y + 26, f.R.W - 100, f.R.H - 52}
-		}
-	}
-	if l.Def.Icon == "snow" { // the ski resort's rink: the "white" floor inside its boards
-		for _, f := range l.Def.Floors {
-			if f.Kind == "white" && f.R.W > 160 && f.R.H > 90 {
-				return Rect{f.R.X + 50, f.R.Y + 22, f.R.W - 100, f.R.H - 44}
-			}
 		}
 	}
 	return Rect{}

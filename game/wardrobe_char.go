@@ -277,7 +277,7 @@ func (g *Game) updateWardPick() bool {
 	}
 	wardPickKeepInView(n)
 	// the wheel and the hover strips at the top and the bottom of the grid scroll it
-	if _, wy := ebiten.Wheel(); wy != 0 {
+	if _, wy := menuWheel(); wy != 0 {
 		d := -1
 		if wy < 0 {
 			d = 1

@@ -95,8 +95,8 @@ func TestSpaceBossIsTheFinalRowOfTheCampaign(t *testing.T) {
 	if g.bossOn() || !g.bossProtects(g.boss.dj) {
 		t.Error("before he jumps it is a normal party, and the DJ is protected")
 	}
-	if d.hp != 20 || len(d.phases) != 4 || len(d.cuts) != 3 || len(d.songs) != 4 || g.boss.maxHP != 20 {
-		t.Errorf("20 blows, 4 phases, 4 songs: hp %d phases %d cuts %v songs %d", d.hp, len(d.phases), d.cuts, len(d.songs))
+	if d.hp != 44 || len(d.phases) != 4 || len(d.cuts) != 3 || len(d.songs) != 4 || g.boss.maxHP != 44 {
+		t.Errorf("44 blows, 4 phases, 4 songs: hp %d phases %d cuts %v songs %d", d.hp, len(d.phases), d.cuts, len(d.songs))
 	}
 	if g.boss.dj == nil || dist(g.boss.dj.pos, d.home) > 1 || g.boss.dj.name != "DJ SUPERNOVA" {
 		t.Fatalf("the DJ is not in the middle of his console: %+v", g.boss.dj)
@@ -189,7 +189,7 @@ func TestSpaceBossProtectedUntilNoGuestsThenJumps(t *testing.T) {
 		g.p.cooldown = 0
 		g.stab()
 	}
-	if b.dj.out() || g.djDead || b.hp != 20 || b.shld <= 0 {
+	if b.dj.out() || g.djDead || b.hp != 44 || b.shld <= 0 {
 		t.Fatalf("the protected DJ was hurt: dead %v djDead %v hp %d shield %v", b.dj.dead, g.djDead, b.hp, b.shld)
 	}
 	if left := g.bossCrowdLeft(); left < 30 {
@@ -404,7 +404,7 @@ func TestSpaceBossRestartIsOnlyTheFight(t *testing.T) {
 	guests := len(g.guests)
 	g.bossRestartFight()
 	nb := g.boss
-	if nb == b || nb.hp != nb.maxHP || nb.hp != 20 || nb.phase != bpJump || g.mode != ModePlay {
+	if nb == b || nb.hp != nb.maxHP || nb.hp != 44 || nb.phase != bpJump || g.mode != ModePlay {
 		t.Fatalf("the fight must start again with all his life: hp %d phase %d mode %d", nb.hp, nb.phase, g.mode)
 	}
 	if len(g.guests) != guests || !g.bossArena {
@@ -706,11 +706,12 @@ func TestSpaceBossClonesOnlyTheRealOneTakesBlows(t *testing.T) {
 	if b.hp != hp || b.hitsDone != hits || g.points != pts || b.phase != bpFight {
 		t.Errorf("a hologram counts: hp %d->%d hits %d->%d points %d->%d", hp, b.hp, hits, b.hitsDone, pts, g.points)
 	}
-	// he is armoured while he attacks: the blow on the real one only sparks
-	b.pos = Vec{g.p.pos.X + 12, g.p.pos.Y}
-	if !g.bossStab(g.p) || b.hp != hp {
-		t.Errorf("the real one is armoured during the attack (hp %d)", b.hp)
+	// v1.9.213: the real one takes blows during the attack too
+	b.pos, b.prot = Vec{g.p.pos.X + 12, g.p.pos.Y}, 0
+	if !g.bossStab(g.p) || b.hp != hp-1 {
+		t.Errorf("the real one must take the blow during the attack (hp %d)", b.hp)
 	}
+	hp, hits, b.taken = b.hp, b.hitsDone, 0
 	// dizzy: the real one takes it, the holograms are still there and dissolve when the dizziness ends
 	b.pos = fx.slots[fx.realSlot]
 	supStepUntil(g, 6, func() bool { return b.st == bsStun })
@@ -856,19 +857,19 @@ func TestSpaceBossFifteenBlowsFourPhasesFourSongs(t *testing.T) {
 	}
 	banners := []string{}
 	phaseAt := map[int]int{} // blows done -> phase after
-	for n := 1; n <= 20; n++ {
+	for n := 1; n <= 44; n++ {
 		if b.st == bsPhase {
 			b.st, b.stT = bsMove, 0
 		}
 		b.st, b.stT, b.stDur, b.prot, b.shieldT = bsStun, 0, 99, 0, 0
 		b.pos = Vec{480, 348}
-		b.streak, b.sinceTp = 0, 0
+		b.taken, b.owe = 0, false
 		g.p.pos = Vec{b.pos.X + 12, b.pos.Y}
 		if !g.bossStab(g.p) {
 			t.Fatalf("blow %d did nothing", n)
 		}
 		phaseAt[n] = b.ph
-		if n < 20 && b.st == bsPhase {
+		if n < 44 && b.st == bsPhase {
 			banners = append(banners, b.banner)
 			if b.songPhase != b.ph {
 				t.Errorf("blow %d: song %d, phase %d", n, b.songPhase, b.ph)
@@ -876,9 +877,9 @@ func TestSpaceBossFifteenBlowsFourPhasesFourSongs(t *testing.T) {
 		}
 	}
 	if b.phase != bpDying || b.hp != 0 {
-		t.Fatalf("20 blows must kill him: phase %d hp %d", b.phase, b.hp)
+		t.Fatalf("44 blows must kill him: phase %d hp %d", b.phase, b.hp)
 	}
-	if phaseAt[4] != 0 || phaseAt[5] != 1 || phaseAt[10] != 2 || phaseAt[15] != 3 || phaseAt[19] != 3 {
+	if phaseAt[10] != 0 || phaseAt[11] != 1 || phaseAt[22] != 2 || phaseAt[33] != 3 || phaseAt[43] != 3 {
 		t.Errorf("the phases change at the wrong blows: %v", phaseAt)
 	}
 	want := []string{"FASE 2: GRAVEDAD CERO", "FASE 3: AGUJERO NEGRO", "FASE 4: SUPERNOVA"}
@@ -889,14 +890,14 @@ func TestSpaceBossFifteenBlowsFourPhasesFourSongs(t *testing.T) {
 
 func TestSpaceBossTwoPlayersHaveMoreLife(t *testing.T) {
 	g1 := supGame(t, false)
-	if g1.boss.maxHP != 20 {
+	if g1.boss.maxHP != 44 {
 		t.Fatalf("1P life %d", g1.boss.maxHP)
 	}
 	g := supGame(t, true)
 	hp, cuts := bossSpace.lifeFor(true)
-	want := int(math.Round(20 * bossTwoPlayerHP))
-	if g.boss.maxHP != want || hp != want || want != 34 || g.boss.hp != want {
-		t.Errorf("2P life %d (want %d = 20 x %.1f)", g.boss.maxHP, want, bossTwoPlayerHP)
+	want := int(math.Round(44 * bossTwoPlayerHP))
+	if g.boss.maxHP != want || hp != want || want != 84 || g.boss.hp != want {
+		t.Errorf("2P life %d (want %d = 44 x %.1f)", g.boss.maxHP, want, bossTwoPlayerHP)
 	}
 	if len(cuts) != 3 || cuts[0] <= cuts[1] || cuts[1] <= cuts[2] || cuts[0] >= want {
 		t.Errorf("2P cuts %v", cuts)
@@ -948,7 +949,7 @@ func TestSpaceBossMurreyAndGentlerAfterFiveDefeats(t *testing.T) {
 	if !g.bossEasy() || g.bossSpeedK() >= 1 || g.bossWarn(baMeteors) <= bossAttacks[baMeteors].warn {
 		t.Error("after 5 defeats in a row he must be gentler")
 	}
-	if g.boss.maxHP != 20 {
+	if g.boss.maxHP != 44 {
 		t.Errorf("never with less life: %d", g.boss.maxHP)
 	}
 	// a fall in the fight, even if not by his hand, is a defeat too (Murrey and the gentler boss count it)

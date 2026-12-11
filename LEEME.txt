@@ -43,4 +43,4 @@ MÁS
 - Lo que trae cada versión: CHANGELOG.md. Licencia y avisos de terceros: LICENSE y NOTICE. Formato del editor: ASSETS.md.
 
 Página del proyecto: https://ko-fi.com/frange_tips
-Versión v.1.9.212 - Frange 2k26
+Versión v.1.9.213 - Frange 2k26

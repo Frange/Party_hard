@@ -1,6 +1,41 @@
 # Registro de cambios de Party Rock!
 ---
 
+## [v1.9.213] - 2026-12-10 - medio
+
+### Añadido
+- Mando en los menús: en todos los menús y ventanas (menú principal, lista de fiestas, tienda, ajustes, objetivos, escenas, DEBUG, pausa, avisos y pantallas de fin) el stick izquierdo mueve un puntero como el del ratón y el botón de confirmar (X / A) hace clic donde apunta. La cruceta sigue moviendo la selección. El puntero se quita al usar la cruceta, el teclado o el ratón. En partida el stick sigue moviendo al personaje.
+- El stick derecho desplaza las listas largas (tienda, vestuario, objetivos y álbum).
+- AJUSTES: Pantalla completa SÍ / NO. Se guarda y se aplica al arrancar; F11 cambia la misma opción.
+- Franja superior en las cinco primeras fiestas (casa, crucero, Barcelona, estadio y Todos contra ti): el marcador, el reloj, los retos y las bajas de J1 y J2 van en una barra propia y el escenario queda entero por debajo, sin taparse nada.
+- Goteras de sangre en el borde de arriba: una con la primera baja y hasta diez, que gotean cada vez más seguido.
+- Los cinco personajes de festividad (Papá Noer, Bruja Pirula, Cupito, Doña Comparsa y Don Campanada) tienen un halo propio: resplandor dorado, aureola en el suelo con luces de colores que giran y chispas a los lados. Se ve de día y de noche. Cuando ya no les quedan regalos para ti, queda solo un aro dorado tenue.
+
+### Cambiado
+- A los DJ jefes se les puede pegar todo el rato, como a Satán: andando, mientras avisan, mientras atacan y mareados.
+- Cada 2 o 3 golpes los DJ reaccionan: se teletransportan (nunca dos veces seguidas), te apartan sin daño y salen corriendo, o corren a otro sitio. Muy de vez en cuando levantan un escudo corto. En mitad de un ataque te apartan, siguen atacando y se van al terminar.
+- Doble DJ: lo mismo para los dos; el gemelo de la segunda fase corre, no se teletransporta.
+- Los DJ tienen más vida, para que las peleas duren como antes o un poco más: Trencadís 18 golpes, Ventisca y Cellisca 36 en total, Expreso 22, Supernova 44 (con dos jugadores, casi el doble). Cada golpe da menos puntos, así que la pelea paga lo mismo. Con mucha vida, la barra del jefe es continua, con una marca donde empieza cada fase.
+- En las cuatro fiestas con jefe, el DJ no cuenta en las bajas (x/N) ni en el marcador, y nunca se le marca como uno de los últimos invitados.
+- La sangre en pantalla viene siempre en las fiestas: ya no hay que desbloquearla ni activarla. Se apaga en AJUSTES, caja SANGRE.
+- Más sangre en pantalla según las bajas: salpicaduras grandes en las cuatro esquinas, más manchas en los bordes y gotas más visibles.
+- El aviso del guardia ya no pone un "!" sobre la cabeza (tapaba las esposas): el aro J1 / J2 del suelo pasa a rojo doble, con la etiqueta en blanco, y parpadea los primeros segundos.
+- En las cinco fiestas con franja superior, los muebles, las paredes, el escenario del DJ y las puertas quedan un poco más abajo. El jardín trasero de la casa pasa a ser solo decorado.
+- Estación de esquí: fuera la pista rectangular y la bola de nieve que iba sola de lado a lado. En su sitio hay un pinar con muñecos de nieve, bancos y barbacoas.
+- Estación de esquí: el objetivo de la medalla ahora es "Fuera de pista": acaba con 3 esquiadores. Las medallas ya ganadas se conservan.
+- La patinadora artística sale ya solo en la pista de hockey.
+- AJUSTES: la caja de sonido pasa a llamarse SONIDO Y PANTALLA.
+
+### Quitado
+- El experimento "Sangre ambiental" de DEBUG, el candado de la sangre en AJUSTES y su aviso de desbloqueo.
+
+### Arreglado
+- Con mando no se podía llegar a los trofeos ni al "?" de arriba a la derecha del menú principal. Con la cruceta: ARRIBA desde la primera fila (o DERECHA desde una fila) va al contador; IZQUIERDA / DERECHA pasan entre "?" y contador.
+- "Salir del DEBUG" deja el juego como una partida normal: desaparece la fila DEBUG del menú y de la pausa y se apagan sus trucos (el código secreto la vuelve a abrir).
+- La sangre de los bordes ya no se pinta encima de los bocadillos.
+- DJ Ventisca vuelve a perseguirte sobre la nieve y el hielo: antes apenas se movía del sitio.
+- Autopista: los jugadores empiezan abajo y el cartel de inicio ya no los tapa.
+
 ## [v1.9.212] - 2026-12-10 - medio
 
 ### Añadido

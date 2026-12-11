@@ -402,7 +402,7 @@ func TestFetchSometimesAndOnlyInParks(t *testing.T) {
 
 // ---- the figure skater -------------------------------------------------------------------------------------------
 
-// Only the snow and the hockey parties have ice for the skater; the others never get it.
+// Only the hockey party has ice for the skater (the ski station lost its rink in v1.9.213); the others never get it.
 func TestIceSkaterOnlyOnIceLevels(t *testing.T) {
 	paGlobals(t)
 	g := partyGame(t)
@@ -444,15 +444,15 @@ func TestIceSkaterOnlyOnIceLevels(t *testing.T) {
 			}
 		}
 	}
-	if n != 2 {
-		t.Errorf("%d ice levels, want 2 (ski resort and hockey rink)", n)
+	if n != 1 {
+		t.Errorf("%d ice levels, want 1 (the hockey rink)", n)
 	}
 }
 
 // The show: he gets onto the ice, does tricks (one funny fall and getting up), stays on the ice, bows and is let go;
 // killed in the middle it ends at once. In the ski resort and on the hockey rink, one and two players.
 func TestIceSkaterShow(t *testing.T) {
-	for _, idx := range []int{campaignIdx("snow"), campaignIdx("hockey")} {
+	for _, idx := range []int{campaignIdx("hockey")} {
 		for _, two := range []bool{false, true} {
 			whys := ""
 			ok := false
@@ -508,7 +508,7 @@ func TestIceSkaterShow(t *testing.T) {
 	}
 	// killed in the middle of the show
 	paGlobals(t)
-	g := peLoad(t, campaignIdx("snow"), false)
+	g := peLoad(t, campaignIdx("hockey"), false)
 	dbgPartyEvent = "hielo"
 	iceSkLv.lvl = nil
 	var s *iceSkState

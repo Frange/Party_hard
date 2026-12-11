@@ -1379,9 +1379,9 @@ func (g *Game) Draw(screen *ebiten.Image) {
 	g.partyOver(screen)    // emergency lights over the dark (partyevents.go)
 	// night or blackout: a soft glow and a ring of his colour on each player, over the darkness (playerhalo.go)
 	g.drawPlayerHalos(screen)
+	g.drawFestHaloDark(screen) // the golden halo of the festival NPC (festival_halo.go)
 	g.drawDiscoGlints(screen)
 	g.drawFlashlights(screen) // the torch guard's beam (pe_flashlight.go)
-	g.drawGuardWarns(screen)  // the red "!" of the warned players (guard_warn.go)
 	g.drawMachineguns(screen) // the secret machine gun (machinegun.go)
 	g.drawCrossingLights(screen)
 	g.drawEventsTop(screen)
@@ -1397,7 +1397,7 @@ func (g *Game) Draw(screen *ebiten.Image) {
 	}
 	g.drawLastArrows(screen)   // chevrons at the border towards the last guests who are off screen (lastguests.go)
 	g.drawSlowFx(screen)       // flash and vignette of the last kill (slowmo.go)
-	g.drawBloodAmbient(screen) // ambient blood: frame of the edges and drops, under the HUD (blood_ambient.go; nothing when locked/off)
+	g.drawBloodAmbient(screen) // ambient blood: frame of the edges and drops, under the HUD (blood_ambient.go; nothing when off)
 	if !thumbMode && !g.hellHidesHUD() {
 		g.drawHUD(screen)
 	}
@@ -1465,10 +1465,10 @@ func (g *Game) Draw(screen *ebiten.Image) {
 			g.drawToast(screen)
 		}
 		g.drawAllTrophiesFx(screen)
-		g.drawBloodNotice(screen) // the one-time notice that the ambient blood is unlocked (blood_ambient.go)
-		g.drawTaunt(screen)       // Murrey's laugh: full screen every 3 deaths, a short bubble when a party is abandoned (taunt_murrey.go)
-		g.drawSkipOffer(screen)   // his offer to pass the party after 10 defeats in it (murrey_skip.go)
+		g.drawTaunt(screen)     // Murrey's laugh: full screen every 3 deaths, a short bubble when a party is abandoned (taunt_murrey.go)
+		g.drawSkipOffer(screen) // his offer to pass the party after 10 defeats in it (murrey_skip.go)
 	}
+	g.drawPointer(screen) // the pointer of the stick, over everything (vpointer.go)
 	if g.shot != "" && g.tick == g.shotTick {
 		g.saveShot(screen)
 	}
@@ -2099,7 +2099,7 @@ func (g *Game) drawStars(dst *ebiten.Image) {
 	x0 := math.Round(screenW/2 - totalW/2)
 	y0 := 16.0
 	if g.bandOn() { // right of the news (topband.go)
-		x0, y0 = bandMidX+bandMidW+16, 21
+		x0, y0 = bandSideX, 3
 	}
 	starsDrawn = n
 	for i := 0; i < n; i++ {
@@ -2329,10 +2329,10 @@ func (g *Game) drawMenu(dst *ebiten.Image) {
 			col, hot = rgb(0xff9020), rgb(0xffd060)
 		}
 		if id == menuPlayers {
-			g.drawPlayersRow(dst, s, y, i == g.mainSel && !g.murray.iconSel, col, hot)
+			g.drawPlayersRow(dst, s, y, i == g.mainSel && !g.murray.iconSel && g.cornerSel == cornerNone, col, hot)
 			continue
 		}
-		if i == g.mainSel && !g.murray.iconSel { // (the focus may be on Murrey's icon, menu_murray.go)
+		if i == g.mainSel && !g.murray.iconSel && g.cornerSel == cornerNone { // (the focus may be on Murrey's icon or a corner)
 			g.drawText(dst, s+" ◄", 110, y, hot, 2.2)
 			continue
 		}

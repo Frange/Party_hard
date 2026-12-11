@@ -130,13 +130,16 @@ type LevelDef struct {
 	Windows     []Rect // solid, but the player can jump through with E
 	Sign        string // a neon wall sign (gradient text with a glow backing), e.g. "PARTY ROCK!"
 	SignPos     Vec
-	PaintBG     func() *ebiten.Image // a background painted by code (built the first time the level is shown)
-	RoadCar     string               // vehicle that drives the roads (default: ordinary cars)
-	PropScale   float64              // props added to the level when it loads (phones, toilets, items) get this size too
-	CharScale   float64              // 0 or 1 = normal; below 1 every person is drawn smaller and walks slower (the island)
-	VehScale    float64              // 0 or 1 = normal; below 1 the road vehicles (police, ambulance, ambient cars) are drawn and hit smaller (oval.go)
-	maze        *mazeGrid            // the hedge maze of the LABERINTONTO (maze_level.go); nil in every other party
-	edited      bool                 // an editor correction (override) was applied: no layout variants (layout.go)
+	PaintBG     func() *ebiten.Image  // a background painted by code (built the first time the level is shown)
+	RoadCar     string                // vehicle that drives the roads (default: ordinary cars)
+	PropScale   float64               // props added to the level when it loads (phones, toilets, items) get this size too
+	CharScale   float64               // 0 or 1 = normal; below 1 every person is drawn smaller and walks slower (the island)
+	VehScale    float64               // 0 or 1 = normal; below 1 the road vehicles (police, ambulance, ambient cars) are drawn and hit smaller (oval.go)
+	maze        *mazeGrid             // the hedge maze of the LABERINTONTO (maze_level.go); nil in every other party
+	edited      bool                  // an editor correction (override) was applied: no layout variants (layout.go)
+	Band        bool                  // the band across the top is on: the scenery was lowered under it (bandlower.go)
+	lowY        func(float64) float64 // ...and with this map of heights (layout.go uses it for its moves)
+	bandCut     []string              // props taken out because they had no room under the band
 }
 
 type Prop struct {
@@ -243,7 +246,7 @@ func buildLevelRaw(def *LevelDef) *Level {
 	bounds := []Rect{{-b, -b, def.W + 2*b, b}, {-b, def.H, def.W + 2*b, b}, {-b, 0, b, def.H}, {def.W, 0, b, def.H}}
 	l.solidsP = append(l.solidsP, bounds...)
 	l.solidsN = append(l.solidsN, bounds...)
-	if bandLevel(def) { // prototype: nobody walks under the band of the top (topband.go)
+	if bandLevel(def) { // nobody walks under the band of the top (topband.go)
 		l.solidsP = append(l.solidsP, bandWall(def.W))
 		l.solidsN = append(l.solidsN, bandWall(def.W))
 	}
@@ -288,7 +291,16 @@ func (l *Level) ensurePhones(n int) bool {
 // Free and reachable floor all round (plus a margin mg), on the ground of the party, off the dance floors, the
 // start, the VIP zone and the stage, on nothing else, and far enough from the other booths (boothspacing.go).
 // partyFloor lets it stand on the floors where the party itself happens (the pitch of the stadium, the rink...).
+// skiGuardRound: the east side of the ski station, where its second guard walks.
+var skiGuardRound = Rect{850, 90, 110, 270}
+
 func (l *Level) boothSpotOK(name string, k *PropKind, p Vec, mg float64, reach []bool, partyFloor ...bool) bool {
+	if bandLevel(l.Def) && (bandPropTop(name, k, p.Y) < bandH || bandRoom[l.Def.Icon].Grow(16).Has(p.X, p.Y)) { // bandlower.go
+		return false
+	}
+	if l.Def.Icon == "snow" && skiGuardRound.Has(p.X, p.Y) { // a booth on the east guard's round traps him against it
+		return false
+	}
 	for _, o := range []Vec{{0, 0}, {16, 0}, {-16, 0}, {0, -14}, {0, 10}, {14, 10}, {-14, 10}} {
 		if !l.Free(Vec{p.X + o.X, p.Y + o.Y}) {
 			return false

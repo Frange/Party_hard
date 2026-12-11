@@ -153,13 +153,13 @@ func genGraveyard(rng *rand.Rand) *LevelDef {
 func genSki(rng *rand.Rand) *LevelDef {
 	doorLog = nil
 	d := &LevelDef{
-		Title: "ESTACIÓN DE ESQUÍ", Intro: "Nieve, un chalet con chimenea y una pista de hielo para hacer el tonto.",
+		Title: "ESTACIÓN DE ESQUÍ", Intro: "Nieve, un chalet con chimenea y un montón de esquiadores sin frenos.",
 		W: 960, H: 540, Sky: "none", Police: "car", Tint: color.RGBA{0, 10, 44, 80},
 		Guests: 42 + rng.Intn(8), CellSize: 16,
 	}
 	frontX := 380 + rng.Float64()*200
 	d.Floors = []Floor{
-		F(0, 0, 960, 452, "snow"), F(560, 236, 320, 140, "white"), F(236, 188, 200, 86, "dance"),
+		F(0, 0, 960, 452, "snow"), F(236, 188, 200, 86, "dance"),
 		F(frontX-40, 276, 80, 176, "pave"),
 	}
 	d.Walls = walls(
@@ -167,11 +167,6 @@ func genSki(rng *rand.Rand) *LevelDef {
 		vw(0, 14, 452, 10, WallFence),
 		vw(950, 14, 452, 10, WallFence),
 		hw(0, 960, 444, 10, WallFence, [2]float64{frontX - 80, frontX + 90}),
-		// the ice rink boards
-		hw(560, 880, 232, 6, WallRail, [2]float64{690, 750}),
-		hw(560, 880, 374, 6, WallRail, [2]float64{690, 750}),
-		vw(556, 232, 380, 6, WallRail),
-		vw(878, 232, 380, 6, WallRail),
 	)
 	var props []PropInst
 	pl := &genPlacer{rng: rng, out: &props}
@@ -181,14 +176,15 @@ func genSki(rng *rand.Rand) *LevelDef {
 	pl.at("speaker", 402, 200, 0)
 	d.Performers = []Perf{{Vec{336, 186}, "dj", DirDown}}
 	pl.at("igloo", 120, 180, 0)
-	// the rink is a landscape one: the goals stand upright at its two ends (goal line at x=592 and x=846)
-	pl.at("goalv", 579, 344, 0)
-	pl.at("goalv", 860, 344, 1)
-	pl.avoid = append(pl.avoid, Vec{330, 160}, Vec{336, 230}, Vec{120, 180}, Vec{720, 306}, Vec{frontX, 330}, Vec{frontX, 420})
+	pl.avoid = append(pl.avoid, Vec{330, 160}, Vec{336, 230}, Vec{120, 180}, Vec{frontX, 330}, Vec{frontX, 420})
 	pl.scatter(R(30, 60, 900, 380), 14, 70, "pine")
 	pl.scatter(R(30, 60, 900, 380), 5, 80, "snowman")
 	pl.scatter(R(30, 60, 560, 380), 4, 100, "bench", "lamp")
 	pl.scatter(R(520, 60, 400, 170), 3, 110, "lamp", "bbq")
+	// where the rink was (v1.9.213): a pine grove with a few snowmen and a place to sit by the fire
+	pl.scatter(R(560, 236, 320, 140), 5, 70, "pine")
+	pl.scatter(R(560, 236, 320, 140), 2, 80, "snowman")
+	pl.scatter(R(560, 236, 320, 140), 3, 80, "bench", "bbq", "lamp")
 	pl.at("phone", 920, 120, 0)
 	genStreet(d, frontX)
 	d.Props = props
@@ -196,7 +192,6 @@ func genSki(rng *rand.Rand) *LevelDef {
 	d.Dance = []Rect{R(248, 206, 176, 56)}
 	d.Glows = []Glow{
 		{Vec{300, 150}, color.RGBA{255, 190, 90, 120}, 90, true}, {Vec{372, 150}, color.RGBA{255, 190, 90, 120}, 90, true},
-		{Vec{720, 306}, color.RGBA{120, 190, 255, 70}, 130, false},
 	}
 	d.Animals = []AnimalSpawn{{"dog", Vec{520, 400}, R(300, 330, 240, 100)}}
 	d.Guards = [][]Vec{{{120, 260}, {120, 420}}, {{900, 100}, {900, 200}}}

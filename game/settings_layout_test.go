@@ -62,7 +62,7 @@ func settingsBlocks(t *testing.T, g *Game, sel int) []setBlock {
 	note := fmt.Sprintf("Jugador %d: pulsa un botón para unirte (una tecla = teclado)", 1)
 	bl = append(bl, tb("notice", find(note)[0]))
 	bl = append(bl, setBlock{"language box", setLangX, setLangY, setLangW, setLangH})
-	bl = append(bl, setBlock{"sound box", setLeftX, setSoundY, setLeftW, setSoundH}, setBlock{"blood box", setLeftX, setGoreY, setLeftW, setGoreH(g.setLeftAmbLocked())})
+	bl = append(bl, setBlock{"sound box", setLeftX, setSoundY, setLeftW, setSoundH}, setBlock{"blood box", setLeftX, setGoreY, setLeftW, setGoreH})
 	for _, w := range []string{"PARTY", "ROCK!"} {
 		for _, r := range texts {
 			if r.s == w && r.kind == "gradText" {

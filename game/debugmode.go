@@ -32,7 +32,7 @@ type debugState struct {
 	miss                     int  // the row "Faltan por conseguir": index in debugMissNames
 	event                    int  // the row "Suceso forzado": index in debugEventList() (0 = none)
 	skateAlways              bool // every player starts the party riding a skateboard (skate_core.go)
-	goreAmb, goreMsg         bool // EXPERIMENTAL: ambient blood and the message every 10 kills (gorefx.go); off by default
+	goreMsg                  bool // EXPERIMENTAL: the message every 10 kills (gorefx.go); off by default
 }
 
 var debugSnap *Progress
@@ -178,10 +178,28 @@ func (g *Game) debugEnd() {
 	g.murray.iconForce = false // the icon of Murrey forced by the row of the page MENÚ (menu_murray_debug.go)
 	g.debugMenu = false
 	g.powerImmune = false
-	topBandOn = false
 	fastEv = false
 	g.syncShop()
 	g.applyShop()
+}
+
+// debugExit: the row "Salir del DEBUG": back to a normal game. On top of debugEnd (the real progress is back) the DEBUG
+// row leaves the main menu and the pause (the secret code, or the Murrey card, opens it again; a debug.flag file stays
+// silenced until then) and the switches that live outside the session are off. Nothing of the save is touched. A program
+// started with a debug flag keeps its progress frozen, as before: nothing is ever written in such a run.
+func (g *Game) debugExit() {
+	frozen, had := progressFrozen, debugSnap != nil
+	g.debugEnd()
+	if !had { // no session was begun: the freeze of a command line flag stays
+		progressFrozen = frozen
+	}
+	g.konamiOn, g.konami, g.debugOff = false, 0, true
+	ateamForce.car, ateamForce.van, ateamForce.pass = false, false, false
+	hellV2, hellV2Force, dbgFest = false, 0, 0
+	g.god, g.bossBack = false, false
+	pauseDbgSnap, pauseDbgOwn, g.pauseDbgGodSet = nil, false, false
+	g.dbgSel, g.mainSel = 0, 0
+	g.mode = ModeMenu
 }
 
 // ---- the main menu rows, with the hidden one on top when it is unlocked ----------
@@ -315,7 +333,6 @@ func (g *Game) debugRows() []debugRow {
 		R(dbgPgRules, "Sucesos y llegadas muy rápidos", func() string { return onOff(d.fastEv) }, flip(&d.fastEv)),
 		R(dbgPgRules, "Policía con memoria (el testigo asustado delata)", func() string { return onOff(d.copMemory) }, flip(&d.copMemory)),
 		R(dbgPgRules, "Ir siempre en patinete", func() string { return onOff(d.skateAlways) }, flip(&d.skateAlways)),
-		R(dbgPgRules, "Sangre ambiental (experimento)", func() string { return onOff(d.goreAmb) }, flip(&d.goreAmb)),
 		R(dbgPgRules, "Mensaje cada 10 bajas (experimento)", func() string { return onOff(d.goreMsg) }, flip(&d.goreMsg)),
 		S(dbgPgRules, "Grupos de policía desbloqueados", func() string {
 			if dbgPoliceGroups == 0 {
@@ -370,7 +387,6 @@ func (g *Game) debugRows() []debugRow {
 		R(dbgPgParty, "Coche negro: Michael Night llega en él", func() string { return onOff(ateamForce.car) }, func() { ateamForce.car = !ateamForce.car }), // ateam.go
 		R(dbgPgParty, "Furgoneta negra: llega el equipo", func() string { return onOff(ateamForce.van) }, func() { ateamForce.van = !ateamForce.van }),       // ateam.go
 		R(dbgPgParty, "Furgoneta negra: pasa por la calle", func() string { return onOff(ateamForce.pass) }, func() { ateamForce.pass = !ateamForce.pass }),  // ateam.go
-		R(dbgPgParty, "Franja superior (prototipo: casa, Barcelona, esquí)", func() string { return onOff(topBandOn) }, func() { topBandOn = !topBandOn }),   // topband.go
 		R(dbgPgParty, stealthMenuLabel, noVal, func() { g.debugBegin(); g.startStealth(0) }),
 		R(dbgPgParty, stealth2pMenuLabel, noVal, func() { g.debugBegin(); g.startStealth2P(0) }),
 
@@ -395,7 +411,7 @@ func (g *Game) debugRows() []debugRow {
 	rows = append(rows, g.titleDebugRows()...) // TÍTULOS: the 15 opening titles (title_debug.go)
 	rows = append(rows, g.bossDebugRows()...)  // JEFES: Barcelona's DJ, Satan, the improved Satan (boss_debug.go)
 	return append(rows,
-		R(dbgPgFoot, "Salir del DEBUG (recupera tu partida real)", noVal, func() { g.debugEnd(); g.mode = ModeMenu }),
+		R(dbgPgFoot, "Salir del DEBUG (recupera tu partida real)", noVal, func() { g.debugExit() }),
 		R(dbgPgFoot, "Volver al menú", noVal, func() { g.mode = ModeMenu }),
 	)
 }

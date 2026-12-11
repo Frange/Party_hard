@@ -198,7 +198,8 @@ func TestPevPogoStartsMidParty(t *testing.T) {
 	levels := peEligible(probe, "pogo")
 	tried, started, moshed := 0, 0, 0
 	for _, idx := range levels {
-		for _, seed := range []int64{4, 8, 12, 16, 20, 24} {
+		// 12 seeds: with 6 any shift of the random stream moved the share across the line (81-84% of 120 mosh)
+		for seed := int64(4); seed <= 48; seed += 4 {
 			g := peMidParty(t, idx, seed, 100)
 			name := g.lvl.Def.Icon
 			tried++

@@ -314,5 +314,5 @@ func (g *Game) bonusWon(icon string) bool {
 	return i >= 0 && g.progress.Stats[fmt.Sprintf("won_%d", i)] > 0
 }
 
-// huntedWon: TODOS CONTRA TI has been won at least once (the key that unlocks the ambient blood, to be done by another agent).
+// huntedWon: TODOS CONTRA TI has been won at least once (until v1.9.212 it unlocked the ambient blood, now always on).
 func (g *Game) huntedWon() bool { return g.bonusWon(huntedIcon) }

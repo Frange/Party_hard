@@ -3,7 +3,6 @@ package game
 // English text of the experimental effects (gorefx.go): the DEBUG rows and the little message every 10 kills.
 func init() {
 	for es, en := range map[string]string{
-		"Sangre ambiental (experimento)":      "Ambient blood (experiment)",
 		"Mensaje cada 10 bajas (experimento)": "Message every 10 kills (experiment)",
 		"¡10!":                                "10!",
 		"¡20, qué barbaridad!":                "20, what a mess!",

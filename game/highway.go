@@ -14,7 +14,7 @@ func genHighway(rng *rand.Rand) *LevelDef {
 		Title: "AUTOPISTA", Intro: "Seis carriles, cero precauciones. Cruzar es opcional; sobrevivir, también.",
 		W: 960, H: 540, Sky: "none", Police: "car", FastTraffic: true, Highway: true, Day: false,
 		Tint:    color.RGBA{10, 6, 24, 60},
-		Start:   Vec{480, 118},
+		Start:   Vec{330, 462}, // the south verge: on the north one the card of the start covered the players (v1.9.213)
 		CarFrom: Vec{1040, 285}, CarTo: Vec{700, 285},
 		Guests: 46 + rng.Intn(6), CellSize: 16,
 		Road:  R(0, 177, 960, 216),
@@ -40,6 +40,7 @@ func genHighway(rng *rand.Rand) *LevelDef {
 	)
 	var props []PropInst
 	pl := &genPlacer{rng: rng, out: &props}
+	pl.avoid = append(pl.avoid, d.Start, Vec{d.Start.X - 20, d.Start.Y}, Vec{d.Start.X + 20, d.Start.Y})
 	// north verge: the stage and the bar
 	pl.at("dj", 480, 78, 0)
 	pl.at("speaker", 410, 76, 0)
@@ -63,7 +64,7 @@ func genHighway(rng *rand.Rand) *LevelDef {
 	d.Props = props
 	d.Roam = []Rect{R(40, 40, 880, 110), R(40, 410, 880, 80), R(60, 190, 840, 190)}
 	d.Dance = []Rect{R(380, 40, 200, 80)}
-	d.Guards = [][]Vec{{{120, 80}, {800, 80}}, {{120, 470}, {820, 470}}}
+	d.Guards = [][]Vec{{{120, 80}, {800, 80}}, {{560, 470}, {820, 470}}}
 	d.Animals = []AnimalSpawn{{"dog", Vec{300, 450}, R(200, 410, 300, 70)}}
 	d.Doors = append(d.Doors, doorLog...)
 	return d

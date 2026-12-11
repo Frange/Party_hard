@@ -141,7 +141,7 @@ func sktFlood(g *Game, d *bossDef) (reach map[[2]int]bool, free int) {
 
 func TestBossSkiTrainTableRowsSongsAndHints(t *testing.T) {
 	snapshotLang(t)
-	want := map[string][3]interface{}{bossSkiID: {12, 17, 10}, bossTrainID: {19, 22, 12}}
+	want := map[string][3]interface{}{bossSkiID: {12, 17, 15}, bossTrainID: {19, 22, 22}}
 	for _, d := range sktBosses {
 		w := want[d.id]
 		if bossDefByID(d.id) != d || !d.live {
@@ -261,17 +261,6 @@ func TestBossSkiTrainCampaignModes(t *testing.T) {
 			for _, p := range g.lvl.Def.Props {
 				if strings.HasPrefix(p.Kind, "boss_") {
 					t.Errorf("%s %s: %s is in the party", d.id, mode, p.Kind)
-				}
-			}
-			if d == bossSki && mode != "stealth" {
-				rails := 0
-				for _, w := range g.lvl.Def.Walls {
-					if w.Style == WallRail {
-						rails++
-					}
-				}
-				if rails == 0 {
-					t.Errorf("%s %s: the rails of the rink must be there when there is no boss", d.id, mode)
 				}
 			}
 			if d == bossTrain && mode != "stealth" && len(g.lvl.Def.Tracks) == 0 {

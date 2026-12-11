@@ -1,11 +1,5 @@
 package game
 
-import (
-	"math"
-
-	"github.com/hajimehoshi/ebiten/v2"
-)
-
 // ---------------------------------------------------------------------------
 // LEVEL OBJECTIVES, TANDA 2 (v1.5.0): the counters and the helpers of the objectives of ESTACIÓN DE ESQUÍ, ROOFTOP
 // PARTY, AUTOPISTA, ITALIA, ESTACIÓN DE TREN, OKTOBERFEZT (icon "cake"), DISCO SETENTERA, BARCO PIRATA and ESTACIÓN
@@ -13,14 +7,10 @@ import (
 //
 // Hooks (one line each): objBegin -> objT2Begin, objTick -> objT2Tick, objDeath (levelobjectives_t1.go) ->
 // objT2Death, killGuest -> objVictim (who died: dancing?), triggerTrapNow -> objTrapOn (which trap is killing), the
-// use key -> objBallInteract (game.go interact), and the giant snowball of venueacts.go (objBallArm / objBallWait /
-// objBallKill / objBallPrompt). Everything below only acts while the objective of its level is armed (a campaign medal
+// use key (game.go interact). Everything below only acts while the objective of its level is armed (a campaign medal
 // party): the random mode, the RETO DE HOY, the stealth mode and the editor are untouched. No g.rng and no g.total.
 //
-//   - ESQUÍ: the GIANT SNOWBALL is always there and the PLAYER pushes it: it waits up the slope (objBallY, objBallMinX..objBallMaxX: never under the HUD), drifting
-//     slowly towards the most crowded column while no player is near; E within objBallReach pushes it. Its dead are the
-//     player's (like a trap's: g.credit, the owner in 2P). objBallNext s after one is gone the next one waits up there.
-//     (Without the objective the old dice of venueacts.go decide, as before.)
+//   - ESQUÍ: the players' kills of the guests dressed as skiers by the venue (venueacts.go, run.skiers).
 //   - ROOFTOP (fuse box "electric" by the pool) and BARCO PIRATA (the 3 "pcannon" of the north rail): those traps
 //     RELOAD objReloadSecs after going off. (v1.5.x: the birthday's exploding cake objective left with the birthday.)
 //   - OKTOBERFEZT (icon "cake", it took the birthday's place): the players' kills of guests who were DRINKING at that
@@ -41,24 +31,17 @@ import (
 
 // counters of the objectives of the tanda 2 (g.objBump / g.objCount)
 const (
-	objBallK   = "snowball" // ESQUÍ: guests caught by a snowball a player pushed
-	objZapK    = "poolzap"  // ROOFTOP: the players' kills of the fuse box in the pool
-	objArenaK  = "arena"    // ITALIA: the players' kills inside the amphitheatre
-	objRailK   = "rails"    // TREN: bodies of the players' kills left on the tracks
-	objDrinkK  = "drink"    // OKTOBERFEZT: the players' kills of guests who were drinking
-	objDanceK  = "dance"    // DISCO SETENTERA: the players' kills of dancing guests
-	objCannonK = "cannon"   // BARCO PIRATA: kills of the cannons
-	objZeroGK  = "zerog"    // ESTACIÓN ESPACIAL: the players' kills during the zero gravity
+	objSkiK    = "skiers"  // ESQUÍ: the players' kills of skiers
+	objZapK    = "poolzap" // ROOFTOP: the players' kills of the fuse box in the pool
+	objArenaK  = "arena"   // ITALIA: the players' kills inside the amphitheatre
+	objRailK   = "rails"   // TREN: bodies of the players' kills left on the tracks
+	objDrinkK  = "drink"   // OKTOBERFEZT: the players' kills of guests who were drinking
+	objDanceK  = "dance"   // DISCO SETENTERA: the players' kills of dancing guests
+	objCannonK = "cannon"  // BARCO PIRATA: kills of the cannons
+	objZeroGK  = "zerog"   // ESTACIÓN ESPACIAL: the players' kills during the zero gravity
 
-	objDrinkNeed  = 4     // OKTOBERFEZT: kills of drinking guests for the medal
-	objReloadSecs = 30.0  // a fuse box or a cannon of the objective is ready again
-	objBallY      = 50.0  // the snowball waits this high up the slope
-	objBallMinX   = 260.0 // ... between these x: clear of the HUD panel (top left) and the trophy box (top right)
-	objBallMaxX   = 780.0
-	objBallReach  = 30.0 // a player this close can push it
-	objBallNext   = 15.0 // seconds before the next ball waits up there
-	objBallDrift  = 30.0 // px/s it drifts towards the crowd while nobody is near
-	objBallNear   = 90.0 // ... "near"
+	objDrinkNeed  = 4    // OKTOBERFEZT: kills of drinking guests for the medal
+	objReloadSecs = 30.0 // a fuse box or a cannon of the objective is ready again
 	objZgDur      = 10.0 // seconds of each zero gravity episode of the objective
 	objCannonProp = "pcannon"
 )
@@ -82,15 +65,12 @@ type objT2State struct {
 	pend     []Vec             // TREN: where the players' last kills fell (their bodies are spawned right after)
 	bodyMine map[*Body]bool    // TREN: bodies already looked at: the players' or not
 	onRails  map[*Body]bool    // TREN: bodies already counted
-	ballDone float64           // ESQUÍ: when the last ball was gone (0 = none)
 }
 
 func init() {
 	for k, v := range map[string]string{
 		"El cuadro eléctrico vuelve a funcionar": "The fuse box works again",
 		"Un cañón está cargado otra vez":         "A cannon is loaded again",
-		"Otra bola de nieve espera en lo alto":   "Another snowball waits up the slope",
-		"Empujar la bola":                        "Push the ball",
 	} {
 		if _, ok := langDataEN[k]; !ok {
 			langDataEN[k] = v
@@ -174,6 +154,12 @@ func (g *Game) objT2Death(pos Vec, mine bool) {
 		return
 	}
 	switch r.o.id {
+	case "snow_skiers":
+		if run := g.vaActive(); run != nil && vic != nil {
+			if _, ok := run.skiers[vic]; ok {
+				g.objBump(objSkiK, 1)
+			}
+		}
 	case "roof_poolzap":
 		if st.trap != nil && st.trap.K != nil && st.trap.K.Trap == "electric" && g.lvl.InPool(pos) {
 			g.objBump(objZapK, 1)
@@ -286,132 +272,6 @@ func (g *Game) objT2Tick() {
 				st.onRails[b] = true
 				g.objBump(objRailK, 1)
 			}
-		}
-	}
-}
-
-// ---- ESTACIÓN DE ESQUÍ: the giant snowball the player pushes ----------------------------------------------------
-
-func (g *Game) objBallOn(run *vaRun) bool {
-	return run != nil && run.kind == "snow" && g.objIs("snow_avalanche") && !g.stealth
-}
-
-// objBallArm: vaStart of the ski station: with the objective the ball always waits up the slope.
-func (g *Game) objBallArm(run *vaRun) {
-	if g.objBallOn(run) {
-		run.ball = vaBall{wait: true, at: math.Max(g.time, 0.01), x: objBallClampX(g.lvl.Def.W / 2), y: objBallY, r: 12, owner: -1}
-	}
-}
-
-// objBallWait: vaBallStep asks first; true = the objective handles the ball this frame (waiting or between balls).
-func (g *Game) objBallWait(run *vaRun, dt float64) bool {
-	if !g.objBallOn(run) {
-		return false
-	}
-	b := &run.ball
-	st := g.obj.st()
-	switch {
-	case b.wait:
-		g.objBallDrift(b, dt)
-		return true
-	case b.done:
-		if st.ballDone == 0 {
-			st.ballDone = g.time
-		}
-		if g.time >= st.ballDone+objBallNext {
-			st.ballDone = 0
-			x := b.x
-			g.objBallArm(run)
-			run.ball.x = x
-			g.say("Otra bola de nieve espera en lo alto")
-		}
-		return true
-	case !b.on:
-		g.objBallArm(run)
-		return true
-	}
-	return false // rolling: the usual code of venueacts.go
-}
-
-// objBallDrift: while no player is near, the waiting ball creeps along the top towards the busiest column.
-func (g *Game) objBallDrift(b *vaBall, dt float64) {
-	for _, p := range g.players() {
-		if p != nil && !p.dead && dist(p.pos, Vec{b.x, b.y}) < objBallNear {
-			return
-		}
-	}
-	best, bx := -1, b.x
-	for x := 80.0; x <= g.lvl.Def.W-80; x += 40 {
-		n := 0
-		for _, gu := range g.guests {
-			if !gu.out() && math.Abs(gu.pos.X-x) < vaBallRadius+6 {
-				n++
-			}
-		}
-		if n > best {
-			best, bx = n, x
-		}
-	}
-	bx = objBallClampX(bx)
-	step := objBallDrift * dt
-	switch {
-	case bx > b.x+step:
-		b.x += step
-	case bx < b.x-step:
-		b.x -= step
-	default:
-		b.x = bx
-	}
-}
-
-func objBallClampX(x float64) float64 { return math.Max(objBallMinX, math.Min(objBallMaxX, x)) }
-
-// objBallCanPush: the ball waits and p can reach it.
-func (g *Game) objBallCanPush(run *vaRun, p *Player) bool {
-	if !g.objBallOn(run) || !run.ball.wait || p == nil || p.dead || p.hidden || p.carrying != nil {
-		return false
-	}
-	return dist(p.pos, Vec{run.ball.x, run.ball.y}) < objBallReach
-}
-
-// objBallInteract: the use key next to the waiting ball pushes it down the slope.
-func (g *Game) objBallInteract(p *Player) bool {
-	run := g.vaActive()
-	if !g.objBallCanPush(run, p) {
-		return false
-	}
-	b := &run.ball
-	b.wait, b.on, b.mine, b.done, b.killed, b.at = false, true, true, false, 0, math.Max(g.time, 0.01)
-	b.owner = -1
-	if g.is2P() {
-		b.owner = g.playerIndex(p)
-	}
-	g.say("¡Una bola de nieve gigante baja por la pista!")
-	if g.snd != nil {
-		g.snd.Play("alert")
-	}
-	return true
-}
-
-// objBallKill: a guest under a ball a player pushed: his kill, like a trap's (the owner's in 2P).
-func (g *Game) objBallKill(b *vaBall, gu *Guest) {
-	g.coopCreditOwner(b.owner, func() {
-		was := g.credit
-		g.credit = true
-		g.trapKill(gu)
-		g.credit = was
-	})
-	g.objBump(objBallK, 1)
-}
-
-// objBallPrompt: "[E] Empujar la bola" under the waiting ball for every player who can push it.
-func (g *Game) objBallPrompt(dst *ebiten.Image, b *vaBall) {
-	if !b.wait || g.mode != ModePlay || g.pause.open {
-		return
-	}
-	for _, pl := range g.players() {
-		if l, ok := g.overPos(ovBall, pl, nil); ok { // (overhead.go)
-			g.drawTextC(dst, l.txt, l.x, l.y, rgb(0xffa040), 1)
 		}
 	}
 }

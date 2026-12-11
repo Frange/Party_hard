@@ -6,7 +6,6 @@ import (
 	"math/rand"
 
 	"github.com/hajimehoshi/ebiten/v2"
-	"github.com/hajimehoshi/ebiten/v2/inpututil"
 )
 
 // ---------------------------------------------------------------------------
@@ -119,7 +118,7 @@ func (g *Game) fireworksUpdate(dt float64) bool {
 			return false
 		}
 	}
-	if actConfirm.just() || actBack.just() || inpututil.IsMouseButtonJustPressed(ebiten.MouseButtonLeft) {
+	if actConfirm.just() || actBack.just() || mouseClickFn() {
 		f.on = false
 		return true // the paper shows from the next frame; this press was only the skip
 	}

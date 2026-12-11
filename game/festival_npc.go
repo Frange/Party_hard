@@ -249,6 +249,7 @@ func (g *Game) festDrawNPC(dst *ebiten.Image, f *festRun) {
 	if n.moving {
 		anim, phase = AnimWalk, f.t*8
 	}
+	g.drawFestHalo(dst, f, 1, false) // under him (festival_halo.go)
 	g.drawActor(dst, n.cs, anim, phase, n.pos, n.dir, 0, false)
 }
 

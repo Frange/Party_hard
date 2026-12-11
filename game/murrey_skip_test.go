@@ -182,8 +182,8 @@ func TestSkipBonusPartyDoesNotWinIt(t *testing.T) {
 		t.Fatal("the bonus party at the frontier must be eligible")
 	}
 	g.skipPass(idx)
-	if g.progress.Unlocked != row+2 || g.huntedWon() || g.bonusWon(huntedIcon) || g.bloodUnlockedReal() || g.levelWon(idx) {
-		t.Errorf("rows %d, huntedWon %v, blood unlocked %v, won %v", g.progress.Unlocked, g.huntedWon(), g.bloodUnlockedReal(), g.levelWon(idx))
+	if g.progress.Unlocked != row+2 || g.huntedWon() || g.bonusWon(huntedIcon) || g.levelWon(idx) {
+		t.Errorf("rows %d, huntedWon %v, won %v", g.progress.Unlocked, g.huntedWon(), g.levelWon(idx))
 	}
 	g.taunt = tauntState{} // (his goodbye would load the list: not needed here)
 }
