@@ -93,6 +93,7 @@ func TestHintChosenPerLevel(t *testing.T) {
 
 // Shown after the start marker, closes by action and by time, never in stealth, off with the switch, 1P and 2P.
 func TestHintLifecycle(t *testing.T) {
+	oldCornerHUD(t)
 	for _, two := range []bool{false, true} {
 		t.Run(fmt.Sprint("two=", two), func(t *testing.T) {
 			hintRestore(t)
@@ -164,6 +165,7 @@ func TestHintLifecycle(t *testing.T) {
 // The plate does not touch the HUD panel, the "?" button, the trophy counter, the minimap, the controls strips or the
 // level title, and its texts do not overlap (the audit's rules), in Spanish and English.
 func TestHintLayoutNoOverlap(t *testing.T) {
+	oldCornerHUD(t)
 	snapshotLang(t)
 	for _, two := range []bool{false, true} {
 		for _, lang := range []string{"es", "en"} {

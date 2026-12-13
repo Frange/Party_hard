@@ -19,6 +19,7 @@ type textRect struct {
 	dstH  int
 	clip  image.Rectangle // bounds of the image it was drawn on
 	sub   bool            // the image is a SubImage of a bigger one (a clip: coordinates are the parent's)
+	band  bool            // on the band over the stage: y is given in stage coordinates (negative)
 }
 
 type panelRect struct {
@@ -40,7 +41,11 @@ func (g *Game) recText(dst *ebiten.Image, kind, s string, x, y, scale float64) {
 		return
 	}
 	w, h := textMeasure(g, s)
-	textRec.texts = append(textRec.texts, textRect{kind, s, x, y, w * scale, h * scale, scale, dst.Bounds().Dx(), dst.Bounds().Dy(), dst.Bounds(), dst.Bounds().Min != image.Point{}})
+	textRec.texts = append(textRec.texts, textRect{kind, s, x, y, w * scale, h * scale, scale, dst.Bounds().Dx(), dst.Bounds().Dy(), dst.Bounds(), dst.Bounds().Min != image.Point{}, false})
+	if dst == g.hudImg && g.hudImg != nil {
+		t := &textRec.texts[len(textRec.texts)-1]
+		t.y, t.dstW, t.dstH, t.band = y-bandH, screenW, screenH, true
+	}
 }
 
 func (g *Game) recPanel(x, y, w, h float64) {

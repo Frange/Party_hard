@@ -575,6 +575,12 @@ func (g *Game) drawReviveHud(dst *ebiten.Image) {
 	}
 	defer g.drawHurtClocks(dst) // after the notice box (the box is the first panel drawn)
 	_, ry, _ := g.hudSide()
+	if g.bandOn() { // the words are in the band; the label over the phone belongs to the map
+		if b, ok := g.reviveNoticeBox(ry); ok {
+			g.drawRevivePhoneLabel(dst, b.caller)
+		}
+		return
+	}
 	if b, ok := g.reviveNoticeBox(ry); ok {
 		// the box follows the fade of the HUD panel (hudhide.go); the label over the phone belongs to the map
 		g.withHudFade(dst, func(d *ebiten.Image) { g.drawReviveNotice(d, b) })

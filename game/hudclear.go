@@ -15,10 +15,7 @@ const hudClearGap = 12.0
 // hudBlockRect: the screen area the HUD takes while playing (panel + the notes under it). ok = false when nothing is
 // shown (not playing, or the panel faded away because somebody walks under it).
 func (g *Game) hudBlockRect() (r Rect, ok bool) {
-	if g.mode == ModePlay && g.bandOn() {
-		return Rect{0, 0, screenW, bandH}, true
-	}
-	if g.mode != ModePlay || g.lvl == nil || g.hud.hide >= 0.5 {
+	if g.mode != ModePlay || g.lvl == nil || g.hud.hide >= 0.5 || g.bandOn() { // the band is not over the stage
 		return Rect{}, false
 	}
 	panelB := g.hud.bottom - 3
@@ -28,6 +25,9 @@ func (g *Game) hudBlockRect() (r Rect, ok bool) {
 		b = jail + 2 // 16 px tall (line height of the font) where the column only moved 14
 	}
 	b += 12 * float64(g.jailHudLines())
+	if b <= hudY { // with the band and no note under it, nothing of the stage is taken
+		return Rect{}, false
+	}
 	return Rect{hudX, hudY, hudW, math.Ceil(b - hudY)}, true
 }
 
@@ -62,7 +62,7 @@ func (g *Game) bandSignClear(x, y, w, h, poles float64) (dx, dy float64) {
 		return 0, 0
 	}
 	need := hr.Y + hr.H + hudClearGap - y
-	if need <= poles || g.bandOn() { // the band is as wide as the screen: the banner only hangs lower
+	if need <= poles {
 		return 0, math.Ceil(need)
 	}
 	dy = math.Floor(poles)

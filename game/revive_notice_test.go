@@ -107,6 +107,7 @@ func TestReviveNoticeOnePlayerUnchanged(t *testing.T) {
 // The margins (user rule): >= 6 px of padding, >= 12 px from the other blocks, >= 16 px from the screen edge,
 // whole pixels. Checked with what is really drawn, in Spanish and in English.
 func TestReviveNoticeMargins(t *testing.T) {
+	oldCornerHUD(t)
 	for _, l := range []string{"es", "en"} {
 		t.Run(l, func(t *testing.T) {
 			setLang(t, l)

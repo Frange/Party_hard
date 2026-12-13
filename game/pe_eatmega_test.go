@@ -393,6 +393,7 @@ func TestMegaphoneKillDropsIt(t *testing.T) {
 
 // The loud bubble of a speaker standing right under the HUD never covers it (1 and 2 players, ES and EN).
 func TestMegaphoneBubbleKeepsOffHUD(t *testing.T) {
+	oldCornerHUD(t)
 	for _, two := range []bool{false, true} {
 		g := hudClearGame(t, 0, two)
 		prevMgr, prevPev := bubbleMgr, g.pev

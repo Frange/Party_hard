@@ -49,7 +49,7 @@ var hudInfoDemo = flag.Int("hudinfo", 0, "in the party: open the detail box of t
 
 // hardware access for the tests
 var (
-	hudInfoCursorFn = ebiten.CursorPosition
+	hudInfoCursorFn = stageCursor
 	hudInfoClickFn  = func() bool { return inpututil.IsMouseButtonJustPressed(ebiten.MouseButtonLeft) }
 	hudInfoKeyFn    = inpututil.IsKeyJustPressed
 )
@@ -102,8 +102,10 @@ func (g *Game) chipListBoxes(chips []hudChip, x, y float64, alignRight bool) []h
 func (g *Game) hudChipBoxes() []hudChipBox {
 	if g.bandOn() { // in the column of the band (topband.go)
 		var out []hudChipBox
-		for k, cl := range g.bandChipLines() {
-			out = append(out, g.chipListBoxes(cl, bandSideX, bandChipY+bandChipDY*float64(k), false)...)
+		for k, r := range g.bandGoalRows() {
+			y := bandRow1Y + float64(k)*(bandRow2Y-bandRow1Y) - bandH
+			c := hudChip{s: r.name, c: r.c, info: r.info}
+			out = append(out, hudChipBox{c, bandSideX, y, bandSideR - bandSideX, bandRowH - 2})
 		}
 		return out
 	}
@@ -119,7 +121,7 @@ func (g *Game) hudChipBoxes() []hudChipBox {
 
 // hit: the point is on the chip (a little wider than the ink, one panel row high).
 func (b hudChipBox) hit(mx, my float64) bool {
-	return mx >= b.x-hudChipHitPX && mx < b.x+b.w+hudChipHitPX && my >= b.y-1 && my < b.y-1+hudChipHitH
+	return mx >= b.x-hudChipHitPX && mx < b.x+b.w+hudChipHitPX && my >= b.y-1 && my < b.y+b.h+1
 }
 
 // hudChipAt: the clickable chip under the point (hudInfoNone = none). Only while the panel is really shown.
@@ -133,6 +135,12 @@ func (g *Game) hudChipAt(mx, my float64) int {
 		}
 	}
 	return hudInfoNone
+}
+
+// hudChipHot: the pointer is on the chip of that kind, or its box is open.
+func (g *Game) hudChipHot(kind int) bool {
+	mx, my := hudInfoCursorFn()
+	return g.hud.info == kind || g.hudChipAt(float64(mx), float64(my)) == kind
 }
 
 // hudInfoAvail: the chip of that kind is in the panel now.
@@ -328,7 +336,7 @@ func (g *Game) hudInfoRect(lines []hudInfoLine) (x, y, w, h float64) {
 	h = (n-1)*g.hudInfoStep() + g.hudInfoTextH() + 2*hudInfoPad + 4 // +4: a little air above the footer
 	x, y = hudX+hudCurW()+hudInfoSideGap, hudY
 	if g.bandOn() { // under the band, by its chips
-		return math.Min(bandSideX, screenW-16-w), bandH + 12, w, h
+		return math.Min(bandSideX, screenW-16-w), 12, w, h
 	}
 	if sx, sy, sw, sh, ok := g.starsRect(); ok && x < sx+sw+hudInfoGap && x+w > sx-hudInfoGap && y < sy+sh+hudInfoGap {
 		y = sy + sh + hudInfoGap
@@ -338,7 +346,7 @@ func (g *Game) hudInfoRect(lines []hudInfoLine) (x, y, w, h float64) {
 
 // starsRect: the police stars at the top centre (drawStars), when they are drawn.
 func (g *Game) starsRect() (x, y, w, h float64, ok bool) {
-	if g.mode != ModePlay || g.starsShown() <= 0 {
+	if g.bandOn() || g.mode != ModePlay || g.starsShown() <= 0 { // with the band the stars are not on the stage
 		return 0, 0, 0, 0, false
 	}
 	const size, gap = 10.0, 3.0

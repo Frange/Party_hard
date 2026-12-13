@@ -46,7 +46,11 @@ func TestTrophyCounterAlwaysInParty(t *testing.T) {
 		for _, tx := range rec.texts {
 			if tx.s == want {
 				found = true
-				if tx.x < trophyHudX || tx.x+tx.w > trophyHudX+trophyHudW || tx.y < trophyHudY || tx.y+tx.h > trophyHudY+trophyHudH+1 {
+				r, y := g.trophyRect(), tx.y
+				if tx.band {
+					y += bandH // recorded in stage coordinates
+				}
+				if tx.x < r.X || tx.x+tx.w > r.X+r.W || y < r.Y || y+tx.h > r.Y+r.H+1 {
 					t.Errorf("%q leaves its box", tx.s)
 				}
 			}

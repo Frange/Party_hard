@@ -163,6 +163,7 @@ func TestLevelTitleClearOfHUD(t *testing.T) {
 // HUD panel (its real height), >= 16 px from the screen edges, the text 6 px inside its box (QA
 // v1.4.0: in ES the box of the PARQUE DE ATRACCIONES went over the panel).
 func TestLevelTitleClearOfHUDDescBox(t *testing.T) {
+	oldCornerHUD(t)
 	snapshotLang(t)
 	g := hudPlay(t, false)
 	img := ebiten.NewImage(screenW, screenH)

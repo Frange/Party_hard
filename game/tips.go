@@ -258,7 +258,7 @@ func (g *Game) tipsTick(dt float64) {
 				g.markSeen(tipKeys[t.cur]) // read: never again in this save (nothing is written while the progress is frozen)
 			}
 		}
-		if t.t >= tipSecs {
+		if t.t >= tipSecs && g.centreRead() {
 			t.on, t.wait = false, tipGap
 		}
 		return

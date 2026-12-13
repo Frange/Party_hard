@@ -358,7 +358,7 @@ func TestSayQueue(t *testing.T) {
 			seen[m.text] = true
 		}
 	}
-	if len(seen) < 3 {
+	if len(seen) < 3 { // (v1.9.215: 5 s each and the old news are dropped: in 20 s three of the five come, the rest are stale)
 		t.Fatalf("only %d of the queued messages ever appeared", len(seen))
 	}
 }

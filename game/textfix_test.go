@@ -100,7 +100,7 @@ func TestTextCentredBudgieBubble(t *testing.T) {
 // Text is only ever drawn through the common helpers: whole scale (pxScale), whole pixels, nearest filter.
 func TestTextCrispSources(t *testing.T) {
 	files, _ := filepath.Glob(filepath.Join("game", "*.go"))
-	allowed := map[string]bool{"draw.go": true, "fin_murray.go": true, "invite.go": true, "locallang.go": true, "skater_lines.go": true, "ui.go": true}
+	allowed := map[string]bool{"draw.go": true, "hitext.go": true, "fin_murray.go": true, "invite.go": true, "locallang.go": true, "skater_lines.go": true, "ui.go": true}
 	fn := regexp.MustCompile(`(?m)^func `)
 	for _, f := range files {
 		if strings.HasSuffix(f, "_test.go") {

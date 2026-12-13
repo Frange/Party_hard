@@ -543,7 +543,7 @@ func (g *Game) drawBallChain(dst *ebiten.Image, p *Player) {
 
 // drawJailHud: who is in custody and how long is left, and who is on his last life.
 func (g *Game) drawJailHud(dst *ebiten.Image) {
-	if !g.is2P() || g.mode != ModePlay {
+	if !g.is2P() || g.mode != ModePlay || g.bandOn() { // in the band: the state chips and the messages
 		return
 	}
 	_, _, y := g.hudSide()

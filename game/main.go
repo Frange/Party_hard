@@ -29,6 +29,7 @@ var IconPNG []byte
 
 // Main is the entry point of the game and the editor (the main package of the root only calls it).
 func Main() {
+	hiEnabled = os.Getenv("PH_NOHITEXT") == "" // (PH_NOHITEXT=1: the old way, to compare) the text of the band and the bubbles is painted on the final screen (hitext.go)
 	selftest := flag.Int("selftest", 0, "run N frames of automated play and exit (debug)")
 	mute := flag.Bool("mute", false, "start without sound")
 	level := flag.Int("level", 0, "start level N (1-based, 1..number of levels) directly, debug; the campaign is 1..28 by save index, NOT by row of the list (v1.7.0 campaignOrder): 7 ALCALÁ DE HENARES, 16 GUADALAJARA, 27 BARCO PIRATA, 28 ESTACIÓN ESPACIAL; 9 PARQUE DE ATRACCIONES, 10 DISCOTECA and 15 CINE are retired; then the random-mode pool")
@@ -277,9 +278,9 @@ func Main() {
 	}
 
 	mw, mh := ebiten.ScreenSizeInFullscreen()
-	sc := math.Min(float64(mw)*0.92/screenW, float64(mh)*0.88/screenH)
+	sc := math.Min(float64(mw)*0.92/canvasW, float64(mh)*0.88/canvasH)
 	sc = wholeWindowScale(sc)
-	gameWinW, gameWinH = int(screenW*sc), int(screenH*sc)
+	gameWinW, gameWinH = int(canvasW*sc), int(canvasH*sc)
 	ebiten.SetWindowSize(gameWinW, gameWinH)
 	ebiten.SetWindowTitle(gameWindowTitle())
 	if im, err := png.Decode(bytes.NewReader(IconPNG)); err == nil {
@@ -935,12 +936,12 @@ func resolvePlayers(flagVal int, saved bool) bool {
 }
 
 // debugFlagsActive: some debug, capture or benchmark flag was given (anything but the normal-use ones:
-// -mute, -lang, -noassets, -title, -notitle, -editor). Then the real progress must never be written.
+// -mute, -lang, -noassets, -title, -notitle, -editor, -sim169). Then the real progress must never be written.
 func debugFlagsActive(fs *flag.FlagSet) bool {
 	active := false
 	fs.Visit(func(f *flag.Flag) {
 		switch f.Name {
-		case "mute", "lang", "noassets", "title", "notitle", "editor", "visible":
+		case "mute", "lang", "noassets", "title", "notitle", "editor", "visible", "sim169":
 		default:
 			active = true
 		}

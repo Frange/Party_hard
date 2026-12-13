@@ -65,7 +65,7 @@ func (g *Game) updateHUDSize() {
 		at := [2]Vec{{hudX + 40, hudY + 62}, {hudX + hudCurW() + 55, hudY + 70}}[minI(n, 2)-1]
 		g.p.pos = Vec{(at.X - g.camI.X) / wk, (at.Y - g.camI.Y) / wk}
 	}
-	if hudSizeKeyFn(ebiten.KeyTab) || hudSizePadFn() {
+	if !bandHUD && (hudSizeKeyFn(ebiten.KeyTab) || hudSizePadFn()) { // the band has one size
 		hudSmall = !hudSmall
 		saveBindings()
 	}

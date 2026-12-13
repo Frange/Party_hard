@@ -449,9 +449,9 @@ func (g *Game) freshPhrase(cat string, lines []string, intn func(int) int) strin
 const (
 	sayCool   = 20.0 // seconds before the exact same message may come back
 	sayGap    = 0.7  // seconds between two messages appearing
-	sayStale  = 8.0  // a message that waited this long (counted from when the bar was free) is no longer news
+	sayStale  = 11.0 // a message that waited this long (counted from when the bar was free) is no longer news
 	sayShown  = 1    // one line on screen at once: the message bar at the bottom (msgbar.go, v1.7.0)
-	sayQueued = 4
+	sayQueued = 3    // v1.9.215: with 5 s per message a longer queue is only old news; the oldest of the waiting go first
 )
 
 type sayItem struct {
@@ -466,6 +466,7 @@ var sayState struct {
 	shownAt float64
 	freeAt  float64 // when the bar was last free of the hint and the cards (msgbar.go): the news age from then
 	queue   []sayItem
+	urgent  string // the news shown ahead of everything (hudcentre.go sayUrgent)
 }
 
 // sayClock is real time, so that it keeps running while the game is paused. Tests replace it.
@@ -473,6 +474,7 @@ var sayClock = func() float64 { return float64(time.Now().UnixNano()) / 1e9 }
 
 func sayReset() {
 	sayState.queue = nil
+	sayState.urgent = ""
 	sayState.shownAt = 0
 	sayState.freeAt = 0
 }

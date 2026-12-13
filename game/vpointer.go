@@ -37,7 +37,7 @@ var vptr = virtualPointer{armed: map[ebiten.GamepadID]bool{}}
 
 // the real hardware (tests plug fakes here)
 var (
-	vpRealCursorFn = ebiten.CursorPosition
+	vpRealCursorFn = stageCursor
 	vpRealClickFn  = func() bool { return inpututil.IsMouseButtonJustPressed(ebiten.MouseButtonLeft) }
 	vpKeysFn       = func() bool { return len(inpututil.AppendJustPressedKeys(nil)) > 0 }
 )

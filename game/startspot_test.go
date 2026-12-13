@@ -2,7 +2,7 @@ package game
 
 import "testing"
 
-// v1.9.213: no player starts under the party card or the scoreboard, in any party of the list, with one and two
+// v1.9.213: no player starts under the party card (the scoreboard is over the stage since 1.9.214), in any party of the list, with one and two
 // players; and nobody who arrests or kills stands next to him.
 func TestStartSpotNotCovered(t *testing.T) {
 	for _, idx := range campaignSlots() {
@@ -12,11 +12,6 @@ func TestStartSpotNotCovered(t *testing.T) {
 			d := g.lvl.Def
 			x, y, w, h := g.startCardRect()
 			boxes := []Rect{{x, y, w, h}}
-			if g.bandOn() {
-				boxes = append(boxes, Rect{0, 0, screenW, bandH})
-			} else {
-				boxes = append(boxes, Rect{hudX, hudY, hudW, hudPanelH(g.hudRows(0))})
-			}
 			for _, p := range g.players() {
 				body := Rect{g.wx(p.pos.X) - barTagW/2, g.wy(p.pos.Y) - 46, barTagW, 46}
 				for _, b := range boxes {

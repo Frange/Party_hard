@@ -52,6 +52,7 @@ func chipBoxOf(t *testing.T, g *Game, kind int) hudChipBox {
 // The hit box of each chip is where it is drawn, inside the HUD panel, and the two never share a pixel; with the
 // chips on the TIME row and on their own rows; not clickable while the panel is hidden.
 func TestHUDChipHitbox(t *testing.T) {
+	oldCornerHUD(t)
 	for _, crowded := range []bool{false, true} {
 		t.Run(fmt.Sprintf("ownRow=%v", crowded), func(t *testing.T) {
 			g, _, _, _ := hudInfoPlay(t, false)
@@ -179,6 +180,7 @@ func TestHUDInfoOpenClose(t *testing.T) {
 // screen (>= 16 px), 12 px from the HUD panel and the stars, every text inside the box with its padding, no text over
 // another, and the English box without Spanish.
 func TestHUDInfoBoxLayout(t *testing.T) {
+	oldCornerHUD(t)
 	snapshotLang(t)
 	for _, two := range []bool{false, true} {
 		for _, lang := range []string{"es", "en"} {
@@ -253,6 +255,7 @@ func TestHUDInfoBoxLayout(t *testing.T) {
 // v1.7.0: the messages of the party are in the bar at the bottom (msgbar.go): the open box keeps >= 12 px from it
 // (news or card), and it is shown even while a card is on (it used to give way to the toast at the top).
 func TestHUDInfoClearOfMessageBar(t *testing.T) {
+	oldCornerHUD(t)
 	g, _, _, _ := hudInfoPlay(t, false)
 	prevMsgs, prevTitle, prevLh := g.msgs, g.titleT, g.lh
 	t.Cleanup(func() { g.msgs, g.titleT, g.lh = prevMsgs, prevTitle, prevLh })

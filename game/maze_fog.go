@@ -238,7 +238,7 @@ func mazeHeartsRect(i int) Rect {
 // mazeHearts draws the hearts of every player (over the fog, with the HUD).
 func (g *Game) mazeHearts(dst *ebiten.Image) {
 	s := g.maze
-	if s == nil || !g.mazeFogOn() {
+	if s == nil || !g.mazeFogOn() || g.bandOn() { // in the band: the hearts of each player
 		return
 	}
 	for i, p := range g.players() {

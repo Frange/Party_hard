@@ -181,9 +181,6 @@ func (g *Game) drawHellFall(dst *ebiten.Image) {
 	if t > hellFallLen-hellFallFade {
 		fillRect(dst, 0, 0, screenW, screenH, alphaCol(rgb(0x000000), uint8(255*math.Min(1, (t-(hellFallLen-hellFallFade))/hellFallFade))))
 	}
-	if g.shot != "" && g.tick == g.shotTick {
-		g.saveShot(dst)
-	}
 }
 
 var hellFallCaptions = [][2]string{

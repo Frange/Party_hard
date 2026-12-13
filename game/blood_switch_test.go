@@ -307,7 +307,7 @@ func TestBloodSwitchPaperAndLetter(t *testing.T) {
 // bloodOn() is asked only where things are painted (and by the settings): never by the simulation of the party.
 func TestBloodSwitchOnlyInDrawing(t *testing.T) {
 	allowed := map[string]bool{
-		"blood_switch.go": true, "blood_ambient.go": true, "menu_blood.go": true, "settings.go": true, "settings_left.go": true,
+		"blood_switch.go": true, "blood_ambient.go": true, "edgeblood.go": true, "menu_blood.go": true, "settings.go": true, "settings_left.go": true,
 		"hell_level.go": true, "hell_fall.go": true, "newspaper_wear.go": true, "invite_wear.go": true, "rex.go": true,
 		"bedroom.go": true, "interlude.go": true, // the dead window party and the flashbacks (drawing only)
 		"main.go": true, // the -noblood flag

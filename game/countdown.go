@@ -145,7 +145,7 @@ func (g *Game) cdTick() {
 		return
 	}
 	g.cd.fired = true
-	g.say("¡Hora de cerrar! La policía disuelve la fiesta")
+	g.sayUrgent("¡Hora de cerrar! La policía disuelve la fiesta")
 	g.snd.Play("siren")
 	if g.dbg.noPolice {
 		return
@@ -200,7 +200,7 @@ func (g *Game) cdRect() (x, y, w, h float64) {
 
 // drawCountdown: a small clock and the line, under the HUD panel (it follows the panel when a player hides it).
 func (g *Game) drawCountdown(dst *ebiten.Image) {
-	if !g.cd.on || g.mode != ModePlay || g.hud.hide >= 0.5 {
+	if g.bandOn() || !g.cd.on || g.mode != ModePlay || g.hud.hide >= 0.5 {
 		return
 	}
 	s, col := g.cdText()

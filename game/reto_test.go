@@ -244,6 +244,7 @@ func TestRetoBankAndStealth(t *testing.T) {
 
 // The card: inside the screen, clear of the HUD panel, the text inside the pill with >= 6 px, ES and EN.
 func TestRetoCardLayout(t *testing.T) {
+	oldCornerHUD(t)
 	g := retoGame(t)
 	pu, pg := uiLang, gameLang
 	t.Cleanup(func() { uiLang, gameLang = pu, pg; textRec = nil })

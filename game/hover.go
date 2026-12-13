@@ -143,7 +143,7 @@ func (g *Game) drawHoverName(dst *ebiten.Image) {
 	if g.mode != ModePlay || g.lvl == nil {
 		return
 	}
-	cx, cy := ebiten.CursorPosition()
+	cx, cy := stageCursor()
 	if cx < 0 || cy < 0 || cx >= screenW || cy >= screenH {
 		return
 	}

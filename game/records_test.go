@@ -307,6 +307,7 @@ func TestRecordTextsESEN(t *testing.T) {
 
 // The pill: slides in from the top to y=16, leaves after its life, and sits under a trophy pill when there is one.
 func TestRecordToastTimingAndPlace(t *testing.T) {
+	oldCornerHUD(t)
 	g := recGame(t)
 	g.recPush(recToast{head: "A", sub: "B"})
 	t0 := g.rec.q[0]
@@ -395,9 +396,26 @@ func TestRecordVictims(t *testing.T) {
 				t.Errorf("[%s] block %d touches the previous one", lang, i)
 			}
 		}
-		// clear of the last stripe of the right column of CARRERA and of its "since" line (left, y 452)
-		if head[1]-(careerY0+7*careerPitch+careerPitch-2) < 8 {
+		// inside the panel (ends at 495) and clear of the last stripe of the longest column of CARRERA
+		if last := all[len(all)-1]; last[1]+last[3] > 495-12 {
+			t.Errorf("[%s] the block leaves the panel: %v", lang, last)
+		}
+		if head[1]-(careerY0+8*careerPitch+careerPitch-7) < 8 {
 			t.Errorf("[%s] the heading is too near the last row of the page", lang)
+		}
+	}
+	// no line of any character, with any tail and a four-figure count, has to be cut
+	for _, lang := range []string{"es", "en"} {
+		gameLang, editorLang, uiLang = lang, lang, lang
+		for _, c := range charCards() {
+			for _, tier := range victimTails {
+				for _, tail := range tier {
+					full := fmt.Sprintf(tr("%s: %d veces. %s"), tr(c.nameES), 9999, tr(tail[0]))
+					if w := g.textW(full, 1); w > victimsX1-victimsX0 {
+						t.Errorf("[%s] cut line (%.0f px): %s", lang, w, full)
+					}
+				}
+			}
 		}
 	}
 	// the page draws it

@@ -141,6 +141,7 @@ func TestMedalToastTwoPlayer(t *testing.T) {
 // The objective toast (two lines; v1.7.0: in the message bar at the bottom, msgbar.go): inside the screen (16 px), at
 // the bottom, every line inside the bar with >= 6 px, in Spanish and English, met and failed, for every objective.
 func TestMedalToastLayout(t *testing.T) {
+	oldCornerHUD(t)
 	snapshotLang(t)
 	for _, two := range []bool{false, true} {
 		g := hudPlay(t, two)

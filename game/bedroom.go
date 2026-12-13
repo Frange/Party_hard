@@ -423,7 +423,9 @@ func (g *Game) speechBubble(dst *ebiten.Image, x, y float64, s string) {
 	fillRect(dst, bx, by, w, h, rgb(0xfffaf0))
 	fillRect(dst, math.Round(x)-4, by+h, 9, 4, rgb(0xfffaf0)) // tail towards the head
 	fillRect(dst, math.Round(x)-2, by+h+4, 5, 3, rgb(0xfffaf0))
+	g.hiBub, g.hiAlign = true, hiCentre // the letters go on the final screen at a whole scale (hitext.go)
 	g.textInBox(dst, s, bx, by, w, h, rgb(0x14102a), 2, true)
+	g.hiBub = false
 }
 
 var _ = color.RGBA{}

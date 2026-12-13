@@ -375,8 +375,8 @@ func TestMedalHintLine(t *testing.T) {
 			if sh := g.levelHintShown(); len(sh) != 2 || sh[0] != g.medalHintLine() || sh[1] != g.lh.lines[3] {
 				t.Errorf("second half shows %q", sh)
 			}
-			if g.lh.dur() != lhDur+lhObjExtra { // the plate lasts longer with the objective
-				t.Errorf("plate %.1f s with the objective", g.lh.dur())
+			if want := math.Max(lhDur+lhObjExtra, g.lh.minDur); g.lh.dur() != want { // longer with the objective: 5 s per page of the box
+				t.Errorf("plate %.1f s with the objective (min %.1f)", g.lh.dur(), g.lh.minDur)
 			}
 			// after objTipAfter failed tries the special line becomes the tip
 			g.objTries = map[string]int{o.key: objTipAfter}

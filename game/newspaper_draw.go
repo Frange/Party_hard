@@ -493,7 +493,7 @@ func (g *Game) drawPaper(dst *ebiten.Image) {
 		// the page is one opaque full-screen picture: whatever was drawn before it (the HUD of the party) is hidden
 		textRec.fills = append(textRec.fills, panelRect{0, 0, screenW, screenH, true, len(textRec.texts)})
 		for _, t := range pc.lay.texts {
-			textRec.texts = append(textRec.texts, textRect{"drawText", t.s, float64(t.x), float64(t.y), float64(t.w), float64(t.h), float64(t.scale), screenW, screenH, dst.Bounds(), false})
+			textRec.texts = append(textRec.texts, textRect{"drawText", t.s, float64(t.x), float64(t.y), float64(t.w), float64(t.h), float64(t.scale), screenW, screenH, dst.Bounds(), false, false})
 		}
 	}
 }

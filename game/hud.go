@@ -128,6 +128,9 @@ func (g *Game) updateHUD(dt float64) {
 		h.pop -= dt
 	}
 	h.stepHide(dt)
+	if g.bandOn() {
+		h.hide, h.hold = 0, 0 // nothing of the HUD is over the stage
+	}
 	g.updateHUDInfo() // a click on the RETO / OBJ chip: its detail box (hudinfo.go)
 }
 

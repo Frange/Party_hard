@@ -355,7 +355,7 @@ func royaleHeartsRect(i int) Rect {
 func (g *Game) royaleHearts(dst *ebiten.Image) {
 	g.royaleMarkers(dst) // the big J1 / J2 marker of each player, over the crowd (royale_marker.go)
 	s := g.royale
-	if s == nil || g.mode == ModeMenu || thumbMode {
+	if s == nil || g.mode == ModeMenu || thumbMode || g.bandOn() {
 		return
 	}
 	for i, p := range g.players() {

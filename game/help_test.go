@@ -70,7 +70,8 @@ func TestHelpOpensWithButtonF1AndSelect(t *testing.T) {
 		if g.updateHelp() {
 			t.Fatal("a click away from the button opened it")
 		}
-		f.cx, f.cy = int(helpBtnX)+2, int(helpBtnY)+2
+		r := g.helpRect()
+		f.cx, f.cy = int(r.X)+2, int(r.Y)+2-g.cornerDY()
 		if !g.updateHelp() || !g.helpOv {
 			t.Fatal("the button did not open")
 		}
@@ -219,7 +220,8 @@ func TestHelpTooltipOnHover(t *testing.T) {
 	f := helpHW(t)
 	for _, over := range []bool{false, true} {
 		if over {
-			f.cx, f.cy = int(helpBtnX)+3, int(helpBtnY)+3
+			r := g.helpRect()
+			f.cx, f.cy = int(r.X)+3, int(r.Y)+3-g.cornerDY()
 		}
 		textRec = &textRecorder{}
 		img := ebiten.NewImage(screenW, screenH)

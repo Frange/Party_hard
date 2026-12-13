@@ -331,11 +331,12 @@ func TestFullscreenSetting(t *testing.T) {
 		return string(raw["fullscreen"])
 	}
 	os.WriteFile(settingsFileOverride, []byte(`{"mine":"kept"}`), 0o644)
-	fullscreenPref = true
+	fullscreenPref = false
 	loadPlayerSettings()
-	if fullscreenPref {
-		t.Fatal("a file without the key must stay windowed")
+	if !fullscreenPref {
+		t.Fatal("a file without the key (never chosen) must start in full screen")
 	}
+	fullscreenPref = false
 	// a quiet run: neither the window nor the file
 	fullscreenLive = false
 	g.setLeftChange(setRowFull, 1)

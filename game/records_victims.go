@@ -9,7 +9,8 @@ import (
 )
 
 // ---------------------------------------------------------------------------
-// CARRERA: the three MOST KILLED VICTIMS (a block under the right column of the page, no new screen or tab), each with a
+// CARRERA: the three MOST KILLED VICTIMS (a block under the two columns of the page, as wide as both so that no line
+// is ever cut; no new screen or tab), each with a
 // line of Murrey that depends on the number ("Keny: 47 veces. Vergüenza.").
 //
 // The counter is the one the game already keeps per character: Progress.CharKills (goalchars.go charKill, called from
@@ -82,11 +83,11 @@ func victimLine(v victimRow) string {
 }
 
 const (
-	victimsX0    = careerRX0 // the right column of the page
+	victimsX0    = careerLX0 // across both columns of the page
 	victimsX1    = careerRX1
-	victimsHeadY = careerY0 + 8*careerPitch + 8 // under the 8th row of the right column (its stripe ends 2 px above this)
+	victimsHeadY = careerY0 + 9*careerPitch + 6 // under the 9th row of the left column (the "since" line shares this row)
 	victimsRowY  = victimsHeadY + 22
-	victimsPitch = 20.0
+	victimsPitch = 19.0
 )
 
 // victimsRects: the rectangles of the block (the heading and one per victim) for the tests of geometry; text height 16.

@@ -626,7 +626,7 @@ func (g *Game) Layout(w, h int) (int, int) {
 	if g.mode == ModeEditor {
 		return edW, edH
 	}
-	return screenW, screenH
+	return canvasW, canvasH
 }
 
 func (g *Game) drawImg(dst, im *ebiten.Image, x, y float64, ox, oy float64) {
@@ -732,13 +732,17 @@ func (g *Game) drawBubbleBox(dst *ebiten.Image, r bubReq) {
 		fillRect(dst, cx-2, y+h, 4, 1, col)
 		fillRect(dst, cx-1, y+h+1, 2, 1, col)
 	}
+	g.hiBub = true // the text of a bubble is painted on the final screen (hitext.go)
+	defer func() { g.hiBub = false }()
 	for i, l := range r.lines {
 		if r.raw { // the language of the place (locallang.go): never translated
 			lw := math.Round(g.textWRaw(l, 1))
+			g.hiAlign = hiCentre
 			g.drawTextRaw(dst, l, x+math.Round((w-lw)/2), y+r.pad+float64(i)*bubLineH, rgb(0xffffff), 1)
 			continue
 		}
 		lw := math.Round(g.textW(l, 1))
+		g.hiAlign = hiCentre
 		g.drawText(dst, l, x+math.Round((w-lw)/2), y+r.pad+float64(i)*bubLineH, rgb(0xffffff), 1)
 	}
 }
@@ -974,7 +978,8 @@ func (g *Game) drawCuffs(dst *ebiten.Image, pos Vec) {
 	drawCuffsIcon(dst, cuffsSmall, math.Round(x)-float64(w/2), y-float64(h), 1)
 }
 
-func (g *Game) Draw(screen *ebiten.Image) {
+// drawStage paints the 960x540 of the game (canvas.go puts them on the canvas, with the band over the parties).
+func (g *Game) drawStage(screen *ebiten.Image) {
 	g.pickLanguage()
 	if g.mode == ModeEditor {
 		g.drawEditor(screen)
@@ -997,9 +1002,6 @@ func (g *Game) Draw(screen *ebiten.Image) {
 			g.drawInterlude(screen)
 		} else {
 			g.drawEnding(screen)
-		}
-		if g.shot != "" && g.tick == g.shotTick {
-			g.saveShot(screen)
 		}
 		return
 	}
@@ -1469,9 +1471,6 @@ func (g *Game) Draw(screen *ebiten.Image) {
 		g.drawSkipOffer(screen) // his offer to pass the party after 10 defeats in it (murrey_skip.go)
 	}
 	g.drawPointer(screen) // the pointer of the stick, over everything (vpointer.go)
-	if g.shot != "" && g.tick == g.shotTick {
-		g.saveShot(screen)
-	}
 }
 
 func (g *Game) drawAmbient(dst *ebiten.Image, a *Ambient) {
@@ -2061,6 +2060,9 @@ func (g *Game) drawText(dst *ebiten.Image, s string, x, y float64, c color.RGBA,
 	scale = pxScale(scale)
 	x, y = math.Round(x), math.Round(y)
 	g.recText(dst, "drawText", s, x, y, scale)
+	if g.hiCapture(dst, s, x, y, c, scale) {
+		return
+	}
 	op := &text.DrawOptions{}
 	op.GeoM.Scale(scale, scale)
 	op.GeoM.Translate(x+pxOff(scale), y+pxOff(scale))
@@ -2074,6 +2076,7 @@ func (g *Game) drawText(dst *ebiten.Image, s string, x, y float64, c color.RGBA,
 }
 
 func (g *Game) drawTextC(dst *ebiten.Image, s string, cx, y float64, c color.RGBA, scale float64) {
+	g.hiAlign = hiCentre
 	g.drawText(dst, s, math.Round(cx-g.textW(s, scale)/2), y, c, scale)
 }
 
@@ -2093,13 +2096,16 @@ func (g *Game) drawStars(dst *ebiten.Image) {
 	shown := g.starsShown()
 	// one star per police type that has come (police_groups.go starCap): the ones not reached yet are empty, the
 	// types still to come are not drawn at all
-	const size, gap = 10.0, 3.0
+	size, gap := 10.0, 3.0
+	if g.bandOn() { // in the band they sit right of the QUEDAN label (topband.go)
+		size, gap = 8.0, 2.0
+	}
 	n := g.starCap()
 	totalW := float64(n)*size + float64(n-1)*gap // 16 px from the top edge
 	x0 := math.Round(screenW/2 - totalW/2)
 	y0 := 16.0
 	if g.bandOn() { // right of the news (topband.go)
-		x0, y0 = bandSideX, 3
+		x0, y0 = bandStarsX, bandStarsY
 	}
 	starsDrawn = n
 	for i := 0; i < n; i++ {
@@ -2171,14 +2177,14 @@ func (g *Game) drawHUD(dst *ebiten.Image) {
 		return
 	}
 	g.drawStreaks(dst) // RACHA N under the feet of each player (streak.go), never over the shown panel
-	if g.bandOn() {    // prototype: a band across the top instead of the panel (topband.go)
-		g.drawTopBand(dst)
-		g.hud.bottom = bandH + 8
+	if g.bandOn() {    // the band over the stage (topband.go, canvas.go); the notes start at the top left of the stage
+		g.drawTopBand(g.bandLayer())
+		g.hud.bottom = bandNoteTop
 	} else {
-		g.drawHUDPanel(dst) // one panel: people left, points, progress bar, kills, forces, RETO / CADENA (hud.go)
+		g.drawHUDPanel(dst) // the old corner panel: people left, points, progress bar, kills, forces, RETO / CADENA (hud.go)
 	}
 	for _, pl := range g.players() {
-		if it := pl.item; it != "" && g.mode == ModePlay {
+		if it := pl.item; it != "" && g.mode == ModePlay && !g.bandOn() { // in the band: the state chip
 			name, col := "VENENO", rgb(0x60ff80)
 			if it == "disguise" {
 				name, col = "DISFRAZ", rgb(0xd090ff)
@@ -2198,7 +2204,9 @@ func (g *Game) drawHUD(dst *ebiten.Image) {
 			g.drawText(dst, label+name, hudX, y, col, 1)
 		}
 	}
-	g.drawStars(dst)
+	if !g.bandOn() {
+		g.drawStars(dst)
+	}
 	g.drawCountdown(dst) // the closing time of the party, under the HUD panel (countdown.go)
 	g.drawJailHud(dst)
 	g.drawCallHud(dst)
@@ -2218,9 +2226,7 @@ func (g *Game) drawHUD(dst *ebiten.Image) {
 		g.drawTextC(dst, s, screenW/2, screenH-25, rgb(0xb8b0d0), 1)
 	}
 	if g.mode == ModePlay {
-		if !g.bandOn() || g.bandBoss() { // with the band the news are in it, unless a boss has its middle
-			g.drawMsgBar(dst) // ONE message at the bottom: the hint of the start, a card or a news line (msgbar.go)
-		}
+		g.drawMsgBar(dst)  // ONE message at the bottom: only without the middle box of the band (a boss has it)
 		g.drawHUDInfo(dst) // the detail box of the RETO / OBJ chip, on top (hudinfo.go)
 	}
 }

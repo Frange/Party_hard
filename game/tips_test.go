@@ -204,12 +204,14 @@ func TestTipsComeOnceOnTheirSituation(t *testing.T) {
 			if !g.seen(tipKeys[i]) {
 				t.Errorf("two=%v tip %d: not marked as seen after %.1f s on screen", two, i, g.time-t0)
 			}
-			tipRun(g, now, tipSecs-tipSeenSecs)
+			life := tipSecs * float64(maxI(1, g.bar.pages)) // v1.9.215: 5 s per page of the box of the band, never cut
+			tipRun(g, now, life-tipSeenSecs)
 			if g.tips.on || g.bar.kind == barTip {
 				t.Errorf("two=%v tip %d: still on after %.1f s", two, i, g.time-t0)
+				t.Logf("DBG pages=%d pageT=%.1f centreOn=%v face=%v", g.bar.pages, g.bar.pageT, g.centreOn(), g.face != nil)
 			}
-			if d := g.time - t0; d < tipSecs || d > tipSecs+1.2 {
-				t.Errorf("two=%v tip %d: it lasted about %.1f s, want about %.0f", two, i, d, tipSecs)
+			if d := g.time - t0; d < life || d > life+1.2 {
+				t.Errorf("two=%v tip %d: it lasted about %.1f s, want about %.0f", two, i, d, life)
 			}
 			// the situation is still there: never again (this party, or the next one: the mark is in the save)
 			if seq := tipRun(g, now, tipGap+3); len(seq) != 0 {
@@ -235,7 +237,7 @@ func TestTipsOneAtATimeAndWhere(t *testing.T) {
 		t.Fatalf("a body and the cuffs at once: first %v, want the cuffs", seq)
 	}
 	last, both := -1.0, false
-	for i := 0; i < int((tipSecs+tipGap+2)*60); i++ {
+	for i := 0; i < int((tipSecs*3+tipGap+2)*60); i++ { // (v1.9.215: a tip stays 5 s per page of the box of the band)
 		tipStep(g, now, 1.0/60)
 		if g.tips.on && g.tips.cur == tipCuffs {
 			last = g.time
@@ -306,6 +308,7 @@ func TestTipsOneAtATimeAndWhere(t *testing.T) {
 // The bar: the hint plate of the start and the cards go first and the tip waits for them (it is not lost); the news
 // wait for the tip; a tip hidden under a player all its time is not marked and comes again.
 func TestTipsShareTheBar(t *testing.T) {
+	oldCornerHUD(t)
 	g, now := tipPlay(t, false)
 	// the hint of the start is on: the tip waits
 	g.lh = levelHint{lines: []string{"Fiesta en casa: que no quede ni uno en pie", "Los armarios y arbustos son buenos escondites"}}
@@ -373,6 +376,7 @@ func TestTipsShareTheBar(t *testing.T) {
 // of the first seconds and to the minimap), two lines at most, every text 6 px inside, on whole pixels; one and two
 // players, Spanish and English, at the start of the party (key strips on) and later; and translated.
 func TestTipsLayout(t *testing.T) {
+	oldCornerHUD(t)
 	snapshotLang(t)
 	for _, two := range []bool{false, true} {
 		for _, lang := range []string{"es", "en"} {
@@ -428,7 +432,7 @@ func TestTipsDemoFlag(t *testing.T) {
 	*tipDemo = tipWitness + 1
 	*dbgWins = -1
 	g.time = 0.5
-	seq := tipRun(g, now, tipSecs+2)
+	seq := tipRun(g, now, tipSecs*4+2) // (5 s per page)
 	if len(seq) != 1 || seq[0] != tipWitness {
 		t.Fatalf("-tip %d: tips %v", tipWitness+1, seq)
 	}

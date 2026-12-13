@@ -63,6 +63,7 @@ func hudGuestsUnder(g *Game) int {
 
 // A guest standing right under the panel does not hide it; a player does, and it comes back when he leaves.
 func TestHUDOnlyPlayersHideIt(t *testing.T) {
+	oldCornerHUD(t)
 	for _, two := range []bool{false, true} {
 		t.Run(fmt.Sprintf("two=%v", two), func(t *testing.T) {
 			g := hudPlay(t, two)
@@ -95,6 +96,7 @@ func TestHUDOnlyPlayersHideIt(t *testing.T) {
 
 // Hidden by a player, then a new party, the pause window or the results: the panel is shown.
 func TestHUDShownAfterLoadPauseAndModes(t *testing.T) {
+	oldCornerHUD(t)
 	g := hudPlay(t, false)
 	img := ebiten.NewImage(screenW, screenH)
 	defer img.Deallocate()

@@ -20,6 +20,7 @@ func hudSizeRestore(t *testing.T) {
 }
 
 func TestHUDSizeToggleAndSaved(t *testing.T) {
+	oldCornerHUD(t)
 	hudSizeRestore(t)
 	g := hudPlay(t, true)
 	settingsFileOverride = filepath.Join(t.TempDir(), "settings.json")
@@ -64,6 +65,7 @@ func TestHUDSizeToggleAndSaved(t *testing.T) {
 
 // The small panel: clearly smaller than the big one, every text inside it, whole scale 1, none over another.
 func TestHUDSmallLayout(t *testing.T) {
+	oldCornerHUD(t)
 	hudSizeRestore(t)
 	snapshotLang(t)
 	for _, two := range []bool{false, true} {
@@ -117,6 +119,7 @@ func TestHUDSmallLayout(t *testing.T) {
 // A player near the panel hides it (well before touching it), it comes back only farther away, and meanwhile only the
 // kill count shows, 16 px from the edges and off every player.
 func TestHUDNearPlayerShowsOnlyKills(t *testing.T) {
+	oldCornerHUD(t)
 	hudSizeRestore(t)
 	for _, small := range []bool{false, true} {
 		for _, two := range []bool{false, true} {

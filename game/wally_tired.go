@@ -96,7 +96,7 @@ func wallyFatLabel(g *Game, i int, tired bool) string {
 // wallyFatDraw: the bars of the players.
 func (g *Game) wallyFatDraw(dst *ebiten.Image) {
 	s := g.bonus
-	if s == nil || s.kind != wallyIcon || g.mode != ModePlay || s.introT > 0 {
+	if s == nil || s.kind != wallyIcon || g.mode != ModePlay || s.introT > 0 || g.bandOn() {
 		return
 	}
 	for i, p := range g.players() {

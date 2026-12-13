@@ -437,7 +437,7 @@ func (g *Game) bonusIntroDraw(dst *ebiten.Image) {
 // bonusHearts: the hearts of ALL AGAINST YOU, where the maze draws its own (bottom right).
 func (g *Game) bonusHearts(dst *ebiten.Image) {
 	s := g.bonus
-	if s == nil || s.kind != huntedIcon {
+	if s == nil || s.kind != huntedIcon || g.bandOn() {
 		return
 	}
 	for i, p := range g.players() {

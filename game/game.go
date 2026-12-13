@@ -579,8 +579,16 @@ type Game struct {
 	pwEvAt                 float64
 	pwFamAt                float64
 	dbg                    debugState
-	gore                   goreState  // the experimental message every 10 kills (gorefx.go)
-	ambBlood               bloodState // the ambient blood: drops per death and the frame of the edges (blood_ambient.go)
+	gore                   goreState     // the experimental message every 10 kills (gorefx.go)
+	stagePic               *ebiten.Image // the 960x540 of the game and the 960x60 of the scoreboard of the parties (canvas.go)
+	hudImg                 *ebiten.Image
+	hiOn, hiBub            bool // the text of the band and the bubbles is kept for the final screen (hitext.go)
+	hiAlign                int
+	hiRecs                 []hiRec
+	hiLayer                *ebiten.Image
+	sharp                  *ebiten.Image // the canvas made bigger before it is fitted (finalscreen.go)
+	edge                   edgeBlood     // the blood of the bars at the sides of the screen (edgeblood.go)
+	ambBlood               bloodState    // the ambient blood: drops per death and the frame of the edges (blood_ambient.go)
 	debugMenu              bool
 	konami                 int           // progress in the secret code of the main menu (debugprize.go)
 	konamiOn               bool          // the code was entered: the DEBUG row is offered until the game is closed (or left)
@@ -949,6 +957,7 @@ func newGame(mute bool) *Game {
 }
 
 func (g *Game) loadLevel(i int) {
+	g.edge.restart() // a new party: clean bars (edgeblood.go)
 	// guests who saw you and survived recognise you next time (memory.go)
 	g.memRemember()
 	g.rarePityEnd()  // the party that ends: UFO / ghost / T-Rex pity counters (eventpity.go)
@@ -1261,6 +1270,7 @@ func (g *Game) aliveCount() int {
 // ---------------------------------------------------------------------------
 
 func (g *Game) Update() error {
+	curStageY = g.stageY() // the mouse in the coordinates of the stage (canvas.go)
 	g.pickLanguage()
 	g.pickLanguage()
 	g.tick++
@@ -1646,7 +1656,7 @@ func (g *Game) runSelftest() {
 }
 
 func (g *Game) updatePlay(dt float64) {
-	defer g.bandClamp()        // topband.go
+	g.edgeTick(dt)             // the blood of the bars of the screen (edgeblood.go): never while paused
 	if g.royaleIntroTick(dt) { // ROYALE: the card holds the game (royale_intro.go)
 		return
 	}

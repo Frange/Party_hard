@@ -320,3 +320,11 @@ func pinSession(t *testing.T, g *Game, seed int64) {
 	}
 	partyPinDice(t)
 }
+
+// oldCornerHUD: the test is about the corner panel and the bar at the bottom, which the parties no longer use but a
+// boss fight and the code behind bandHUD still do (topband.go).
+func oldCornerHUD(t *testing.T) {
+	t.Helper()
+	bandHUD = false
+	t.Cleanup(func() { bandHUD = true })
+}

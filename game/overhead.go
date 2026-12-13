@@ -139,9 +139,6 @@ func (g *Game) tagLift(p *Player) float64 {
 // ovFixed: what the labels must keep off and never moves.
 func (g *Game) ovFixed() []Rect {
 	var out []Rect
-	if g.bandOn() {
-		out = append(out, Rect{0, 0, screenW, bandH}) // topband.go
-	}
 	for _, p := range g.players() {
 		if p == nil || p.hidden {
 			continue

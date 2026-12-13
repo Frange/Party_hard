@@ -135,12 +135,12 @@ func (g *Game) careerRows() (left, right [][2]string) {
 const (
 	careerCuffsLabel = "Esposas evitadas"
 	careerCuffsGap   = 12.0 // between the label and the symbol
-	careerCuffsDY    = 4.0  // the 14 px symbol centred in the 32 px stripe (label at +6)
+	careerCuffsDY    = 2.0  // the 14 px symbol centred in the 28 px stripe (label at +6)
 )
 
 const (
 	careerY0    = 128.0
-	careerPitch = 34.0
+	careerPitch = 30.0
 	careerLX0   = 250.0 // left column: label here, value right-aligned at careerLX1
 	careerLX1   = 600.0
 	careerRX0   = 650.0
@@ -167,7 +167,8 @@ func (g *Game) drawCareer(dst *ebiten.Image) {
 	}
 	col(left, careerLX0, careerLX1)
 	col(right, careerRX0, careerRX1)
-	g.drawText(dst, careerSinceLine(g.progress.Started), 244, 452, rgb(0x8a86a0), 1)
+	since := careerSinceLine(g.progress.Started) // on the row of the heading of the victims, at the right
+	g.drawText(dst, since, math.Round(careerRX1-g.textW(since, 1)), victimsHeadY, rgb(0x8a86a0), 1)
 	g.drawCareerVictims(dst) // the three most killed victims, with a line of Murrey (records_victims.go)
 }
 

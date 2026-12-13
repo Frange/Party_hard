@@ -73,6 +73,7 @@ func TestMainMenuHasNoLinkNorHiddenStop(t *testing.T) {
 	if !g.murrayIconShown() {
 		g.murray.iconForce = true
 	}
+	g.murray.mx, g.murray.my = mouseCursorFn() // the pointer is still (the stage sits lower than the window)
 	g.mainSel = 3
 	navFake = map[Action]bool{actDown: true}
 	t.Cleanup(func() { navFake = nil })

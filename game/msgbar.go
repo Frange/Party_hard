@@ -42,8 +42,8 @@ const (
 	barHideHold = 4.0  // seconds the clock of the shown message waits while hidden (then it runs again)
 	barHintHold = 15.0 // ...the hint of the start (the objectives): the players often start right over the road
 	barMsgRead  = 1.5  // a news line on screen this long and then covered by a card is dropped (already read)
-	barMsgBusy  = 2.5  // seconds a news line stays when two or more wait
-	sayLife     = 4.5  // seconds a news line stays alone
+	barMsgBusy  = 5.0  // seconds a news line stays at least when two or more wait (v1.9.215: 5, it was 2.5)
+	sayLife     = 5.0  // seconds a news line stays alone
 	keyStripT   = 16.0 // the one-player key strip of the foot (drawHUD) is on for these seconds
 	barTagW     = 18.0 // the width of a player (and of his J1/J2 tag)
 	barTagH     = 18.0 // the tag and the alert over his head
@@ -56,6 +56,7 @@ const (
 	barToast
 	barMsg
 	barTip // a one-time tip of the first parties (tips.go)
+	barRec // a record (only in the box of the band)
 )
 
 type barLine struct {
@@ -78,6 +79,13 @@ type msgBarState struct {
 	// what the last frame drew (tests)
 	drawn bool
 	rect  [4]float64
+	// the box of the band (hudcentre.go)
+	pageKey     string
+	pageT       float64
+	pages       int
+	retoN, objN int
+	cdSaid      int
+	held, hurt  [2]bool
 }
 
 // msgBarDemo: the debug flag -msgbar N (captures): 1 says three news lines at the start (they wait for the hint),
@@ -141,10 +149,17 @@ func (g *Game) barItemNow() barItem {
 	if g.mode != ModePlay {
 		return barItem{}
 	}
+	if g.bandOn() && len(g.msgs) > 0 && g.msgs[0].text == sayState.urgent { // urgent news go before everything
+		return barItem{kind: barMsg, accent: rgb(0xff9a3c), lines: g.barFit([]barLine{{g.msgs[0].text, rgb(0xffffff)}})}
+	}
 	if g.levelHintActive() {
 		it := barItem{kind: barHint, accent: rgb(0xf0e060)}
 		obj := len(g.lh.lines) > 3 && g.lh.t >= lhDur/2 // the objective of the level: the goal in gold, the special line under it
-		for i, l := range g.levelHintShown() {
+		shown := g.levelHintShown()
+		if g.centreOn() { // the box pages every line itself
+			shown, obj = g.lh.lines, false
+		}
+		for i, l := range shown {
 			col := rgb(0xf0e060)
 			if i > 0 {
 				col = rgb(0xe8e4f4)
@@ -161,11 +176,19 @@ func (g *Game) barItemNow() barItem {
 		return it
 	}
 	if len(g.toasts) > 0 && !g.toastHeld() {
-		if trophyPill(g.toasts[0]) { // a trophy drops from the top (drawToast); the bar keeps quiet for its seconds
+		if trophyPill(g.toasts[0]) && !g.bandOn() { // a trophy drops from the top (drawToast); the bar keeps quiet for its seconds
 			return barItem{}
 		}
 		a, b, c := g.barToastLines(g.toasts[0])
 		return barItem{kind: barToast, accent: c, lines: g.barFit([]barLine{{a, c}, {b, rgb(0xf4f6ff)}})}
+	}
+	if g.bandOn() && len(g.rec.q) > 0 { // a record (records_toast.go): in the band like the rest
+		t, gold := g.rec.q[0], rgb(0xffe070)
+		lines := []barLine{{t.head, gold}, {t.sub, rgb(0xf4f6ff)}}
+		if t.murrey != "" {
+			lines = append(lines, barLine{tr("Murrey") + ": " + tr(t.murrey), rgb(0xd8d0f0)})
+		}
+		return barItem{kind: barRec, accent: gold, lines: g.barFit(lines)}
 	}
 	if it, ok := g.tipBarItem(); ok { // a one-time tip of the first parties (tips.go): after the cards, before the news
 		return it
@@ -178,6 +201,9 @@ func (g *Game) barItemNow() barItem {
 
 // barFit: the lines wrapped to the room of the bar, at most barMaxLines (the last one cut with "..." if needed).
 func (g *Game) barFit(in []barLine) []barLine {
+	if g.centreOn() { // the box of the band wraps and pages them itself
+		return in
+	}
 	inner := barRoom() - 2*barPadX
 	var out []barLine
 	for _, l := range in {
@@ -260,6 +286,7 @@ func (g *Game) barPaused() bool {
 // updatePlay, before the clocks of the news, the hint and the cards run).
 func (g *Game) updateMsgBar(dt float64) {
 	g.msgBarDemoStep()
+	g.bandEvents()
 	b := &g.bar
 	it := g.barItemNow()
 	b.kind = it.kind
@@ -274,12 +301,17 @@ func (g *Game) updateMsgBar(dt float64) {
 	if key != b.key {
 		b.key, b.hold = key, 0
 	}
-	x, y, w, h := g.barRect(it)
-	m := barHideIn
-	if b.hidden {
-		m = barHideOut
+	g.centreTick(it, dt)
+	if g.centreOn() { // the box of the band is over nobody
+		b.hidden = false
+	} else {
+		x, y, w, h := g.barRect(it)
+		m := barHideIn
+		if b.hidden {
+			m = barHideOut
+		}
+		b.hidden = g.barPlayerNear(x, y, w, h, m)
 	}
-	b.hidden = g.barPlayerNear(x, y, w, h, m)
 	if b.hidden {
 		b.hold += dt
 	}
@@ -303,6 +335,9 @@ func (g *Game) tickNews(dt float64, shown bool) {
 			g.msgs[0].t = barMsgBusy // more news waiting: this one is shorter
 		}
 		g.msgs[0].t -= dt
+		if g.msgs[0].t <= 0 && !g.centreRead() { // every page of it gets its seconds
+			g.msgs[0].t = 0.001
+		}
 	}
 	for len(g.msgs) > 0 && g.msgs[0].t <= 0 {
 		g.msgs = g.msgs[1:]
@@ -356,6 +391,9 @@ func (g *Game) barCovered() bool { return g.pause.open || g.helpOv || g.trophyOv
 
 // drawMsgBar: the bar (drawHUD, ModePlay): the hint plate, a card or a news line, one at a time.
 func (g *Game) drawMsgBar(dst *ebiten.Image) {
+	if g.centreOn() { // the message is in the box of the band (hudcentre.go)
+		return
+	}
 	g.bar.drawn = false
 	g.lh.drawn = false
 	it := g.barItemNow()

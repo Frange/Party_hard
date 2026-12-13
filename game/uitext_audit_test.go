@@ -211,7 +211,7 @@ func auditCheck(screen string, rec *textRecorder, panels bool, exc []auditExc, o
 			continue // coordinates of another image do not say where it ends up
 		}
 		// (b)
-		if (t.x < 0 || t.y < 0 || t.x+t.w > screenW || t.y+t.h > screenH) && !allowed(outside, t.s, "") {
+		if (t.x < 0 || (t.y < 0 && !t.band) || (t.band && t.y < -bandH) || t.x+t.w > screenW || t.y+t.h > screenH) && !allowed(outside, t.s, "") {
 			add("outside the screen 960x540: %s", desc(t))
 		}
 		if panels && t.kind != "gradText" { // the logo sits behind the panels by design
@@ -939,7 +939,7 @@ func TestUITextAudit(t *testing.T) {
 // the audit has to catch real mistakes: overlapping, outside the screen, crossing a panel, fractional position
 func TestUITextAuditDetectsFaults(t *testing.T) {
 	mk := func(s string, x, y, sc float64, w float64) textRect {
-		return textRect{"drawText", s, x, y, w, 16 * sc, sc, screenW, screenH, image.Rect(0, 0, screenW, screenH), false}
+		return textRect{"drawText", s, x, y, w, 16 * sc, sc, screenW, screenH, image.Rect(0, 0, screenW, screenH), false, false}
 	}
 	rec := &textRecorder{
 		texts: []textRect{
@@ -1129,7 +1129,7 @@ func TestAuditBackdropIgnoresTextsOfThePartyBehind(t *testing.T) {
 		sh.setup(g)
 		textRec = &textRecorder{}
 		for i := 0; i < behind; i++ { // what the party left on screen before the menu: hidden under the bedroom wall
-			textRec.texts = append(textRec.texts, textRect{"drawText", "¡Hola!", 400, 100 + float64(i)*20, 36, 16, 1, screenW, screenH, image.Rect(0, 0, screenW, screenH), false})
+			textRec.texts = append(textRec.texts, textRect{"drawText", "¡Hola!", 400, 100 + float64(i)*20, 36, 16, 1, screenW, screenH, image.Rect(0, 0, screenW, screenH), false, false})
 		}
 		img := ebiten.NewImage(screenW, screenH)
 		g.Draw(img)

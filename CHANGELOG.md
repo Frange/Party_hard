@@ -1,6 +1,35 @@
 # Registro de cambios de Party Rock!
 ---
 
+## [v1.9.215] - 2026-12-13 - menor
+
+### Arreglado
+- Textos nítidos en cualquier pantalla: el marcador de arriba (nombres, bajas, mensajes, reto, objetivo, tiempo) y los globos de diálogo (los de la fiesta y el del dormilón de la ventana del menú) ya no salen borrosos en pantallas como 3360x2100, 2560x1440, 1920x1080 o 1680x1050. Las letras se pintan al final, sobre la pantalla ya escalada, con un tamaño de píxel entero; la pantalla completa sigue llenándose sin franjas negras.
+- Los textos largos del centro del marcador ya no se parten dejando una palabra suelta ("...ni uno en / pie") ni dejan una página con una sola línea: cada frase se reparte en líneas parejas y cabe en su página.
+
+### Cambiado
+- Los mensajes del centro del marcador se quedan en pantalla 5 segundos como mínimo (antes 3), más si el texto es largo (5 s por cada dos líneas). Los urgentes pasan primero, no se repiten y, si llegan muchos seguidos, los viejos que ya no son noticia se descartan en vez de acumular retraso.
+- QUEDAN, el número de invitados que faltan, es lo más llamativo del marcador: el doble de grande, en una placa oscura con marco del color del estado. El tiempo baja a su fila y las estrellas de policía pasan a la derecha de la palabra QUEDAN.
+
+---
+
+## [v1.9.214] - 2026-12-11 - medio
+
+### Añadido
+- La pantalla completa llena de verdad. Viene activada si nunca la elegiste (AJUSTES o F11 para cambiarla). En pantallas 16:10 no queda borde; en 16:9 quedan dos franjas estrechas a los lados.
+- En esas franjas caen goteras de sangre según vais matando, y dejan regueros y charcos que se limpian al empezar otra fiesta. Con SANGRE apagada no hay nada.
+- Marcador nuevo arriba, en todas las fiestas y sin tapar ni mover el escenario: J1 y J2 en dos filas (corazones, bajas, puntos y lo que os pasa: buscado, herido, disfraz...), un solo mensaje cada vez en el centro, cuántos quedan, el tiempo, las estrellas, el RETO y el objetivo con su nombre y su contador, la "?" y los trofeos.
+- El centro del marcador explica el reto y el objetivo al empezar, avisa de cada avance y no quita un texto antes de que dé tiempo a leerlo.
+
+### Cambiado
+- Las cinco primeras fiestas vuelven a verse como antes: nada bajado ni recortado, y el jardín trasero de la casa vuelve a ser accesible.
+- El aviso de hora de cierre, los corazones, el estado de los esposados y heridos, el cansancio y el contador del Battle Royal ya no se pintan sobre el escenario: están en el marcador.
+
+### Arreglado
+- OBJETIVOS > CARRERA: las frases de "Víctimas más matadas" se leen enteras.
+
+---
+
 ## [v1.9.213] - 2026-12-10 - medio
 
 ### Añadido

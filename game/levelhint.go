@@ -1,6 +1,8 @@
 package game
 
 import (
+	"math"
+
 	"github.com/hajimehoshi/ebiten/v2"
 )
 
@@ -18,7 +20,7 @@ import (
 // ---------------------------------------------------------------------------
 
 const (
-	lhDur      = 4.8 // seconds on screen, counted from the end of the start marker
+	lhDur      = 5.0 // seconds on screen, counted from the end of the start marker
 	lhObjExtra = 2.4 // ...plus this with the objective of the level (levelobjectives.go): the objective has time too
 )
 
@@ -32,6 +34,7 @@ var levelHintOn = true
 
 type levelHint struct {
 	lines  []string
+	minDur float64 // the box of the band: every page of the hint gets its seconds
 	t      float64
 	closed bool
 	// what the last frame drew (tests)
@@ -162,6 +165,13 @@ func (g *Game) levelHintLines() []string {
 func (h *levelHint) reset(g *Game) {
 	*h = levelHint{lines: g.levelHintLines()}
 	h.addObjective(g)
+	if g.bandOn() && g.face != nil {
+		var ls []barLine
+		for _, l := range h.lines {
+			ls = append(ls, barLine{s: l})
+		}
+		h.minDur = centrePageS * float64(len(g.centrePages(barItem{kind: barHint, lines: ls})))
+	}
 }
 
 // addObjective: with the objective of the level armed (objBegin, after loadLevel), lines 3 and 4 are "Objetivo: ..."
@@ -175,9 +185,9 @@ func (h *levelHint) addObjective(g *Game) {
 // dur: the seconds the plate stays (longer with the objective of the level).
 func (h *levelHint) dur() float64 {
 	if len(h.lines) > 3 {
-		return lhDur + lhObjExtra
+		return math.Max(lhDur+lhObjExtra, h.minDur)
 	}
-	return lhDur
+	return math.Max(lhDur, h.minDur)
 }
 
 // active: the plate is on screen right now.

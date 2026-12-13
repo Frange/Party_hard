@@ -924,7 +924,7 @@ func TestBossBarcelonaLevelGeometry(t *testing.T) {
 	// the whole square is walkable from the start and the arena is big
 	cs := d.CellSize
 	free, all := 0, 0
-	for y := d.lowY(bcnBackH) + cs/2; y < 440; y += cs {
+	for y := bcnBackH + cs/2; y < 440; y += cs {
 		for x := cs / 2; x < 960; x += cs {
 			all++
 			if p := (Vec{x, y}); l.Free(p) {

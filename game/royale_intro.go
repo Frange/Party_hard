@@ -99,7 +99,7 @@ func (g *Game) royaleCounter(dst *ebiten.Image) {
 		g.royBanner(dst, royaleTitle, rgb(0xff5a4a), 6, 34)
 		return
 	}
-	if s == nil || g.mode != ModePlay || s.introT > 0 || s.duel.on || thumbMode {
+	if s == nil || g.mode != ModePlay || s.introT > 0 || s.duel.on || thumbMode || g.bandOn() {
 		return
 	}
 	t := fmt.Sprintf(tr("QUEDAN %d"), s.alive)

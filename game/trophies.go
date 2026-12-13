@@ -340,7 +340,7 @@ func (g *Game) updateToasts(dt float64) {
 	if !(g.mode == ModePlay && g.bar.kind == barToast && g.barPaused()) { // a player under the bar (msgbar.go)
 		g.toasts[0].t += dt
 	}
-	if g.toasts[0].t > toastLifeOf(g.toasts[0]) {
+	if g.toasts[0].t > toastLifeOf(g.toasts[0]) && (g.bar.kind != barToast || g.centreRead()) {
 		g.toasts = g.toasts[1:]
 	}
 }
@@ -363,7 +363,7 @@ func (g *Game) drawToast(dst *ebiten.Image) {
 
 // drawToastItem draws one pop-up (the first of the queue, or the 100 % notification of the result screen).
 func (g *Game) drawToastItem(dst *ebiten.Image, tt trophyToast) {
-	if g.mode == ModePlay && !trophyPill(tt) { // in a party the cards go to the message bar at the bottom (msgbar.go); the TROPHY slides from the top again (2026-11-18)
+	if g.mode == ModePlay && (!trophyPill(tt) || g.bandOn()) { // in a party the cards go to the message bar at the bottom (msgbar.go); the TROPHY slides from the top again (2026-11-18)
 		return
 	}
 	if trophyPill(tt) && (g.mode == ModeTrophies || g.trophyOv) { // over the OBJETIVOS panel the pill would hide its header: it goes to the free left column

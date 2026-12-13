@@ -112,6 +112,7 @@ func TestKennyTrophyRegistered(t *testing.T) {
 
 // the pop-up draws the exact message inside its pill with margin
 func TestKennyToastDrawsMessage(t *testing.T) {
+	oldCornerHUD(t)
 	g, _ := kennyGame(t)
 	g.mode = ModePlay
 	tt := trophyToast{name: kennyMsg, reward: "Parka naranja", t: 1.5}

@@ -251,6 +251,9 @@ func (g *Game) drawTextRaw(dst *ebiten.Image, s string, x, y float64, c color.RG
 	scale = pxScale(scale)
 	x, y = math.Round(x), math.Round(y)
 	g.recText(dst, "drawText", s, x, y, scale)
+	if g.hiCapture(dst, s, x, y, c, scale) {
+		return
+	}
 	op := &text.DrawOptions{}
 	op.GeoM.Scale(scale, scale)
 	op.GeoM.Translate(x+pxOff(scale), y+pxOff(scale))

@@ -44,6 +44,7 @@ func screenToWorld(g *Game, sx, sy float64) Vec {
 // plays, the banner keeps hudClearGap (12 px) from the HUD block (panel + ambulance row), in Spanish and in English,
 // hanging lower on shorter poles or beside the block; far from the HUD it does not move.
 func TestBandSignClearOfHUDPirate2P(t *testing.T) {
+	oldCornerHUD(t)
 	g := hudClearGame(t, pirateIdx, true)
 	g.band = &bandList[3] // Simple Pan
 	var band []*Guest
@@ -120,6 +121,7 @@ func TestBandSignClearOfHUDPirate2P(t *testing.T) {
 // "[E] Necesita veneno" and a policeman's "¡Policía! Hay un loco suelto" on the HUD panel. A bubble that would cover
 // one moves up off it or waits; it never covers it. 1 and 2 players.
 func TestBubblesKeepOffUsePromptsAndHUD(t *testing.T) {
+	oldCornerHUD(t)
 	for _, two := range []bool{false, true} {
 		g := hudClearGame(t, 0, two)
 		prevMgr := bubbleMgr

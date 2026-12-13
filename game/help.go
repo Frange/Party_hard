@@ -69,6 +69,27 @@ func helpOverBtn(mx, my int) bool {
 	return fx >= helpBtnX && fx < helpBtnX+helpBtnW && fy >= helpBtnY && fy < helpBtnY+helpBtnH
 }
 
+// helpRect / trophyRect: the "?" and the trophy counter, in coordinates of what they are painted on (the stage, or the
+// band at the end of its row).
+func (g *Game) helpRect() Rect {
+	if g.cornerInBand() {
+		return R(860, 13, 20, 34)
+	}
+	return R(helpBtnX, helpBtnY, helpBtnW, helpBtnH)
+}
+
+func (g *Game) trophyRect() Rect {
+	if g.cornerInBand() {
+		return R(888, 13, 56, 34)
+	}
+	return R(trophyHudX, trophyHudY, trophyHudW, trophyHudH)
+}
+
+func (g *Game) overHelpBtn(mx, my int) bool {
+	r, fx, fy := g.helpRect(), float64(mx), float64(my)
+	return fx >= r.X && fx < r.X+r.W && fy >= r.Y && fy < r.Y+r.H
+}
+
 // updateHelp opens / closes the window. It returns true while the window is open: the rest of the frame
 // is skipped, which is what pauses the game.
 func (g *Game) updateHelp() bool {
@@ -95,7 +116,7 @@ func (g *Game) updateHelp() bool {
 	}
 	open := helpKeyFn(ebiten.KeyF1) || helpPadSelect()
 	if helpClickFn() {
-		if mx, my := helpCursorFn(); helpOverBtn(mx, my) {
+		if mx, my := helpCursorFn(); g.overHelpBtn(mx, my+g.cornerDY()) {
 			open = true
 		}
 	}
@@ -112,24 +133,30 @@ func (g *Game) drawHelp(dst *ebiten.Image) {
 	if g.helpShown() && !g.trophyOv {
 		mx, my := helpCursorFn()
 		focus := g.mode == ModeMenu && g.cornerSel == cornerHelp
-		hot := (helpOverBtn(mx, my) || focus) && !g.helpOv
+		hot := (g.overHelpBtn(mx, my+g.cornerDY()) || focus) && !g.helpOv
+		btn := g.cornerImg(dst)
 		bg := rgba(0x05070e, 190)
 		if hot {
 			bg = rgba(0x2a1a4a, 230)
 		}
-		fillRect(dst, helpBtnX, helpBtnY, helpBtnW, helpBtnH, bg)
-		fillRect(dst, helpBtnX, helpBtnY, helpBtnW, 1, rgba(0x6a4ab0, 200))
-		fillRect(dst, helpBtnX, helpBtnY+helpBtnH-1, helpBtnW, 1, rgba(0x6a4ab0, 200))
+		r := g.helpRect()
+		fillRect(btn, r.X, r.Y, r.W, r.H, bg)
+		fillRect(btn, r.X, r.Y, r.W, 1, rgba(0x6a4ab0, 200))
+		fillRect(btn, r.X, r.Y+r.H-1, r.W, 1, rgba(0x6a4ab0, 200))
 		if focus {
-			drawCornerRing(dst, helpBtnX, helpBtnY, helpBtnW, helpBtnH)
+			drawCornerRing(btn, r.X, r.Y, r.W, r.H)
 		}
 		qx, qy := helpGlyphPos()
-		g.drawText(dst, "?", qx, qy, rgb(0xf0e060), helpGlyphScale)
+		qx, qy = qx+math.Round(r.X+r.W/2-helpBtnX-helpBtnW/2), qy+math.Round(r.Y+r.H/2-helpBtnY-helpBtnH/2)
+		g.drawText(btn, "?", qx, qy, rgb(0xf0e060), helpGlyphScale)
 		if hot { // tooltip under the button, right aligned to the screen edge
 			s := "Ayuda: controles (F1 / Select)"
 			w := g.textW(s, 1) + 12
 			x := float64(screenW) - w - 16
 			y := helpBtnY + helpBtnH + 4
+			if g.cornerInBand() { // the button is in the band: the tip goes under it, at the top of the stage
+				y = 8
+			}
 			if g.mode == ModeMenu { // beside the "?": under it sits the COMPLETED block
 				x, y = math.Round(helpBtnX-12-w), helpBtnY+3
 			}
@@ -346,7 +373,7 @@ func (g *Game) drawHelpWindow(dst *ebiten.Image) {
 		cx += g.helpCap(dst, cx, ly, padLabel(binds[m.act].Pad), rgb(0x70d890)) + 10
 		g.drawText(dst, m.text, cx, ly+3, rgb(0xe8e4f4), 1)
 	}
-	{ // the size of the HUD panel: TAB / □ (fixed keys)
+	if !bandHUD { // the size of the corner panel: TAB / □ (fixed keys); the band has one size
 		ly := my0 + 28 + float64(len(modes))*helpModeRowH
 		cx := helpPanX + 20.0
 		cx += g.helpCap(dst, cx, ly, "Tab", playerColor(0)) + 3

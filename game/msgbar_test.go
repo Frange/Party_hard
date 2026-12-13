@@ -117,6 +117,7 @@ func barCheckLayout(t *testing.T, g *Game, rec *textRecorder, what string) {
 
 // ONE message at a time: three news at once show one by one in the bar, every one of them, never two together.
 func TestMsgBarOneAtATime(t *testing.T) {
+	oldCornerHUD(t)
 	for _, two := range []bool{false, true} {
 		t.Run(fmt.Sprint("two=", two), func(t *testing.T) {
 			g, now := barPlay(t, two)
@@ -172,6 +173,7 @@ func TestMsgBarDropsWhenPilingUp(t *testing.T) {
 // the start marker blinks; the news said meanwhile wait for it (they do not go stale) and come afterwards; a card
 // (RETO, objective met...) goes before a news line, and a news line already read is not shown again after a card.
 func TestMsgBarObjectivesFirst(t *testing.T) {
+	oldCornerHUD(t)
 	for _, two := range []bool{false, true} {
 		t.Run(fmt.Sprint("two=", two), func(t *testing.T) {
 			g, now := barPlay(t, two)
@@ -239,6 +241,7 @@ func TestMsgBarObjectivesFirst(t *testing.T) {
 // It never bothers the player: with a player under the bar (or right next to it) it is not drawn, its clock waits
 // barHideHold seconds at most, and it comes back when he leaves (with some room, no blinking on the edge).
 func TestMsgBarHidesUnderPlayer(t *testing.T) {
+	oldCornerHUD(t)
 	for _, two := range []bool{false, true} {
 		t.Run(fmt.Sprint("two=", two), func(t *testing.T) {
 			g, now := barPlay(t, two)
@@ -300,6 +303,7 @@ func TestMsgBarHidesUnderPlayer(t *testing.T) {
 // key strips of the first seconds: every hint plate of the campaign, every card (objective met / failed, RETO, secret
 // guest, trophy) and a long news line (two lines at most, cut with "...").
 func TestMsgBarLayout(t *testing.T) {
+	oldCornerHUD(t)
 	snapshotLang(t)
 	for _, two := range []bool{false, true} {
 		for _, lang := range []string{"es", "en"} {

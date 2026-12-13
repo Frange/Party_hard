@@ -37,6 +37,7 @@ func hudWalkOver(g *Game, sx, sy float64) {
 }
 
 func TestHUDHidesUnderACharacter(t *testing.T) {
+	oldCornerHUD(t)
 	for _, two := range []bool{false, true} {
 		g := hudPlay(t, two)
 		hudSettle(g, 1)
@@ -73,6 +74,7 @@ func TestHUDHidesUnderACharacter(t *testing.T) {
 
 // A character walking along the edge in and out does not make the HUD flicker: once hidden it stays hidden.
 func TestHUDHysteresis(t *testing.T) {
+	oldCornerHUD(t)
 	g := hudPlay(t, false)
 	hudSettle(g, 1)
 	flips, prev := 0, g.hudAlpha()
@@ -127,6 +129,7 @@ func TestHUDHideRectMatchesPanel(t *testing.T) {
 
 // Props are not characters: nothing else hides the HUD; the ambulance line follows the HUD.
 func TestHUDHideAmbulanceFollows(t *testing.T) {
+	oldCornerHUD(t)
 	g := reviveGame()
 	g.hud.reset(g)
 	rec := func() int {

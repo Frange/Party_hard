@@ -86,7 +86,7 @@ func loadPlayerSettings() {
 			hudSmall = b
 		}
 	}
-	fullscreenPref = false // "fullscreen" (fullscreen.go); a file without it: windowed
+	fullscreenPref = true // "fullscreen" (fullscreen.go); a file without it (never chosen): full screen
 	if m, ok := raw["fullscreen"]; ok {
 		var b bool
 		if json.Unmarshal(m, &b) == nil {

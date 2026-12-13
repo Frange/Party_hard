@@ -188,11 +188,12 @@ func (g *Game) drawTrophyOptBar(dst *ebiten.Image, a float64) {
 		return
 	}
 	n := g.trophyOptCount()
-	w := trophyHudW - 16
+	r := g.trophyRect()
+	w := r.W - 16
 	c := func(c color.RGBA, al uint8) color.RGBA { c.A = uint8(float64(al) * a); return c }
-	fillRect(dst, trophyHudX+8, trophyHudY+trophyHudH-4, w, 2, c(colTrophyOptDim, 255))
+	fillRect(dst, r.X+8, r.Y+r.H-4, w, 2, c(colTrophyOptDim, 255))
 	if n > 0 {
-		fillRect(dst, trophyHudX+8, trophyHudY+trophyHudH-4, float64(int(w*float64(n)/float64(tot))), 2, c(colTrophyOpt, 255))
+		fillRect(dst, r.X+8, r.Y+r.H-4, float64(int(w*float64(n)/float64(tot))), 2, c(colTrophyOpt, 255))
 	}
 }
 

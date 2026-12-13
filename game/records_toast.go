@@ -15,7 +15,7 @@ import (
 // ---------------------------------------------------------------------------
 
 const (
-	recToastLife = 4.2
+	recToastLife = 5.0
 	recToastH2   = 46.0 // two lines
 	recToastH3   = 64.0 // with Murrey's line
 	recToastMinW = 300.0
@@ -31,8 +31,15 @@ func (g *Game) recordsTick(dt float64) {
 	if len(q) == 0 {
 		return
 	}
+	if g.mode == ModePlay && g.bandOn() && g.bar.kind != barRec {
+		return // it waits for the box of the band
+	}
 	q[0].t += dt
-	if q[0].t > q[0].life {
+	life := q[0].life
+	if g.mode == ModePlay && g.bandOn() { // in the box of the band every page gets its seconds
+		life = math.Max(life, centrePageS*float64(maxI(1, g.bar.pages)))
+	}
+	if q[0].t > life {
 		g.rec.q = q[1:]
 	}
 }
@@ -100,7 +107,7 @@ func (g *Game) recOtherPill() float64 {
 
 // drawRecordToast: called at the start of drawToast (trophies.go).
 func (g *Game) drawRecordToast(dst *ebiten.Image) {
-	if len(g.rec.q) == 0 {
+	if len(g.rec.q) == 0 || (g.mode == ModePlay && g.bandOn()) {
 		return
 	}
 	t := g.rec.q[0]

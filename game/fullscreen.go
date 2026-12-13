@@ -4,13 +4,13 @@ import "github.com/hajimehoshi/ebiten/v2"
 
 // ---------------------------------------------------------------------------
 // FULL SCREEN (1.9.213): a row of AJUSTES and F11 are the same switch, kept in settings.json ("fullscreen"; a file
-// without it: windowed, as before) and applied when the program starts. A change made from outside the game (the green
+// without it, so nobody ever chose: full screen, since 1.9.214) and applied when the program starts. A change made from outside the game (the green
 // button of macOS) is followed too. Quiet and capture runs (fullscreenLive false) never touch the window nor the file.
 // ---------------------------------------------------------------------------
 
 var (
-	fullscreenPref bool
-	fullscreenLive bool // a normal run: the window follows the setting and a change is saved (main.go)
+	fullscreenPref = true // full screen unless the player chose the window (1.9.214)
+	fullscreenLive bool   // a normal run: the window follows the setting and a change is saved (main.go)
 	fsSetFn        = ebiten.SetFullscreen
 	fsGetFn        = ebiten.IsFullscreen
 	fsSeen         bool // the state of the window last seen

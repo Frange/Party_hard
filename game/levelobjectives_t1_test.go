@@ -74,7 +74,7 @@ func TestObjT1LevelsHaveWhatTheyNeed(t *testing.T) {
 					t.Error("ALCALÁ: the guests never walk on the terraces or they cannot be reached")
 				}
 			case "stadium":
-				want := lowRect(g.lvl.Def, stadiumPitch)
+				want := stadiumPitch
 				if r := g.objFloorRect("pitch", Rect{}); r != want {
 					t.Errorf("ESTADIO: pitch %v, want %v", r, want)
 				}
@@ -180,13 +180,4 @@ func TestObjT1DeathHook(t *testing.T) {
 	if g.aliveCount() != 0 || g.objBroken() || !g.objMet() {
 		t.Errorf("guadalajara: DJ last -> alive %d broken %v met %v", g.aliveCount(), g.objBroken(), g.objMet())
 	}
-}
-
-// lowRect: r as the top band lowered it (bandlower.go).
-func lowRect(d *LevelDef, r Rect) Rect {
-	if d.lowY == nil {
-		return r
-	}
-	y0, y1 := d.lowY(r.Y), d.lowY(r.Y+r.H)
-	return Rect{r.X, y0, r.W, y1 - y0}
 }

@@ -65,7 +65,7 @@ func (g *Game) updateTrophyHud() bool {
 	}
 	// see-through while the player is in that corner of the screen
 	tgt := 1.0
-	if g.mode == ModePlay {
+	if g.mode == ModePlay && !g.cornerInBand() {
 		sx, sy := g.wx(g.p.pos.X), g.wy(g.p.pos.Y)
 		if sx > trophyHudX-30 && sx < trophyHudX+trophyHudW+30 && sy > trophyHudY-10 && sy < trophyHudY+trophyHudH+46 {
 			tgt = 0.3
@@ -74,8 +74,8 @@ func (g *Game) updateTrophyHud() bool {
 	g.trophyHudA += (tgt - g.trophyHudA) * 0.2
 	if mouseClickFn() {
 		mx, my := mouseCursorFn()
-		fx, fy := float64(mx), float64(my)
-		if fx >= trophyHudX && fx <= trophyHudX+trophyHudW && fy >= trophyHudY && fy <= trophyHudY+trophyHudH {
+		fx, fy := float64(mx), float64(my+g.cornerDY())
+		if r := g.trophyRect(); fx >= r.X && fx <= r.X+r.W && fy >= r.Y && fy <= r.Y+r.H {
 			g.trophyOv = true
 			g.trophySel, g.trophyScroll = 0, 0
 			return true
@@ -91,9 +91,12 @@ func (g *Game) drawTrophyHud(dst *ebiten.Image) {
 		}
 		a := g.trophyHudA
 		mx, my := mouseCursorFn()
-		hot := float64(mx) >= trophyHudX && float64(mx) <= trophyHudX+trophyHudW && float64(my) >= trophyHudY && float64(my) <= trophyHudY+trophyHudH
+		my += g.cornerDY()
+		r := g.trophyRect()
+		hot := float64(mx) >= r.X && float64(mx) <= r.X+r.W && float64(my) >= r.Y && float64(my) <= r.Y+r.H
 		focus := g.mode == ModeMenu && g.cornerSel == cornerTrophy
 		hot = hot || focus
+		cd := g.cornerImg(dst)
 		bg := rgba(0x05070e, uint8(190*a))
 		edge := rgba(0x6a4ab0, uint8(200*a))
 		numCol := rgba(0xf0e060, uint8(255*a))
@@ -103,23 +106,27 @@ func (g *Game) drawTrophyHud(dst *ebiten.Image) {
 		if hot && a > 0.9 {
 			bg = rgba(0x2a1a4a, 220)
 		}
-		fillRect(dst, trophyHudX, trophyHudY, trophyHudW, trophyHudH, bg)
-		fillRect(dst, trophyHudX, trophyHudY, trophyHudW, 1, edge)
-		fillRect(dst, trophyHudX, trophyHudY+trophyHudH-1, trophyHudW, 1, edge)
+		fillRect(cd, r.X, r.Y, r.W, r.H, bg)
+		fillRect(cd, r.X, r.Y, r.W, 1, edge)
+		fillRect(cd, r.X, r.Y+r.H-1, r.W, 1, edge)
 		if focus {
-			drawCornerRing(dst, trophyHudX, trophyHudY, trophyHudW, trophyHudH)
+			drawCornerRing(cd, r.X, r.Y, r.W, r.H)
 		}
 		cup := rgba(0xe8c040, uint8(255*a))
-		x, y := trophyHudX+8, trophyHudY+5
-		filledEllipse(dst, x+7, y+5, 6, 5, cup)
-		fillRect(dst, x+1, y, 12, 6, cup)
-		fillRect(dst, x+5, y+9, 3, 4, cup)
-		fillRect(dst, x+2, y+13, 9, 2, cup)
-		fillRect(dst, x-1, y+1, 2, 4, cup)
-		fillRect(dst, x+13, y+1, 2, 4, cup)
+		x, y := r.X+8, r.Y+5
+		tx, ty, sc := r.X+30, r.Y+5, 1.3
+		if g.cornerInBand() { // the narrow counter of the band
+			x, y, tx, ty, sc = r.X+6, r.Y+8, r.X+22, r.Y+8, 1.0
+		}
+		filledEllipse(cd, x+7, y+5, 6, 5, cup)
+		fillRect(cd, x+1, y, 12, 6, cup)
+		fillRect(cd, x+5, y+9, 3, 4, cup)
+		fillRect(cd, x+2, y+13, 9, 2, cup)
+		fillRect(cd, x-1, y+1, 2, 4, cup)
+		fillRect(cd, x+13, y+1, 2, 4, cup)
 		txt := fmt.Sprintf("%d/%d", g.trophyCount(), trophyMainTotal())
-		g.drawText(dst, txt, trophyHudX+30, trophyHudY+5, numCol, 1.3)
-		g.drawTrophyOptBar(dst, a) // the optional 2-player trophies: a thin teal bar (trophies_opt.go)
+		g.drawText(cd, txt, tx, ty, numCol, sc)
+		g.drawTrophyOptBar(cd, a) // the optional 2-player trophies: a thin teal bar (trophies_opt.go)
 	}
 	if g.trophyOv {
 		fillRect(dst, 0, 0, float64(screenW), float64(screenH), rgba(0x000000, 170))
